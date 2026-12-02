@@ -9,6 +9,8 @@ On Android it asks for the disc image the first time. Your saves and settings ca
 **With the European disc, the game makes its copy of the data again the first time 1.7.1 starts**, from the disc image or
 CRASHBSH.DAT it was made from. It takes about as long as the first time did. If it's been moved since, the game looks for a disc image next
 to the program instead, and if there's none it plays on with the copy it has and tries again next time. From now on an update that reads more of the disc does this by itself.
+On Android the disc image you chose the first time usually can't be opened again, so to have the new copy, put the image (or
+CRASHBSH.DAT) in the app's folder, Android/data/io.github.jakerrw.crashbash/files.
 
 ## The European disc's words
 
