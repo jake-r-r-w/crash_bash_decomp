@@ -1218,15 +1218,27 @@ int main(int argc, char **argv) {
         }
         DataPath = out;
     } else if (pal_is_made(platform_data_path()) && !pal_is_converted(platform_data_path())) {
-        /* made from a disc image by an older build, and the image isn't kept: it plays, but what this build reads of it better (its
-           words) needs it made again, which only the player can (issue 21: an update's changes didn't show) */
-        printf("data: made by an older build from the European disc: the player's asked to choose the disc image again\n");
-        if (!testing && disc_remake(platform_data_path(),
-                    "Your game's data was made from your disc by an older version, and this one reads more of it: words in your "
-                    "language that would otherwise stay English.\n\nChoose your disc image to make it again, or play on as it is "
-                    "(you'll be asked again next time).")) {
-            printf("data: made again from the disc image\n");
+        /* made from the European disc by a build whose tables differ (an update): made again by itself from where it was made from, as
+           an update's changes to it don't show otherwise (issue 21); if that's gone, the player's asked for the disc image again */
+        const char *data = platform_data_path();
+        char *source = pal_source(data);
+        const char *problem = "";
+
+        if (source != NULL && SDL_GetPathInfo(source, NULL)) {
+            printf("data: made by another build: made again from %s\n", source);
+            problem = pal_is_file(source) ? pal_convert_file(source, data, NULL) : disc_extract(source, data);
         }
+        if (problem != NULL) {
+            printf("data: made by another build, and can't be made again by itself (%s): the player's asked for the disc image\n",
+                   source != NULL && SDL_GetPathInfo(source, NULL) ? problem : "nothing's where it was made from");
+            if (!testing && disc_remake(data,
+                        "Your game's data was made from your disc by an older version, and this one reads more of it: words in "
+                        "your language that would otherwise stay English.\n\nChoose your disc image to make it again, or play on "
+                        "as it is (you'll be asked again next time).")) {
+                printf("data: made again from the disc image\n");
+            }
+        }
+        SDL_free(source);
     }
     /* first, so that a converted archive's own table is the game's before anything reads or copies it (archive.c) */
     archive_open();

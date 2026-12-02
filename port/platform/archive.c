@@ -188,10 +188,11 @@ static void read_own_table(void) {
         return;
     }
     /* version 1: the files' table, its count; 2: the languages' table and its count before them; 3: where the words are, before that;
-       4 and 5: the same as 3, its words those of PalStrings then (4: each with a home, and the aliases; 5: the hub's too) */
+       4 and 5: the same as 3, its words those of PalStrings then (4: each with a home, and the aliases; 5: the hub's too); 6: the hash
+       of the tables it was made by before them (paldata.c, pal_table_hash) */
     version = (int32_t)le32(foot + 16);
     count = (int32_t)le32(foot + 12);
-    footer = version == 1 ? 16 : version == 2 ? 20 : 28;
+    footer = version == 1 ? 16 : version == 2 ? 20 : version >= 6 ? 32 : 28;
     if (version >= 2 && version <= PAL_TABLE_VERSION) {
         langs = (int32_t)le32(foot + 8);
     } else if (version != 1) {

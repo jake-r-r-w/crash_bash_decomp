@@ -119,6 +119,11 @@ int pal_program_beside(const char *dat);
 int pal_missing_words(const char *path);
 /* Whether a file is one made by pal_convert, of any version (pal_is_converted: of this one) */
 int pal_is_made(const char *path);
+/* The hash of what pal_convert takes from paltable.c, which made data keeps: one made by other tables is made again */
+uint32_t pal_table_hash(void);
+/* Where the data at out was made from, kept beside it (out.source), and read back: to SDL_free, or NULL if it isn't known */
+void pal_remember_source(const char *out, const char *source);
+char *pal_source(const char *out);
 
 /* A file of a converted archive as the game reads it in a language (the machine's: only drawn), if it isn't as the archive has it
    (PAL_PICTURES): a copy as long, to free, or NULL */
@@ -142,8 +147,9 @@ void pal_font_glyphs(int16_t *lookup, uint8_t *flags);
 
 /* A converted file ends with its table: the last bytes, PAL_TABLE_MAGIC, after the table's size; version 2 has the languages' too, and
    3 where the words are (archive.c) */
-#define PAL_TABLE_VERSION 5 /* 3: the words too; 4: the words of every overlay, each with its home, and the aliases (pal_table.mjs); 5: the
-                              scrambled overlays' words (the hub's) */
+#define PAL_TABLE_VERSION 6 /* 3: the words too; 4: the words of every overlay, each with its home, and the aliases (pal_table.mjs); 5: the
+                              scrambled overlays' words (the hub's); 6: the hash of the tables it was made by
+                              (pal_table_hash), before where the words are */
 #define PAL_TABLE_MAGIC "CBUSAIDX"
 
 #endif

@@ -216,6 +216,10 @@ const char *disc_extract_progress(const char *image, const char *out, void (*pro
             }
             problem = pal_convert(read_dat_bytes, &dd, program, program != NULL ? exe.size : 0, out, progress);
             free(program);
+            /* the image it's from, so that an update whose tables differ makes it again from there by itself (main.c) */
+            if (problem == NULL) {
+                pal_remember_source(out, image);
+            }
             goto done;
         }
         problem = "That's another version of Crash Bash. Only the USA (SCUS-94570) and European (SCES-02834) versions are supported.";
