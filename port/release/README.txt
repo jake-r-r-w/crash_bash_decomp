@@ -24,7 +24,7 @@ only in that file, and without it they stay in English.
 
 After an update that reads more of the European disc, the game makes its copy
 again by itself the first time it starts, from the image or CRASHBSH.DAT it was
-made from. If that's been moved, it asks for your disc image again.
+made from, or else a disc image in the same folder as @PROGRAM@.
 
 @NEEDS@
 

@@ -1199,43 +1199,34 @@ int main(int argc, char **argv) {
             if ((problem = pal_convert_file(platform_data_path(), out, NULL)) != NULL) {
                 platform_fatal(problem);
             }
-            /* without the program file a menu's words stay English, and the player wouldn't know why (issue 21) */
-            if (pal_last_missing() > 0 && !testing) {
-                char message[900];
-
-                SDL_snprintf(message, sizeof(message),
-                             "The game's data is made from your European CRASHBSH.DAT, but %d of the game's words (the pause menu, the "
-                             "options pages, YES and NO...) are only in the disc's program file, SCES_028.34, so they'll stay in "
-                             "English.\n\nTo have them in your language, put SCES_028.34 from the disc beside CRASHBSH.DAT (or a "
-                             "folder up, as on the disc) and start the game again, or choose the disc image instead.",
-                             pal_last_missing());
-                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Crash Bash", message, NULL);
-            }
         }
+        /* without the program file a menu's words stay English: said in the log only, as the README says to copy it too (the user
+           didn't want a pop-up, 2026-12-02) */
         if (pal_missing_words(out) > 0) {
             printf("data: %d of its words stay English: it was made without the European disc's program file (SCES_028.34)\n",
                    pal_missing_words(out));
         }
         DataPath = out;
     } else if (pal_is_made(platform_data_path()) && !pal_is_converted(platform_data_path())) {
-        /* made from the European disc by a build whose tables differ (an update): made again by itself from where it was made from, as
-           an update's changes to it don't show otherwise (issue 21); if that's gone, the player's asked for the disc image again */
+        /* made from the European disc by a build whose tables differ (an update): made again by itself, with nothing asked (the user's
+           word, 2026-12-02), as an update's changes to it don't show otherwise (issue 21). From where it was made from, or else a disc
+           image beside the program; with neither it plays on as it is, and tries again next time */
         const char *data = platform_data_path();
         char *source = pal_source(data);
-        const char *problem = "";
+        const char *problem = "nothing's where it was made from";
 
         if (source != NULL && SDL_GetPathInfo(source, NULL)) {
             printf("data: made by another build: made again from %s\n", source);
             problem = pal_is_file(source) ? pal_convert_file(source, data, NULL) : disc_extract(source, data);
         }
         if (problem != NULL) {
-            printf("data: made by another build, and can't be made again by itself (%s): the player's asked for the disc image\n",
-                   source != NULL && SDL_GetPathInfo(source, NULL) ? problem : "nothing's where it was made from");
-            if (!testing && disc_remake(data,
-                        "Your game's data was made from your disc by an older version, and this one reads more of it: words in "
-                        "your language that would otherwise stay English.\n\nChoose your disc image to make it again, or play on "
-                        "as it is (you'll be asked again next time).")) {
-                printf("data: made again from the disc image\n");
+            const char *beside = NULL;
+
+            if (disc_find_beside(data, &beside)) {
+                printf("data: made by another build: made again from a disc image beside the program\n");
+            } else {
+                printf("data: made by another build, and can't be made again now (%s): it plays as it is, and is tried again next "
+                       "time\n", beside != NULL ? beside : problem);
             }
         }
         SDL_free(source);

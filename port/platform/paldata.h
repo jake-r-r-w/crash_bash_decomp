@@ -111,8 +111,6 @@ const char *pal_convert(PalRead read, void *ctx, const uint8_t *exe, size_t exe_
 /* The same, from a CRASHBSH.DAT file, with the program file (SCES_028.34) if it's beside it or a folder up, as on the disc: without it
    the words that are only in it stay English */
 const char *pal_convert_file(const char *dat, const char *out, void (*progress)(double done));
-/* How many of the words the last pal_convert left English, as they're only in the program file and it hadn't that (or another) */
-int pal_last_missing(void);
 /* Whether the European program file is beside a CRASHBSH.DAT, or a folder up, and is the one paltable.c was made from */
 int pal_program_beside(const char *dat);
 /* How many words a made file has none of, as it was made without the program file: 0 for one that has them all, or isn't made */

@@ -71,8 +71,6 @@ const char *disc_extract_progress(const char *image, const char *out, void (*pro
 int disc_find_beside(const char *out, const char **problem);
 /* Asks the player for their disc image, with first as what's wrong, if it's not NULL. 0: they'd rather not. */
 int disc_first_run(const char *out, const char *first);
-/* Offers to make the data at out again from the player's disc image, saying why: 1 if it was, 0 if they'd rather play on */
-int disc_remake(const char *out, const char *why);
 /* A pad, as the game's libpad reads it: its buttons, or -1 when there's none. */
 int platform_pad(int port);
 int platform_vblanks(void);

@@ -682,7 +682,7 @@ Newest first, a few lines each. Details are in the commits.
 - 2026-12-02: issue 21 (a Spanish player's 1.7.0 report). Their English menus were the 43 words only the European program has: they made
   the data from CRASHBSH.DAT alone. Now SCES_028.34 is found beside the DAT or a folder up (checked by size and CRC), the player is told
   when it isn't, data made without it is made again once it's there, and data an older build made from an image asks for the image
-  again (`disc_remake`). Their ¡ drawn as Á: pal_table.mjs's font codes were all 0x20 low (A's picture is stored for A and a, and it
+  again (with no pop-ups since, at the user's word: the remake tries a disc image beside the program, else plays on). Their ¡ drawn as Á: pal_table.mjs's font codes were all 0x20 low (A's picture is stored for A and a, and it
   took a's); ¿ drew as nothing. PORT.md, Languages. Fingerprints the same in en and es through Ring Ding and its pause (1591 steps).
   Then, at the user's word, made data is made again by itself after an update: it keeps a hash of the tables that made it (v6,
   `pal_table_hash`) and where it was made from (`CRASHBSH.DAT.source`); no version to remember at a release.

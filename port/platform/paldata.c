@@ -223,13 +223,6 @@ static int read_word(PalRead read, void *ctx, const uint8_t *exe, size_t exe_siz
     return 1;
 }
 
-/* how many words the last pal_convert left English, for want of the program file */
-static int LastMissing;
-
-int pal_last_missing(void) {
-    return LastMissing;
-}
-
 /* Whether a program file is the European one paltable.c was made from: another's words would be at other places */
 static int program_is_known(const uint8_t *exe, size_t size) {
     return exe != NULL && size == PalExeSize && SDL_crc32(0, exe, size) == PalExeCrc;
@@ -254,7 +247,6 @@ const char *pal_convert(PalRead read, void *ctx, const uint8_t *exe, size_t exe_
         free(table);
         return "Out of memory.";
     }
-    LastMissing = 0;
     if (exe != NULL && !program_is_known(exe, exe_size)) {
         printf("data: that program file isn't the European disc's SCES_028.34 this knows, so its words aren't read from it\n");
         exe = NULL;
@@ -360,7 +352,6 @@ const char *pal_convert(PalRead read, void *ctx, const uint8_t *exe, size_t exe_
             for (L = 0; L < PAL_LANGUAGES; L++) {
                 if (!have || !read_word(read, ctx, exe, exe_size, &PalStrings[j], L, word, sizeof(word))) {
                     word[0] = 0;
-                    LastMissing += L == 0;
                 }
                 if (!write_all(to, word, strlen(word) + 1)) {
                     problem = "The data can't be written. Is the disk full?";

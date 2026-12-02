@@ -345,47 +345,6 @@ int disc_find_beside(const char *out, const char **problem) {
     return (base != NULL && try_folder(base, out, problem)) || try_folder("./", out, problem);
 }
 
-int disc_remake(const char *out, const char *why) {
-    static const SDL_MessageBoxButtonData Buttons[] = {
-        { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Play on" },
-        { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Choose a disc image" },
-    };
-    SDL_MessageBoxData box;
-    const char *message = why;
-
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
-        return 0;
-    }
-    memset(&box, 0, sizeof(box));
-    box.flags = SDL_MESSAGEBOX_INFORMATION;
-    box.title = "Crash Bash";
-    box.numbuttons = SDL_arraysize(Buttons);
-    box.buttons = Buttons;
-    for (;;) {
-        int pressed = 0;
-        char *image;
-        const char *problem;
-
-        box.message = message;
-        if (!SDL_ShowMessageBox(&box, &pressed) || pressed != 1) {
-            return 0;
-        }
-        image = ask_for_image();
-        if (image == NULL) {
-            if (NoDialog) {
-                return 0;
-            }
-            continue;
-        }
-        problem = disc_extract(image, out);
-        SDL_free(image);
-        if (problem == NULL) {
-            return 1;
-        }
-        message = problem;
-    }
-}
-
 /* Returns 1 with the data in place, or 0 if the player's chosen to leave. first says what's wrong already, if it's not NULL. */
 int disc_first_run(const char *out, const char *first) {
     static const SDL_MessageBoxButtonData Buttons[] = {

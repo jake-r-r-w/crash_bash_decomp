@@ -7,15 +7,14 @@ Linux, put your disc image (a .cue with its .bin, a raw .bin or an .iso) next to
 On Android it asks for the disc image the first time. Your saves and settings carry over from earlier versions.
 
 **With the European disc, the game makes its copy of the data again the first time 1.7.1 starts**, from the disc image or
-CRASHBSH.DAT it was made from. It takes about as long as the first time did. If the image has been moved since, the game asks for it
-again; you can also play on as you are and be asked next time. From now on an update that reads more of the disc does this by itself.
+CRASHBSH.DAT it was made from. It takes about as long as the first time did. If it's been moved since, the game looks for a disc image next
+to the program instead, and if there's none it plays on with the copy it has and tries again next time. From now on an update that reads more of the disc does this by itself.
 
 ## The European disc's words
 
 - **Menus in English when the data was made from CRASHBSH.DAT alone.** 43 of the game's words, among them the pause menu, the menu
   after a battle, the EXIT ARENA? and QUIT GAME? questions, YES and NO, and the sound and controller pages, are only in the disc's
-  program file, SCES_028.34. The game now looks for it next to CRASHBSH.DAT, or a folder up as on the disc, and says so if it isn't
-  there. A copy made without it is made again once it's there. With a disc image it was always there.
+  program file, SCES_028.34. The game now looks for it next to CRASHBSH.DAT, or a folder up as on the disc. A copy made without it is made again once it's there. With a disc image it was always there.
 - **¡ and ¿.** The rules' ¡ was drawn as an Á, and ¿ wasn't drawn at all (¿SALIR ARENA?). Both are the European font's own now.
 - **Keg Kaboom's rules.** COLLECT SHOCKWAVE TO IGNITE POWDER KEGS AT A DISTANCE stayed in English in every language, and its EXIT showed
   that line's translation. Oxide Ride's rules are in Spanish now too, and its space mines line in Italian.
