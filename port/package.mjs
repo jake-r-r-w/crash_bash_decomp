@@ -87,17 +87,33 @@ function check_program(program, what) {
     const next_start = at => starts.find(s => s > at) ?? data.length;
     const code = [0x1E7, ...Array.from({ length: 13 }, (_, i) => 0x2CC + i), 0x3DF]
         .map(e => [words[e * 2] * 2048, Math.max(words[e * 2] * 2048 + words[e * 2 + 1], next_start(words[e * 2] * 2048))]);
+    /* Samples are taken inside the files the table lists, not the slack after them: the slack after a small file can hold leftovers of an
+       overlay too (after 2D9, the Bash overlay's: 1.7.1's build failed on it once). And a sample that's only numbers counting at a
+       steady step (1C 1D 1E 1F as u16s: a model's index list, and a table of the program's) is anyone's, not the game's. */
+    const files = Array.from({ length: words.length >> 1 }, (_, e) => [words[e * 2] * 2048, words[e * 2] * 2048 + words[e * 2 + 1]])
+        .filter(([from, to]) => to - from >= SAMPLE_BYTES && to <= data.length);
+    const counting = b => [2, 4].some(w => {
+        const v = i => (w === 2 ? b.readUInt16LE(i) : b.readUInt32LE(i));
+        for (let i = 2 * w; i + w <= b.length; i += w) {
+            if (v(i) - v(i - w) !== v(w) - v(0)) {
+                return false;
+            }
+        }
+        return true;
+    });
     let found = 0;
 
     for (let i = 0; i < SAMPLES; i++) {
         let at;
 
         do {
-            at = crypto.randomInt(data.length - SAMPLE_BYTES);
+            const [from, to] = files[crypto.randomInt(files.length)];
+
+            at = from + crypto.randomInt(to - from - SAMPLE_BYTES + 1);
         } while (code.some(([from, to]) => at + SAMPLE_BYTES > from && at < to));
         const sample = data.subarray(at, at + SAMPLE_BYTES);
 
-        if (new Set(sample).size > 8 && program.includes(sample)) {
+        if (new Set(sample).size > 8 && !counting(sample) && program.includes(sample)) {
             found++;
         }
     }
