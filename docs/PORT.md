@@ -276,7 +276,7 @@ in (`-static` on Windows, `-static-libstdc++` on Linux, herotool/CMakeLists.txt)
 preset, held this PC's paths and the user's name; `check_program` reads the tool for them now as well as the game. A test here can't see such a gap, as the toolchain is on
 this PC's PATH: run a program with only `C:\Windows\System32` on it to see what a player's PC does. Try
 the zip with `playtest.mjs ... --exe`, and unzipped by itself, with and without `CRASHBSH.DAT`. The release's notes are in `port/release/`,
-`NOTES-VERSION.md`, and a GitHub release is called "Crash Bash Port VERSION", as its notes' heading (the user's name, 2026-11-09; the
+`NOTES-VERSION.md`; the release commit goes in by a PR like any change (CONTRIBUTING.md), and the release is made from `main` after it is merged. A GitHub release is called "Crash Bash Port VERSION", as its notes' heading (the user's name, 2026-11-09; the
 first six were "Crash Bash for PC", and were renamed): `gh release create vVERSION ZIP TAR.GZ --title "Crash Bash Port VERSION"
 --notes-file port/release/NOTES-VERSION.md`.
 

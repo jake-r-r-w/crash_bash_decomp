@@ -57,7 +57,7 @@ Needs Docker and `claude` on `PATH` (logged in once with `claude auth login`). W
   `--big-permute-minutes` (30), `--escalate-big` (`true`).
 - `--permuters` (2), `--permute-minutes` (10); `--permuters 0` turns the pool off.
 - `--branch` (`swarm/integration`), `--remote` (`origin`): each match is pushed as soon as the gate
-  passes. `--branch main` commits straight to `main`, like a hand session.
+  passes. Its branch reaches `main` by a squash-merged PR, as every change does (CONTRIBUTING.md); `--branch main` is no longer used.
 - Limits: `--max-minutes` (240), `--max-run-usd` (50), `--max-functions` (20; set it high so time
   and cost are the limits), `--worker-budget-usd` (5), `--worker-minutes` (45).
 - `--resume RUN[,RUN...]`: gate the matches a stopped run verified but never committed.

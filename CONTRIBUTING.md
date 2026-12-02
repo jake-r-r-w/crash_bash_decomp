@@ -1,5 +1,42 @@
 # Contributing
 
+Thanks for helping. Every change goes in through a pull request, which is
+squash-merged into `main`: one PR becomes one commit on `main`. Nobody, the
+owner included, pushes to `main` directly.
+
+## How to send a change
+
+1. Fork the repo (or, with write access, make a branch in it). Branch from
+   an up-to-date `main`.
+2. Set up the build: [README.md](README.md) for the decomp,
+   [docs/PORT.md](docs/PORT.md) (Building) for the PC port. Enable the
+   hook once: `git config core.hooksPath tools/hooks`.
+3. Make the change. Keep a PR to **one topic**: a fix, a feature, a rename.
+   Two unrelated fixes are two PRs.
+4. Run the checks for what you touched (below).
+5. Open the PR and fill in the template. Its title becomes the commit
+   message on `main`, so write it as one: short, plain words, the area first
+   when it helps (`Port: ...`, `Docs: ...`).
+6. Answer review by pushing more commits to the same branch. They are
+   squashed at merge, so there's no need to tidy them. If `main` moves on,
+   merge it into your branch.
+
+For a big or unclear change, open an issue first, so nobody does work that
+can't be taken.
+
+## Checks
+
+| You changed | Run |
+| --- | --- |
+| `src/`, `include/`, `configs/` | `tools/dk make check` prints `OK` (`make verify` after config, header or file-layout changes) |
+| A tool in `tools/scripts/` | `tools/dk make test-tools`, with a case in `tools/scripts/tests/` |
+| The swarm (`tools/swarm/`) | `node --test tools/swarm/swarm.test.mjs` |
+| The port (`port/`) | It builds (`cmake --build --preset windows-clang`, or `linux-clang` in `tools/dl`) and you played what you changed. The play test that covers it is listed in [docs/PORT.md](docs/PORT.md) (`node port/tests/playtest.mjs ...`) |
+| Docs only | Nothing, but check the links |
+
+Say in the PR what you ran. There is no CI: checks run on your machine, and
+the reviewer may run them again.
+
 ## Ground rules
 
 - **No game or SDK data in git.** Disc images, extracted files, the
@@ -39,7 +76,8 @@ replaced by C, no other one is, and other functions' C changes only
 where it calls this one), lint (no m2c leftovers, no inline asm: only C), the function
 and a clean full build of every target. Only then does it record and commit
 `Match NAME (seg, N bytes)`. The pre-commit hook refuses matches committed any
-other way. The old bulk matcher (`decomp.py auto`) is removed.
+other way. Run it on your branch and open a PR holding that one match;
+the gate's commit title (`Match NAME ...`) is the PR's title. The old bulk matcher (`decomp.py auto`) is removed.
 
 Functions of about 600 bytes or more take several sessions; see Big
 functions in [docs/MATCHING.md](docs/MATCHING.md).
@@ -47,7 +85,8 @@ functions in [docs/MATCHING.md](docs/MATCHING.md).
 The swarm ([tools/swarm](tools/swarm/README.md)) matches several functions at
 once and commits through the same gate. It batches: `done --defer-build` per
 function (still one commit each), then one `decomp.py verify` for the batch,
-and nothing is pushed unless that passes. Big functions go to its big-mode
+and nothing is pushed unless that passes. It pushes to its own branch
+(`swarm/integration`), which goes into `main` by a PR like anything else. Big functions go to its big-mode
 workers, which resume from the best C so far each session.
 
 Functions that won't match go to `decomp.py block NAME --note "..."`.

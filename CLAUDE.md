@@ -8,6 +8,9 @@ steps), then [CONTRIBUTING.md](CONTRIBUTING.md) and
   in C (2026-10-29). What is left is in docs/ROADMAP-B.md (Part 7, more for the PC port; done work
   in ROADMAP-A.md). A change to the C is an ordinary commit once `tools/dk make check`
   prints `OK`. The matching tools below stay for reworking a function.
+- **Every change goes in by a pull request, squash-merged into `main`** (since 2026-12-02; CONTRIBUTING.md).
+  Never push to `main`: work on a branch, push it, open a PR with `gh pr create` (title = the commit message on
+  `main`, body from `.github/pull_request_template.md`), one topic per PR. Merging is the user's call.
 - Everything runs through `tools/dk` (Docker); the host has no Python.
 - This repo follows the `psx-matching-decomp` skill with different paths:
   `tools/scripts/decomp.py` (not `tools/decomp.py`), `configs/USA/` (not

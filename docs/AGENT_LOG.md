@@ -679,6 +679,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-02: The repo takes pull requests now, squash-merged into `main`; nobody pushes to `main` (the user's word). CONTRIBUTING.md
+  says how (steps and a checks table), `.github/pull_request_template.md` is the PR form, and CLAUDE.md and the swarm's README follow.
+
 - 2026-11-30: Release 1.7.0 (the user's go). The Adventure test crashed in Toxic Dash at 106%, the same vblank every run. A race
   shield moved its ended effect (`fux->shield`), and the hero's position overwrote a smoke puff's animator; now `shield_fx` checks it's
   alive (682a4c71). Found by logging the animators near the crash, then a check after every object's update that named the writer: a
