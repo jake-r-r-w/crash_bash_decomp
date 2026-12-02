@@ -38,7 +38,12 @@ also needs the same disc's data, USA or European. Hero packs have to match, as b
 
 ## How it's been tested
 
-@TESTED@
+On each of the three, the release build plays every game mode, and the hero packs load. On Windows and Linux it also goes through the
+launcher's menus and its CONTROLS page. On Windows a whole Adventure plays through to 200% and loads back the same, the bosses are
+beaten, save states, achievements and online play pass, and the game comes out the same step by step under every picture setting; every
+game mode and online play pass with the European disc's data too. Every menu was gone through in French, German, Italian and Spanish
+for English (161 runs each). The data being made again after an update was tried on Windows and Android: from where it was made, from
+a disc image beside the program, and with neither.
 
 No Mac version. The Japanese version's data isn't supported.
 

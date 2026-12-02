@@ -679,6 +679,13 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-02: Release 1.7.1 (the user's go), the first by a release PR. Before it, at the user's word, no pop-ups: the data's remake
+  tries its source, then a disc image beside the program, else plays on. The Windows package's archive check failed once on chance
+  matches (u16 counting runs, and file 2D9's slack holding Bash overlay leftovers): it samples inside listed files and skips counting
+  runs now. Every suite passes on the packaged builds (Windows full set and Adventure to 200% with one --resume, Europe modes and
+  online; Linux modes, heroes, menu, controls; Android modes, heroes). Android: a chooser's image can't be reopened, so the notes say
+  to put the image in the app's folder, where the remake finds it (tried).
+
 - 2026-12-02: issue 21 (a Spanish player's 1.7.0 report). Their English menus were the 43 words only the European program has: they made
   the data from CRASHBSH.DAT alone. Now SCES_028.34 is found beside the DAT or a folder up (checked by size and CRC), the player is told
   when it isn't, data made without it is made again once it's there, and data an older build made from an image asks for the image
