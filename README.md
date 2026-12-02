@@ -12,7 +12,7 @@ You need your own copy of the game for either. None of its files are included.
 ## Native port
 
 1. Download the zip for Windows or the `.tar.gz` for Linux from the [latest release](https://github.com/jake-r-r-w/crash_bash_decomp/releases/latest) and unpack it.
-2. Put the disc image of your legal copy of Crash Bash, the USA or the European release (a `.cue` with its `.bin`, a raw `.bin` or an `.iso`) next to `crashbash.exe` (`crashbash` on Linux), or copy `CRASHBSH.DAT` from the `CRASHBSH` folder on it there.
+2. Put the disc image of your legal copy of Crash Bash, the USA or the European release (a `.cue` with its `.bin`, a raw `.bin` or an `.iso`) next to `crashbash.exe` (`crashbash` on Linux), or copy `CRASHBSH.DAT` from the `CRASHBSH` folder on it there (with the European disc, `SCES_028.34` from it too: some menus' words are only in that file).
 3. Run `crashbash.exe` (`crashbash` on Linux).
 
 Or install it with [RecompLauncher](https://recomplauncher.com/game/crash-bash-decomp), which sets it up from your disc image, keeps it up to date and shows its settings.
