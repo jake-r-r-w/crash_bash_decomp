@@ -679,6 +679,12 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-02: issue 21 (a Spanish player's 1.7.0 report). Their English menus were the 43 words only the European program has: they made
+  the data from CRASHBSH.DAT alone. Now SCES_028.34 is found beside the DAT or a folder up (checked by size and CRC), the player is told
+  when it isn't, data made without it is made again once it's there, and data an older build made from an image asks for the image
+  again (`disc_remake`). Their ¡ drawn as Á: pal_table.mjs's font codes were all 0x20 low (A's picture is stored for A and a, and it
+  took a's); ¿ drew as nothing. PORT.md, Languages. Fingerprints the same in en and es through Ring Ding and its pause (1591 steps).
+
 - 2026-12-02: The repo takes pull requests now, squash-merged into `main`; nobody pushes to `main` (the user's word). CONTRIBUTING.md
   says how (steps and a checks table), `.github/pull_request_template.md` is the PR form, and CLAUDE.md and the swarm's README follow.
 

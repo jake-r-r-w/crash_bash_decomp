@@ -642,7 +642,7 @@ through the menus, the hero select, the warp room, the rules and a game (Adventu
   (at most to half): the European game gives it a page more, which would change the game.
 - **Words in the code** (menus, the pause menu, the hero select's title...): the European code's five-language sets, found by
   `pal_table.mjs` and written into the made file, then `pal_text` gives `DrawSysText` and `SysGetLen` the language's in place of the
-  English. A word only the disc's program has needs the disc image (a `CRASHBSH.DAT` alone hasn't it): it stays English then. The sets
+  English. A word only the disc's program has (43 of them: the pause and battle-win menus, their questions, YES and NO, the options' sound and controller pages) needs the program file, `SCES_028.34`: from a disc image it's there; with a `CRASHBSH.DAT` alone it's looked for beside it and a folder up, as on the disc, and taken if its size and CRC are the ones `pal_table.mjs` recorded (`PalExeSize`, `PalExeCrc`). Without it those words stay English, and the player is told so once, as the data is made (a Spanish player's report, GitHub issue 21, 2026-12-02: made from the DAT alone, they saw them English and didn't know why). Data made so is made again when the program file turns up beside the DAT (`pal_missing_words`: a word with its five strings all empty), and the log says how many stay English. Data made from a disc image by an older build (`pal_is_made` but not `pal_is_converted`) can't be made again by itself, as the image isn't kept: the player's asked to choose the image again, or play on (`disc_remake`). The sets
   come four ways: five strings in a row with a table of pointers to them; five arrays of strings; a table of five pointers to strings
   apart; and, for the title menus (the main menu, players, Adventure, battle), a table of five pointers to a copy of the menu's panel
   records for each language, whose strings in the same places are one word. That last is surest, and takes a word's place from a run of
@@ -654,9 +654,11 @@ through the menus, the hero select, the warp room, the rules and a game (Adventu
   `sound.c` gives the mixer the language's copy of the same file (`audio_bank_heard`), the same programs and tones with that language's
   samples. A note on it plays its English voice unheard and a heard voice beside it, outside the game's 24, with the language's sample:
   it follows the English voice's volume, pitch and key-off, and plays on to its own end (`audio.c`, Heard).
-- **Letters**: the European font's accented letters (`PalGlyphs`, from its `InitSysFont`), with its flags: 4 for an accent above, a
+- **Letters**: the European font's accented letters, ¡ and ¿ (`PalGlyphs`, from its `InitSysFont`, codes as Latin-1: ¡ 0xA1, ¿ 0xBF, both cases of each accented letter with the capital's picture), with its flags: 4 for an accent above, a
   taller picture, which `DrawSysText` draws 6 lines higher on the big page and 2 on the small, as the European one does (Ç's cedilla is
-  below and has none on the big page).
+  below and has none on the big page). Until 2026-12-02 every code was 0x20 low: the program stores A's picture for both A and a, and
+  `pal_table.mjs` took a's store for A's, so ¡ drew as Á and ¿ as nothing (issue 21). The lowest store is A's; 0xFC to 0xFF stay the
+  button icons, which the European game stores over its ü.
 - **The hero select's player tags**: P1 in English, J1 in French and Spanish, S1 in German, G1 in Italian (the main menu's pictures,
   above).
 - **The pause frame's words** (PAUSED and RULES, pictures in the interface): the European disc has the interface once more for each

@@ -1188,16 +1188,45 @@ int main(int argc, char **argv) {
        the data folder, which is used from then on, on every start (paldata.c; docs/PORT.md, The European disc) */
     if (pal_is_file(platform_data_path())) {
         const char *out = own_data_path();
+        /* and again when it was made without the program file (SCES_028.34), now beside it: the words only it has (issue 21) */
+        int again = pal_is_converted(out) && pal_missing_words(out) > 0 && pal_program_beside(platform_data_path());
 
-        if (!pal_is_converted(out)) {
+        if (!pal_is_converted(out) || again) {
             const char *problem;
 
-            printf("data: %s is the European disc's, made into the USA game's in %s\n", platform_data_path(), out);
+            printf("data: %s is the European disc's, made into the USA game's in %s%s\n", platform_data_path(), out,
+                   again ? " again, with its program file's words" : "");
             if ((problem = pal_convert_file(platform_data_path(), out, NULL)) != NULL) {
                 platform_fatal(problem);
             }
+            /* without the program file a menu's words stay English, and the player wouldn't know why (issue 21) */
+            if (pal_last_missing() > 0 && !testing) {
+                char message[900];
+
+                SDL_snprintf(message, sizeof(message),
+                             "The game's data is made from your European CRASHBSH.DAT, but %d of the game's words (the pause menu, the "
+                             "options pages, YES and NO...) are only in the disc's program file, SCES_028.34, so they'll stay in "
+                             "English.\n\nTo have them in your language, put SCES_028.34 from the disc beside CRASHBSH.DAT (or a "
+                             "folder up, as on the disc) and start the game again, or choose the disc image instead.",
+                             pal_last_missing());
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Crash Bash", message, NULL);
+            }
+        }
+        if (pal_missing_words(out) > 0) {
+            printf("data: %d of its words stay English: it was made without the European disc's program file (SCES_028.34)\n",
+                   pal_missing_words(out));
         }
         DataPath = out;
+    } else if (pal_is_made(platform_data_path()) && !pal_is_converted(platform_data_path())) {
+        /* made from a disc image by an older build, and the image isn't kept: it plays, but what this build reads of it better (its
+           words) needs it made again, which only the player can (issue 21: an update's changes didn't show) */
+        printf("data: made by an older build from the European disc: the player's asked to choose the disc image again\n");
+        if (!testing && disc_remake(platform_data_path(),
+                    "Your game's data was made from your disc by an older version, and this one reads more of it: words in your "
+                    "language that would otherwise stay English.\n\nChoose your disc image to make it again, or play on as it is "
+                    "(you'll be asked again next time).")) {
+            printf("data: made again from the disc image\n");
+        }
     }
     /* first, so that a converted archive's own table is the game's before anything reads or copies it (archive.c) */
     archive_open();

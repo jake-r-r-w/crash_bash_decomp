@@ -268,8 +268,9 @@ if (!P(langFiles.find(f => f.e === text).v[0]).toString('latin1').includes('OBJE
 }
 
 /* The European font's letters past the USA's: the accented ones, each code a glyph, as its program's InitSysFont sets them (a run of li
-   reg, 0x30NN; sh reg, code * 2 (base)); in the converted font's order, the USA's glyphs first and the European's others after. Its last
-   four stores on each page are the button icons, which the USA has at 0xFC to 0xFF too, and keep. And each one's flags (sb reg, code
+   reg, 0x30NN; sh reg, code * 2 (base)); in the converted font's order, the USA's glyphs first and the European's others after. 0xFC to 0xFF
+   are the button icons, which the USA has there too, and keep (ü's 0xFC is stored first, then the icon over it); a code stored twice is
+   its last store's. And each one's flags (sb reg, code
    (flags' base)): 4 for a letter with its accent above, which the European DrawSysText draws higher (nascalls.c). */
 function fontStores(exe, aPage0, aPage1, flagsOut) {
     const regs = new Map(), rec = [], bytes = [];
@@ -286,7 +287,10 @@ function fontStores(exe, aPage0, aPage1, flagsOut) {
     const icon = bytes.find(r => r.off === 0xFC && r.v === 1 && bytes.some(q => q.base === r.base && q.off === 0x1FC && Math.abs(q.at - r.at) < 0x1000));
     if (icon === undefined) throw new Error("the European program's font flags weren't found");
     for (const r of bytes) if (r.base === icon.base && Math.abs(r.at - icon.at) < 0x1000 && r.off >= 0x80 && r.off < 0x200) flagsOut.set(r.off, r.v);
-    const a0 = rec.find(r => r.v === aPage0 && rec.some(q => q.base === r.base && q.v === aPage1 && q.off - r.off === 0x200));
+    /* A's glyph is stored for both A (0x41) and a (0x61): the lowest store is A's. Taken as a's, every code came out 0x20 low, and the
+       European text's ¡ (0xA1) drew as Á and its ¿ (0xBF) as nothing (issue 21) */
+    const a0 = rec.filter(r => r.v === aPage0 && rec.some(q => q.base === r.base && q.v === aPage1 && q.off - r.off === 0x200))
+        .reduce((lo, r) => lo === undefined || (r.base === lo.base && r.off < lo.off) ? r : lo, undefined);
     if (a0 === undefined) throw new Error("the European program's InitSysFont wasn't found");
     return rec.filter(r => r.base === a0.base && Math.abs(r.at - a0.at) < 0x4000).map(r => {
         const rel = (r.off - a0.off) / 2 + 0x41;
@@ -300,8 +304,8 @@ const glyphFlags = new Map();
 const stores = fontStores(palExe, 0x3000 | fontOrder[0x3A], 0x3000 | fontOrder[0x02], glyphFlags);
 const accents = new Map();
 for (const page of [0, 1]) {
-    const high = stores.filter(r => r.page === page && r.c >= 0x80);
-    for (const r of high.slice(0, -4)) accents.set(`${page}:${r.c}`, { page, c: r.c, g: ourGlyph(r.g), flags: glyphFlags.get(page * 256 + r.c) ?? 0 });
+    const high = stores.filter(r => r.page === page && r.c >= 0x80 && r.c < 0xFC);
+    for (const r of high) accents.set(`${page}:${r.c}`, { page, c: r.c, g: ourGlyph(r.g), flags: glyphFlags.get(page * 256 + r.c) ?? 0 });
 }
 console.log(`the font: ${accents.size} letters past the USA's, on its two pages`);
 
@@ -696,7 +700,7 @@ const warpFrames = (() => {
     return found[0];
 })();
 const cEscape = t => [...t].map(ch => { const c = ch.charCodeAt(0); return c === 92 ? '\\\\' : c === 34 ? '\\"' : c === 10 ? '\\n' : c === 13 ? '\\r' : c < 0x20 || c > 0x7E ? '\\' + c.toString(8).padStart(3, '0') : ch; }).join('');
-const crc = zlib.crc32(palDat) >>> 0;
+const crc = zlib.crc32(palDat) >>> 0, exeCrc = zlib.crc32(palExe) >>> 0;
 const kinds = { copy: 'PAL_COPY', font: 'PAL_FONT', interface: 'PAL_INTERFACE', none: 'PAL_NONE', pictures: 'PAL_PICTURES' };
 let c = `/* The European disc's (SCES-02834) files as the USA game has them: made by port/pal_table.mjs from both discs, numbers only. Each USA
  * file's place and size in the European CRASHBSH.DAT, and what's done with it (platform/paldata.c; docs/PORT.md, The European disc). */
@@ -704,6 +708,9 @@ let c = `/* The European disc's (SCES-02834) files as the USA game has them: mad
 
 const unsigned PalDatSize = ${palDat.length}u;
 const unsigned PalDatCrc = 0x${crc.toString(16).toUpperCase().padStart(8, '0')}u;
+/* its program file (SCES_028.34), which a word only it has is read from */
+const unsigned PalExeSize = ${palExe.length}u;
+const unsigned PalExeCrc = 0x${exeCrc.toString(16).toUpperCase().padStart(8, '0')}u;
 
 const PalFile PalFiles[PAL_FILES] = {
 `;

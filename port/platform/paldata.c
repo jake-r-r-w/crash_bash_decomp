@@ -223,6 +223,18 @@ static int read_word(PalRead read, void *ctx, const uint8_t *exe, size_t exe_siz
     return 1;
 }
 
+/* how many words the last pal_convert left English, for want of the program file */
+static int LastMissing;
+
+int pal_last_missing(void) {
+    return LastMissing;
+}
+
+/* Whether a program file is the European one paltable.c was made from: another's words would be at other places */
+static int program_is_known(const uint8_t *exe, size_t size) {
+    return exe != NULL && size == PalExeSize && SDL_crc32(0, exe, size) == PalExeCrc;
+}
+
 const char *pal_convert(PalRead read, void *ctx, const uint8_t *exe, size_t exe_size, const char *out, void (*progress)(double done)) {
     const char *problem = NULL;
     uint8_t *buf = malloc(CHUNK), *file = NULL;
@@ -241,6 +253,12 @@ const char *pal_convert(PalRead read, void *ctx, const uint8_t *exe, size_t exe_
         free(buf);
         free(table);
         return "Out of memory.";
+    }
+    LastMissing = 0;
+    if (exe != NULL && !program_is_known(exe, exe_size)) {
+        printf("data: that program file isn't the European disc's SCES_028.34 this knows, so its words aren't read from it\n");
+        exe = NULL;
+        exe_size = 0;
     }
     /* the whole European file, by its CRC: the one paltable.c was made from */
     for (at = 0; at < PalDatSize; at += CHUNK) {
@@ -342,6 +360,7 @@ const char *pal_convert(PalRead read, void *ctx, const uint8_t *exe, size_t exe_
             for (L = 0; L < PAL_LANGUAGES; L++) {
                 if (!have || !read_word(read, ctx, exe, exe_size, &PalStrings[j], L, word, sizeof(word))) {
                     word[0] = 0;
+                    LastMissing += L == 0;
                 }
                 if (!write_all(to, word, strlen(word) + 1)) {
                     problem = "The data can't be written. Is the disk full?";
@@ -402,14 +421,69 @@ static int read_file(void *ctx, uint64_t at, void *buf, size_t size) {
     return SDL_SeekIO(io, (Sint64)at, SDL_IO_SEEK_SET) == (Sint64)at && SDL_ReadIO(io, buf, size) == size;
 }
 
+/* The European program file beside a CRASHBSH.DAT, or a folder up (the disc has CRASHBSH/CRASHBSH.DAT and SCES_028.34 at its root), if
+   it's the one paltable.c was made from: to free, or NULL */
+static uint8_t *program_beside(const char *dat, size_t *size) {
+    static const char *const Names[] = { "SCES_028.34", "sces_028.34", "SCES_028.34;1" };
+    static const char *const Up[] = { "", "../" };
+    char *folder = SDL_strdup(dat != NULL ? dat : ""), *cut;
+    size_t u, n;
+
+    if (folder == NULL) {
+        return NULL;
+    }
+    cut = SDL_strrchr(folder, '/');
+    if (SDL_strrchr(folder, '\\') > cut) {
+        cut = SDL_strrchr(folder, '\\');
+    }
+    if (cut != NULL) {
+        cut[1] = 0;
+    } else {
+        folder[0] = 0;
+    }
+    for (u = 0; u < SDL_arraysize(Up); u++) {
+        for (n = 0; n < SDL_arraysize(Names); n++) {
+            char *path;
+            void *exe;
+
+            if (SDL_asprintf(&path, "%s%s%s", folder, Up[u], Names[n]) < 0) {
+                continue;
+            }
+            exe = SDL_LoadFile(path, size);
+            if (exe != NULL && program_is_known(exe, *size)) {
+                printf("data: the European program file, %s, for the words only it has\n", path);
+                SDL_free(path);
+                SDL_free(folder);
+                return exe;
+            }
+            SDL_free(exe);
+            SDL_free(path);
+        }
+    }
+    SDL_free(folder);
+    return NULL;
+}
+
+int pal_program_beside(const char *dat) {
+    size_t size;
+    uint8_t *exe = program_beside(dat, &size);
+
+    SDL_free(exe);
+    return exe != NULL;
+}
+
 const char *pal_convert_file(const char *dat, const char *out, void (*progress)(double done)) {
     SDL_IOStream *io = SDL_IOFromFile(dat, "rb");
     const char *problem;
+    size_t size = 0;
+    uint8_t *exe;
 
     if (io == NULL) {
         return "The European disc's CRASHBSH.DAT can't be opened.";
     }
-    problem = pal_convert(read_file, io, NULL, 0, out, progress);
+    exe = program_beside(dat, &size);
+    problem = pal_convert(read_file, io, exe, exe != NULL ? size : 0, out, progress);
+    SDL_free(exe);
     SDL_CloseIO(io);
     return problem;
 }
@@ -531,6 +605,51 @@ int pal_is_converted(const char *path) {
         SDL_CloseIO(io);
     }
     return is;
+}
+
+int pal_is_made(const char *path) {
+    SDL_IOStream *io = path != NULL ? SDL_IOFromFile(path, "rb") : NULL;
+    char mark[8];
+    int is = 0;
+
+    if (io != NULL) {
+        Sint64 size = SDL_GetIOSize(io);
+
+        is = size >= 16 && SDL_SeekIO(io, size - 8, SDL_IO_SEEK_SET) >= 0 && SDL_ReadIO(io, mark, 8) == 8 && memcmp(mark, PAL_TABLE_MAGIC, 8) == 0;
+        SDL_CloseIO(io);
+    }
+    return is;
+}
+
+int pal_missing_words(const char *path) {
+    SDL_IOStream *io;
+    uint8_t tail[28];
+    char *words = NULL;
+    uint32_t at, size, i;
+    int missing = 0, set = 0, empty = 0;
+
+    if (!pal_is_converted(path) || (io = SDL_IOFromFile(path, "rb")) == NULL) {
+        return 0;
+    }
+    /* the table's last 28 bytes: the words' sector and size, then the counts, the version and the mark (pal_convert) */
+    if (SDL_SeekIO(io, SDL_GetIOSize(io) - 28, SDL_IO_SEEK_SET) >= 0 && SDL_ReadIO(io, tail, 28) == 28) {
+        at = u32(tail);
+        size = u32(tail + 4);
+        words = size > 0 && size < 0x100000 ? malloc(size) : NULL;
+        if (words != NULL && SDL_SeekIO(io, (Sint64)at * SECTOR, SDL_IO_SEEK_SET) >= 0 && SDL_ReadIO(io, words, size) == size) {
+            /* five strings a word, each ending in a zero: a word with all five empty is one only the program file has */
+            for (i = 0; i < size; i++) {
+                empty += i == 0 || words[i - 1] == 0 ? words[i] == 0 : 0;
+                if (words[i] == 0 && ++set == PAL_LANGUAGES) {
+                    missing += empty == PAL_LANGUAGES;
+                    set = empty = 0;
+                }
+            }
+        }
+        free(words);
+    }
+    SDL_CloseIO(io);
+    return missing;
 }
 
 int pal_is_file(const char *path) {
