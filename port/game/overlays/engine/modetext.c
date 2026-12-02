@@ -339,8 +339,14 @@ static s32 set_lists(const u8 *d, s32 len, s32 send, s32 at, s32 *lists) {
     return n;
 }
 
-/* A set's strings in both, paired in order by how they're drawn: the longest run of the same kinds in the same order (a language can have
-   a string more, a second wording, or one fewer), each pair of it */
+/* What a pair of strings is worth, by how each is drawn (a kind: the record's frame, font and colour, and 0x100 if centred): 3 the same,
+   2 the same but for centring, 0 none */
+static s32 pair_worth(s32 a, s32 b) {
+    return a == b ? 3 : (a & 0xFF) == (b & 0xFF) ? 2 : 0;
+}
+
+/* A set's strings in both, paired in order by how they're drawn: the best run of pairs in the same order (a language can have a string
+   more, a second wording, or one fewer), each pair of it */
 static void pair_sets(s32 re, s32 rf) {
     const u8 *e = ModeTextBuffer, *f = HeardText;
     u32 base = ModeTextBase;
@@ -349,7 +355,7 @@ static void pair_sets(s32 re, s32 rf) {
     for (k = 0; k < 9; k++) {
         static const u8 *se[SET_STRINGS], *sf[SET_STRINGS];
         static s32 ke[SET_STRINGS], kf[SET_STRINGS];
-        static u8 run[SET_STRINGS + 1][SET_STRINGS + 1];
+        static u16 run[SET_STRINGS + 1][SET_STRINGS + 1];
         s32 le[16], lf[16], ne, nf, i, j, n, m;
         u32 xe, xf;
 
@@ -369,20 +375,27 @@ static void pair_sets(s32 re, s32 rf) {
         for (i = 0; i < nf; i++) {
             m = list_strings(f, HeardLen, HeardSend, lf[i], sf, kf, m);
         }
-        /* the longest common run of kinds, from the end, then read from the start */
+        /* the best run of pairs in order, from the end, then read from the start: a pair drawn the same way is worth 3, one in the same
+           font but centred otherwise 2, as a language can set a line otherwise (Keg Kaboom's COLLECT SHOCKWAVE TO IGNITE... is centred
+           in English and not in Spanish or Italian, and the longest run of the same kinds paired its EXIT with it: issue 21's sweep) */
         for (i = n; i >= 0; i--) {
             for (j = m; j >= 0; j--) {
-                if (i == n || j == m) {
-                    run[i][j] = 0;
-                } else if (ke[i] == kf[j]) {
-                    run[i][j] = (u8)(run[i + 1][j + 1] + 1);
-                } else {
-                    run[i][j] = run[i + 1][j] > run[i][j + 1] ? run[i + 1][j] : run[i][j + 1];
+                s32 best = 0, w;
+
+                if (i < n && j < m) {
+                    w = pair_worth(ke[i], kf[j]);
+                    best = run[i + 1][j] > run[i][j + 1] ? run[i + 1][j] : run[i][j + 1];
+                    if (w > 0 && w + run[i + 1][j + 1] > best) {
+                        best = w + run[i + 1][j + 1];
+                    }
                 }
+                run[i][j] = (u16)best;
             }
         }
         for (i = j = 0; i < n && j < m;) {
-            if (ke[i] == kf[j] && run[i][j] == run[i + 1][j + 1] + 1) {
+            s32 w = pair_worth(ke[i], kf[j]);
+
+            if (w > 0 && run[i][j] == w + run[i + 1][j + 1]) {
                 map_string(se[i++], sf[j++]);
             } else if (run[i + 1][j] >= run[i][j + 1]) {
                 i++;

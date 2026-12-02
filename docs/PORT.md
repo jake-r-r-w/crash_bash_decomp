@@ -637,7 +637,10 @@ through the menus, the hero select, the warp room, the rules and a game (Adventu
   language (`PalModeTextRoots`). Read with the USA's layout, the European rules never showed, in any language (fixed 2026-11-26). The game
   reads the English. For drawing, `ModeTextLanguage` reads the language's copy beside it and pairs their strings set by set (a mode's
   menus are 9 sets of pages): each set's strings in order, each once, aligned by how they're drawn (the record's font and whether it's
-  centred), as a language can have a wording more or lay a set out on more pages. `DrawSysText` and `SysGetLen` draw and measure the
+  centred), as a language can have a wording more or lay a set out on more pages: the best run of pairs in order, a pair drawn the same
+  way worth 3 and one in the same font but centred otherwise 2 (`pair_worth`). Until 2026-12-02 only the same way counted, and Keg
+  Kaboom's COLLECT SHOCKWAVE TO IGNITE..., centred in English and not in the others, stayed English while its EXIT drew the line's
+  translation, in all four (and Oxide Ride's rules in Spanish, its mines line in Italian). `DrawSysText` and `SysGetLen` draw and measure the
   pair (`ModeTextHeard`). The layout stays the English's, so a translation with more lines than its English is drawn smaller, to fit
   (at most to half): the European game gives it a page more, which would change the game.
 - **Words in the code** (menus, the pause menu, the hero select's title...): the European code's five-language sets, found by
@@ -710,6 +713,14 @@ of two with the same English, `pal_text_second`), and SysPrintAt3d's text, which
 fingerprint fault: while a level loads the main heap is emptied and `NASActiveHead` points into whatever's loaded there next, another
 language's file on another machine, so a French and an English Tournament were told apart for 65 steps though the games were the same.
 The objects are now counted only from `ResetNasLists` until the main heap is next emptied (`NasHeapLive`).
+
+Again on 2026-12-02 (issue 21, the user's ask: every menu), in all four, 161 runs each (`scratch/english_sweep.mjs`, not kept in git:
+the Adventure bot, every challenge's start, every mode through the level selector with its rules, pause, the pause options' pages and
+the exit question, a Battle and a Tournament played out by `--bot`, and the title menus' rows): beyond the above only the cheat menu
+(LEVEL SELECTOR, CHEAT FLAGS, TWEAK AWARDS and their prompts; the European disc's pause sets all point at one English CHEAT MENU), the
+port's VIDEO rows and launcher words, each language's own name on its row, and the Italian Bearminator's PRESS TO FIRE MISSILE, whose
+record on the disc is empty. The mode text's pairing was fixed for it (above). The log's runs need a window: with `--no-window` nothing
+is drawn, so nothing is logged.
 
 A Spanish player's report (GitHub issue 18, 2026-11-29) found the warp rooms English, their Save Game sign too, and the warp room
 selection screen empty. From it:

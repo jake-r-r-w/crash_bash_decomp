@@ -686,6 +686,9 @@ Newest first, a few lines each. Details are in the commits.
   took a's); ¿ drew as nothing. PORT.md, Languages. Fingerprints the same in en and es through Ring Ding and its pause (1591 steps).
   Then, at the user's word, made data is made again by itself after an update: it keeps a hash of the tables that made it (v6,
   `pal_table_hash`) and where it was made from (`CRASHBSH.DAT.source`); no version to remember at a release.
+  Then a sweep of every menu in fr/de/it/es for English (PORT.md, Languages): the mode text's pairing now counts a pair in the same
+  font centred otherwise (`pair_worth`), which fixed Keg Kaboom's shockwave line (and its EXIT, drawn as that line) in all four.
+  Gotcha: CRASHBASH_LOG_UNTRANSLATED logs nothing with --no-window (nothing's drawn).
 
 - 2026-12-02: The repo takes pull requests now, squash-merged into `main`; nobody pushes to `main` (the user's word). CONTRIBUTING.md
   says how (steps and a checks table), `.github/pull_request_template.md` is the PR form, and CLAUDE.md and the swarm's README follow.
