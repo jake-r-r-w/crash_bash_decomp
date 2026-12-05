@@ -496,7 +496,7 @@ For testing, any run with `--frames N` ignores the saved settings and skips the 
 | `--bot`, `--cheats HEX` | the game's own AI plays pad 1 and its fight's state is logged; cheat flags kept on (`shell.h`, `cheatflags`: 2 is no death) |
 | `--boss-beat N` | marks the boss beaten at vblank N, to test what follows. A test run also prints each change of game mode |
 | `--stick N LX LY` | a test's analog pad with motors on pad 1: its left stick at these (hex, centre 80) from vblank N for a few vblanks. A test run prints the rumble it asks for |
-| `--no-window`, `--data`, `--saves` | no window, and where the game's data and the saves are (a test run keeps no saves without `--saves`) |
+| `--no-window`, `--data`, `--saves` | no window (nothing's drawn and no shots are taken, but the game plays as it would; a player's game whose window can't be made says so and stops, and a test run's plays on without one), and where the game's data and the saves are (a test run keeps no saves without `--saves`) |
 
 **Play tests.** `port/tests/playtest.mjs` plays the real game through its pad, by Node on the host, with your own game data, and says what passed:
 

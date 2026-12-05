@@ -660,8 +660,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 - The GTE table's `ll`/`lc`/`sqr` entries come from encodings, not a retail
   match: if one mismatches by a bit, check `tools/scripts/dmpsx.py` first.
 - Grepping asm for `4A`/`4B` opcode bytes also hits ASCII in data ("MARK").
-- The port's `--no-window` is for one-frame boot checks only (playtest.mjs): a level run with it crashes in `texture_scaled`
-  (no window, no texture cache), with or without any change. Shoot levels with `--window W H`.
+- The port's `--no-window` runs a whole test with nothing drawn (gfx.c's `Ready`: no texture cache, no triangles kept), so it takes
+  no shots: shoot levels with `--window W H`. It used to crash in `texture_scaled` once a mode drew.
 - In a test run of Crate Crush (`--mode 1 --skip-intro --skip-loading`) the round's GO is at about vblank 276 to 300; a press
   before it does nothing. A hero taunts on triangle (`--press N 1000`, the engine's `dir & 0x1000`), attacks on square (`8000`).
   With no presses the game's AI plays player 1 as `--bot` does, and a run goes the same way every time, so a move seen at a

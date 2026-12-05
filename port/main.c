@@ -1268,6 +1268,13 @@ int main(int argc, char **argv) {
         mods_apply_files();
     }
     if (!NoWindow && !host_init()) {
+        /* a player's game with no window would play on unseen: say so and stop. A test run plays on without one, as --no-window's does */
+        if (StopAt < 0) {
+            char message[600];
+
+            SDL_snprintf(message, sizeof(message), "Crash Bash couldn't open its window.\n\n%s", SDL_GetError());
+            platform_fatal(message);
+        }
         fprintf(stderr, "No window; running without one.\n");
         NoWindow = 1;
     }

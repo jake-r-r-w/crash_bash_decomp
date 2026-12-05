@@ -115,6 +115,9 @@ static int ClearPending = 1;
 
 /* The game's frame being added to, and the one being shown. */
 static Tri *Tris, *Shown;
+/* whether gfx_init made it all: without it (--no-window, or a window that couldn't be made in a test run) nothing's drawn, and
+   the game plays on as it would with a window, as its logic never waits on a picture */
+static int Ready;
 static int *Order;
 static int NumTris, NumShown;
 static SDL_Rect Clips[MAX_CLIPS], ShownClips[MAX_CLIPS];
@@ -552,6 +555,9 @@ static void set_upscale(int factor) {
 void gfx_configure(const GfxConfig *config) {
     SDL_GPUSampleCount samples;
 
+    if (!Ready) {
+        return;
+    }
     SDL_WaitForGPUIdle(Device);
     /* filtered, a tile's border holds the next tile's edge, and it doesn't otherwise */
     if (config->upscale != Upscale || texpack_generation() != PackGeneration || !config->smooth != !Smooth) {
@@ -841,8 +847,9 @@ int gfx_init(void *window, const GfxConfig *config) {
     Shown = malloc(sizeof(Tri) * MAX_TRIS);
     Order = malloc(sizeof(int) * MAX_TRIS);
     Textures = malloc(sizeof(Cached) * MAX_TEXTURES);
+    Ready = Tris != NULL && Shown != NULL && Order != NULL && Textures != NULL && AtlasPixels != NULL;
     gfx_begin_frame();
-    return 1;
+    return Ready;
 }
 
 void gfx_quit(void) {
@@ -928,7 +935,7 @@ void gfx_begin_frame(void) {
 void gfx_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend) {
     Tri *t;
 
-    if (NumTris >= MAX_TRIS) {
+    if (!Ready || NumTris >= MAX_TRIS) {
         return;
     }
     t = &Tris[NumTris++];
@@ -1166,6 +1173,9 @@ static const GfxTex *texture_scaled(uint64_t id, const void *pixels, int w, int 
     size_t bytes;
     IdSlot *slot = &IdCache[(id * 0x9E3779B97F4A7C15ULL) >> 48];
 
+    if (!Ready) {
+        return NULL;
+    }
     if (id != 0 && slot->gen == IdGen && slot->id == id) {
         return &Textures[slot->index].t;
     }
@@ -1373,6 +1383,9 @@ const GfxTex *gfx_texture_art(uint64_t id, const uint32_t *art, int art_w, int a
     Cached *c;
     int i, y;
 
+    if (!Ready) {
+        return NULL;
+    }
     if (id != 0 && slot->gen == IdGen && slot->id == id) {
         return &Textures[slot->index].t;
     }
@@ -1445,6 +1458,10 @@ void gfx_forget_textures(void) {
 }
 
 void gfx_screenshot(const char *path) {
+    if (!Ready) {
+        fprintf(stderr, "gfx: no picture for %s, as nothing's drawn without a window\n", path);
+        return;
+    }
     ShotPath = path;
 }
 
@@ -2162,6 +2179,9 @@ void gfx_draw_every(int frames) {
 void gfx_end_frame(void) {
     Tri *swap = Tris;
 
+    if (!Ready) {
+        return;
+    }
     if (Stepping) {
         Uint64 now = SDL_GetPerformanceCounter(), freq = SDL_GetPerformanceFrequency();
 
@@ -2277,6 +2297,9 @@ static void pace_note(float t, Uint64 shown) {
 }
 
 void gfx_present(void) {
+    if (!Ready) {
+        return;
+    }
     if (Stepping) {
         StepsDone++;
         if (picture_fits()) {
