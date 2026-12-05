@@ -54,6 +54,9 @@ steps), then [CONTRIBUTING.md](CONTRIBUTING.md) and
   after a change, and HLSL in `gfx.c` for Direct3D: a change goes in both.
 - The port on Android: `tools/da sh port/android/build.sh` makes the APK in its own container, and it's tested in Android's emulator on
   Windows with adb (PORT.md, Android; `MSYS_NO_PATHCONV=1` in Git Bash). Touch buttons are `port/platform/touch.c`.
+- The port's launcher is `port/platform/launcher.cpp` (Dear ImGui over the game's demo; PORT.md, The launcher). Its words are
+  `port/assets/lang/en.txt`, and other languages are files people translate ([docs/TRANSLATING.md](docs/TRANSLATING.md)): write English
+  only (the user's word). `playtest.mjs controls` drives it, `pads` its players screen, `online` its ONLINE tab.
 - The port's custom heroes are hero packs ([docs/HERO_PACKS.md](docs/HERO_PACKS.md)): a glTF model in a mod's `heroes/<id>/`, made
   into the game's models as it loads (`port/game/main/packheroes.c`, `packfollow.c`), from a pack the hero tool writes (`herotool/`,
   its own CMake project, opened from the launcher's HERO TOOL). Bobby, the example, is `port/mods/bobby/`, exported by the tool from

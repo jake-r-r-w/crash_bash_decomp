@@ -16,6 +16,7 @@
 #endif
 #include "platform.h"
 #include "gfx.h"
+#include "launcher.h"
 #include "texpack.h"
 #include "touch.h"
 #include "upscale.h"
@@ -841,6 +842,7 @@ int gfx_init(void *window, const GfxConfig *config) {
     Shown = malloc(sizeof(Tri) * MAX_TRIS);
     Order = malloc(sizeof(int) * MAX_TRIS);
     Textures = malloc(sizeof(Cached) * MAX_TEXTURES);
+    launcher_gpu(Device, Window, (int)SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM);
     gfx_begin_frame();
     return 1;
 }
@@ -984,7 +986,10 @@ void gfx_quad(int key, const GfxVert v[4], const GfxTex *tex, int blend) {
 }
 
 /* the texture atlas */
+static unsigned AtlasResets; /* how many times it has been emptied */
+
 static void atlas_reset(void) {
+    AtlasResets++;
     gfx_forget_textures();
     NumTextures = 0;
     ShelfX = ShelfY = ShelfH = 0;
@@ -1244,6 +1249,9 @@ static const GfxTex *texture_scaled(uint64_t id, const void *pixels, int w, int 
     c->t.w = w;
     c->t.h = h;
     c->t.joined = 0;
+    c->t.icon = icon;
+    c->t.crisp = icon;
+    c->t.plain = NULL;
     /* one texel of border all round, copied from the edges below */
     c->t.u0 = (float)(ShelfX + 1) / AtlasSize;
     c->t.v0 = (float)(ShelfY + 1) / AtlasSize;
@@ -1337,6 +1345,19 @@ static const GfxTex *texture_scaled(uint64_t id, const void *pixels, int w, int 
     if (sh + 2 > ShelfH) {
         ShelfH = sh + 2;
     }
+    /* upscaled or made sharp: the game's own beside it too, for the launcher's examples (gfx_want_psx), while the pixels are at hand */
+    if (factor != 1 && factor != FACTOR_REPLACED) {
+        unsigned resets = AtlasResets;
+        int index = (int)(c - Textures);
+        const GfxTex *plain = texture_scaled(0, pixels, w, h, bpp, palette, 1, 0, source, top, edges, 0);
+
+        if (AtlasResets != resets) {
+            /* the atlas filled, and was emptied under it: made again, into the empty one */
+            return texture_scaled(id, pixels, w, h, bpp, palette, own_factor, own_sharp, source, top, edges, own_icon);
+        }
+        Textures[index].t.plain = plain;
+        return &Textures[index].t;
+    }
     return &c->t;
 }
 
@@ -1429,10 +1450,14 @@ const GfxTex *gfx_texture_art(uint64_t id, const uint32_t *art, int art_w, int a
 }
 
 const GfxTex *gfx_texture_icon(uint64_t id, const void *pixels, int w, int h, int bpp, const void *palette) {
-    if (!Icons) {
-        return gfx_texture(id, pixels, w, h, bpp, palette);
+    GfxTex *t = (GfxTex *)(Icons ? texture_scaled(id, pixels, w, h, bpp, palette, UPSCALE_SHARP_FACTOR, 0, pixels, 0, NULL, 1)
+                                 : gfx_texture(id, pixels, w, h, bpp, palette));
+
+    /* the launcher's ICONS example finds them by it */
+    if (t != NULL) {
+        t->icon = 1;
     }
-    return texture_scaled(id, pixels, w, h, bpp, palette, UPSCALE_SHARP_FACTOR, 0, pixels, 0, NULL, 1);
+    return t;
 }
 
 int gfx_sharp_icons(void) {
@@ -1523,7 +1548,7 @@ static float filtered_texel(float t, int size, int low_joined, int high_joined) 
     return at < 0 ? 0 : at > size ? (float)size : at;
 }
 
-static void put_vert(GpuVert *o, const GfxVert *v, const GfxPos *from, float step, const GfxTex *tex, int depth) {
+static void put_vert(GpuVert *o, const GfxVert *v, const GfxPos *from, float step, const GfxTex *tex, int depth, int smooth) {
     float x = v->x, y = v->y, w = v->w;
     float closest;
 
@@ -1543,7 +1568,7 @@ static void put_vert(GpuVert *o, const GfxVert *v, const GfxPos *from, float ste
     o->w = w;
     if (tex != NULL) {
         /* filtered, a whole number's the middle of a texel, or it would blend with the next */
-        if (Smooth && !tex->sharp) {
+        if (smooth && !tex->sharp) {
             o->u = tex->u0 + filtered_texel(v->u, tex->w, tex->joined & (1 << GFX_LEFT), tex->joined & (1 << GFX_RIGHT)) * tex->us;
             o->v = tex->v0 + filtered_texel(v->v, tex->h, tex->joined & (1 << GFX_TOP), tex->joined & (1 << GFX_BOTTOM)) * tex->vs;
         } else {
@@ -1557,11 +1582,304 @@ static void put_vert(GpuVert *o, const GfxVert *v, const GfxPos *from, float ste
     o->rgba = v->rgba;
 }
 
+/* A blend for a depth-tested opaque triangle, past the others in Run.blend. */
+#define BLEND_DEPTH (-3)
+/* And for putting the last picture back, under anti-aliasing. */
+#define BLEND_PICTURE (-4)
+
 /* One run of triangles with the same state, in draw order. */
 typedef struct {
     int first, count;
     short blend, textured, clip, sharp;
 } Run;
+
+/* The launcher's VIDEO examples (launcher.cpp, draw_example): the frame drawn a second time, beside the player's own, from the same
+   triangles (the game's own models and textures, as they are this frame), with the player's settings but the one the row is: that
+   as the PlayStation had it (GFX_PSX_*, gfx.h). One sample a pixel. Only while the launcher shows an example. */
+#define PSX_LINES 240
+static SDL_GPUTexture *PsxTarget, *PsxDepth;
+static SDL_GPUGraphicsPipeline *PsxPipes[6]; /* as Pipes, for one sample */
+static int PsxW, PsxH, PsxLike, PsxShown, PsxHasIcon;
+static unsigned FrameSerial, PsxSerial;
+static float PsxIcon[4]; /* the first hero's picture's corners, in clip space */
+static float PsxModel[4]; /* the biggest model's */
+static int PsxHasModel;
+#define PSX_GROUPS 16
+typedef struct {
+    float box[4];
+    int faces;
+} PsxGroup; /* the depth-tested faces that touch, as a model's do */
+
+void gfx_want_psx(int like) {
+    if (like != PsxLike) {
+        PsxLike = like;
+        PsxShown = 0;
+    }
+}
+
+void *gfx_psx_picture(int like, int *w, int *h) {
+    *w = PsxW;
+    *h = PsxH;
+    return like != GFX_PSX_NONE && like == PsxLike && PsxShown ? PsxTarget : NULL;
+}
+
+/* a box in clip space as fractions of the picture, from its top left */
+static int psx_box(int has, const float *clip, float box[4]) {
+    if (!has) {
+        return 0;
+    }
+    box[0] = (clip[0] + 1) / 2;
+    box[1] = (1 - clip[3]) / 2;
+    box[2] = (clip[2] + 1) / 2;
+    box[3] = (1 - clip[1]) / 2;
+    return 1;
+}
+
+int gfx_psx_icon(float box[4]) {
+    return psx_box(PsxHasIcon, PsxIcon, box);
+}
+
+int gfx_psx_model(float box[4]) {
+    return psx_box(PsxHasModel, PsxModel, box);
+}
+
+static int boxes_touch(const float *a, const float *b, float gap) {
+    return a[0] <= b[2] + gap && a[2] >= b[0] - gap && a[1] <= b[3] + gap && a[3] >= b[1] - gap;
+}
+
+static void box_add(float *a, const float *b) {
+    a[0] = SDL_min(a[0], b[0]);
+    a[1] = SDL_min(a[1], b[1]);
+    a[2] = SDL_max(a[2], b[2]);
+    a[3] = SDL_max(a[3], b[3]);
+}
+
+/* Its picture and pipelines, made the first time and again when the window's shape or the setting changes */
+static int ready_psx(void) {
+    int w = PsxLike == GFX_PSX_LINES ? (TargetW * PSX_LINES + TargetH / 2) / TargetH : TargetW;
+    int h = PsxLike == GFX_PSX_LINES ? PSX_LINES : TargetH;
+
+    if (PsxPipes[0] == NULL) {
+        PsxPipes[0] = make_pipeline_for(ShaderV, ShaderF, 0, 0, 0, 0, 0, SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, SDL_GPU_SAMPLECOUNT_1, 1);
+        PsxPipes[1] = make_pipeline_for(ShaderV, ShaderF, 0, 0, 0, 0, 1, SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, SDL_GPU_SAMPLECOUNT_1, 1);
+        PsxPipes[2] = make_pipeline_for(ShaderV, ShaderF, SDL_GPU_BLENDFACTOR_SRC_ALPHA, SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA, SDL_GPU_BLENDOP_ADD, 1, 0,
+                                        SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, SDL_GPU_SAMPLECOUNT_1, 1);
+        PsxPipes[3] = make_pipeline_for(ShaderV, ShaderF, SDL_GPU_BLENDFACTOR_ONE, SDL_GPU_BLENDFACTOR_ONE, SDL_GPU_BLENDOP_ADD, 1, 0,
+                                        SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, SDL_GPU_SAMPLECOUNT_1, 1);
+        PsxPipes[4] = make_pipeline_for(ShaderV, ShaderF, SDL_GPU_BLENDFACTOR_ONE, SDL_GPU_BLENDFACTOR_ONE, SDL_GPU_BLENDOP_REVERSE_SUBTRACT, 1, 0,
+                                        SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, SDL_GPU_SAMPLECOUNT_1, 1);
+        PsxPipes[5] = make_pipeline_for(ShaderV, ShaderF, SDL_GPU_BLENDFACTOR_SRC_ALPHA, SDL_GPU_BLENDFACTOR_ONE, SDL_GPU_BLENDOP_ADD, 1, 0,
+                                        SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM, SDL_GPU_SAMPLECOUNT_1, 1);
+        if (PsxPipes[0] == NULL || PsxPipes[5] == NULL) {
+            return 0;
+        }
+    }
+    if (PsxTarget == NULL || w != PsxW || h != PsxH) {
+        SDL_GPUTextureCreateInfo t;
+
+        if (PsxTarget != NULL) {
+            SDL_ReleaseGPUTexture(Device, PsxTarget);
+            SDL_ReleaseGPUTexture(Device, PsxDepth);
+        }
+        SDL_zero(t);
+        t.type = SDL_GPU_TEXTURETYPE_2D;
+        t.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+        t.layer_count_or_depth = 1;
+        t.num_levels = 1;
+        t.width = w;
+        t.height = h;
+        t.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        PsxTarget = SDL_CreateGPUTexture(Device, &t);
+        t.format = SDL_GPU_TEXTUREFORMAT_D32_FLOAT;
+        t.usage = SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET;
+        PsxDepth = SDL_CreateGPUTexture(Device, &t);
+        PsxW = w;
+        PsxH = h;
+        PsxShown = 0;
+    }
+    return PsxTarget != NULL && PsxDepth != NULL;
+}
+
+/* The shown frame's triangles as runs, from vertex used on, at a step between the last frame and this one; like, for the launcher's
+   examples' picture (GFX_PSX_*), or GFX_PSX_NONE */
+static int put_tris(GpuVert *gv, Uint32 *at, Run *runs, int numRuns, float step, int like) {
+    Uint32 used = *at;
+    int i;
+    const GfxTex *icon = NULL;
+    int smooth = Smooth && like != GFX_PSX_TEXELS;
+    PsxGroup groups[PSX_GROUPS];
+    int numGroups = 0;
+
+    if (like != GFX_PSX_NONE) {
+        PsxHasIcon = 0;
+    }
+
+    for (i = 0; i < NumShown; i++) {
+        const Tri *t = &Shown[Order[i]];
+        const GfxTex *tex = t->tex;
+        int textured = tex != NULL;
+        int passes = (t->blend != GFX_OPAQUE && textured) ? 2 : 1;
+        int p;
+
+        if (!tri_shows(t, step)) {
+            continue;
+        }
+        /* the game's own texture, for the setting the example shows */
+        if (tex != NULL && tex->plain != NULL && ((like == GFX_PSX_UPSCALE && !tex->crisp) || (like == GFX_PSX_ICONS && tex->crisp))) {
+            tex = tex->plain;
+        }
+
+        for (p = 0; p < passes && used + 3 <= MAX_TRIS * 3 && numRuns < MAX_TRIS; p++) {
+            int b = (passes == 2 && p == 0) ? -2 : t->blend; /* -2: the opaque texels of a semi-transparent triangle */
+            int depth = b == GFX_OPAQUE ? t->depth : 0;
+            Run *r = numRuns ? &runs[numRuns - 1] : NULL;
+
+            if (depth) {
+                b = BLEND_DEPTH;
+            }
+            if (r == NULL || r->blend != b || r->textured != textured || r->clip != t->clip || r->sharp != (textured && tex->sharp)) {
+                r = &runs[numRuns++];
+                r->first = used;
+                r->count = 0;
+                r->blend = (short)b;
+                r->textured = (short)textured;
+                r->sharp = (short)(textured && tex->sharp);
+                r->clip = t->clip;
+            }
+            put_vert(&gv[used++], &t->v[0], t->moving ? &t->from[0] : NULL, step, tex, depth, smooth);
+            put_vert(&gv[used++], &t->v[1], t->moving ? &t->from[1] : NULL, step, tex, depth, smooth);
+            put_vert(&gv[used++], &t->v[2], t->moving ? &t->from[2] : NULL, step, tex, depth, smooth);
+            r->count += 3;
+            /* for the example to be shown at: the first hero's picture (its corners, and those beside them of the same picture), and
+               the models (depth-tested faces, in groups that touch) */
+            if (like != GFX_PSX_NONE && p == 0 && ((t->tex != NULL && t->tex->icon && (icon == NULL || icon == t->tex)) || t->depth)) {
+                float box[4] = { 2, 2, -2, -2 };
+                int k;
+
+                for (k = 1; k <= 3; k++) {
+                    float x = gv[used - k].x / gv[used - k].w, y = gv[used - k].y / gv[used - k].w;
+                    float b[4] = { x, y, x, y };
+
+                    box_add(box, b);
+                }
+                if (t->depth) {
+                    for (k = 0; k < numGroups && !boxes_touch(box, groups[k].box, 0.01f); k++) {
+                    }
+                    if (k == numGroups && numGroups < PSX_GROUPS) {
+                        SDL_memcpy(groups[numGroups].box, box, sizeof(box));
+                        groups[numGroups++].faces = 0;
+                    }
+                    if (k < numGroups) {
+                        box_add(groups[k].box, box);
+                        groups[k].faces++;
+                    }
+                } else if (icon == NULL) {
+                    icon = t->tex;
+                    SDL_memcpy(PsxIcon, box, sizeof(box));
+                    PsxHasIcon = 1;
+                } else if (boxes_touch(box, PsxIcon, 0.04f)) {
+                    box_add(PsxIcon, box);
+                }
+            }
+        }
+    }
+    if (like != GFX_PSX_NONE) {
+        int best = -1, k;
+
+        for (k = 0; k < numGroups; k++) {
+            if (best < 0 || groups[k].faces > groups[best].faces) {
+                best = k;
+            }
+        }
+        PsxHasModel = best >= 0 && groups[best].faces >= 8;
+        if (PsxHasModel) {
+            SDL_memcpy(PsxModel, groups[best].box, sizeof(PsxModel));
+        }
+    }
+    *at = used;
+    return numRuns;
+}
+
+/* Runs from first to last drawn, into the game's picture or the examples' (psx: its pipelines, its sampler, its clips) */
+static void draw_runs(SDL_GPUCommandBuffer *cmd, SDL_GPURenderPass *pass, const Run *runs, int first, int last, int psx) {
+    SDL_GPUBufferBinding vb;
+    SDL_GPUTextureSamplerBinding tb;
+    int i;
+
+    vb.buffer = VertexBuf;
+    vb.offset = 0;
+    SDL_BindGPUVertexBuffers(pass, 0, &vb, 1);
+    for (i = first; i < last; i++) {
+        const Run *r = &runs[i];
+        float mode[4];
+        int pipe;
+
+        mode[1] = 1;
+        mode[2] = mode[3] = 0;
+        switch (r->blend) {
+        case GFX_HALF:
+            pipe = 2;
+            mode[0] = 0.5f;
+            mode[1] = 3;
+            break;
+        case GFX_ADD:
+            pipe = 3;
+            mode[0] = 1;
+            mode[1] = 3;
+            break;
+        case GFX_SUB:
+            pipe = 4;
+            mode[0] = 1;
+            mode[1] = 3;
+            break;
+        case GFX_ADD_QUARTER:
+            pipe = 5;
+            mode[0] = 0.25f;
+            mode[1] = 3;
+            break;
+        case -2:
+            pipe = 0;
+            mode[0] = 1;
+            mode[1] = 2;
+            break;
+        case BLEND_DEPTH:
+            pipe = 1;
+            mode[0] = 1;
+            mode[1] = 1;
+            break;
+        case BLEND_PICTURE:
+            pipe = 0;
+            mode[0] = 1;
+            mode[1] = 4;
+            break;
+        default:
+            pipe = 0;
+            mode[0] = 1;
+            mode[1] = 1;
+            break;
+        }
+        if (!r->textured) {
+            mode[1] = 0;
+        }
+        SDL_BindGPUGraphicsPipeline(pass, psx ? PsxPipes[pipe] : *Pipes[pipe]);
+        if (psx) {
+            SDL_Rect c = ShownClips[r->clip];
+
+            c.x = c.x * PsxW / TargetW;
+            c.y = c.y * PsxH / TargetH;
+            c.w = (c.w * PsxW + TargetW - 1) / TargetW;
+            c.h = (c.h * PsxH + TargetH - 1) / TargetH;
+            SDL_SetGPUScissor(pass, &c);
+        } else {
+            SDL_SetGPUScissor(pass, &ShownClips[r->clip]);
+        }
+        tb.texture = r->blend == BLEND_PICTURE ? Base : Atlas;
+        tb.sampler = Smooth && !r->sharp && !(psx && PsxLike == GFX_PSX_TEXELS) ? SamplerSmooth : Sampler;
+        SDL_BindGPUFragmentSamplers(pass, 0, &tb, 1);
+        SDL_PushGPUFragmentUniformData(cmd, 0, mode, sizeof(mode));
+        SDL_DrawGPUPrimitives(pass, r->count, 1, r->first, 0);
+    }
+}
 
 /* The largest part of a window with the picture's shape, centred: in the window's part that's the picture's, where the touch buttons
    have a part of their own (touch.h). */
@@ -1608,11 +1926,6 @@ int gfx_window_point(float wx, float wy, float *x, float *y) {
     *y = fy * 480.0f - 240.0f;
     return fx >= 0.0f && fx <= 1.0f && fy >= 0.0f && fy <= 1.0f;
 }
-
-/* A blend for a depth-tested opaque triangle, past the others in Run.blend. */
-#define BLEND_DEPTH (-3)
-/* And for putting the last picture back, under anti-aliasing. */
-#define BLEND_PICTURE (-4)
 
 /* The touch buttons' corners (touch.h) into gv from used, in clip space for the window: how many, of them the buttons' own, and the
    two layers' alphas */
@@ -1674,14 +1987,57 @@ static void draw_overlay(SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *swap, Uint32
 }
 
 /* Draws the shown frame, step of the way from where it was, and shows it. */
+/* The launcher's picture (launcher.cpp): the window's size, the game's picture with the launcher over it, then the window's whole; and
+   where a test's shot of it goes */
+static SDL_GPUTexture *LauncherPicture;
+static SDL_GPUTransferBuffer *LauncherShot;
+static Uint32 LauncherPictureW, LauncherPictureH;
+
+static int ready_launcher_picture(Uint32 w, Uint32 h) {
+    SDL_GPUTextureCreateInfo ti;
+    SDL_GPUTransferBufferCreateInfo bi;
+
+    if (LauncherPicture != NULL && LauncherPictureW == w && LauncherPictureH == h) {
+        return 1;
+    }
+    if (LauncherPicture != NULL) {
+        SDL_ReleaseGPUTexture(Device, LauncherPicture);
+        SDL_ReleaseGPUTransferBuffer(Device, LauncherShot);
+        LauncherPicture = NULL;
+        LauncherShot = NULL;
+    }
+    SDL_zero(ti);
+    ti.type = SDL_GPU_TEXTURETYPE_2D;
+    ti.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+    ti.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET | SDL_GPU_TEXTUREUSAGE_SAMPLER;
+    ti.width = w;
+    ti.height = h;
+    ti.layer_count_or_depth = 1;
+    ti.num_levels = 1;
+    LauncherPicture = SDL_CreateGPUTexture(Device, &ti);
+    SDL_zero(bi);
+    bi.usage = SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
+    bi.size = w * h * 4;
+    LauncherShot = LauncherPicture != NULL ? SDL_CreateGPUTransferBuffer(Device, &bi) : NULL;
+    if (LauncherShot == NULL) {
+        SDL_ReleaseGPUTexture(Device, LauncherPicture);
+        LauncherPicture = NULL;
+        return 0;
+    }
+    LauncherPictureW = w;
+    LauncherPictureH = h;
+    return 1;
+}
+
 static void draw_shown(float step) {
     static Run runs[MAX_TRIS];
-    int numRuns = 0, overlay, overlay_bodies;
+    int numRuns = 0, mainRuns, overlay, overlay_bodies, psx = 0;
     Uint32 overlay_first;
     float overlay_alpha[2];
     SDL_GPUCommandBuffer *cmd = SDL_AcquireGPUCommandBuffer(Device);
     SDL_GPUTexture *swap = NULL;
     Uint32 sw = 0, sh = 0;
+    int shot_launcher = 0;
     GpuVert *gv;
     SDL_GPUCopyPass *copy;
     SDL_GPURenderPass *pass;
@@ -1719,44 +2075,19 @@ static void draw_shown(float step) {
         r->clip = 0;
         r->sharp = 1;
     }
-    {
-    for (i = 0; i < NumShown; i++) {
-        const Tri *t = &Shown[Order[i]];
-        int textured = t->tex != NULL;
-        int passes = (t->blend != GFX_OPAQUE && textured) ? 2 : 1;
-        int p;
-
-        if (!tri_shows(t, step)) {
-            continue;
-        }
-
-        for (p = 0; p < passes && used + 3 <= MAX_TRIS * 3; p++) {
-            int b = (passes == 2 && p == 0) ? -2 : t->blend; /* -2: the opaque texels of a semi-transparent triangle */
-            int depth = b == GFX_OPAQUE ? t->depth : 0;
-            Run *r = numRuns ? &runs[numRuns - 1] : NULL;
-
-            if (depth) {
-                b = BLEND_DEPTH;
-            }
-            if (r == NULL || r->blend != b || r->textured != textured || r->clip != t->clip || r->sharp != (textured && t->tex->sharp)) {
-                r = &runs[numRuns++];
-                r->first = used;
-                r->count = 0;
-                r->blend = (short)b;
-                r->textured = (short)textured;
-                r->sharp = (short)(textured && t->tex->sharp);
-                r->clip = t->clip;
-            }
-            put_vert(&gv[used++], &t->v[0], t->moving ? &t->from[0] : NULL, step, t->tex, depth);
-            put_vert(&gv[used++], &t->v[1], t->moving ? &t->from[1] : NULL, step, t->tex, depth);
-            put_vert(&gv[used++], &t->v[2], t->moving ? &t->from[2] : NULL, step, t->tex, depth);
-            r->count += 3;
-        }
-    }
-    }
+    numRuns = put_tris(gv, &used, runs, numRuns, step, GFX_PSX_NONE);
     overlay_first = used;
     overlay = put_overlay(gv, used, &overlay_bodies, overlay_alpha);
     used += overlay;
+    /* the launcher's examples' picture, at the same step; or for FPS, and a picture that stays from frame to frame (which can't be
+       drawn over at each step: what blends would build up), once a game frame, the frame itself */
+    mainRuns = numRuns;
+    if (PsxLike != GFX_PSX_NONE && ((PsxLike != GFX_PSX_FPS && ShownClear) || FrameSerial != PsxSerial) && ready_psx()) {
+        int once = PsxLike == GFX_PSX_FPS || !ShownClear;
+
+        numRuns = put_tris(gv, &used, runs, numRuns, once ? 1 : step, PsxLike);
+        psx = 1;
+    }
     SDL_UnmapGPUTransferBuffer(Device, VertexXfer);
 
     copy = SDL_BeginGPUCopyPass(cmd);
@@ -1850,75 +2181,26 @@ static void draw_shown(float step) {
     dt.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
     dt.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
     pass = SDL_BeginGPURenderPass(cmd, &ct, 1, &dt);
-    if (numRuns != 0) {
-        SDL_GPUBufferBinding vb;
-        SDL_GPUTextureSamplerBinding tb;
-
-        vb.buffer = VertexBuf;
-        vb.offset = 0;
-        SDL_BindGPUVertexBuffers(pass, 0, &vb, 1);
-        for (i = 0; i < numRuns; i++) {
-            const Run *r = &runs[i];
-            float mode[4];
-            SDL_GPUGraphicsPipeline *pipe;
-
-            mode[1] = 1;
-            mode[2] = mode[3] = 0;
-            switch (r->blend) {
-            case GFX_HALF:
-                pipe = PipeHalf;
-                mode[0] = 0.5f;
-                mode[1] = 3;
-                break;
-            case GFX_ADD:
-                pipe = PipeAdd;
-                mode[0] = 1;
-                mode[1] = 3;
-                break;
-            case GFX_SUB:
-                pipe = PipeSub;
-                mode[0] = 1;
-                mode[1] = 3;
-                break;
-            case GFX_ADD_QUARTER:
-                pipe = PipeQuarter;
-                mode[0] = 0.25f;
-                mode[1] = 3;
-                break;
-            case -2:
-                pipe = PipeOpaque;
-                mode[0] = 1;
-                mode[1] = 2;
-                break;
-            case BLEND_DEPTH:
-                pipe = PipeDepth;
-                mode[0] = 1;
-                mode[1] = 1;
-                break;
-            case BLEND_PICTURE:
-                pipe = PipeOpaque;
-                mode[0] = 1;
-                mode[1] = 4;
-                break;
-            default:
-                pipe = PipeOpaque;
-                mode[0] = 1;
-                mode[1] = 1;
-                break;
-            }
-            if (!r->textured) {
-                mode[1] = 0;
-            }
-            SDL_BindGPUGraphicsPipeline(pass, pipe);
-            SDL_SetGPUScissor(pass, &ShownClips[r->clip]);
-            tb.texture = r->blend == BLEND_PICTURE ? Base : Atlas;
-            tb.sampler = Smooth && !r->sharp ? SamplerSmooth : Sampler;
-            SDL_BindGPUFragmentSamplers(pass, 0, &tb, 1);
-            SDL_PushGPUFragmentUniformData(cmd, 0, mode, sizeof(mode));
-            SDL_DrawGPUPrimitives(pass, r->count, 1, r->first, 0);
-        }
+    if (mainRuns != 0) {
+        draw_runs(cmd, pass, runs, 0, mainRuns, 0);
     }
     SDL_EndGPURenderPass(pass);
+    if (psx) {
+        SDL_zero(ct);
+        ct.texture = PsxTarget;
+        ct.clear_color.r = ClearRGB[0] / 255.0f;
+        ct.clear_color.g = ClearRGB[1] / 255.0f;
+        ct.clear_color.b = ClearRGB[2] / 255.0f;
+        ct.clear_color.a = 1;
+        ct.load_op = ShownClear || !PsxShown ? SDL_GPU_LOADOP_CLEAR : SDL_GPU_LOADOP_LOAD;
+        ct.store_op = SDL_GPU_STOREOP_STORE;
+        dt.texture = PsxDepth;
+        pass = SDL_BeginGPURenderPass(cmd, &ct, 1, &dt);
+        draw_runs(cmd, pass, runs, mainRuns, numRuns, 1);
+        SDL_EndGPURenderPass(pass);
+        PsxSerial = FrameSerial;
+        PsxShown = 1;
+    }
 
     if (ShotPath != NULL) {
         SDL_GPUCopyPass *c2 = SDL_BeginGPUCopyPass(cmd);
@@ -1944,6 +2226,9 @@ static void draw_shown(float step) {
         AcquireFailed++;
     } else if (swap != NULL) {
         SDL_GPUBlitInfo b;
+        /* the launcher (launcher.cpp) is drawn over the game in a picture of the window's size of its own, which goes to the window
+           whole, so that a test's shot has it as the window does */
+        SDL_GPUTexture *to = launcher_open() && ready_launcher_picture(sw, sh) ? LauncherPicture : swap;
 
         AcquireFailed = 0;
 
@@ -1951,29 +2236,62 @@ static void draw_shown(float step) {
         b.source.texture = Target;
         b.source.w = TargetW;
         b.source.h = TargetH;
-        b.destination.texture = swap;
+        b.destination.texture = to;
         fit_picture(sw, sh, &b.destination);
         b.load_op = SDL_GPU_LOADOP_CLEAR;
         b.filter = SDL_GPU_FILTER_LINEAR;
         SDL_BlitGPUTexture(cmd, &b);
-        if (overlay != 0) {
+        if (overlay != 0 && !launcher_open()) {
             draw_overlay(cmd, swap, overlay_first, overlay_bodies, overlay, overlay_alpha);
+        }
+        if (to == LauncherPicture) {
+            launcher_draw(cmd, LauncherPicture, (int)sw, (int)sh, Target, TargetW, TargetH);
+            SDL_zero(b);
+            b.source.texture = LauncherPicture;
+            b.source.w = sw;
+            b.source.h = sh;
+            b.destination.texture = swap;
+            b.destination.w = sw;
+            b.destination.h = sh;
+            b.load_op = SDL_GPU_LOADOP_DONT_CARE;
+            b.filter = SDL_GPU_FILTER_NEAREST;
+            SDL_BlitGPUTexture(cmd, &b);
+            if (ShotPath != NULL) {
+                SDL_GPUCopyPass *c2 = SDL_BeginGPUCopyPass(cmd);
+                SDL_GPUTextureRegion src;
+                SDL_GPUTextureTransferInfo dst;
+
+                SDL_zero(src);
+                SDL_zero(dst);
+                src.texture = LauncherPicture;
+                src.w = sw;
+                src.h = sh;
+                src.d = 1;
+                dst.transfer_buffer = LauncherShot;
+                dst.pixels_per_row = sw;
+                dst.rows_per_layer = sh;
+                SDL_DownloadFromGPUTexture(c2, &src, &dst);
+                SDL_EndGPUCopyPass(c2);
+                shot_launcher = 1;
+            }
         }
     }
     if (ShotPath != NULL) {
         SDL_GPUFence *f = SDL_SubmitGPUCommandBufferAndAcquireFence(cmd);
+        SDL_GPUTransferBuffer *from = shot_launcher ? LauncherShot : ShotXfer;
+        int w = shot_launcher ? (int)LauncherPictureW : TargetW, h = shot_launcher ? (int)LauncherPictureH : TargetH;
         SDL_Surface *s;
         void *px;
 
         SDL_WaitForGPUFences(Device, true, &f, 1);
         SDL_ReleaseGPUFence(Device, f);
-        px = SDL_MapGPUTransferBuffer(Device, ShotXfer, false);
-        s = SDL_CreateSurfaceFrom(TargetW, TargetH, SDL_PIXELFORMAT_ABGR8888, px, TargetW * 4);
+        px = SDL_MapGPUTransferBuffer(Device, from, false);
+        s = SDL_CreateSurfaceFrom(w, h, SDL_PIXELFORMAT_ABGR8888, px, w * 4);
         if (s != NULL) {
             SDL_SavePNG(s, ShotPath);
             SDL_DestroySurface(s);
         }
-        SDL_UnmapGPUTransferBuffer(Device, ShotXfer);
+        SDL_UnmapGPUTransferBuffer(Device, from);
         ShotPath = NULL;
     } else {
         SDL_SubmitGPUCommandBuffer(cmd);
@@ -2184,6 +2502,7 @@ void gfx_end_frame(void) {
     }
     Tris = Shown;
     Shown = swap;
+    FrameSerial++;
     NumShown = NumTris;
     memcpy(ShownClips, Clips, sizeof(ShownClips));
     ShownClear = ClearPending;

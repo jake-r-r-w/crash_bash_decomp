@@ -39,6 +39,8 @@ typedef struct Settings {
     int stick_deadzone; /* how far out a stick has to go to count, in percent: 0 is the game's own (controls.c, controls_stick) */
     int language;      /* the European disc's language this machine reads and shows: 0 English, 1 French, 2 German, 3 Italian, 4 Spanish
                           (archive.c, paldata.c). Each machine's own, never the game's state, so online play is the same whichever */
+    char launcher_language[16]; /* the launcher's words' language, a file in lang/ by its name (launchertext.cpp): "en" is English, built in.
+                                   Each machine's own, as language is */
     int keys[NUM_CONTROLS];    /* each game button's key, an SDL scancode (controls.h) */
     int buttons[NUM_CONTROLS]; /* and its controller button, SDL's or a trigger */
     ModChoice mods[SETTINGS_MODS]; /* the mods in the player's order, first first */
@@ -61,7 +63,6 @@ typedef struct Settings {
     int test_extra[4]; /* a test run: a player's extra hero (EXTRA_, bash/extraheroes.h), or 0 */
     int test_heroes[4]; /* a test run that goes straight to a mode (--mode): each player's hero, 1 to 8, or 0 for the game's own choice (--heroes) */
     int no_sound;      /* this copy of the game plays no sound: one of several on one PC (--no-sound) */
-    int test_restart;  /* a test run: the launcher's PLAY starts the game again from its beginning, as an online game's START does */
     int fingerprints;  /* a test run: print the game's fingerprint every this many steps (game/main/fingerprint.c), or 0 */
     int game_clock_sound; /* sound mixed a vblank at a time by the game's clock, not as the sound device asks, so that voices end at the
                              same step on every machine (audio.c, snd_vblank): online play's */

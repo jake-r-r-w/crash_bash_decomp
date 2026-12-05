@@ -22,6 +22,9 @@ typedef struct GfxTex {
     int sharp;            /* always as it was: not upscaled, and not filtered */
     int w, h;             /* in its own texels */
     int joined;           /* filtered, which sides blend into the next tile (GFX_LEFT and so on) */
+    int icon;             /* a hero's or boss's picture (gfx_texture_icon) */
+    int crisp;            /* made sharp at 4x, by the ICONS setting */
+    const struct GfxTex *plain; /* upscaled or made sharp: the same texture as the game has it, for the launcher's examples; or NULL */
 } GfxTex;
 
 /* The tile on the other side of a texture's edge, in the same art. */
@@ -128,5 +131,15 @@ int gfx_window_point(float wx, float wy, float *x, float *y);
 
 /* Saves the next frame as a PNG. */
 void gfx_screenshot(const char *path);
+
+/* The launcher's VIDEO examples: the frame drawn a second time with the player's settings but one, which is as the PlayStation had
+   it, while asked for. GFX_PSX_LINES: 240 lines; FPS: once a game frame (30 a second); SAMPLES: one sample a pixel; TEXELS: square
+   texels; UPSCALE: textures as the game has them; ICONS: the heroes' pictures as the game has them. The picture, a GPU texture, and
+   its size, for that one; or NULL till it's been drawn. And where the first hero's picture was in it, as fractions: 0 if none was */
+enum { GFX_PSX_NONE, GFX_PSX_LINES, GFX_PSX_FPS, GFX_PSX_SAMPLES, GFX_PSX_TEXELS, GFX_PSX_UPSCALE, GFX_PSX_ICONS };
+void gfx_want_psx(int like);
+void *gfx_psx_picture(int like, int *w, int *h);
+int gfx_psx_icon(float box[4]);
+int gfx_psx_model(float box[4]); /* and where the model with the most faces in it was, the same way: a hero, most often */
 
 #endif

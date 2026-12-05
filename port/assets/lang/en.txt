@@ -1,0 +1,245 @@
+# Crash Bash Decomp's launcher, in English: the file every translation is made from (docs/TRANSLATING.md).
+#
+# To translate it, copy this file into the lang folder beside the game, named for your language: fr.txt, es.txt, pt-BR.txt...
+# Change the words after each "=" and leave the name before it as it is. {1} and {2} are filled in by the game (a number, a name,
+# an address): keep them, where your language needs them. \n starts a new line. A line you leave out, or leave empty after the =,
+# shows in English. Lines starting with # are notes for you.
+#
+# Pick your language with LANGUAGE on the SETTINGS tab's GAME page, or on the CREDITS tab, which shows how much of the file is done.
+# Send it in as an issue or a pull request at github.com/jake-r-r-w/crash_bash_decomp, and it goes in the game for everyone.
+
+# The language's name for itself (Français, Español...), and who translated it, as the CREDITS tab shows them
+language = English
+translator =
+
+# --- the tabs at the top, and the SETTINGS tab's pages ---
+tab.play = PLAY
+tab.online = ONLINE
+tab.settings = SETTINGS
+tab.credits = CREDITS
+tab.quit = QUIT
+page.game = GAME
+page.video = VIDEO
+page.controls = CONTROLS
+page.mods = MODS
+page.data = DATA
+
+# --- the buttons at the foot: what pressing each does ---
+hint.tabs = Tabs
+hint.choose = Choose
+hint.change = Change
+hint.back = Back
+hint.open = Open
+hint.bind = Choose its key or button
+hint.on_off = On or off
+hint.move_up = Move up
+hint.move_down = Move down
+hint.pick_folder = Pick a folder
+hint.compare = Compare with the original
+hint.show_yours = Show yours
+hint.waiting = Press the new key or button
+hint.join = Join
+hint.leave = Leave
+hint.play = PLAY
+hint.start_online = START
+
+# --- the tags beside a setting: how it is online, and what it was to start with ({1} is the value) ---
+tag.host = The host's, online
+tag.never_online = Never used online
+tag.own_online = Your own, online too
+tag.own = Your own
+tag.mods = Online, its textures are yours alone, and its heroes play if everyone has them
+tag.pc = On this PC
+tag.default = Default: {1}
+badge.yours = YOURS
+badge.original = ORIGINAL
+# the VIDEO page's examples: the PlayStation's look on the left, the player's on the right
+example.playstation = PLAYSTATION
+
+# --- what player 1 plays with, at the top right ---
+device.keyboard = Keyboard
+device.mouse = Keyboard and mouse
+device.xbox = Xbox controller
+device.playstation = PlayStation controller
+device.nintendo = Nintendo controller
+device.steamdeck = Steam Deck
+device.touch = Touch screen
+
+# --- PLAY ---
+play.play = PLAY
+play.title = Crash Bash
+play.help = The game with your settings: Adventure, Battle and Tournament from the main menu. The demo behind is the game itself, as your settings show it.
+play.help_players = The game with your settings. With two or more controllers you'll put them in order first.
+players.title = WHO'S PLAYING
+players.help = Press up or down on a controller to move it up or down the players. Press START on any to play.
+players.none = No controller
+
+# --- QUIT ---
+quit.quit = QUIT THE GAME
+quit.help = Your settings are kept.
+
+# --- the SETTINGS tab's GAME page ---
+game.skip_intro = SKIP INTRO
+game.skip_intro.help = Start at the main menu, without the logos.
+game.skip_loading = SKIP LOADING
+game.skip_loading.help = Load in one go, without the loading screens.
+game.cheat_menu = CHEAT MENU
+game.cheat_menu.help = The original's hidden cheats, in the pause menu.
+game.save_states = SAVE STATES
+game.save_states.help = F1 saves and F2 loads in a level. A game with them on earns no achievements.
+game.language = LANGUAGE
+game.language.help = The launcher's words, and the game's own where the European disc has the language.
+
+# --- VIDEO ---
+video.display = DISPLAY
+video.display.help = Play in a window or fullscreen.
+video.window_size = WINDOW SIZE
+video.window_size.help = The size of the window on your screen.
+video.mobile_fold = MOBILE FOLD
+video.mobile_fold.help = The game on one side of the screen, the buttons on the other.
+video.resolution = RESOLUTION
+video.resolution.help = The size the game draws at. MATCH WINDOW is as sharp as your window can show.
+video.frame_rate = FRAME RATE
+video.frame_rate.help = 30 is the original. Higher is smoother, drawing between the game's own frames.
+video.vsync = VSYNC
+video.vsync.help = Match your screen, to stop tearing.
+video.antialias = ANTIALIAS
+video.antialias.help = Smooths the edges of things. Higher is slower.
+video.textures = TEXTURES
+video.textures.help = SHARP is the original. SMOOTH blends the textures' pixels.
+video.widescreen = WIDESCREEN
+video.widescreen.help = A wide window shows more of the world, with each level's own scenery carried on at the sides.
+video.upscale = UPSCALE
+video.upscale.help = Rounds off the textures and icons on your PC, from your own game's data.
+video.icons = ICONS
+video.icons.help = CRISP sharpens the heroes' and bosses' pictures.
+
+# --- the values a setting has ---
+value.on = ON
+value.off = OFF
+value.window = WINDOW
+value.fullscreen = FULLSCREEN
+value.maximised = MAXIMISED
+value.match_window = MATCH WINDOW
+value.unlimited = UNLIMITED
+value.sharp = SHARP
+value.smooth = SMOOTH
+value.crisp = CRISP
+value.original = ORIGINAL
+value.broken = BROKEN
+value.press_now = PRESS IT NOW
+value.prompts.auto = AS YOU PLAY
+value.prompts.original = THE GAME'S OWN
+value.prompts.xbox = XBOX
+value.prompts.playstation = PLAYSTATION
+value.prompts.nintendo = NINTENDO
+value.prompts.steamdeck = STEAM DECK
+value.prompts.keyboard = KEYBOARD
+value.where.game = GAME FOLDER
+value.where.user = USER FOLDER
+value.where.custom = YOUR FOLDER
+
+# --- CONTROLS ---
+controls.deadzone = STICK DEADZONE
+controls.deadzone.help = How far out a stick goes before you move. ORIGINAL is the PlayStation's, a square nearly three quarters out. Try it: the dot goes green where you'd move.
+controls.prompts = PROMPTS
+controls.prompts.help = The button pictures the game shows: these, whatever player 1 presses. THE GAME'S OWN are the PlayStation's, in its font.
+controls.prompts.auto_help = The button pictures the game shows: what player 1 last pressed with, changing as they pick up something else. Now: {1}.
+controls.buttons = BUTTONS
+controls.button.help = Press Cross, then the key, click or button for it. Given one another button has, the two swap.
+controls.waiting = Press a key, click or button for {1} now, or Esc to keep it as it is.
+controls.reset = RESET TO DEFAULTS
+controls.reset.help = Every key and button back as it was.
+control.cross = CROSS
+control.circle = CIRCLE
+control.square = SQUARE
+control.triangle = TRIANGLE
+control.start = START
+control.select = SELECT
+control.l1 = L1
+control.r1 = R1
+control.l2 = L2
+control.r2 = R2
+control.up = UP
+control.down = DOWN
+control.left = LEFT
+control.right = RIGHT
+
+# --- MODS ---
+mods.folder = OPEN MODS FOLDER
+mods.folder.help = Put a mod's zip in it, and it shows up here, on. Where two change one thing, the higher one wins.
+mods.hero_tool = OPEN HERO TOOL
+mods.hero_tool.help = Make a hero of your own from a 3D model, as a mod. One it exports shows up here.
+mods.hero_tool.missing = HERO TOOL NOT FOUND
+mods.hero_tool.missing.help = The hero tool isn't beside the game.
+mods.yours = YOUR MODS
+mods.hero = HERO: {1}
+mods.count.hero = 1 hero of its own
+mods.count.heroes = {1} heroes of its own
+mods.count.texture = 1 texture
+mods.count.textures = {1} textures
+mods.count.file = 1 file
+mods.count.files = {1} files
+mods.count.textures_files = {1} textures and {2} files
+mods.pack = A texture pack from the packs folder
+mods.version_by = Version {1}, by {2}
+mods.version = Version {1}
+mods.by = By {1}
+
+# --- DATA ---
+data.saves = SAVES
+data.settings = SETTINGS
+data.game_data = GAME DATA
+data.folder.help = Where they're kept. Left and right choose; Cross picks a folder of your own.
+data.card = PS1 MEMORY CARD
+data.import = IMPORT FROM A CARD
+data.import.help = An emulator's memory card (.srm, .mcd or .mcr), from the USA game or the European one. Its saves replace yours, and yours are kept.
+data.export = EXPORT TO A CARD
+data.export.help = Your saves onto a memory card for an emulator, USA or Europe. The card's other saves are kept.
+
+# --- ONLINE ({1} and {2}: a number, a name or an address) ---
+online.host = HOST GAME
+online.host.help = Open a game for others to join, on your network or elsewhere.
+online.join = JOIN GAME
+online.join.help = A game on your network shows here by itself. One elsewhere needs its host's join code.
+online.hosting = HOSTING
+online.starting = Starting
+online.joined = JOINED
+online.player = PLAYER {1}
+online.this_pc = This PC
+online.host_is = The host, {1}
+online.another = Another player
+online.players = {1}, {2} players
+online.waiting = Waiting for someone to join
+online.game = GAME {1}
+online.game_here = {1}, {2} here
+online.code = CODE
+online.code.help = Type the host's join code, or its address, then press START.
+online.none_found = A game on your network shows here by itself. One elsewhere needs its host's join code: choose CODE.
+online.asking = Asking to join.
+online.wait_host = Waiting for the host to start.
+router.open = Players elsewhere join with the code {1}.\n\nOn your network, the game shows by itself.
+router.working = Asking your router to let players elsewhere in.\n\nOn your network, the game shows by itself.
+router.shared = Your provider shares your address with others, so only players on your network can join. Someone else could host, or you could all use a free virtual network such as Tailscale.
+router.none = This network can't let players elsewhere in. On your network, they join at {1}.\n\nYou can still join a game someone else hosts, or all use a virtual network such as Tailscale.
+router.refused = Your router won't let players elsewhere in. On your network, they join at {1}.\n\nSomeone else could host, or you could open UDP port {2} on it by hand, or all use a virtual network such as Tailscale.
+router.plain = The others join at {1}.
+router.network = On {1}, they join at {2}.
+router.network_own = On your network, they join at {1}.
+
+# --- CREDITS ---
+credits.project = Crash Bash, decompiled back to C that builds the original game byte for byte, and a PC port made from it, with widescreen, online play and heroes of your own.
+credits.made_by = Made by {1}, written with Claude by Anthropic
+credits.open_page = THE PROJECT'S PAGE
+credits.game = THE GAME
+credits.game.body = Crash Bash was made by Eurocom in 2000. Its code and data belong to their owners, and nothing here gives any right to the game: you play it from your own disc.
+credits.decomp = THE DECOMP
+credits.port = THE PORT
+credits.prompts = BUTTON PROMPTS AND FONTS
+credits.prompts.body = Kenney's Input Prompts (kenney.nl), CC0.
+credits.fonts.body = Lilita One by Juan Montoreano, and Inter by Rasmus Andersson: SIL Open Font License 1.1.
+credits.translations = LAUNCHER TRANSLATIONS
+credits.translations.help = The words of this launcher only: the game's own are the disc's, and the European disc has English, French, German, Italian and Spanish. To add a language, copy lang/en.txt beside the game to lang/<code>.txt, translate its lines, and send it in. A line left out shows in English.
+credits.no_file = The game's own words only
+credits.done = {1}% done
+credits.source = the source

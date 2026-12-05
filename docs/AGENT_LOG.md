@@ -63,6 +63,14 @@ leads**, add any new gotcha, and add one short entry at the top of the
 
 ## Next
 
+**First, the launcher's VIDEO examples (the user's to-do, 2026-12-05, PR 27):**
+
+- ANTIALIAS, TEXTURES and UPSCALE aim at the model with the most faces (`gfx_psx_model`), which is often scenery: the user saw it
+  looking at a tree. Use a hero for sure: either follow a hero's model as a camera would (pick by the object that draws it,
+  `gfx_mark_owner`, not by face count), or show a still model instead of the moving demo.
+- ICONS (and UPSCALE with ICONS ORIGINAL) still don't zoom on the heroes' pictures right (`gfx_psx_icon`, `aim_at`). Look at
+  it in the user's own window (maximised, 3840 wide) and in more games than Pogo Painter before guessing.
+
 ROADMAP-B.md, Part 7, more for the PC port, in its order (2026-11-01, the user's list). Parts 1 to 6 are done:
 
 1. Done 2026-10-29: **the final test** (Part 4; 4.4 closed by decision).
@@ -679,6 +687,23 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-05: The launcher's VIDEO examples are the game's own frame (the user's word: real models, not made-up ones): `gfx.c`
+  draws the demo's frame a second time, at step 1 into a 240-line, 1-sample, nearest target, only while the launcher asks
+  (`gfx_want_psx`), and the preview splits PLAYSTATION | YOURS zoomed in. Then, at the user's word (240 lines as squares was
+  a disservice, too pixelated), the left is the player's picture with only the row's setting put back (GFX_PSX_*), RESOLUTION's
+  shown smoothed; upscaled and crisp textures keep a `plain` twin for it, and ICONS finds a hero's picture (`gfx_psx_icon`). AA and UPSCALE
+  do work (in-game diff: AA 13k px, UPSCALE 42k px of a frame), but on the floor showed nothing: AA and TEXTURES now look at the
+  biggest model (`gfx_psx_model`), UPSCALE at a hero's picture. Esc quits the launcher (unless bound, or a key or code is
+  being typed). controls 10/10 (Esc case added); Linux builds. Gotcha: a JS `replace` whose replacement holds `$`` pastes in all the
+  text before the match: the entry below duplicated this log's first 682 lines until mended.
+- 2026-12-05: The launcher redone as design B (the user's pick of three mockups, after the old one in the game's menus outgrew its
+  screen): `platform/launcher.cpp`, Dear ImGui over the game, which plays its demo behind so VIDEO changes show live, with close-up
+  previews and Square to compare with the original. Tabs PLAY, ONLINE, SETTINGS (pages), CREDITS, QUIT; Kenney's glyphs follow
+  PROMPTS; PLAY always starts the game again (`--restart-on-play` gone). Its words are `port/assets/lang/en.txt`, built in and
+  copied beside the program as `lang/en.txt`; a `lang/<code>.txt` is a language (TRANSLATING.md). English only: other languages
+  are for people to write (the user's word). `settingsmenu.c` is now only the demo's driver. Tests moved to the new layout:
+  controls 9/9 (also Linux), pads, online 29/29, identical 18/18. Gotcha: the test logs' `launcher: opened URL` starts with
+  "open", so a filter for `launcher: open` needs the `open$` anchor.
 - 2026-12-02: Release 1.7.1 (the user's go), the first by a release PR. Before it, at the user's word, no pop-ups: the data's remake
   tries its source, then a disc image beside the program, else plays on. The Windows package's archive check failed once on chance
   matches (u16 counting runs, and file 2D9's slack holding Bash overlay leftovers): it samples inside listed files and skips counting

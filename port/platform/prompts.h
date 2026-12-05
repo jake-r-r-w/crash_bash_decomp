@@ -42,6 +42,14 @@ void prompts_keys_only(int on);
  * it does. NULL: the game's own. */
 const uint32_t *prompts_art(int control, int w, int h, int target_h, int *art_w, int *art_h, uint64_t *id);
 
+/* The launcher's (launcher.cpp): the name of Kenney's picture of what plays a control (a CONTROL_, or PROMPT_DPAD) in a style (AUTO:
+   what's showing; ORIGINAL: the PlayStation's), or of a key (an SDL scancode, or a mouse button, controls.h): in buf, or NULL with none.
+   And a picture by its name, as he drew it: RGBA (0xAABBGGRR, straight alpha), *w x *h, kept here a while. NULL if there's none */
+#include <stddef.h>
+const char *prompts_picture_name(int control, int style, char *buf, size_t size);
+const char *prompts_key_picture_name(int key, char *buf, size_t size);
+const uint32_t *prompts_named(const char *name, int *w, int *h);
+
 /* A test run (--prompt-sheet FILE): every style's pictures of the face buttons and a few others, and some keys, side by side as a PNG */
 int prompts_sheet(const char *path);
 

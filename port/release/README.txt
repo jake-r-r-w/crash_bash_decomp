@@ -100,13 +100,14 @@ played only if every player has the same mod for it.
 
 SETTINGS
 
-The menus work with the mouse too, the game's own as well as the one it opens
-with: point at a row and click it, right-click to go back, and turn the wheel to
-go up and down. On a setting with a value, click its left half for less and its
-right half for more. Online, the mouse is your first player's, as the keyboard
-is. The menu the game opens with has its
-settings, and the pause menu has the
-Video ones too. The new looks are all off at first, so the game looks as it
+The menu the game opens with has its settings, and the pause menu has the Video
+ones too. Behind the menu the game plays a demo, so a Video setting shows as
+you change it, and the picture beside it shows it close up; Square shows the
+original's setting for comparison. The menus work with the mouse too, the
+game's own as well as the one it opens with: click a tab, a page or a row,
+right-click to go back, and turn the wheel to go up and down. In the game's own,
+on a setting with a value, click its left half for less and its right half for
+more. Online, the mouse is your first player's, as the keyboard is. The new looks are all off at first, so the game looks as it
 always did until you turn them on:
 
   WIDESCREEN    A wide window shows more of the world, with each level's own
@@ -243,7 +244,19 @@ KNOWN LIMITS
 
 CREDITS
 
-The button prompts are Kenney's Input Prompts (www.kenney.nl), CC0.
+The button prompts are Kenney's Input Prompts (www.kenney.nl), CC0. The menu's
+fonts are Lilita One, by Juan Montoreano, and Inter, by Rasmus Andersson, under
+the SIL Open Font License (in LICENSE.txt). The menu's own CREDITS tab has more.
+
+
+TRANSLATING THE LAUNCHER
+
+The words of the menu the game opens with are in lang/en.txt. To translate them,
+copy it in the lang folder, named for your language (fr.txt, pt-BR.txt...),
+change the words after each "=", and choose it with LANGUAGE on the Game page or
+on the CREDITS tab. A line you leave out shows in English. Send it in at the
+address above and it goes in the game for everyone. The game's own words are
+the disc's: the European disc has English, French, German, Italian and Spanish.
 
 
 LICENCE

@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "settings.h"
+#include "launcher.h"
 #include "touch.h"
 
 #define MAX_FINGERS 10
@@ -321,7 +322,8 @@ int touch_buttons(void) {
     for (i = 0; i < MAX_FINGERS; i++) {
         any |= Fingers[i].down;
     }
-    if (!any || win == NULL || !SDL_GetWindowSizeInPixels(win, &w, &h) || w <= 0 || h <= 0) {
+    /* the launcher's touched as a mouse (Dear ImGui's, from SDL's), with no buttons drawn over it to press */
+    if (!any || launcher_open() || win == NULL || !SDL_GetWindowSizeInPixels(win, &w, &h) || w <= 0 || h <= 0) {
         return 0;
     }
     layout(w, h, &l);

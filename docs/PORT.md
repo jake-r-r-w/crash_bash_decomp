@@ -295,7 +295,7 @@ runs. Its README says the oldest glibc it runs on, from what the program imports
 **Where its files go** (`platform/folders.c`; the user's word, 2026-11-13): the saves, the settings and the copy of the game's data made
 from a disc image are in the user's folder (`%APPDATA%\CrashBash\CrashBash`, or `~/.local/share/CrashBash/CrashBash`), as they always
 were: that's the default, at the user's word, so nobody's saves from before are left behind. The launcher's SETTINGS has a DATA page
-(`settingsmenu.c`, not on Android) with a row for each: USER FOLDER; GAME FOLDER, a folder of its own beside the program (`saves/`,
+(`platform/launcher.cpp`, not on Android) with a row for each: USER FOLDER; GAME FOLDER, a folder of its own beside the program (`saves/`,
 `settings/`, `data/`); or YOUR FOLDER, once one's been picked with the row under them that opens the system's folder chooser
 (`SDL_ShowOpenFolderDialog`). The choices are in `folders.ini` beside the program, or in the user's folder where the program's
 can't be written to, when GAME FOLDER isn't offered. A move copies what the new place hasn't got and never writes over or deletes
@@ -326,8 +326,8 @@ then, but a value changed by hand stays. Reading it, `;` and `#` lines are skipp
 `Mouse1`) and a pad's by its shape or place (`Cross`, `South`, `LB`, `L1`, `RT`, `Options`, `DPad Up`), as well as SDL's. The file's
 always written with SDL's. A name it doesn't know (`WheelUp`) leaves that button as it was.
 
-Run `build/port/windows-clang/crashbash.exe` from the repo's root, where it finds the game's data in `build/disc/`. It also looks for `CRASHBSH.DAT` in the current folder, next to the program and in the user's folder, where a disc image's copy goes the first time it runs (`platform/discimage.c`): an image next to the program or in the current folder is used with no questions, and otherwise it asks. A settings
-menu opens first, one of the game's own menus (`game/overlays/titles/settingsmenu.c`), and what's chosen is kept in the user's folder (`platform/settings.c`).
+Run `build/port/windows-clang/crashbash.exe` from the repo's root, where it finds the game's data in `build/disc/`. It also looks for `CRASHBSH.DAT` in the current folder, next to the program and in the user's folder, where a disc image's copy goes the first time it runs (`platform/discimage.c`): an image next to the program or in the current folder is used with no questions, and otherwise it asks. The
+launcher opens first (The launcher, below), and what's chosen is kept in the user's folder (`platform/settings.c`).
 Keys at first: arrows, Z = Cross, X = Circle, A = Square, S = Triangle, Enter = Start, Right Shift = Select, Q and W = L1 and R1, 1 and 2 = L2 and R2.
 SETTINGS has a CONTROLS page to change them, and a controller's buttons (the same for every controller), at the user's word
 (2026-11-10; as simple as it can be, also theirs): a row for each of the game's buttons, showing what plays it on what the player's
@@ -344,14 +344,11 @@ them (`\xFC` Cross, `\xFD` Circle, `\xFF` Square, `\xFE` Triangle), and so do a 
 buttons, were tried first and dropped by the user: the game's letters aren't one width, so a second column needs text records of its
 own, and slot 0's 32 are all taken. `playtest.mjs controls` checks it with pretend keys.
 
-**The mouse** works the launcher's menus (the user's word, 2026-11-10: "we should be able to click around the menu";
-`mouse_presses` in `settingsmenu.c`): pointing at a row chooses it, but only once the mouse has moved, so one lying still never fights
-the keys or a controller; a click is Cross on it, a right click Triangle (back), and the wheel up and down. A row on the settings'
-other panel is gone to first: a category clicked opens it, and a setting clicked on a page that isn't open yet opens it with that
-setting chosen, for the next click to change. Where a screen's only press is START (HOST GAME's, the players screen's), it's the line at
-the foot saying so that's clicked, so a stray click can't start a game. The window's point goes to the menus' units through how the
-picture's fitted to the window (`gfx_window_point`). Touches that SDL turns into a mouse aren't it, as touch has buttons of its own.
-`playtest.mjs controls` drives it with `--mouse`.
+**The mouse** works the launcher (the user's word, 2026-11-10: "we should be able to click around the menu"): Dear ImGui's own
+mouse, a tab, a page or a row clicked, a value's arrows clicked, a right click Triangle (back) and the wheel up and down the rows.
+What a click does is kept from the drawing and done at the launcher's next step (`act`, `do_acts`), as a press is. Where a screen's
+only press is START (HOST GAME's), it's the PLAY pill at the foot that's clicked. Touches that SDL turns into a mouse aren't it, as
+touch has buttons of its own. `playtest.mjs controls` drives it with `--mouse`.
 
 **The cursor is for the menus** (a player's request, 2026-11-19: in fullscreen with a keyboard and mouse, a nudge brought it back
 over the game). It shows as soon as a menu has the mouse (`host_mouse_for_menus`: the game's own menus, the rules' pages, the pause
@@ -418,8 +415,9 @@ face buttons in words, CROSS to TRIANGLE, and shows their pictures as their valu
 machine shows its own player 1's. Test runs have ORIGINAL unless `--prompts` says, so their pictures are as they were; `--prompt-sheet FILE`
 draws every style's on one PNG. Not changed: words in the game's text (START, L1), and pictures of a controller that aren't the font's.
 
-The menu is PLAY, SETTINGS and QUIT, with the settings in categories; a new setting is a row in its category's table and a case in
-`change_setting` and `show_value`. The main menu's EXIT comes back to it.
+The launcher's tabs are PLAY, ONLINE, SETTINGS, CREDITS and QUIT (The launcher, below); a new setting is a row in its page's
+`build_rows` and a case in `change` and `row_value` (`platform/launcher.cpp`), with its words in `assets/lang/en.txt`. The main
+menu's EXIT comes back to it.
 
 **Controllers.** Each controller is a player's, as each was plugged into a port on the PlayStation: player 1 has the keyboard, the
 first controller and on a phone the touch buttons, and each other controller is the next player, a third or fourth making the game
@@ -428,7 +426,7 @@ the PlayStation's did. A controller pulled out leaves its player with none and n
 player's again, and a new one takes the first player with none (`platform/sdl.c`, by each controller's GUID, name and serial). With two
 or more, PLAY opens the players screen first (the user's idea, 2026-11-10): each controller's name in its player's row, moved up or
 down by pressing up or down on that controller, its row lit and the controller buzzed so its player sees which it is; START plays and
-Triangle goes back (`settingsmenu.c`, `controllers.h`). `playtest.mjs pads` checks all of it with pretend controllers.
+Triangle goes back (`update_players` in `launcher.cpp`, `controllers.h`). `playtest.mjs pads` checks all of it with pretend controllers.
 
 For testing, any run with `--frames N` ignores the saved settings and skips the menu, and its window opens on a second monitor if there is one:
 
@@ -454,7 +452,7 @@ For testing, any run with `--frames N` ignores the saved settings and skips the 
 | `--prompt-sheet FILE` | draw every style's button prompts on one PNG, and stop |
 | `--key-bind CONTROL NAME` | a control's key or mouse button for this run, as the settings file has them: `--key-bind cross "Mouse Right"` |
 | `--stick-deadzone N` | the sticks' deadzone, in percent (0: the game's own) |
-| `--mouse N X Y WHAT` | a pretend mouse at vblank N: to X, Y (a 640 x 480 picture's units from its middle, as the launcher lays out its menus), and there `move`, `click`, `right` (a right click), `up` or `down` (the wheel); in the launcher and the game's own menus alike, and the real mouse is left out |
+| `--mouse N X Y WHAT` | a pretend mouse at vblank N: to X, Y, and there `move`, `click`, `right` (a right click), `up` or `down` (the wheel). In the launcher X and Y are its own units, 720 high from its top left (a 1280 x 720 window's pixels); in the game's own menus a 640 x 480 picture's units from its middle. The real mouse is left out |
 | `--check-sticks` | check the deadzone's line is where it should be at every angle (a `ctest`) |
 | `--pad-unplug P N`, `--pad-plug P N` | pull pretend controller P out, or plug it in, at vblank N |
 | `--key-press N KEY` | hold a pretend key (SDL's name: `J`, `Escape`, `Right Shift`) from vblank N for a few vblanks, through the CONTROLS page's keys as a real one is |
@@ -473,7 +471,6 @@ For testing, any run with `--frames N` ignores the saved settings and skips the 
 | `--net-record FILE`, `--replay FILE` | keep an online game's presses, step by step, and play them again with nobody else |
 | `--macro-until N` | `--macro`'s pattern stops at vblank N |
 | `--then` | what follows is for the game's next start (an online game from the launcher starts it again): presses, shots, `--frames` and `--turbo` |
-| `--restart-on-play` | the launcher's PLAY starts the game again from its beginning, as an online game's START does |
 | `--online-local`, `--online-port N` | the launcher's online games are this PC's alone, and on that port |
 | `--online-pretend-router open\|refused\|none\|shared` | hosting asks no router for a port, and is told that |
 | `--check-router` | list this PC's network adapters and what each is taken for, then ask the router for a port as HOST GAME does, a step at a time, saying what each step found, and close it again: for when hosting says the router won't, or doesn't offer a virtual network's address |
@@ -521,6 +518,58 @@ user's word, 2026-11-09). `hero ID`, for work on that hero, plays it in every ga
 **Frame rates.** The game's logic runs at about 30 frames a second (2 vblanks a frame) and stays there, because its movement is per frame. At 60 and 120 the renderer keeps the game's last two frames and draws steps between them, so what's shown is one game frame behind. Triangles are matched by name: `draw_owner` says which object is drawing, and a face number or the order within that object does the rest (`gfx_mark`). What has no owner, like some 2D, just appears. A triangle that jumps more than a quarter of the screen isn't moved. An object that draws another of its meshes this frame, a flipbook (the bash modes' falling wumpa fruit turn by 14 meshes, a new one every other frame), has none of its triangles found, and they were drawn where they are now while the frames between were drawn one frame behind: it went ahead and back every frame as it fell (a player's report, 2026-11-30). Each triangle also knows its object whichever mesh (`gfx_mark_owner`), and an object none of whose triangles were found moves as all its triangles' middle did (`follow_owners`): in Jungle Bash's first 600 frames, objects whose drawing jumped as a frame began went from 641 to none. The window keeps being maximised as `maximized=1` in the settings, not as its size, and the menu's WINDOW SIZE goes through the sizes that fit on the screen, then MAXIMISED (`step_window`). With vsync on, a picture past the screen's rate would wait for the screen and hold up the game's clock, which ran the game at half speed at 120 on a 60 Hz screen, so well above its rate a share of the pictures is left out (`picture_fits`). UNLIMITED (`fps=0`, players' ask, 2026-11-28) times its pictures by the clock instead of by a count: as many as the screen takes with vsync on (its refresh rate, as 144 or 240 Hz, where 120 would judder), else up to 500 a second (`GFX_UNLIMITED_CAP`: more is only heat), each drawn as far between the two frames as the time since the last frame says (`gfx_unlimited_rate`, `host_wait_vblank`). That time is the game's own clock, when each step was due (`gfx_step_at`), not when a frame got done; with vsync off a picture is of when it'll show, a gap after the last one if presenting's being held up (`ShownAt`, `ShownGap`); and the next picture starts from when a held-up present let go. A frame limiter outside the game (RivaTuner's, a player's report, 2026-11-30) holds each present back: going by when frames got done and when a picture was begun, at a 60 cap the game's time was off the real time by 16.5 ms a picture and a third of the pictures showed no movement, and held-up presents followed each other through a whole step, holding up the game. Now 0.8 ms and none (a 144 cap 0.4 ms; no cap 0.1 ms at 500 a second; vsync on 0.3 ms), measured by `--pretend-cap N` and `--pace-log`. Drawn half a gap before it shows, so a cap adds as little delay as it can and stays smooth (1.3 ms at a 60 cap). `--pace-log` says how far behind the game the pictures are too: above 30 a picture is one game frame behind (it's drawn between two frames, so it waits for the second), 34 ms with vsync on or off, and a 60 cap 42 ms (50 drawn a whole gap before). That frame is why 60, 120 and UNLIMITED feel a little slower to answer than 30 (a player felt it, 2026-11-30): 30 draws each frame as it's made. While stepping, a picture the screen has no room for is dropped, so running free with vsync on would only draw pictures nobody sees. The game is the same at every rate: a run's fingerprints at 30 and UNLIMITED match.
 
 **Depth.** The game sorts by bucket, as a PS1 must. Solid parts of `draw_object`'s models also test real depth against each other, so a moving model's faces don't swap. The map, effects and anything semi-transparent or with a layer of its own stay in the game's order alone.
+
+## The launcher
+
+The menu the port opens on (the user's design B, 2026-12-05, after the old one in the game's own menus grew too big for its screen;
+`platform/launcher.cpp`). It's drawn with [Dear ImGui](https://github.com/ocornut/imgui) (CMake fetches it, by hash) over the game,
+in its own fonts, Lilita One and Inter (SIL Open Font License, fetched by CMake with their licences and built into the program,
+`launcher_fonts.c`), and laid out in its own units, 720 high (or 1000 wide in a narrower window), so it's the same at any size.
+
+- **Behind it is the game**, playing a demo (Pogo Painter and the next, as the title screen's own idle demo does: `settingsmenu.c`,
+  now only the launcher's driver), dimmed. So the VIDEO page's settings show as they change, in the game itself, and the row's
+  preview on the right is the game's own picture (its top left, the heroes' pictures, for ICONS). Square compares a row with the
+  original's setting in the game, putting it back till Square's pressed again or the row's left (`compare_start`: a copy of the
+  settings, `settings_apply`). The CONTROLS page's previews are the stick's deadzone, drawn over the game, and the button pictures the
+  game will show.
+- **Examples** for the VIDEO rows whose change is hard to see in a moving game (the user's ask, 2026-12-05: antialiasing zoomed in
+  was hard to see; and in the game's own models, not made-up ones, the user's word): RESOLUTION, FRAME RATE, VSYNC, ANTIALIAS,
+  TEXTURES, UPSCALE and ICONS split the preview, zoomed in on the same place, the player's picture on the right and on the left the
+  same with only that setting as the PlayStation had it (not all of them at once: a 240-line picture blown up as squares is no
+  fairer to the game than to the setting, the user's word), following the value as it changes (`draw_example`). The left is a
+  second picture `gfx.c` draws only while the launcher asks for it (`gfx_want_psx(GFX_PSX_*)`, `gfx_psx_picture`) from the same
+  frame's triangles at the same step, one sample a pixel: at 240 lines for RESOLUTION, shown smoothed as a television did; once a
+  game frame for FRAME RATE; with square texels for TEXTURES; and for UPSCALE and ICONS with each upscaled or crisp texture's
+  `plain` twin, the game's own made beside it in the atlas. Each looks where its setting shows (the user asked whether AA and UPSCALE did anything: on the
+  arena's flat floor they hardly showed): ANTIALIAS and TEXTURES at the model with the most faces (`gfx_psx_model`, a hero most
+  often), ICONS, and UPSCALE with ICONS ORIGINAL, at the first hero's picture drawn (`gfx_psx_icon`), as each game has them somewhere
+  else; followed smoothly as they move. VSYNC off tears the right half at a wandering line, as a screen would.
+- **Esc quits** the launcher (as QUIT does: settings saved), unless a control is set to Esc, a key is being set, or the JOIN code
+  is being typed.
+- **PLAY starts the game again from its beginning** (`platform_restart`, as an online game does: Online play, The start), without
+  the demo that played behind and with the settings as they are, so the game's the same a fresh start gives (`playtest.mjs
+  identical`). With two or more controllers it opens the players screen first.
+- **Tabs**: PLAY, ONLINE, SETTINGS (pages GAME, VIDEO, CONTROLS, MODS and, not on Android, DATA), CREDITS and QUIT. Left and right, or
+  L1 and R1, go along the tabs, and down or Cross into one; L1 and R1 change SETTINGS' page inside it; up and down go through the
+  rows, past their headings; left and right change a value, Cross chooses, Triangle goes back, START plays from anywhere. A held
+  direction repeats after two thirds of a second, five times a second. The left stick is the d-pad, but on STICK DEADZONE. While the
+  launcher's open the game sees no pads (`platform_pad`), and nothing buzzes.
+- **The pictures of the buttons** are Kenney's, as the game's prompts are (`platform/prompts.c`): the hints at the foot and the
+  CONTROLS page's values follow PROMPTS, and player 1's device is named at the top right with its Cross.
+- **CREDITS**: the project, the tools it's made with, the game's owners, Kenney's prompts and the fonts, and the languages there are,
+  each with how much of it is done (a click chooses it). THE PROJECT'S PAGE opens the repo in the browser (`platform_open_url`; a
+  test run only says so).
+- **Its words are in files**, so a player can translate it: `assets/lang/en.txt`, built into the program (`assets/lang/embed.cmake`),
+  and copied beside it as `lang/en.txt` (CMake, `package.mjs`) to be copied and translated. A file `lang/<code>.txt` beside the
+  program is a language; LANGUAGE on the GAME page (shown once there's a choice) and CREDITS choose it, kept as
+  `launcher_language` in `settings.ini`. A line a file hasn't got is English. How to make one is
+  [docs/TRANSLATING.md](TRANSLATING.md). Only people translate it (the user's word, 2026-12-05): the repo has English alone till
+  someone sends theirs. The game's own words are the disc's: a launcher language that's one of the European disc's (en, fr, de, it,
+  es) chooses the game's too, with that data.
+
+A test run logs where it goes: `launcher: open`, `launcher: tab NAME`, `launcher: page NAME`, `launcher: play at vblank N`, `launcher:
+compare on|off`, `launcher: language CODE`, and the CONTROLS page's `controls:` lines. `playtest.mjs controls` drives it by keys, a
+pretend controller and the mouse; `pads` its players screen; `online` its ONLINE tab; `identical` its PLAY.
 
 ## The log
 
@@ -950,11 +999,7 @@ Two things had to change for it:
 
 ### ONLINE in the launcher (step 4)
 
-The launcher's top menu is PLAY, ONLINE, SETTINGS and QUIT (`game/overlays/titles/settingsmenu.c`), and ONLINE has HOST GAME and
-JOIN GAME, in the game's own menus, as the players screen is. At the bottom right of each of its pages is the version and the
-repo's address (`draw_foot`, the user's word, 2026-11-26), in the small font at half its size (`DrawSysTextScaled`, the port's own, with
-the slashes as lines and each _ a line two spaces wide, as the font has neither), out at a wide view's edge; a click on the address
-opens it in the browser (`platform_open_url`; a test run only says so):
+The launcher's ONLINE tab (`platform/launcher.cpp`) has HOST GAME and JOIN GAME:
 
 - **HOST GAME** opens a game on port 47000 (`NET_PORT`) and lists who's here: this PC's players, and each machine that's joined, by
   its address and ping. Under it is the address for the others to join at, this machine's on its network. START (or Cross) begins
@@ -983,7 +1028,7 @@ same window (`platform_online_start`, `platform_restart` in `main.c`):
 - Then the game's first function is called again (a `longjmp` back to `main`).
 
 `playtest.mjs identical` checks it's the same game a fresh start gives, step for step, however long the launcher was open
-(`--restart-on-play` makes the launcher's PLAY restart so). The same sections and arena are what a snapshot of the whole game
+(the launcher's PLAY always starts the game again so). The same sections and arena are what a snapshot of the whole game
 would be made of, for rollback later.
 
 **The end.** The main menu's EXIT, in an online game, takes each machine back to its own launcher, offline: the game starts again

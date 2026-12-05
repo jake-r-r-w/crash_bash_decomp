@@ -4,7 +4,7 @@
 #   cmake --build --preset windows-clang
 #   ctest --preset windows-clang
 cmake_minimum_required(VERSION 3.25)
-project(crash_bash_pc VERSION 1.7.1 LANGUAGES C)
+project(crash_bash_pc VERSION 1.7.1 LANGUAGES C CXX)
 
 if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "The port is 64-bit: use a 64-bit compiler (docs/PORT.md, Building).")
@@ -84,6 +84,34 @@ FetchContent_Declare(cgltf
   URL_HASH SHA256=84e352092e5cd6aab7f66de62ddb66beb5e6f18d412ca9d12950d7a55bfef25a
   SOURCE_SUBDIR not-built-from-here)
 FetchContent_MakeAvailable(cgltf)
+# The launcher's window (platform/launcher.cpp, docs/PORT.md, The launcher): Dear ImGui, MIT, at one version checked by its hash, with
+# its SDL3 and SDL GPU backends, drawn on the game's own picture through the renderer's GPU device (gfx.c)
+FetchContent_Declare(imgui
+  URL https://github.com/ocornut/imgui/archive/refs/tags/v1.92.9b.tar.gz
+  URL_HASH SHA256=21d8a0a565e85dce943e375db00812c2f3f0ab21f3f0f7964e364a63422d7f99
+  SOURCE_SUBDIR not-built-from-here)
+FetchContent_MakeAvailable(imgui)
+# Its fonts: Lilita One for its headings and rows, and Inter for what's read (the user's pick of the mock-up, 2026-12-05). Both SIL
+# Open Font License 1.1, from google/fonts at one commit, checked by their hashes, built in as bytes; their licences go beside the program
+set(LAUNCHER_FONT_URL https://raw.githubusercontent.com/google/fonts/a60a77e14f28abd4ef243a1b5dfc48df0cec5205/ofl)
+set(LAUNCHER_FONT_DIR ${CMAKE_CURRENT_BINARY_DIR}/fonts)
+file(DOWNLOAD ${LAUNCHER_FONT_URL}/lilitaone/LilitaOne-Regular.ttf ${LAUNCHER_FONT_DIR}/LilitaOne.ttf
+  EXPECTED_HASH SHA256=f5b641c45c69d772ee4eda687bc9fda411d5cad6b0b45371491da4580cbc8d59)
+file(DOWNLOAD ${LAUNCHER_FONT_URL}/lilitaone/OFL.txt ${LAUNCHER_FONT_DIR}/LilitaOne-OFL.txt
+  EXPECTED_HASH SHA256=255d5debbb80eb2ea762644311f266a279e8778f00156655a516e2b7781a63e1)
+file(DOWNLOAD "${LAUNCHER_FONT_URL}/inter/Inter%5Bopsz%2Cwght%5D.ttf" ${LAUNCHER_FONT_DIR}/Inter.ttf
+  EXPECTED_HASH SHA256=29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031)
+file(DOWNLOAD ${LAUNCHER_FONT_URL}/inter/OFL.txt ${LAUNCHER_FONT_DIR}/Inter-OFL.txt
+  EXPECTED_HASH SHA256=5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57)
+if(NOT EXISTS ${LAUNCHER_FONT_DIR}/launcher_fonts.c)
+  file(READ ${LAUNCHER_FONT_DIR}/LilitaOne.ttf LILITA_HEX HEX)
+  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," LILITA_BYTES "${LILITA_HEX}")
+  file(READ ${LAUNCHER_FONT_DIR}/Inter.ttf INTER_HEX HEX)
+  string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," INTER_BYTES "${INTER_HEX}")
+  file(WRITE ${LAUNCHER_FONT_DIR}/launcher_fonts.c "/* Lilita One and Inter (SIL Open Font License 1.1, LilitaOne-OFL.txt and Inter-OFL.txt), made by CMakeLists.txt */\n"
+    "const unsigned char LilitaTtf[] = {${LILITA_BYTES}};\nconst unsigned int LilitaTtfSize = sizeof(LilitaTtf);\n"
+    "const unsigned char InterTtf[] = {${INTER_BYTES}};\nconst unsigned int InterTtfSize = sizeof(InterTtf);\n")
+endif()
 add_library(natpmp STATIC ${natpmp_sources})
 target_include_directories(natpmp PUBLIC ${libnatpmp_SOURCE_DIR})
 target_compile_definitions(natpmp PUBLIC NATPMP_STATICLIB PRIVATE ENABLE_STRNATPMPERR)
@@ -149,6 +177,39 @@ endif()
 if(WIN32)
   enable_language(RC)
   target_sources(crashbash PRIVATE platform/crashbash.rc)
+endif()
+# The launcher's window, in C++ for Dear ImGui: a library of its own, with its own language's settings (platform/launcher.cpp)
+# its English, built in from the file translators copy (docs/TRANSLATING.md)
+add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/launcher_en.c
+  COMMAND "${CMAKE_COMMAND}" -DIN=${CMAKE_CURRENT_SOURCE_DIR}/assets/lang/en.txt -DOUT=${CMAKE_CURRENT_BINARY_DIR}/launcher_en.c
+    -P ${CMAKE_CURRENT_SOURCE_DIR}/assets/lang/embed.cmake
+  DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/assets/lang/en.txt ${CMAKE_CURRENT_SOURCE_DIR}/assets/lang/embed.cmake)
+add_library(launcherui STATIC platform/launcher.cpp platform/launchertext.cpp ${LAUNCHER_FONT_DIR}/launcher_fonts.c ${CMAKE_CURRENT_BINARY_DIR}/launcher_en.c
+  ${imgui_SOURCE_DIR}/imgui.cpp ${imgui_SOURCE_DIR}/imgui_draw.cpp ${imgui_SOURCE_DIR}/imgui_tables.cpp ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+  ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp ${imgui_SOURCE_DIR}/backends/imgui_impl_sdlgpu3.cpp)
+target_include_directories(launcherui PRIVATE ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends game/include)
+target_compile_options(launcherui PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-std=gnu++17 -fno-exceptions -fno-rtti>
+  -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers)
+target_compile_definitions(launcherui PRIVATE IMGUI_DISABLE_OBSOLETE_FUNCTIONS BASH_VERSION="${PROJECT_VERSION}")
+if(TARGET SDL3::SDL3-static)
+  target_link_libraries(launcherui PRIVATE SDL3::SDL3-static)
+else()
+  target_link_libraries(launcherui PRIVATE SDL3::SDL3)
+endif()
+target_link_libraries(crashbash PRIVATE launcherui)
+# The C++ runtime inside the program, as a player's machine hasn't the toolchain's (the hero tool's lesson, herotool/CMakeLists.txt):
+# llvm-mingw's libc++ and libunwind on Windows, libstdc++ on Linux; Android's NDK links its own in already
+if(WIN32)
+  target_link_options(crashbash PRIVATE -static)
+elseif(UNIX AND NOT ANDROID)
+  target_link_options(crashbash PRIVATE -static-libstdc++)
+endif()
+# The fonts' licences beside the program, as a release has them (package.mjs)
+if(NOT ANDROID)
+  add_custom_command(TARGET crashbash POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different
+    "${LAUNCHER_FONT_DIR}/LilitaOne-OFL.txt" "${LAUNCHER_FONT_DIR}/Inter-OFL.txt" "$<TARGET_FILE_DIR:crashbash>"
+    COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:crashbash>/lang"
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/assets/lang/en.txt" "$<TARGET_FILE_DIR:crashbash>/lang")
 endif()
 # Mods are zips, which zlib unpacks (platform/zipread.c).
 find_package(ZLIB REQUIRED)

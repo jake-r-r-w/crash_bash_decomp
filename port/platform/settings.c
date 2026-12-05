@@ -58,6 +58,7 @@ void settings_defaults(void) {
     Current.buttons_apart = 0;
     Current.stick_deadzone = 0;
     Current.language = 0;
+    strcpy(Current.launcher_language, "en");
     Current.button_prompts = PROMPTS_AUTO;
     controls_default_keys(Current.keys);
     controls_default_buttons(Current.buttons);
@@ -162,6 +163,8 @@ void settings_load(void) {
             Current.button_prompts = prompts_from_id(word);
         } else if (strncmp(line, "language=", 9) == 0 && settings_language_from_id(line + 9) >= 0) {
             Current.language = settings_language_from_id(line + 9);
+        } else if (sscanf(line, "launcher_language=%15[A-Za-z0-9_-]", word) == 1) {
+            snprintf(Current.launcher_language, sizeof(Current.launcher_language), "%s", word);
         } else if (sscanf(line, "stick_deadzone=%d", &a) == 1 && a >= 0 && a <= 90) {
             Current.stick_deadzone = a;
         } else if (sscanf(line, "online_music=%d", &a) == 1 && a >= 0 && a <= 100) {
@@ -279,6 +282,8 @@ static void save_settings(void) {
             Current.stick_deadzone);
     fprintf(f, "; The European disc's language: en, fr, de, it or es (the USA disc's is English only)\nlanguage=%s\n\n",
             settings_language_id(Current.language));
+    fprintf(f, "; The launcher's language: en, or a file's name in lang/ without its .txt (docs/TRANSLATING.md)\nlauncher_language=%s\n\n",
+            Current.launcher_language);
     fprintf(f, "; Online games: music and effects volumes, 0 to 100, and stereo\nonline_music=%d\nonline_sfx=%d\nonline_stereo=%d\n\n",
             Current.online_music, Current.online_sfx, Current.online_stereo);
     fprintf(f, "; Each game button's key (SDL's name for it, or Mouse Left, Mouse Middle, Mouse Right, Mouse Back or Mouse Forward)\n");

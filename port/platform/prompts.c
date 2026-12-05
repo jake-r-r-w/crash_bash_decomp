@@ -541,6 +541,78 @@ const uint32_t *prompts_art(int control, int w, int h, int target_h, int *art_w,
     return k->art;
 }
 
+/* --- for the launcher (launcher.cpp): Kenney's pictures as he drew them, at their own size, with no rim --- */
+
+const char *prompts_picture_name(int control, int style, char *buf, size_t size) {
+    static const int Moves[4] = { CONTROL_UP, CONTROL_DOWN, CONTROL_LEFT, CONTROL_RIGHT };
+    char one[32];
+    const char *name;
+    int i;
+
+    style = style == PROMPTS_AUTO ? prompts_showing() : style;
+    style = style == PROMPTS_ORIGINAL ? PROMPTS_PLAYSTATION : style;
+    name = prompt_name(control, style, buf, size);
+    if (name == NULL || control != PROMPT_DPAD || style != PROMPTS_KEYBOARD) {
+        if (name != NULL && name != buf) {
+            SDL_strlcpy(buf, name, size);
+        }
+        return name != NULL ? buf : NULL;
+    }
+    /* the keyboard's d-pad: the four keys that move, as prompts_art has them */
+    SDL_strlcpy(buf, "keys:", size);
+    for (i = 0; i < 4; i++) {
+        name = key_picture(settings()->keys[Moves[i]], one, sizeof(one));
+        if (name == NULL) {
+            return NULL;
+        }
+        SDL_strlcat(buf, name, size);
+        SDL_strlcat(buf, i < 3 ? "," : "", size);
+    }
+    return buf;
+}
+
+const char *prompts_key_picture_name(int key, char *buf, size_t size) {
+    const char *name = key_picture(key, buf, size);
+
+    if (name != NULL && name != buf) {
+        SDL_strlcpy(buf, name, size);
+    }
+    return name != NULL ? buf : NULL;
+}
+
+#define MAX_RAW 48
+static Ready Raw[MAX_RAW];
+static int NextRaw;
+
+const uint32_t *prompts_named(const char *name, int *w, int *h) {
+    Ready *r;
+    uint32_t *px;
+    int i, pw = 0, ph = 0;
+
+    if (name == NULL) {
+        return NULL;
+    }
+    for (i = 0; i < MAX_RAW; i++) {
+        if (Raw[i].px != NULL && SDL_strcmp(Raw[i].name, name) == 0) {
+            *w = Raw[i].w;
+            *h = Raw[i].h;
+            return Raw[i].px;
+        }
+    }
+    px = SDL_strncmp(name, "keys:", 5) == 0 ? load_keys(name, &pw, &ph) : load(name, &pw, &ph);
+    if (px == NULL) {
+        return NULL;
+    }
+    r = &Raw[NextRaw];
+    NextRaw = (NextRaw + 1) % MAX_RAW;
+    SDL_free(r->px);
+    r->px = px;
+    SDL_strlcpy(r->name, name, NAME_SIZE);
+    r->w = *w = pw;
+    r->h = *h = ph;
+    return px;
+}
+
 /* --- a sheet of them all, for looking at --- */
 
 int prompts_sheet(const char *path) {

@@ -57,6 +57,8 @@ const char *control_file_id(int control);     /* cross, l1, up: key_cross and pa
 
 /* The key or controller button pressed since this was last asked, or -1 (sdl.c), for a page waiting for one */
 int host_key_pressed_any(void);
+/* Esc pressed since last asked, while the launcher was open (platform/launcher.cpp: it quits) */
+int host_esc_pressed(void);
 int host_button_pressed_any(void);
 int host_mouse_pressed_any(void); /* KEY_MOUSE + the button */
 /* Whether a menu has the mouse this step (menumouse.c, and the launcher's): a click there chooses, so a mouse button that plays a

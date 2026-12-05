@@ -17,6 +17,7 @@
 #include "platform/savestate.h"
 #include "platform/controllers.h"
 #include "platform/gfx.h"
+#include "platform/launcher.h"
 #include "platform/mods.h"
 #include "platform/net.h"
 #include "platform/portmap.h"
@@ -340,6 +341,10 @@ void platform_rumble(int port, int small_on, int big) {
     if (net_on() && (port = net_own_pad(port)) < 0) {
         return;
     }
+    /* nor the demo behind the launcher */
+    if (launcher_open()) {
+        return;
+    }
     if (StopAt >= 0 || NoWindow) {
         printf("rumble: pad %d small %d big %d at vblank %d\n", port, small_on, big, Vblanks);
     } else {
@@ -567,13 +572,29 @@ const char *platform_launcher_message(void) {
     return message;
 }
 
-/* The pads the game reads: this machine's own, or online everyone's, as the step being played has them (net.c). */
+/* The pads the game reads: this machine's own, or online everyone's, as the step being played has them (net.c). While the launcher's
+   up they're the launcher's, and the game, playing its demo behind it, sees none pressed. */
 int platform_pad(int port) {
-    return net_on() ? net_pad(port) : platform_local_pad(port);
+    int b;
+
+    if (net_on()) {
+        return net_pad(port);
+    }
+    b = platform_local_pad(port);
+    return launcher_open() && b > 0 ? 0 : b;
 }
 
 int platform_pad_sticks(int port, unsigned char sticks[4]) {
-    return net_on() ? net_pad_sticks(port, sticks) : platform_local_pad_sticks(port, sticks);
+    int on;
+
+    if (net_on()) {
+        return net_pad_sticks(port, sticks);
+    }
+    on = platform_local_pad_sticks(port, sticks);
+    if (on && launcher_open()) {
+        memset(sticks, 0x80, 4);
+    }
+    return on;
 }
 
 int platform_pad_rumbles(int port) {
@@ -591,9 +612,11 @@ int platform_replaying(void) {
     return Replaying;
 }
 
-/* Before the game reads the pads, once a step, and after the step, with its fingerprint. */
+/* Before the game reads the pads, once a step, and after the step, with its fingerprint. The launcher's step is here too, as it reads
+   player 1's presses as the game would (platform/launcher.cpp). */
 void platform_pad_step(void) {
     net_step();
+    launcher_step();
 }
 
 void platform_step_done(uint32_t fingerprint) {
@@ -616,7 +639,7 @@ int main(int argc, char **argv) {
     int extra[4] = { 0 }, extra_heroes = 0, heroes[4] = { 0 };
     const char *extra_names[4] = { NULL, NULL, NULL, NULL };
     int draw_every = 0, test_sound = 0, test_adventure = 0, test_challenge = -1, no_launcher = 0, launcher = 0, skip_intro = 0, skip_loading = 0, testing = 0, fps = 0, vsync = -1, test_mode = -1, tile = 0, tiles = 0;
-    int fingerprints = 0, game_clock_sound = 0, online, no_sound = 0, restart_on_play = 0, stick_deadzone = -1, prompts = -1, check_crash = 0, language = -1;
+    int fingerprints = 0, game_clock_sound = 0, online, no_sound = 0, stick_deadzone = -1, prompts = -1, check_crash = 0, language = -1;
     const char *import_card = NULL;
     int prepare = 0;
     NetOptions net = { .joiners = 1, .differ_at = -1, .vanish_at = -1, .stall_at = -1 };
@@ -805,8 +828,8 @@ int main(int argc, char **argv) {
                 NumPadEvents--;
             }
         } else if (strcmp(argv[i], "--mouse") == 0 && i + 4 < argc && NumPadEvents < MAX_PRESSES) {
-            /* a test's pretend mouse at vblank N: to X, Y (a 640 x 480 picture's units from its middle, as the launcher lays out its
-               menus), and there: move, click, right (a right click), up or down (the wheel) */
+            /* a test's pretend mouse at vblank N: to X, Y (the launcher's units, 720 high from its top left; in the game's own menus a
+               640 x 480 picture's from its middle), and there: move, click, right (a right click), up or down (the wheel) */
             const char *what;
 
             PadEvents[NumPadEvents].kind = PAD_MOUSE;
@@ -919,8 +942,6 @@ int main(int argc, char **argv) {
             i++;
         } else if (strcmp(argv[i], "--then") == 0) {
             ParseEpoch++;
-        } else if (strcmp(argv[i], "--restart-on-play") == 0) {
-            restart_on_play = 1;
         } else if (strcmp(argv[i], "--no-sound") == 0) {
             no_sound = 1;
         } else if (strcmp(argv[i], "--host") == 0 && i + 1 < argc) {
@@ -1044,7 +1065,6 @@ int main(int argc, char **argv) {
     settings()->test_sound = test_sound;
     settings()->fingerprints = fingerprints;
     settings()->no_sound = no_sound;
-    settings()->test_restart = restart_on_play;
     settings()->game_clock_sound = game_clock_sound;
     ClockSoundAsked = game_clock_sound;
     if (cheat_menu) {
