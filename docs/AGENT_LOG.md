@@ -679,6 +679,18 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-07: a wide view's mirror image of Crashball's left pipe end, on the right, flashed with the left goal's light (a player's
+  report): it copied the left pipe's sub with its mesh, the lit one as that player was scored on, whose faces aren't the ones listed.
+  It now draws the left pipe's own placed mesh (`scene->placements`), unlit. Mode 14 at 60, wide: only the left goal's lit frames
+  change, and only there; the right goal's are byte for byte as before.
+- 2026-12-07: Crashball's scoreboards jumped up and down at 60 and 120 as they flashed for a goal (a player's report, all three
+  boards, in a wide view). The flash swaps a board's mesh for its lit one every 4 frames (`BLINK_D38`, `UpdateArkFloor`), 360
+  triangles to 414-438 (300 to 381 when a wide view's edge cuts the right one), and `follow_owners` moved an object with no triangles
+  found by the middle of what's drawn, which moved up to 18 pixels at 1280x720; the wide view's mirror image of the left pipe's end,
+  115. Each object's place on the screen is now its first part's origin as the game placed it (`gfx_mark_anchor`, from
+  `draw_owner_part`): one that hasn't moved stays put, and one that moved with another number of triangles moves as its place did.
+  The rest, the falling fruit among them, move as before: Space Bash at 60, 61 of 63 shots byte for byte 1.7.1's, the other two a
+  fruit 1-2 pixels off where it stood still. A first try by the drawn box's middle fixed only the top board, so it isn't that.
 - 2026-12-02: Release 1.7.1 (the user's go), the first by a release PR. Before it, at the user's word, no pop-ups: the data's remake
   tries its source, then a disc image beside the program, else plays on. The Windows package's archive check failed once on chance
   matches (u16 counting runs, and file 2D9's slack holding Bash overlay leftovers): it samples inside listed files and skips counting

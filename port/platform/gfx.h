@@ -74,6 +74,8 @@ void gfx_set_depth(int layer);
 void gfx_mark(uint64_t object, int face);
 /* the object drawing what's drawn next, whichever of its meshes (a flipbook's, as the bash modes' falling fruit): 0 for none */
 void gfx_mark_owner(uint64_t owner);
+/* Where what's drawing now is on the screen, its own place whatever mesh it shows: what the frames between follow it by (follow_owners). */
+void gfx_mark_anchor(float x, float y);
 
 /* A triangle, with key the sort order: higher draws first. tex NULL is untextured. */
 void gfx_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend);
