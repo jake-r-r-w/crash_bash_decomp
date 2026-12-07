@@ -2011,13 +2011,16 @@ static int near_screen(float x, float y, float w) {
 /* An object that's drawn another of its meshes this frame (a flipbook: the bash modes' falling fruit turn by 14 meshes, a new one every
    other frame) has none of its triangles found, as another mesh is another thing; drawn where they are now, while the frames between
    are drawn moving from where they were, it went ahead and back every frame as it fell. Its new triangles move as it has, all of its
-   triangles' middle from the last frame to this one, as far as a triangle may (the player's report, 2026-11-30). */
+   triangles' middle from the last frame to this one, as far as a triangle may (the player's report, 2026-11-30). The middle is its
+   box's, not the average of its corners: a mesh that only lights up, as Crashball's scoreboards do as they flash for a goal (more
+   triangles in the lit one, 441 to 360), has another average where it stands, and the boards jumped up and down at 60 as they flashed
+   (a player's report, 2026-12-06). */
 #define OWNER_SLOTS (1 << 14)
 
 typedef struct {
     uint64_t owner;
     int gen, was, now, found;
-    float wx, wy, nx, ny;
+    float was_box[4], now_box[4]; /* left, top, right, bottom */
 } OwnerSlot;
 
 static OwnerSlot *owner_slot(OwnerSlot *slots, uint64_t owner, int gen, int make) {
@@ -2039,6 +2042,18 @@ static OwnerSlot *owner_slot(OwnerSlot *slots, uint64_t owner, int gen, int make
     return &slots[h];
 }
 
+static void box_add(float *box, int first, float x, float y) {
+    if (first) {
+        box[0] = box[2] = x;
+        box[1] = box[3] = y;
+        return;
+    }
+    box[0] = SDL_min(box[0], x);
+    box[1] = SDL_min(box[1], y);
+    box[2] = SDL_max(box[2], x);
+    box[3] = SDL_max(box[3], y);
+}
+
 static void follow_owners(float limit_x, float limit_y) {
     static OwnerSlot slots[OWNER_SLOTS];
     static int gen;
@@ -2051,8 +2066,7 @@ static void follow_owners(float limit_x, float limit_y) {
 
         if (t->owner != 0 && (o = owner_slot(slots, t->owner, gen, 1)) != NULL) {
             for (j = 0; j < 3; j++) {
-                o->wx += t->v[j].x;
-                o->wy += t->v[j].y;
+                box_add(o->was_box, o->was == 0 && j == 0, t->v[j].x, t->v[j].y);
             }
             o->was += 3;
         }
@@ -2062,8 +2076,7 @@ static void follow_owners(float limit_x, float limit_y) {
 
         if (t->owner != 0 && (o = owner_slot(slots, t->owner, gen, 0)) != NULL) {
             for (j = 0; j < 3; j++) {
-                o->nx += t->v[j].x;
-                o->ny += t->v[j].y;
+                box_add(o->now_box, o->now == 0 && j == 0, t->v[j].x, t->v[j].y);
             }
             o->now += 3;
             o->found += t->moving;
@@ -2076,8 +2089,8 @@ static void follow_owners(float limit_x, float limit_y) {
         if (t->owner == 0 || t->moving || (o = owner_slot(slots, t->owner, gen, 0)) == NULL || o->found != 0 || o->was == 0 || o->now == 0) {
             continue;
         }
-        dx = o->nx / o->now - o->wx / o->was;
-        dy = o->ny / o->now - o->wy / o->was;
+        dx = (o->now_box[0] + o->now_box[2] - o->was_box[0] - o->was_box[2]) * 0.5f;
+        dy = (o->now_box[1] + o->now_box[3] - o->was_box[1] - o->was_box[3]) * 0.5f;
         if (SDL_fabsf(dx) > limit_x || SDL_fabsf(dy) > limit_y) {
             continue;
         }

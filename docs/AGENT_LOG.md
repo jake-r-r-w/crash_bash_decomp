@@ -679,6 +679,11 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-06: Crashball's scoreboards jumped up and down at 60 and 120 as they flashed for a goal (a player's report). The flash swaps
+  the board's mesh for its lit one every 4 frames (`BLINK_D38`, `UpdateArkFloor`), 360 triangles to 441, and `follow_owners` moved an
+  object with no triangles found by the average of its corners, which a lit mesh has elsewhere though it stands still: 6 by 3.5 pixels
+  at 640x480, so the frames between drew it 4 pixels down, then 3 up. It goes by its box's middle now: still for the boards; in Space
+  Bash's 2332 mesh swaps the two agree within half a pixel wherever the meshes have as many triangles. 30 doesn't step, so is as it was.
 - 2026-12-02: Release 1.7.1 (the user's go), the first by a release PR. Before it, at the user's word, no pop-ups: the data's remake
   tries its source, then a disc image beside the program, else plays on. The Windows package's archive check failed once on chance
   matches (u16 counting runs, and file 2D9's slack holding Bash overlay leftovers): it samples inside listed files and skips counting
