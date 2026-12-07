@@ -654,7 +654,7 @@ s32 HubSelectedLevel(void) {
     hub_info *t;
     s32 k = 5;
 
-    if (GameGateway >= 0) {
+    if (GameGateway >= 0 && HubGateways[GameGateway].table != NULL) {  /* PC: HubGatewayKind */
         v = HubGateways[GameGateway].table->gate_type;
     } else {
         v = 0;
@@ -1057,7 +1057,7 @@ s32 HubGatewayIsKind(s32 arg0) {
     s32 r = 0;
     s32 v;
 
-    if (GameGateway >= 0) {
+    if (GameGateway >= 0 && HubGateways[GameGateway].table != NULL) {  /* PC: HubGatewayKind */
         v = HubGateways[GameGateway].table->gate_type;
     } else {
         v = 0;
@@ -1069,7 +1069,9 @@ s32 HubGatewayIsKind(s32 arg0) {
 }
 
 u16 HubGatewayKind(void) {
-    if (GameGateway >= 0) {
+    /* PC: the hub moves its hero once (InitialiseHUB, HubInitHero) before it sets up its gateways (HubInitGateways), so the gateway it
+       came back to can have no table yet. A PS1 read address 2 there and carried on; here it's a crash. No table is no kind. */
+    if (GameGateway >= 0 && HubGateways[GameGateway].table != NULL) {
         return HubGateways[GameGateway].table->gate_type;
     }
     return 0;

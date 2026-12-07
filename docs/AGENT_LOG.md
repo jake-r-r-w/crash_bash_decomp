@@ -679,6 +679,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-07: coming back to a warp room could crash (a player's report: Warp Room 3, from Snow Bash's gem challenge, reading
+  address 2 in `HubPreMoveHero`). `InitialiseHUB` moves the hero once (`HubInitHero`) before `HubInitGateways`, so the gateway it came
+  back to can have no table yet, and `HubGatewayKind` read through it, as the PS1 did harmlessly. A gateway with no table is no kind now
+  (`HubGatewayKind`, `HubGatewayIsKind`, `HubSelectedLevel`). `playtest.mjs adventure` for 15 minutes: 77 warp room entries, no crash.
 - 2026-12-02: Release 1.7.1 (the user's go), the first by a release PR. Before it, at the user's word, no pop-ups: the data's remake
   tries its source, then a disc image beside the program, else plays on. The Windows package's archive check failed once on chance
   matches (u16 counting runs, and file 2D9's slack holding Bash overlay leftovers): it samples inside listed files and skips counting
