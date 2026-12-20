@@ -54,7 +54,7 @@ tag.default = Default: {1}
 badge.yours = YOURS
 badge.original = ORIGINAL
 # the VIDEO page's examples: the PlayStation's look on the left, the player's on the right
-example.playstation = PLAYSTATION
+example.playstation = PSX
 
 # --- what player 1 plays with, at the top right ---
 device.keyboard = Keyboard
@@ -128,8 +128,8 @@ value.crisp = CRISP
 value.original = ORIGINAL
 value.broken = BROKEN
 value.press_now = PRESS IT NOW
-value.prompts.auto = AS YOU PLAY
-value.prompts.original = THE GAME'S OWN
+value.prompts.auto = AUTO DETECT
+value.prompts.original = ORIGINAL ICONS
 value.prompts.xbox = XBOX
 value.prompts.playstation = PLAYSTATION
 value.prompts.nintendo = NINTENDO
@@ -143,7 +143,7 @@ value.where.custom = YOUR FOLDER
 controls.deadzone = STICK DEADZONE
 controls.deadzone.help = How far out a stick goes before you move. ORIGINAL is the PlayStation's, a square nearly three quarters out. Try it: the dot goes green where you'd move.
 controls.prompts = PROMPTS
-controls.prompts.help = The button pictures the game shows: these, whatever player 1 presses. THE GAME'S OWN are the PlayStation's, in its font.
+controls.prompts.help = The button pictures the game shows: these, whatever player 1 presses. ORIGINAL ICONS are the PlayStation's, in the game's font.
 controls.prompts.auto_help = The button pictures the game shows: what player 1 last pressed with, changing as they pick up something else. Now: {1}.
 controls.buttons = BUTTONS
 controls.button.help = Press Cross, then the key, click or button for it. Given one another button has, the two swap.

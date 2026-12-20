@@ -1727,8 +1727,10 @@ static int put_tris(GpuVert *gv, Uint32 *at, Run *runs, int numRuns, float step,
         if (!tri_shows(t, step)) {
             continue;
         }
-        /* the game's own texture, for the setting the example shows */
-        if (tex != NULL && tex->plain != NULL && ((like == GFX_PSX_UPSCALE && !tex->crisp) || (like == GFX_PSX_ICONS && tex->crisp))) {
+        /* the game's own texture, for the setting the example shows: a hero's picture's whichever way ICONS is set, so that side
+           stays as it is when it's changed */
+        if (tex != NULL && tex->plain != NULL &&
+            ((like == GFX_PSX_UPSCALE && !tex->crisp) || (like == GFX_PSX_ICONS && (tex->crisp || t->shows == GFX_SHOWS_PORTRAIT)))) {
             tex = tex->plain;
         }
 

@@ -32,6 +32,8 @@ void launcher_pretend_mouse(float x, float y, int left, int right, int wheel);
 void launcher_game_sound(int which);
 enum { LAUNCHER_SOUND_MOVE, LAUNCHER_SOUND_PICK, LAUNCHER_SOUND_NO };
 void launcher_game_reload_saves(void);
+/* The game's own picture of a button, in its font (draw.c): RGBA (0xAABBGGRR), *w x *h, of at most max texels. 0 with none */
+int launcher_game_prompt(int control, unsigned int *out, int max, int *w, int *h);
 
 #ifdef __cplusplus
 }

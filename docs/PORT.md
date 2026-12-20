@@ -407,7 +407,8 @@ CONTROLS page, where keys are chosen). A key or button Kenney has no picture of 
 cut out, so as each is loaded the letter's hole is filled dark and a dark rim put round it, as the game's own letters have (`ink_in`),
 every one at the same scale, so keys and buttons are one size wherever they are (`TILE_ROWS`; a controller's d-pad, a picture of
 the whole pad, the original's), and it's made the size it's shown and given the original's 32 x 16 texels, so no text moves. PROMPTS, on the CONTROLS page under STICK
-DEADZONE, is AUTO (the default), ORIGINAL, XBOX, PLAYSTATION, NINTENDO, STEAM DECK or KEYBOARD, kept as `button_prompts=auto`. AUTO goes
+DEADZONE, is AUTO (the default; AUTO DETECT in the launcher), ORIGINAL (ORIGINAL ICONS there, with the preview showing the font's
+own pictures, `launcher_game_prompt` in `draw.c`: the user's words, 2026-12-20), XBOX, PLAYSTATION, NINTENDO, STEAM DECK or KEYBOARD, kept as `button_prompts=auto`. AUTO goes
 by what player 1 pressed last (`host_prompt_device`, `sdl.c`): a key, the mouse (clicked, or moved a little way), or player 1's own
 controller, whose kind is what SDL calls its bottom button (A, Cross or B; `host_pad_prompts`), a Steam Deck by its USB ids, and others
 an Xbox's; before any press, a controller if player 1 has one; touch has the original's. The CONTROLS page always names the
@@ -542,7 +543,8 @@ in its own fonts, Lilita One and Inter (SIL Open Font License, fetched by CMake 
   second picture `gfx.c` draws only while the launcher asks for it (`gfx_want_psx(GFX_PSX_*)`, `gfx_psx_picture`) from the same
   frame's triangles at the same step, one sample a pixel: at 240 lines for RESOLUTION, shown smoothed as a television did; once a
   game frame for FRAME RATE; with square texels for TEXTURES; and for UPSCALE and ICONS with each upscaled or crisp texture's
-  `plain` twin, the game's own made beside it in the atlas. Each looks where its setting shows (the user asked whether AA and UPSCALE did anything: on the
+  `plain` twin, the game's own made beside it in the atlas (ICONS takes a hero's picture's twin whichever way it's set, so the
+  left, labelled PSX, stays as it is while the value's changed: with ORIGINAL it had shown UPSCALE's, the user saw, 2026-12-20). Each looks where its setting shows (the user asked whether AA and UPSCALE did anything: on the
   arena's flat floor they hardly showed): ANTIALIAS, TEXTURES and UPSCALE at a player's hero, followed as a camera would
   (`gfx_psx_model`), and ICONS, and UPSCALE with ICONS ORIGINAL, at a hero's picture (`gfx_psx_icon`). The game says which
   triangles those are (`gfx_mark_shows`, from `draw.c`: `draw_owner` for a subengine that is one of `Heroes[]`' own or a later

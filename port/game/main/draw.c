@@ -348,6 +348,55 @@ static const GfxTex *prompt_texture(s32 index, s32 w, s32 h) {
     return art != NULL ? gfx_texture_art(id, art, aw, ah, w, h) : NULL;
 }
 
+/* PC, for the launcher (launcher.h): the font's own picture of a button, as the game draws it with ORIGINAL ICONS, into out as RGBA
+   (0xAABBGGRR), *w x *h. 0 if the font has none of it, isn't loaded, or it's more than max texels. */
+int launcher_game_prompt(int control, uint32_t *out, int max, int *w, int *h) {
+    const obj_textureset *ts;
+    const obj_texture *t;
+    const u8 *pixels;
+    const u16 *pal;
+    s32 index = -1, x, y;
+
+    if (sysfont_dbase == NULL) {
+        return 0;
+    }
+    ts = &sysfont_dbase->textures;
+    switch (control) {
+    case CONTROL_CROSS: index = SysFontLookUp[0xFC]; break;
+    case CONTROL_CIRCLE: index = SysFontLookUp[0xFD]; break;
+    case CONTROL_TRIANGLE: index = SysFontLookUp[0xFE]; break;
+    case CONTROL_SQUARE: index = SysFontLookUp[0xFF]; break;
+    case CONTROL_L1: index = FONT_L1; break;
+    case CONTROL_R1: index = FONT_R1; break;
+    default: break;
+    }
+    if (index == -1 || ts->tex == NULL || ts->base == NULL || ts->ent == NULL) {
+        return 0;
+    }
+    index &= 0xFFF;
+    if (index >= ts->nTex) {
+        return 0;
+    }
+    t = &ts->tex[index];
+    if (t->w <= 0 || t->h <= 0 || t->w * t->h > max || t->clut >= ts->nEnt) {
+        return 0;
+    }
+    pixels = (const u8 *)ts->base + t->pix;
+    pal = (const u16 *)((const u8 *)ts->base + ts->ent[t->clut].off);
+    for (y = 0; y < t->h; y++) {
+        const u8 *row = pixels + y * (t->flag ? (t->w + 1) & ~1 : (t->w + 3) / 4 * 2);
+
+        for (x = 0; x < t->w; x++) {
+            u16 c = pal[t->flag ? row[x] : (row[x / 2] >> ((x & 1) * 4)) & 15];
+
+            out[y * t->w + x] = c == 0 ? 0 : 0xFF000000u | ((c & 0x1F) * 255 / 31) | (((c >> 5) & 0x1F) * 255 / 31) << 8 | (((c >> 10) & 0x1F) * 255 / 31) << 16;
+        }
+    }
+    *w = t->w;
+    *h = t->h;
+    return 1;
+}
+
 static const GfxTex *tex_of(u16 image, u16 palette) {
     ImageReg *im = &Images[image & (MAX_IMAGES - 1)];
     obj_textureset *ts = im->set;

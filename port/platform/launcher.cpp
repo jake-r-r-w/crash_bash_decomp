@@ -1455,7 +1455,32 @@ const Glyph *glyph(const char *name) {
     Glyph *g = &Glyphs[NumGlyphs++];
     SDL_strlcpy(g->name, name, sizeof(g->name));
     g->tex = nullptr;
-    px = prompts_named(name, &w, &h);
+    if (strncmp(name, "original:", 9) == 0) {
+        /* the game's own, from its font: there once the game's loaded it, so asked for again until then */
+        static unsigned int own[64 * 64];
+
+        if (!launcher_game_prompt(atoi(name + 9), own, NUM_OF(own), &w, &h)) {
+            NumGlyphs--;
+            return nullptr;
+        }
+        /* only its columns with something in them: L1 and R1 are half empty */
+        int first = w, last = -1;
+        for (int i = 0; i < w * h; i++) {
+            if (own[i] >> 24) {
+                first = SDL_min(first, i % w);
+                last = SDL_max(last, i % w);
+            }
+        }
+        if (last >= first && last - first + 1 < w) {
+            for (int y = 0; y < h; y++) {
+                memmove(own + y * (last - first + 1), own + y * w + first, sizeof(own[0]) * (size_t)(last - first + 1));
+            }
+            w = last - first + 1;
+        }
+        px = own;
+    } else {
+        px = prompts_named(name, &w, &h);
+    }
     if (px == nullptr) {
         return nullptr;
     }
@@ -2096,8 +2121,35 @@ void draw_settings(ImDrawList *d, float top, float bottom) {
         static const int Shown[] = { CONTROL_CROSS, CONTROL_CIRCLE, CONTROL_SQUARE, CONTROL_TRIANGLE, CONTROL_L1, CONTROL_R1, CONTROL_START };
         float side = PreviewH / 6, gx = PreviewX + PreviewW / 2 - (NUM_OF(Shown) * (side + 12)) / 2;
 
-        box(d, gx - 14, PreviewY + PreviewH / 2 - side / 2 - 18, NUM_OF(Shown) * (side + 12) + 16, side + 36, IM_COL32(5, 7, 13, 190), 16);
-        for (int i = 0; i < NUM_OF(Shown); i++) {
+        if (settings()->button_prompts != PROMPTS_ORIGINAL) {
+            box(d, gx - 14, PreviewY + PreviewH / 2 - side / 2 - 18, NUM_OF(Shown) * (side + 12) + 16, side + 36, IM_COL32(5, 7, 13, 190), 16);
+        } else {
+            /* the game's own, texel for texel, each texel as wide as the game's screen has it: 512 across where a square one's 320 */
+            static const int Own[] = { CONTROL_CROSS, CONTROL_CIRCLE, CONTROL_SQUARE, CONTROL_TRIANGLE, CONTROL_L1, CONTROL_R1 };
+            const Glyph *gs[NUM_OF(Own)];
+            float total = -12, unit = side / 16;
+
+            for (int i = 0; i < NUM_OF(Own); i++) {
+                char own[32];
+
+                SDL_snprintf(own, sizeof(own), "original:%d", Own[i]);
+                gs[i] = glyph(own);
+                total += gs[i] != nullptr ? unit * 0.625f * gs[i]->w + 12 : 0;
+            }
+            gx = PreviewX + PreviewW / 2 - total / 2;
+            box(d, gx - 14, PreviewY + PreviewH / 2 - side / 2 - 18, total + 28, side + 36, IM_COL32(5, 7, 13, 190), 16);
+            d->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerNearest, nullptr);
+            for (int i = 0; i < NUM_OF(Own); i++) {
+                if (gs[i] != nullptr) {
+                    float w = unit * 0.625f * gs[i]->w, h = unit * gs[i]->h;
+
+                    d->AddImage((ImTextureID)(intptr_t)gs[i]->tex, at(gx, PreviewY + PreviewH / 2 - h / 2), at(gx + w, PreviewY + PreviewH / 2 + h / 2));
+                    gx += w + 12;
+                }
+            }
+            d->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerLinear, nullptr);
+        }
+        for (int i = 0; i < NUM_OF(Shown) && settings()->button_prompts != PROMPTS_ORIGINAL; i++) {
             const Glyph *g = control_glyph(Shown[i]);
             if (g != nullptr) {
                 picture(d, g, gx + side / 2, PreviewY + PreviewH / 2, side);

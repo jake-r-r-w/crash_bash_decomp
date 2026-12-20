@@ -684,6 +684,12 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-20: The user tried the launcher's examples (PR 27) and asked four things. ICONS's left side changed with the value:
+  with ORIGINAL it showed UPSCALE's texture, as only a `crisp` one took its `plain` twin; now a hero's picture's does either way
+  (`GFX_SHOWS_PORTRAIT`, `put_tris`). The examples' left label is PSX. PROMPTS' AS YOU PLAY is AUTO DETECT and THE GAME'S OWN is
+  ORIGINAL ICONS, and with it the CONTROLS preview shows the font's own pictures (`launcher_game_prompt`, `draw.c`: the face
+  buttons, L1 and R1, trimmed, each texel 0.625 wide as the 512-wide screen has it). Controls 10/10, Linux links. `tools/dk`'s
+  image failed to rebuild (apt-get, exit 100) when asked for PIL: not looked into.
 - 2026-12-20: The launcher's VIDEO examples look at a hero for certain, and at a hero's picture (the user's two to-dos, PR 27).
   The game marks the triangles (`gfx_mark_shows`): `draw_owner` a player's hero (`Heroes[].hero_sub`, or a later part of its
   engine), `draw_face_quad` a sprite `is_icon` knows; `put_tris` boxes them, in place of the model with the most faces (a
