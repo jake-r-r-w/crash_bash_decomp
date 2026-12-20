@@ -541,9 +541,18 @@ in its own fonts, Lilita One and Inter (SIL Open Font License, fetched by CMake 
   frame's triangles at the same step, one sample a pixel: at 240 lines for RESOLUTION, shown smoothed as a television did; once a
   game frame for FRAME RATE; with square texels for TEXTURES; and for UPSCALE and ICONS with each upscaled or crisp texture's
   `plain` twin, the game's own made beside it in the atlas. Each looks where its setting shows (the user asked whether AA and UPSCALE did anything: on the
-  arena's flat floor they hardly showed): ANTIALIAS and TEXTURES at the model with the most faces (`gfx_psx_model`, a hero most
-  often), ICONS, and UPSCALE with ICONS ORIGINAL, at the first hero's picture drawn (`gfx_psx_icon`), as each game has them somewhere
-  else; followed smoothly as they move. VSYNC off tears the right half at a wandering line, as a screen would.
+  arena's flat floor they hardly showed): ANTIALIAS, TEXTURES and UPSCALE at a player's hero, followed as a camera would
+  (`gfx_psx_model`), and ICONS, and UPSCALE with ICONS ORIGINAL, at a hero's picture (`gfx_psx_icon`). The game says which
+  triangles those are (`gfx_mark_shows`, from `draw.c`: `draw_owner` for a subengine that is one of `Heroes[]`' own or a later
+  part of its engine, so in any game and whatever the hero rides; `draw_face_quad` for a sprite `is_icon` knows, whether or not
+  ICONS makes it sharp), not a guess from the picture: the model with the most faces was often a tree (the user saw it), and the
+  first icon-textured triangle wasn't a picture on screen with ICONS CRISP, while ORIGINAL only looked right by a fixed top left
+  guess. The hero is the one last looked at while its middle's on screen, else the first player's that is, by its solid faces (its
+  shadow is drawn with it); the picture is the biggest all on screen, the top left of those as big. The view follows a hero's place
+  closely (a jump is fast: a slow follow cut its head off) and its size gently, and goes straight there when the row changes what
+  it looks at. VSYNC off tears the right half at a wandering line, as a screen would. To look at them: `--launcher --skip-intro
+  --press` to the row and `--shot`, one window at a time and with the user's own settings as flags (`--widescreen --sharp-icons
+  --antialias 8 --fps 120`); at more than 30 FPS a shot can miss the launcher (a picture the card had no room for), so take a few.
 - **Esc quits** the launcher (as QUIT does: settings saved), unless a control is set to Esc, a key is being set, or the JOIN code
   is being typed.
 - **PLAY starts the game again from its beginning** (`platform_restart`, as an online game does: Online play, The start), without

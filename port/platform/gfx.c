@@ -79,6 +79,7 @@ typedef struct {
     signed char wind; /* a model's face: which way it shows, or 0 for either way */
     char hidden;
     char mesh;
+    char shows; /* a hero or a hero's picture, for the launcher's examples (gfx_mark_shows) */
 } Tri;
 
 typedef struct {
@@ -124,6 +125,7 @@ static int ShownClear; /* the shown frame starts from a cleared picture */
 
 static int DepthOn;
 static uint64_t MarkObject, MarkOwner;
+static int MarkShows;
 static int MarkFace;
 
 /* Above the game's own rate: how far through the step to the shown frame the next picture is. */
@@ -920,6 +922,13 @@ void gfx_mark_owner(uint64_t owner) {
     MarkOwner = owner;
 }
 
+int gfx_mark_shows(int what) {
+    int was = MarkShows;
+
+    MarkShows = what;
+    return was;
+}
+
 void gfx_begin_frame(void) {
     NumTris = 0;
     NumClips = 0;
@@ -946,6 +955,7 @@ void gfx_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend) {
     t->mesh = 0;
     t->object = MarkObject;
     t->owner = MarkOwner;
+    t->shows = (char)MarkShows;
     t->face = MarkFace++;
 }
 
@@ -1601,14 +1611,11 @@ static SDL_GPUTexture *PsxTarget, *PsxDepth;
 static SDL_GPUGraphicsPipeline *PsxPipes[6]; /* as Pipes, for one sample */
 static int PsxW, PsxH, PsxLike, PsxShown, PsxHasIcon;
 static unsigned FrameSerial, PsxSerial;
-static float PsxIcon[4]; /* the first hero's picture's corners, in clip space */
-static float PsxModel[4]; /* the biggest model's */
+static float PsxIcon[4]; /* a hero's picture's corners, in clip space: the biggest all on screen, the top left one of those */
+static float PsxModel[4]; /* a player's hero's */
 static int PsxHasModel;
-#define PSX_GROUPS 16
-typedef struct {
-    float box[4];
-    int faces;
-} PsxGroup; /* the depth-tested faces that touch, as a model's do */
+static int PsxHero = -1; /* whose: the same one for as long as it's on screen, as a camera would follow it */
+#define PSX_PICTURES 32
 
 void gfx_want_psx(int like) {
     if (like != PsxLike) {
@@ -1705,14 +1712,9 @@ static int ready_psx(void) {
 static int put_tris(GpuVert *gv, Uint32 *at, Run *runs, int numRuns, float step, int like) {
     Uint32 used = *at;
     int i;
-    const GfxTex *icon = NULL;
     int smooth = Smooth && like != GFX_PSX_TEXELS;
-    PsxGroup groups[PSX_GROUPS];
-    int numGroups = 0;
-
-    if (like != GFX_PSX_NONE) {
-        PsxHasIcon = 0;
-    }
+    float heroes[4][4], pictures[PSX_PICTURES][4];
+    int heroFaces[4] = { 0, 0, 0, 0 }, numPictures = 0;
 
     for (i = 0; i < NumShown; i++) {
         const Tri *t = &Shown[Order[i]];
@@ -1750,35 +1752,41 @@ static int put_tris(GpuVert *gv, Uint32 *at, Run *runs, int numRuns, float step,
             put_vert(&gv[used++], &t->v[1], t->moving ? &t->from[1] : NULL, step, tex, depth, smooth);
             put_vert(&gv[used++], &t->v[2], t->moving ? &t->from[2] : NULL, step, tex, depth, smooth);
             r->count += 3;
-            /* for the example to be shown at: the first hero's picture (its corners, and those beside them of the same picture), and
-               the models (depth-tested faces, in groups that touch) */
-            if (like != GFX_PSX_NONE && p == 0 && ((t->tex != NULL && t->tex->icon && (icon == NULL || icon == t->tex)) || t->depth)) {
+            /* for the example to be shown at: what the game said is a player's hero, and the heroes' pictures (gfx_mark_shows; a
+               picture's two triangles touch) */
+            if (like != GFX_PSX_NONE && p == 0 && t->shows != GFX_SHOWS_NOTHING) {
                 float box[4] = { 2, 2, -2, -2 };
-                int k;
+                int k, behind = 0;
 
                 for (k = 1; k <= 3; k++) {
-                    float x = gv[used - k].x / gv[used - k].w, y = gv[used - k].y / gv[used - k].w;
+                    float w = gv[used - k].w;
+                    float x = w > 0 ? gv[used - k].x / w : 0, y = w > 0 ? gv[used - k].y / w : 0;
                     float b[4] = { x, y, x, y };
 
+                    behind |= !(w > 0);
                     box_add(box, b);
                 }
-                if (t->depth) {
-                    for (k = 0; k < numGroups && !boxes_touch(box, groups[k].box, 0.01f); k++) {
+                if (behind) {
+                    /* partly behind the view: it has no place on the picture */
+                } else if (t->shows < GFX_SHOWS_PORTRAIT) {
+                    /* its solid faces: its shadow on the floor is drawn with it, and isn't it */
+                    if (t->depth && t->blend == GFX_OPAQUE) {
+                        float *hero = heroes[t->shows - GFX_SHOWS_HERO];
+
+                        if (heroFaces[t->shows - GFX_SHOWS_HERO]++ == 0) {
+                            SDL_memcpy(hero, box, sizeof(box));
+                        } else {
+                            box_add(hero, box);
+                        }
                     }
-                    if (k == numGroups && numGroups < PSX_GROUPS) {
-                        SDL_memcpy(groups[numGroups].box, box, sizeof(box));
-                        groups[numGroups++].faces = 0;
+                } else {
+                    for (k = 0; k < numPictures && !boxes_touch(box, pictures[k], 0.002f); k++) {
                     }
-                    if (k < numGroups) {
-                        box_add(groups[k].box, box);
-                        groups[k].faces++;
+                    if (k < numPictures) {
+                        box_add(pictures[k], box);
+                    } else if (numPictures < PSX_PICTURES) {
+                        SDL_memcpy(pictures[numPictures++], box, sizeof(box));
                     }
-                } else if (icon == NULL) {
-                    icon = t->tex;
-                    SDL_memcpy(PsxIcon, box, sizeof(box));
-                    PsxHasIcon = 1;
-                } else if (boxes_touch(box, PsxIcon, 0.04f)) {
-                    box_add(PsxIcon, box);
                 }
             }
         }
@@ -1786,14 +1794,44 @@ static int put_tris(GpuVert *gv, Uint32 *at, Run *runs, int numRuns, float step,
     if (like != GFX_PSX_NONE) {
         int best = -1, k;
 
-        for (k = 0; k < numGroups; k++) {
-            if (best < 0 || groups[k].faces > groups[best].faces) {
-                best = k;
+        /* the hero looked at last, while its middle's on screen and it's of a size to look at; or the first player's that is */
+        for (k = -1; k < 4 && best < 0; k++) {
+            int h = k < 0 ? PsxHero : k;
+
+            if (h >= 0 && heroFaces[h] >= 4) {
+                const float *b = heroes[h];
+                float x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2;
+
+                if (x > -0.9f && x < 0.9f && y > -0.9f && y < 0.9f && b[2] - b[0] > 0.01f && b[3] - b[1] > 0.01f && b[2] - b[0] < 1.5f &&
+                    b[3] - b[1] < 1.5f) {
+                    best = h;
+                }
             }
         }
-        PsxHasModel = best >= 0 && groups[best].faces >= 8;
+        PsxHero = best;
+        PsxHasModel = best >= 0;
         if (PsxHasModel) {
-            SDL_memcpy(PsxModel, groups[best].box, sizeof(PsxModel));
+            SDL_memcpy(PsxModel, heroes[best], sizeof(PsxModel));
+        }
+        /* the biggest picture that's all on screen; of those as big, the highest, then the furthest left */
+        best = -1;
+        for (k = 0; k < numPictures; k++) {
+            const float *b = pictures[k];
+            float area = (b[2] - b[0]) * (b[3] - b[1]);
+
+            if (b[0] >= -1 && b[2] <= 1 && b[1] >= -1 && b[3] <= 1 && area > 0) {
+                const float *o = best >= 0 ? pictures[best] : NULL;
+                float most = o != NULL ? (o[2] - o[0]) * (o[3] - o[1]) : 0;
+
+                if (o == NULL || area > most * 1.05f ||
+                    (area > most * 0.95f && (b[3] > o[3] + 0.01f || (b[3] > o[3] - 0.01f && b[0] < o[0])))) {
+                    best = k;
+                }
+            }
+        }
+        PsxHasIcon = best >= 0;
+        if (PsxHasIcon) {
+            SDL_memcpy(PsxIcon, pictures[best], sizeof(PsxIcon));
         }
     }
     *at = used;

@@ -77,6 +77,10 @@ void gfx_set_depth(int layer);
 void gfx_mark(uint64_t object, int face);
 /* the object drawing what's drawn next, whichever of its meshes (a flipbook's, as the bash modes' falling fruit): 0 for none */
 void gfx_mark_owner(uint64_t owner);
+/* what the next triangles are, for the launcher's examples to look at (gfx_psx_model, gfx_psx_icon): player 1 to 4's hero
+   (GFX_SHOWS_HERO + 0 to 3), or a hero's or boss's picture. Returns what it was */
+enum { GFX_SHOWS_NOTHING, GFX_SHOWS_HERO, GFX_SHOWS_PORTRAIT = GFX_SHOWS_HERO + 4 };
+int gfx_mark_shows(int what);
 
 /* A triangle, with key the sort order: higher draws first. tex NULL is untextured. */
 void gfx_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend);
@@ -135,11 +139,12 @@ void gfx_screenshot(const char *path);
 /* The launcher's VIDEO examples: the frame drawn a second time with the player's settings but one, which is as the PlayStation had
    it, while asked for. GFX_PSX_LINES: 240 lines; FPS: once a game frame (30 a second); SAMPLES: one sample a pixel; TEXELS: square
    texels; UPSCALE: textures as the game has them; ICONS: the heroes' pictures as the game has them. The picture, a GPU texture, and
-   its size, for that one; or NULL till it's been drawn. And where the first hero's picture was in it, as fractions: 0 if none was */
+   its size, for that one; or NULL till it's been drawn. And where a hero's picture was in it (the biggest all on screen), as fractions
+   from its top left: 0 if none was */
 enum { GFX_PSX_NONE, GFX_PSX_LINES, GFX_PSX_FPS, GFX_PSX_SAMPLES, GFX_PSX_TEXELS, GFX_PSX_UPSCALE, GFX_PSX_ICONS };
 void gfx_want_psx(int like);
 void *gfx_psx_picture(int like, int *w, int *h);
 int gfx_psx_icon(float box[4]);
-int gfx_psx_model(float box[4]); /* and where the model with the most faces in it was, the same way: a hero, most often */
+int gfx_psx_model(float box[4]); /* and where a player's hero was, the same way: the same one for as long as it's on screen */
 
 #endif

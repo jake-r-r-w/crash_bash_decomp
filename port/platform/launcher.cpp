@@ -1762,16 +1762,18 @@ void cut_picture(ImDrawList *d, void *pic, int pw, int ph, float x, float y, flo
 
 /* Where an example looks: around a box (fractions of the picture), filling the half's height or width with some room, followed
    smoothly as it moves. The last place, if there's none this frame */
-void aim_at(const float *box, int pw, int ph, float half, float h, float room, float most, float *cx, float *cy, float *zoom) {
+void aim_at(int what, const float *box, int pw, int ph, float half, float h, float room, float most, float *cx, float *cy, float *zoom) {
     static float at_x = 0.5f, at_y = 0.55f, at_zoom = 3;
-    static int last_frame = -1;
+    static int last_frame = -1, last_what = -1;
     float fit = SDL_max((box[3] - box[1]) * room, (box[2] - box[0]) * room * ((float)pw / ph) / (half / h));
     float want_zoom = SDL_clamp(1.0f / fit, 1.5f, most);
-    float k = ImGui::GetFrameCount() == last_frame + 1 ? 0.15f : 1.0f; /* straight there when the example's just shown */
+    /* straight there when the example's just shown, or looks at another thing than the last row's did */
+    float k = ImGui::GetFrameCount() == last_frame + 1 && what == last_what ? 0.35f : 1.0f;
 
     last_frame = ImGui::GetFrameCount();
-    at_x += ((box[0] + box[2]) / 2 - at_x) * k;
-    at_y += ((box[1] + box[3]) / 2 - at_y) * k;
+    last_what = what;
+    at_x += ((box[0] + box[2]) / 2 - at_x) * SDL_min(k * 2, 1.0f); /* its place closely (a jump is fast), its size gently */
+    at_y += ((box[1] + box[3]) / 2 - at_y) * SDL_min(k * 2, 1.0f);
     at_zoom += (want_zoom - at_zoom) * k;
     *cx = at_x;
     *cy = at_y;
@@ -1786,7 +1788,7 @@ int draw_example(ImDrawList *d, int video, const char *yours) {
     int psw = 0, psh = 0;
     void *ps = like != GFX_PSX_NONE ? gfx_psx_picture(like, &psw, &psh) : nullptr;
     float x = PreviewX, y = PreviewY, w = PreviewW, h = PreviewH, half = (w - 4) / 2;
-    /* where: the arena's middle, close; around the first hero's picture; or all of it, to see it move */
+    /* where: the arena's middle, close; around a hero, or a hero's picture; or all of it, to see it move */
     float cx = 0.5f, cy = 0.55f, zoom = 3;
     int smooth = 0;
     static float icon[4] = { 0.02f, 0.02f, 0.2f, 0.2f }, model[4] = { 0.4f, 0.4f, 0.6f, 0.7f };
@@ -1809,7 +1811,8 @@ int draw_example(ImDrawList *d, int video, const char *yours) {
     case VIDEO_ANTIALIAS:
     case VIDEO_TEXTURES:
     case VIDEO_UPSCALE:
-        /* a hero's model, close: its edges and its textures are where these show, more than the flat floor's. Except UPSCALE's, with
+        /* a player's hero, close (the game says which model is one: gfx_mark_shows), followed as a camera would: its edges and its
+           textures are where these show, more than the flat floor's. Except UPSCALE's, with
            ICONS ORIGINAL: the heroes' models are mostly painted, not textured, and their pictures are upscaled too, and show it most */
         if (!(video == VIDEO_UPSCALE && !settings()->icons)) {
             float box[4];
@@ -1817,7 +1820,7 @@ int draw_example(ImDrawList *d, int video, const char *yours) {
             if (gfx_psx_model(box) && box[2] > box[0] && box[3] > box[1]) {
                 SDL_memcpy(model, box, sizeof(box));
             }
-            aim_at(model, psw, psh, half, h, 1.15f, 6.0f, &cx, &cy, &zoom);
+            aim_at(0, model, psw, psh, half, h, 1.5f, 8.0f, &cx, &cy, &zoom);
             break;
         }
         /* fall through */
@@ -1827,7 +1830,7 @@ int draw_example(ImDrawList *d, int video, const char *yours) {
         if (gfx_psx_icon(box) && box[2] > box[0] && box[3] > box[1]) {
             SDL_memcpy(icon, box, sizeof(box));
         }
-        aim_at(icon, psw, psh, half, h, 1.1f, 8.0f, &cx, &cy, &zoom);
+        aim_at(1, icon, psw, psh, half, h, 1.1f, 8.0f, &cx, &cy, &zoom);
         break;
     }
     case VIDEO_FPS:

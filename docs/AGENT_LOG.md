@@ -63,13 +63,10 @@ leads**, add any new gotcha, and add one short entry at the top of the
 
 ## Next
 
-**First, the launcher's VIDEO examples (the user's to-do, 2026-12-05, PR 27):**
-
-- ANTIALIAS, TEXTURES and UPSCALE aim at the model with the most faces (`gfx_psx_model`), which is often scenery: the user saw it
-  looking at a tree. Use a hero for sure: either follow a hero's model as a camera would (pick by the object that draws it,
-  `gfx_mark_owner`, not by face count), or show a still model instead of the moving demo.
-- ICONS (and UPSCALE with ICONS ORIGINAL) still don't zoom on the heroes' pictures right (`gfx_psx_icon`, `aim_at`). Look at
-  it in the user's own window (maximised, 3840 wide) and in more games than Pogo Painter before guessing.
+The launcher's VIDEO examples' to-do (2026-12-05) is done (2026-12-20, PR 27, the user's to look at): they look at a player's
+hero and at a hero's picture, by the game's own word. Seen once while testing, not followed up: four launcher windows at once,
+two of them 3440 wide, all crashed in the same second in `D3D12_PushVertexUniformData` under `launcher_draw` (a lost device,
+most likely; one window alone never did).
 
 ROADMAP-B.md, Part 7, more for the PC port, in its order (2026-11-01, the user's list). Parts 1 to 6 are done:
 
@@ -687,6 +684,13 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-20: The launcher's VIDEO examples look at a hero for certain, and at a hero's picture (the user's two to-dos, PR 27).
+  The game marks the triangles (`gfx_mark_shows`): `draw_owner` a player's hero (`Heroes[].hero_sub`, or a later part of its
+  engine), `draw_face_quad` a sprite `is_icon` knows; `put_tris` boxes them, in place of the model with the most faces (a
+  tree, often) and the first icon-textured triangle. ICONS was only right with ORIGINAL, by a fixed top left guess: reproduced with
+  the user's settings (widescreen, CRISP, AA 8, 120 FPS), where it looked at a wall. A hero's box is its solid faces, and the
+  view follows its place closely (a jump cut its head off). The launcher's demo is Pogo Painter in two arenas only
+  (`TitlesDemoModes`), both looked at, at 1280 x 720 and maximised (3440 x 1369 on this screen). `controls` passes, Linux builds.
 - 2026-12-05: The launcher's VIDEO examples are the game's own frame (the user's word: real models, not made-up ones): `gfx.c`
   draws the demo's frame a second time, at step 1 into a 240-line, 1-sample, nearest target, only while the launcher asks
   (`gfx_want_psx`), and the preview splits PLAYSTATION | YOURS zoomed in. Then, at the user's word (240 lines as squares was

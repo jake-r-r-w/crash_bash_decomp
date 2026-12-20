@@ -86,6 +86,7 @@ static struct {
 } MarkedIcons[MAX_MARKED_ICONS];
 static s32 NumMarkedIcons;
 static s32 DrawingSprite;
+static s32 SpriteIsIcon; /* the sprite tex_of last looked up is one of them, whether or not they're made sharp (draw_face_quad) */
 /* the subengine being drawn (draw_owner), for an extra hero's portrait in the character select */
 static const struct subengine *OwnerSub;
 
@@ -359,6 +360,7 @@ static const GfxTex *tex_of(u16 image, u16 palette) {
     }
     t = &ts->tex[im->index];
     base = (const u8 *)ts->base;
+    SpriteIsIcon = DrawingSprite && is_icon(ts, im->index);
     /* PC: an extra hero's face on the panel, in its base's place, and its portrait in the character select (extraheroes.c) */
     if (ts == &HeroModelBank[DB_Interface].textures) {
         const GfxTex *face = extra_hero_face(im->index, t->w, t->h);
@@ -603,9 +605,12 @@ void draw_face_quad(s32 layer, const DrawFace *f, const DVECTOR xy[4]) {
     }
     mark_next_part();
     DrawingSprite = 1;
+    SpriteIsIcon = 0;
     t = tex_of(f->image, f->palette);
     DrawingSprite = 0;
     if (t != NULL) {
+        s32 shows = gfx_mark_shows(SpriteIsIcon ? GFX_SHOWS_PORTRAIT : GFX_SHOWS_NOTHING);
+
         for (i = 0; i < 4; i++) {
             v[i].x = xy[i].vx;
             v[i].y = xy[i].vy;
@@ -615,6 +620,7 @@ void draw_face_quad(s32 layer, const DrawFace *f, const DVECTOR xy[4]) {
             v[i].v = (float)(f->uv[i] >> 8);
         }
         gfx_quad(key, v, t, blend_of(f));
+        gfx_mark_shows(shows);
     }
 }
 
@@ -666,6 +672,25 @@ void draw_owner(const struct subengine *sub) {
     OwnerPart = 0;
     OwnerMesh = 0;
     gfx_mark_owner(OwnerId);
+    /* a player's hero, for the launcher's examples to look at (gfx_psx_model): the game's own word for which model is one, in
+       every game, whatever it rides */
+    {
+        s32 i, hero = GFX_SHOWS_NOTHING;
+
+        const struct subengine *part = sub;
+        s32 steps;
+
+        /* or a later part of its engine's (what it holds or rides) */
+        for (steps = 0; part != NULL && steps < 8 && hero == GFX_SHOWS_NOTHING; steps++, part = part->prev) {
+            for (i = 0; i < 4; i++) {
+                if (Heroes[i].hero_sub == part && (u32)(Heroes[i].hero_name - 1) < 8) {
+                    hero = GFX_SHOWS_HERO + i;
+                    break;
+                }
+            }
+        }
+        gfx_mark_shows(hero);
+    }
 }
 
 /* A model draws its faces as one part, named by its mesh: frames of an animation share one, and move;
