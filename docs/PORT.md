@@ -526,8 +526,10 @@ The menu the port opens on (the user's design B, 2026-12-05, after the old one i
 in its own fonts, Lilita One and Inter (SIL Open Font License, fetched by CMake with their licences and built into the program,
 `launcher_fonts.c`), and laid out in its own units, 720 high (or 1000 wide in a narrower window), so it's the same at any size.
 
-- **Behind it is the game**, playing a demo (Pogo Painter and the next, as the title screen's own idle demo does: `settingsmenu.c`,
-  now only the launcher's driver), dimmed. So the VIDEO page's settings show as they change, in the game itself, and the row's
+- **Behind it is the game**, playing a demo of Crashball over and over (`settingsmenu.c`, now only the launcher's driver, starts it as
+  the title screen's own idle demo is started; `DEMO_MODE`), dimmed. It was Pogo Painter, the title screen's first demo, till the
+  user's word (2026-12-20): the examples below look at a hero from close, and one bouncing on a pogo stick made them feel sick,
+  where Crashball's heroes stay at their goals under a camera that doesn't move. So the VIDEO page's settings show as they change, in the game itself, and the row's
   preview on the right is the game's own picture (its top left, the heroes' pictures, for ICONS). Square compares a row with the
   original's setting in the game, putting it back till Square's pressed again or the row's left (`compare_start`: a copy of the
   settings, `settings_apply`). The CONTROLS page's previews are the stick's deadzone, drawn over the game, and the button pictures the
@@ -547,8 +549,8 @@ in its own fonts, Lilita One and Inter (SIL Open Font License, fetched by CMake 
   part of its engine, so in any game and whatever the hero rides; `draw_face_quad` for a sprite `is_icon` knows, whether or not
   ICONS makes it sharp), not a guess from the picture: the model with the most faces was often a tree (the user saw it), and the
   first icon-textured triangle wasn't a picture on screen with ICONS CRISP, while ORIGINAL only looked right by a fixed top left
-  guess. The hero is the one last looked at while its middle's on screen, else the first player's that is, by its solid faces (its
-  shadow is drawn with it); the picture is the biggest all on screen, the top left of those as big. The view follows a hero's place
+  guess. The hero is the one furthest up the screen whose middle's on it, which in Crashball is the top player (the user's word), and
+  stays the same one till another's well above it; its box is its solid faces (its shadow is drawn with it); the picture is the biggest all on screen, the top left of those as big. The view follows a hero's place
   closely (a jump is fast: a slow follow cut its head off) and its size gently, and goes straight there when the row changes what
   it looks at. VSYNC off tears the right half at a wandering line, as a screen would. To look at them: `--launcher --skip-intro
   --press` to the row and `--shot`, one window at a time and with the user's own settings as flags (`--widescreen --sharp-icons

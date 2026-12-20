@@ -689,8 +689,11 @@ Newest first, a few lines each. Details are in the commits.
   engine), `draw_face_quad` a sprite `is_icon` knows; `put_tris` boxes them, in place of the model with the most faces (a
   tree, often) and the first icon-textured triangle. ICONS was only right with ORIGINAL, by a fixed top left guess: reproduced with
   the user's settings (widescreen, CRISP, AA 8, 120 FPS), where it looked at a wall. A hero's box is its solid faces, and the
-  view follows its place closely (a jump cut its head off). The launcher's demo is Pogo Painter in two arenas only
-  (`TitlesDemoModes`), both looked at, at 1280 x 720 and maximised (3440 x 1369 on this screen). `controls` passes, Linux builds.
+  view follows its place closely (a jump cut its head off). Then, at the user's word (a hero bouncing on a pogo stick from that close made them feel sick; and to
+  zoom on the pinball game's top player): the launcher's demo is Crashball, always (`DEMO_MODE` in `settingsmenu.c`; it had only
+  ever been Pogo Painter, as its count of demos started again with the overlay), and the hero looked at is the one furthest up the
+  screen, Cortex at the top goal in the demo. Looked at at 1280 x 720 and maximised (3440 x 1369 on this screen). `controls` and
+  `identical` pass, Linux builds.
 - 2026-12-05: The launcher's VIDEO examples are the game's own frame (the user's word: real models, not made-up ones): `gfx.c`
   draws the demo's frame a second time, at step 1 into a 240-line, 1-sample, nearest target, only while the launcher asks
   (`gfx_want_psx`), and the preview splits PLAYSTATION | YOURS zoomed in. Then, at the user's word (240 lines as squares was

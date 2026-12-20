@@ -1614,7 +1614,8 @@ static unsigned FrameSerial, PsxSerial;
 static float PsxIcon[4]; /* a hero's picture's corners, in clip space: the biggest all on screen, the top left one of those */
 static float PsxModel[4]; /* a player's hero's */
 static int PsxHasModel;
-static int PsxHero = -1; /* whose: the same one for as long as it's on screen, as a camera would follow it */
+static int PsxHero = -1; /* whose: the one furthest up the screen (Crashball's top player, the user's word), and the same one till
+                            another's well above it, as a camera would follow it */
 #define PSX_PICTURES 32
 
 void gfx_want_psx(int like) {
@@ -1794,17 +1795,19 @@ static int put_tris(GpuVert *gv, Uint32 *at, Run *runs, int numRuns, float step,
     if (like != GFX_PSX_NONE) {
         int best = -1, k;
 
-        /* the hero looked at last, while its middle's on screen and it's of a size to look at; or the first player's that is */
-        for (k = -1; k < 4 && best < 0; k++) {
-            int h = k < 0 ? PsxHero : k;
+        /* the highest hero whose middle's on screen and that's of a size to look at; the one looked at last counts as a little
+           higher than it is, so two side by side don't take turns */
+        {
+            float top = -2;
 
-            if (h >= 0 && heroFaces[h] >= 4) {
-                const float *b = heroes[h];
-                float x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2;
+            for (k = 0; k < 4; k++) {
+                const float *b = heroes[k];
+                float x = (b[0] + b[2]) / 2, y = (b[1] + b[3]) / 2 + (k == PsxHero ? 0.2f : 0);
 
-                if (x > -0.9f && x < 0.9f && y > -0.9f && y < 0.9f && b[2] - b[0] > 0.01f && b[3] - b[1] > 0.01f && b[2] - b[0] < 1.5f &&
-                    b[3] - b[1] < 1.5f) {
-                    best = h;
+                if (heroFaces[k] >= 4 && x > -0.9f && x < 0.9f && y > -0.9f && y < 1.1f && b[2] - b[0] > 0.01f && b[3] - b[1] > 0.01f &&
+                    b[2] - b[0] < 1.5f && b[3] - b[1] < 1.5f && y > top) {
+                    best = k;
+                    top = y;
                 }
             }
         }

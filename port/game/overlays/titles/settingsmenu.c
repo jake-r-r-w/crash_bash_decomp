@@ -1,6 +1,6 @@
 /* The launcher's side in the game (platform/launcher.cpp is the launcher itself, drawn over the game; docs/PORT.md, The launcher).
- * While it's up the game plays its own demos behind it, one after another, as its title screen does when it's left alone: the computer
- * playing each hero in one of the demo's arenas, which the launcher's VIDEO settings show as they're chosen. This is the process the
+ * While it's up the game plays its own demo behind it, over and over, as its title screen does when it's left alone: the computer
+ * playing each hero in Crashball, which the launcher's VIDEO settings show as they're chosen. This is the process the
  * titles run in its place (titles.c, TitlesInit: mode 0x28 with the launcher asked for), which starts the next demo straight away; a
  * demo's end comes back here (pause.c), and so to the next. The game sees no pads while the launcher's up (main.c, platform_pad), so
  * nothing ends a demo early. PLAY starts the game again from its beginning without it (platform_restart).
@@ -19,8 +19,11 @@ void platform_online_stop(const char *why);
 const char *platform_launcher_message(void);
 void card_init(void);
 
-/* The demos it goes through: the title screen's own two arenas (TitlesDemoModes), turn about */
-static s32 Demos;
+/* The demo's game: Crashball, the second of the title screen's own two (TitlesDemoModes). Not its first, Pogo Painter, at the user's
+   word: the launcher's VIDEO examples look at a hero from close, and one bouncing on a pogo stick made them feel sick. Crashball's
+   heroes stay at their goals under a camera that doesn't move. (It was only ever Pogo Painter: a count of the demos, kept here to
+   take them turn about, started again with the overlay each time.) */
+#define DEMO_MODE 0xE
 static s32 Started; /* this time round */
 
 static void SettingsMenuInit(void) {
@@ -50,8 +53,7 @@ static void SettingsMenuUpdate(void) {
     set_fade(&ScreenFade, 0x200, 0);
     g->demo = 1;
     g->demoTimer = 0x384;
-    g->mode = TitlesDemoModes[(Demos & 1) * 2];
-    Demos++;
+    g->mode = DEMO_MODE;
     ProcessControl.next_process = &LevelLoadProcess;
 }
 
