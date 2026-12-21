@@ -1,3 +1,4 @@
+#include "../../../platform/launcher.h"
 #include "../../../platform/settings.h"
 #include "common.h"
 #include "bash/main.h"
@@ -475,7 +476,10 @@ found:
                 GAME->demoTimer = 0;
             }
             ret = 1;
-            DrawPauseMenu();
+            /* PC: no DEMO over the demo behind the launcher (platform/launcher.cpp) */
+            if (!launcher_open()) {
+                DrawPauseMenu();
+            }
             break;
         case 0x100:
         case 0x108:
@@ -1488,7 +1492,8 @@ void StartWinSequence(s32 arg0) {
     g->pause |= 0x04000000;
     if (g->demo != 0) {
         g->pause |= 0x02000000;
-        g->demoTimer = settings()->testing ? 0x7FFFFFFF : 0x384;
+        /* PC: behind the launcher, a minute of each */
+        g->demoTimer = settings()->testing ? 0x7FFFFFFF : settings()->launcher ? 0x384 * 2 : 0x384;
         g->heroCpu[0] = 1;
         g->heroCpu[1] = 1;
         g->heroCpu[2] = 1;

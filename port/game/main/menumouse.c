@@ -17,6 +17,7 @@
  * takes it: in an online game, another machine's player's menu is theirs. */
 #include <string.h>
 #include "../../platform/controls.h"
+#include "../../platform/launcher.h"
 #include "../../platform/net.h"
 #include "../../platform/platform.h"
 #include "common.h"
@@ -289,7 +290,7 @@ void menu_mouse_step(void) {
         }
     }
     /* a mouse button that plays a control plays it only where no menu's clicks are the mouse's (controls.h) */
-    host_mouse_for_menus(LauncherTook ? MOUSE_MENU_LAUNCHER : l != NULL ? MOUSE_MENU_GAME : 0);
+    host_mouse_for_menus(LauncherTook || launcher_open() ? MOUSE_MENU_LAUNCHER : l != NULL ? MOUSE_MENU_GAME : 0);
     LauncherTook = 0;
     if (l == NULL) {
         /* no menu of ours: what the mouse did is left for the launcher, if it's up */

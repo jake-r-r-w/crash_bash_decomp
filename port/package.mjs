@@ -193,6 +193,9 @@ const tool_name = LINUX ? 'herotool' : 'herotool.exe';
 fs.mkdirSync(path.join(dir, 'herotool'));
 fs.copyFileSync(path.join(TOOL_BUILD, tool_name), path.join(dir, 'herotool', tool_name));
 fs.chmodSync(path.join(dir, 'herotool', tool_name), 0o755);
+/* the launcher's words in English, the file a translation's made from (docs/TRANSLATING.md); another language's file goes beside it */
+fs.mkdirSync(path.join(dir, 'lang'));
+fs.writeFileSync(path.join(dir, 'lang/en.txt'), eol(fs.readFileSync(path.join(PORT, 'assets/lang/en.txt'), 'utf8')));
 let readme = fs.readFileSync(path.join(PORT, 'release/README.txt'), 'utf8').replaceAll('@VERSION@', version);
 for (const [key, text] of Object.entries(SYSTEM)) {
     readme = readme.replaceAll(`@${key}@`, text);
@@ -221,8 +224,11 @@ const cgltf = fs.readFileSync(path.join(BUILD, '_deps/cgltf-src/LICENSE'), 'utf8
 const imgui = fs.readFileSync(path.join(TOOL_BUILD, '_deps/imgui-src/LICENSE.txt'), 'utf8').trim();
 /* the hero tool's font, Fredoka (herotool/CMakeLists.txt fetches it with its licence, the SIL Open Font License) */
 const fredoka = fs.readFileSync(path.join(TOOL_BUILD, 'font/Fredoka-OFL.txt'), 'utf8').replace(/\r/g, '').trim();
+/* the launcher's fonts, Lilita One and Inter (CMakeLists.txt fetches them with their licences, the SIL Open Font License) */
+const lilita = fs.readFileSync(path.join(BUILD, 'fonts/LilitaOne-OFL.txt'), 'utf8').replace(/\r/g, '').trim();
+const inter = fs.readFileSync(path.join(BUILD, 'fonts/Inter-OFL.txt'), 'utf8').replace(/\r/g, '').trim();
 const kenney = fs.readFileSync(path.join(PORT, 'assets/prompts/License.txt'), 'utf8').replace(/\r/g, '').replace(/^\t+/gm, '').trim();
-fs.writeFileSync(path.join(dir, 'LICENSE.txt'), eol(`${fs.readFileSync(path.join(ROOT, 'LICENSE'), 'utf8')}${rule}This program includes SDL3, under this licence:\n\n${sdl}${rule}This program includes zlib, under this licence:\n\n${zlib}\n${rule}This program includes miniupnpc, under this licence:\n\n${miniupnpc}\n${rule}This program includes libnatpmp, under this licence:\n\n${natpmp}\n${rule}This program includes Recomp Achievements, RecompLauncher's achievements library, under this licence:\n\n${achievements}\n${rule}Recomp Achievements includes rcheevos, under this licence:\n\n${rcheevos}\n${rule}Recomp Achievements includes cJSON, under this licence:\n\n${cjson}\n${rule}This program includes Kenney's Input Prompts, the pictures of its button prompts, under this licence:\n\n${kenney}\n${rule}This program and the hero tool include cgltf, under this licence:\n\n${cgltf}\n${rule}The hero tool includes Dear ImGui, under this licence:\n\n${imgui}\n${rule}The hero tool includes the Fredoka font, under this licence:\n\n${fredoka}\n`));
+fs.writeFileSync(path.join(dir, 'LICENSE.txt'), eol(`${fs.readFileSync(path.join(ROOT, 'LICENSE'), 'utf8')}${rule}This program includes SDL3, under this licence:\n\n${sdl}${rule}This program includes zlib, under this licence:\n\n${zlib}\n${rule}This program includes miniupnpc, under this licence:\n\n${miniupnpc}\n${rule}This program includes libnatpmp, under this licence:\n\n${natpmp}\n${rule}This program includes Recomp Achievements, RecompLauncher's achievements library, under this licence:\n\n${achievements}\n${rule}Recomp Achievements includes rcheevos, under this licence:\n\n${rcheevos}\n${rule}Recomp Achievements includes cJSON, under this licence:\n\n${cjson}\n${rule}This program includes Kenney's Input Prompts, the pictures of its button prompts, under this licence:\n\n${kenney}\n${rule}This program and the hero tool include cgltf, under this licence:\n\n${cgltf}\n${rule}This program and the hero tool include Dear ImGui, under this licence:\n\n${imgui}\n${rule}This program includes the Lilita One font, under this licence:\n\n${lilita}\n${rule}This program includes the Inter font, under this licence:\n\n${inter}\n${rule}The hero tool includes the Fredoka font, under this licence:\n\n${fredoka}\n`));
 /* RecompLauncher's file, beside the program at the top of the download (docs/PORT.md, RecompLauncher): how it sets the game up from the
    player's disc, starts it and shows its settings. It has to read as JSON. */
 const launcher_json = fs.readFileSync(path.join(PORT, 'release/recomplauncher.json'), 'utf8');

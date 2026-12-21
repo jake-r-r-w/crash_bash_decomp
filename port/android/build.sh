@@ -18,7 +18,7 @@ rm -rf $OUT/apk $OUT/classes
 mkdir -p $OUT/apk $OUT/classes
 
 for abi in arm64-v8a x86_64; do
-    cmake -S port -B $OUT/$abi -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" -DBASH_RELEASE=ON \
+    cmake -S port -B $OUT/$abi -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG" -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" -DBASH_RELEASE=ON \
         -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" -DANDROID_ABI=$abi -DANDROID_PLATFORM=$ANDROID_MIN_SDK \
         -DSDL3_DIR=/opt/sdl3-android/$abi/lib/cmake/SDL3 > $OUT/configure-$abi.log
     cmake --build $OUT/$abi

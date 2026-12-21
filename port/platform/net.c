@@ -473,14 +473,14 @@ static void sample(uint8_t *to, int pads, int neutral) {
             b[0] |= PAD_RUMBLES;
         }
         if (!neutral && ViewRotation != 0 && settings()->online_ballistix_camera && (b[0] & PAD_STICKS)) {
-            int r, sx = ( int) b[ 3] - 0x80, sy = ( int) b[ 4] - 0x80;
-            for ( r = 0; r < ViewRotation; r++) {
-                int nx = - sy, ny = sx;
+            int r, sx = (int)b[5] - 0x80, sy = (int)b[6] - 0x80;
+            for (r = 0; r < ViewRotation; r++) {
+                int nx = -sy, ny = sx;
                 sx = nx;
                 sy = ny;
             }
-            b[3] = (uint8_t)(sx < - 0x80 ? 0 : sx > 0x7F ? 0xFF : sx + 0x80);
-            b[4] = (uint8_t)(sy < - 0x80 ? 0 : sy > 0x7F ? 0xFF : sy + 0x80);
+            b[5] = (uint8_t)(sx < -0x80 ? 0 : sx > 0x7F ? 0xFF : sx + 0x80);
+            b[6] = (uint8_t)(sy < -0x80 ? 0 : sy > 0x7F ? 0xFF : sy + 0x80);
         }
     }
 }

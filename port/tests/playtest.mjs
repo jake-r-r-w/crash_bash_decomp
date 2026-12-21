@@ -987,9 +987,9 @@ async function identical(args) {
     const dir = path.join(OUT, 'identical');
     const rel = p => path.relative(ROOT, path.join(dir, p)).replaceAll('\\', '/');
     const presses = identical_presses();
-    /* PLAY at that vblank and START on the players screen, which starts the game again from its beginning (--restart-on-play), as an
+    /* PLAY at that vblank and START on the players screen (two controllers), which starts the game again from its beginning, as an
        online game's START does; then the same presses, for that start (--then) */
-    const launcher = play => ['--launcher', '--restart-on-play', '--press', String(play), CROSS, '--press', String(play + 170), START, '--then', ...presses];
+    const launcher = play => ['--launcher', '--press', String(play), CROSS, '--press', String(play + 170), START, '--then', ...presses];
     const cases = [
         { name: 'flat out', args: ['--turbo', ...presses] },
         { name: 'flat out, again', args: ['--turbo', ...presses] },
@@ -1271,9 +1271,9 @@ async function online(args) {
             '--macro', '2670', ONLINE_MACROS[m], '--macro-until', '6900'] },
     ];
     const press = (v, b) => ['--press', String(v), b];
-    /* the launcher's presses: ONLINE, then HOST GAME and in time START; or JOIN GAME and the first game found, or down to ADDRESS
+    /* the launcher's presses: ONLINE, then HOST GAME and in time START; or JOIN GAME and the first game found, or down to CODE
        and the host's typed. In real time, as finding and joining take as long as they take */
-    /* a code typed with the controller (settingsmenu.c, update_join): right for a character more, up and down through the letters to
+    /* a code typed with the controller (platform/launcher.cpp, update_join): right for a character more, up and down through the letters to
        it, then its Cross. From vblank 400, a press every 8; how long it takes, for the host to wait till then to start */
     const PICK = '0123456789ABCDEFGHJKMNPQRSTVWXYZ.';
     const pad_typing = text => {
@@ -1292,8 +1292,12 @@ async function online(args) {
     };
     const UP_PAD = '10';
     const typing_ends = text => 400 + (pad_typing(text).length / 4) * 8;
-    const lobby = (m, typed, pad, start = 720) => m === 0 ? [...press(100, DOWN), ...press(130, CROSS), ...press(170, CROSS), ...press(start, START)]
-        : [...press(100, DOWN), ...press(130, CROSS), ...press(170, DOWN), ...press(200, CROSS), ...(typed == null ? press(360, CROSS)
+    /* right to the ONLINE tab and Cross into it, then HOST GAME, or down to JOIN GAME; back from an online game (again) the launcher's
+       there already, on the one that machine chose */
+    const RIGHT = '20';
+    const lobby = (m, typed, pad, start = 720, again = false) => m === 0
+        ? [...(again ? [] : [...press(100, RIGHT), ...press(130, CROSS)]), ...press(170, CROSS), ...press(start, START)]
+        : [...(again ? [] : [...press(100, RIGHT), ...press(130, CROSS), ...press(170, DOWN)]), ...press(200, CROSS), ...(typed == null ? press(360, CROSS)
             : [...press(330, DOWN), ...press(360, CROSS), ...(pad ? pad_typing(typed)
                 : [...[...typed].flatMap((key, i) => ['--key-press', String(400 + i * 14), key]), ...press(560, START)])])];
     /* the join code of a game hosted on this PC, as the program makes it: what its pretend router gives the host to show */
@@ -1302,7 +1306,7 @@ async function online(args) {
     const exit = m => m === 0 ? [300, 320, 340, 360].flatMap(v => press(v, DOWN)).concat(press(400, CROSS)) : [];
     const after = (c, m) => c.launcher === 'exit' ? [...exit(m), '--then', '--frames', '200']
         /* the main menu's EXIT, back in the launcher, hosted and joined again, and the same Battle played */
-        : c.launcher === 'second' ? [...exit(m), '--then', ...lobby(m), '--then', '--turbo', ...online_presses(m, c.machines), '--frames', String(ONLINE_END)]
+        : c.launcher === 'second' ? [...exit(m), '--then', ...lobby(m, null, false, 720, true), '--then', '--turbo', ...online_presses(m, c.machines), '--frames', String(ONLINE_END)]
         : c.launcher === 'host leaves' ? ['--frames', m === 0 ? '600' : '100000', ...(m === 0 ? [] : ['--then', '--shot', '150', rel('left.png'), '--frames', '200'])]
         : [...online_presses(m, c.machines), '--frames', String(ONLINE_END)];
     const through = [
@@ -1519,7 +1523,7 @@ async function online(args) {
             const network = router === 'network';
             const r = await run(exe, ['--launcher', '--online-local', '--online-port', String(47270 + i), '--online-pretend-router', network ? 'none' : router,
                 ...(network ? ['--online-pretend-network', 'Radmin VPN (Famatech Radmin VPN Ethernet Adapter)=26.41.7.9'] : []), '--skip-intro',
-                '--pretend-pads', '1', '--turbo', '--tile', String(i), '4', ...press(100, DOWN), ...press(130, CROSS), ...press(170, CROSS),
+                '--pretend-pads', '1', '--turbo', '--tile', String(i), '4', ...press(100, '20'), ...press(130, CROSS), ...press(170, CROSS),
                 '--shot', '700', rel(`router-${router}-1.png`), '--shot', '1000', rel(`router-${router}-2.png`), '--frames', '1020'],
                 path.join(dir, `router-${router}.txt`), { timeout: MODE_TIMEOUT });
             const said = new RegExp(`^launcher: router ${network ? 'none' : router}$`, 'm').test(r.text)
@@ -1553,79 +1557,86 @@ async function online(args) {
 
 /* The launcher's CONTROLS page, with pretend keys (--key-press) and a pretend controller: a key chosen for Cross, a key
    another button had (they swap), the new key choosing PLAY, a controller button chosen and used the same way, and RESET TO
-   DEFAULTS. From the log's "controls:" lines (settingsmenu.c). */
+   DEFAULTS. From the log's "controls:" lines and the launcher's "play" (platform/launcher.cpp). */
 async function controls(args) {
     const exe = option(args, '--exe', DEFAULT_EXE);
     const dir = path.join(OUT, 'controls');
-    const UP = '10', TRIANGLE = '1000', CIRCLE = '2000';
+    const UP = '10', RIGHT = '20', LEFT = '80', R1 = '800', TRIANGLE = '1000', CIRCLE = '2000';
     const press = (...pairs) => pairs.flatMap(([v, b]) => ['--press', String(v), b]);
-    /* SETTINGS, then that many down the categories (CONTROLS is 2), into its rows, and down past STICK DEADZONE, BUTTON PROMPTS and the line
-       to Cross's */
-    const page = n => press([85, DOWN], [100, DOWN], [130, CROSS], ...Array.from({ length: n }, (_, i) => [160 + i * 20, DOWN]), [225, CROSS], [238, DOWN],
-                            [250, DOWN]);
-    /* back out to the top and up onto PLAY */
-    const out = from => press([from, TRIANGLE], [from + 30, TRIANGLE], [from + 60, UP], [from + 75, UP]);
+    /* right twice to the SETTINGS tab, down into it, R1 twice to its CONTROLS page, and down to PROMPTS, then past the BUTTONS heading
+       to Cross's row */
+    const prompts = [[85, RIGHT], [100, RIGHT], [115, DOWN], [130, R1], [145, R1], [160, DOWN]];
+    const page = press(...prompts, [175, DOWN]);
+    /* back out to the tabs, and left twice to PLAY */
+    const out = from => press([from, TRIANGLE], [from + 30, LEFT], [from + 60, LEFT]);
+    /* the mouse, in the launcher's own units (720 high, from its top left): the tabs along the top, the SETTINGS pages under them, and
+       a page's rows 48 apart from 155 down */
+    const SETTINGS = ['487', '35'], PLAY = ['336', '35'], CREDITS = ['571', '35'], CONTROLS = ['231', '99'], DEADZONE = ['200', '155'];
+    const mouse = (v, at, what) => ['--mouse', String(v), ...at, what];
     const cases = [
         {
             name: 'keyboard: J for Cross, J for Circle (Cross gets X), K for Cross, K plays',
-            args: [...page(2), ...press([260, CROSS]), '--key-press', '300', 'J', ...press([360, DOWN], [390, CROSS]), '--key-press', '420', 'J',
+            args: [...page, ...press([260, CROSS]), '--key-press', '300', 'J', ...press([360, DOWN], [390, CROSS]), '--key-press', '420', 'J',
                    ...press([480, UP], [510, CROSS]), '--key-press', '540', 'K', ...out(570), '--key-press', '660', 'K', '--frames', '720'],
             want: ['CROSS is key J', 'CIRCLE is key J', 'CROSS is key K', 'play'],
         },
         {
             name: 'gamepad: the right-hand button for Cross, and it plays',
-            args: ['--pretend-pads', '1', ...page(2), ...press([260, CROSS]), '--pad-press', '1', '290', CIRCLE, ...out(350), '--pad-press', '1', '440', CIRCLE,
+            args: ['--pretend-pads', '1', ...page, ...press([260, CROSS]), '--pad-press', '1', '290', CIRCLE, ...out(350), '--pad-press', '1', '440', CIRCLE,
                    '--frames', '500'],
             want: ['CROSS is button b', 'play'],
         },
         {
             name: 'keyboard: Esc keeps a key, and RESET TO DEFAULTS puts them back: Z plays',
-            args: [...page(2), ...press([260, CROSS]), '--key-press', '300', 'ESCAPE', ...press([330, CROSS]), '--key-press', '360', 'J',
+            args: [...page, ...press([260, CROSS]), '--key-press', '300', 'ESCAPE', ...press([330, CROSS]), '--key-press', '360', 'J',
                    ...Array.from({ length: 14 }, (_, i) => [390 + i * 12, DOWN]).flatMap(([v, b]) => ['--press', String(v), b]), ...press([580, CROSS]),
                    ...out(610), '--key-press', '700', 'Z', '--frames', '760'],
             want: ['CROSS is key J', 'keys and buttons as they were', 'play'],
         },
         {
+            /* Esc quits from the launcher, as QUIT does, from a page too */
+            name: 'keyboard: Esc quits, from the CONTROLS page',
+            args: [...page, '--key-press', '260', 'ESCAPE', '--frames', '400'],
+            want: ['quit'],
+        },
+        {
             /* a test run starts with the game's own prompts: right twice, then left */
-            name: 'BUTTON PROMPTS: ORIGINAL, right to XBOX and PLAYSTATION, and left back to XBOX',
-            args: [...press([85, DOWN], [100, DOWN], [130, CROSS], [160, DOWN], [180, DOWN], [225, CROSS], [238, DOWN], [260, '20'], [280, '20'], [300, '80']),
-                   ...out(330), '--press', '420', CROSS, '--frames', '480'],
+            name: 'PROMPTS: THE GAME\'S OWN, right to XBOX and PLAYSTATION, and left back to XBOX',
+            args: [...press(...prompts, [260, RIGHT], [280, RIGHT], [300, LEFT]), ...out(330), '--press', '420', CROSS, '--frames', '480'],
             want: ['button prompts xbox', 'button prompts playstation', 'button prompts xbox', 'play'],
         },
         {
             /* a click while it waits is a mouse button for that control, in a key's place */
             name: 'mouse button: a right click for Cross',
-            args: [...page(2), ...press([260, CROSS]), '--mouse', '300', '0', '0', 'right', ...out(330), '--press', '420', CROSS, '--frames', '480'],
+            args: [...page, ...press([260, CROSS]), ...mouse(300, ['900', '600'], 'right'), ...out(330), '--press', '420', CROSS, '--frames', '480'],
             want: ['CROSS is key Mouse Right', 'play'],
         },
-        /* the mouse, in the launcher's own units (a 640 x 480 picture's from its middle): rows are pointed at and clicked */
         {
             name: 'mouse: SETTINGS, CONTROLS and STICK DEADZONE clicked, back by two right clicks, and PLAY clicked',
-            args: ['--mouse', '100', '0', '22', 'click', '--mouse', '150', '-240', '-30', 'click', '--mouse', '200', '0', '-102', 'click',
-                   '--mouse', '240', '0', '-102', 'right', '--mouse', '270', '0', '-102', 'right', '--mouse', '300', '0', '-46', 'click', '--frames', '360'],
+            args: [...mouse(100, SETTINGS, 'click'), ...mouse(150, CONTROLS, 'click'), ...mouse(200, DEADZONE, 'click'), ...mouse(240, DEADZONE, 'right'),
+                   ...mouse(270, DEADZONE, 'right'), ...mouse(300, PLAY, 'click'), '--frames', '360'],
             want: ['stick deadzone 10', 'play'],
         },
         {
-            name: 'mouse: CONTROLS pointed at, its STICK DEADZONE clicked to open it, clicked twice, and a click on nothing does nothing',
-            args: ['--mouse', '100', '0', '22', 'click', '--mouse', '150', '-240', '-30', 'move', '--mouse', '180', '0', '-102', 'click',
-                   '--mouse', '210', '0', '-102', 'click', '--mouse', '240', '0', '-102', 'click', '--mouse', '270', '-100', '200', 'down',
-                   '--mouse', '290', '-100', '200', 'up', '--mouse', '310', '-100', '200', 'click', '--frames', '360'],
+            name: 'mouse: STICK DEADZONE pointed at, clicked twice, and the wheel and a click on nothing do nothing',
+            args: [...mouse(100, SETTINGS, 'click'), ...mouse(150, CONTROLS, 'click'), ...mouse(180, DEADZONE, 'move'), ...mouse(210, DEADZONE, 'click'),
+                   ...mouse(240, DEADZONE, 'click'), ...mouse(270, ['900', '600'], 'down'), ...mouse(290, ['900', '600'], 'up'),
+                   ...mouse(310, ['900', '600'], 'click'), '--frames', '360'],
             want: ['stick deadzone 10', 'stick deadzone 20'],
         },
         {
-            /* the foot's repo address, at the bottom right, opens it in the browser (a test run says so and opens nothing); a click left
-               of it, on nothing, does nothing */
-            name: 'mouse: the repo address at the foot clicked opens it, a click beside it nothing',
-            args: ['--mouse', '150', '240', '234', 'click', '--mouse', '180', '0', '234', 'click', '--frames', '220'],
+            /* THE PROJECT'S PAGE, the CREDITS tab's first, opens it in the browser (a test run says so and opens nothing) */
+            name: 'mouse: CREDITS clicked, and THE PROJECT\'S PAGE chosen opens it',
+            args: [...mouse(100, CREDITS, 'click'), ...press([150, DOWN], [180, CROSS]), '--frames', '220'],
             want: ['opened https://github.com/jake-r-r-w/crash_bash_decomp'],
         },
         {
-            /* 40 s on the launcher, then PLAY by the mouse, which is no press of the game's pads: the main menu, not its demo straight
-               away, as the frames counted idle on the launcher had started it (a player's report, 2026-11-24) */
+            /* 40 s on the launcher, then PLAY by the mouse: the game from its beginning, at the main menu, and no demo straight away (a
+               player's report, 2026-11-24) */
             name: 'mouse: PLAY clicked after 40 s on the launcher, and the main menu, not a demo',
-            args: ['--mouse', '2400', '0', '-46', 'click', '--frames', '3600'],
+            args: [...mouse(2400, PLAY, 'click'), '--frames', '3600'],
             want: ['play'],
-            check: text => /^mode (?!40 )d+ at vblank/m.test(text) ? 'a demo started' : null,
+            check: text => /^mode (?!40 )\d+ at vblank/m.test(text.split(/^restart: the game from its beginning/m)[1] ?? '') ? 'a demo started' : null,
         },
     ];
 
@@ -1635,7 +1646,8 @@ async function controls(args) {
         const r = await run(exe, ['--launcher', '--skip-intro', '--turbo', '--tile', String(i), String(cases.length), ...c.args], path.join(dir, `case${i}.txt`),
                             { timeout: MODE_TIMEOUT });
         const crash = crash_where(exe, r.text);
-        const got = r.text.split(/\r?\n/).filter(l => /^(controls|launcher): /.test(l)).map(l => l.replace(/^\w+: /, '').replace(/ at vblank \d+$/, ''));
+        const got = r.text.split(/\r?\n/).filter(l => /^(controls|launcher): /.test(l) && !/^launcher: (open$|tab |page )/.test(l))
+            .map(l => l.replace(/^\w+: /, '').replace(/ at vblank \d+$/, ''));
         const wrong = crash ?? (r.code !== 0 ? `exit ${r.code}` : got.join('|') !== c.want.join('|') ? `got ${got.join(', ') || 'nothing'}`
             : c.check != null ? c.check(r.text) : null);
 
