@@ -784,6 +784,9 @@ static s32 ballistix_view_quarters(void) {
     if (!net_on() || !settings()->online_ballistix_camera || GameMode < 14 || GameMode > 17) {
         return 0;
     }
+    if (HeroesAllOut != 0 || (GameExitFlags & 0x801) != 0) {
+        return 0;
+    }
     net_machine(net_me(), &first, &pads);
     if (pads != 1) {
         return 0;
