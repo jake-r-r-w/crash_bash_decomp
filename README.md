@@ -26,11 +26,11 @@ crisp icons. Each of those is a setting of its own, so you can keep as much of t
 Widescreen doesn't stretch the picture: it shows more of the world, out to ultrawide, with each level's own scenery carried on at
 the sides where the original had none.
 
-![N. Ballism at 30 and at 60 frames a second](docs/screenshots/compare-fps.webp)
+![N. Ballism at 30 and at 60 frames a second, close in and at half speed](docs/screenshots/compare-fps.webp)
 
 The original runs at 30 frames a second. The port can show 60, 120 or as many as your screen takes, by drawing the pictures between
-the game's own frames, so the game itself plays exactly as it did. Watch the balls: they jump on the left and roll on the right.
-(A picture on a web page can't show more than 60 a second, so 120 isn't here.)
+the game's own frames, so the game itself plays exactly as it did. The clip is close in and slowed to half speed, to show on any
+screen: the balls step on the left and roll on the right.
 
 ## Screenshots
 

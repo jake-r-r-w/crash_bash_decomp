@@ -696,7 +696,8 @@ Newest first, a few lines each. Details are in the commits.
   address has `badge` in it is left out. So pictures side by side are Markdown tables, which GitHub shows too. GIFs are made
   with Pillow in `tools/dk`, each frame storing only its changed pixels (the commit hook refuses a file over 2 MB).
   Two are animated WebPs instead: the PlayStation comparison, as a GIF's 256 colours looked rough (the user's word), and the
-  frame rates, 30 beside 60 in N. Ballism at real speed. 120 was tried beside them at half speed and taken out at the user's
+  frame rates, 30 beside 60 in N. Ballism, close in on the middle and at half speed: whole and at real speed the two sides
+  looked the same (the user's word), the balls moving two or three pixels a frame. 120 was tried beside them and taken out at the user's
   word, as a picture on a web page shows 60 a second at most. For those: a test run draws the pictures between frames only
   without `--turbo`; 60's are a game frame behind 30's (`--shot` at vblank V+2 is 30's V); and for 120, `--vsync 0` on a
   60 Hz screen or pictures are left out, and `--shot` takes one picture a vblank, so its second needs a change to `gfx.c`.
