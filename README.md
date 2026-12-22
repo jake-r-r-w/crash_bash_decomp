@@ -15,7 +15,7 @@ You need your own copy of the game for either. None of its files are included.
 
 ## The port against the PlayStation
 
-![The PlayStation's picture and the port's, a line wiping between them](docs/screenshots/compare-playstation.gif)
+![The PlayStation's picture and the port's, a line wiping between them](docs/screenshots/compare-playstation.webp)
 
 One moment of one game, twice. On the left the picture as the PlayStation drew it: 512 x 240, square texels, nothing smoothed (the
 port can still draw it so). On the right the port at a modern resolution, with 8x anti-aliasing, smooth and upscaled textures and
@@ -25,6 +25,12 @@ crisp icons. Each of those is a setting of its own, so you can keep as much of t
 
 Widescreen doesn't stretch the picture: it shows more of the world, out to ultrawide, with each level's own scenery carried on at
 the sides where the original had none.
+
+![N. Ballism at 30, 60 and 120 frames a second, at half speed](docs/screenshots/compare-fps.webp)
+
+The original runs at 30 frames a second. The port can show 60, 120 or as many as your screen takes, by drawing the pictures between
+the game's own frames, so the game itself plays exactly as it did. The clip is slowed to half speed, as a picture on a web page
+can't show 120 a second: watch the balls jump on the left and roll on the right.
 
 ## Screenshots
 
