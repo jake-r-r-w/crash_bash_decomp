@@ -28,9 +28,10 @@ the sides where the original had none.
 
 ## Screenshots
 
-| ![Pogo Painter](docs/screenshots/pogo-painter.jpg) | ![Snow Bash](docs/screenshots/snow-bash.jpg) | ![Space Bash](docs/screenshots/space-bash.jpg) |
-|---|---|---|
-| ![Desert Fox](docs/screenshots/desert-fox.jpg) | ![Dragon Drop](docs/screenshots/dragon-drop.jpg) | ![Tilt Panic](docs/screenshots/tilt-panic.jpg) |
+| ![Pogo Painter](docs/screenshots/pogo-painter.jpg) | ![Snow Bash](docs/screenshots/snow-bash.jpg) |
+|---|---|
+| ![Space Bash](docs/screenshots/space-bash.jpg) | ![Desert Fox](docs/screenshots/desert-fox.jpg) |
+| ![Dragon Drop](docs/screenshots/dragon-drop.jpg) | ![Tilt Panic](docs/screenshots/tilt-panic.jpg) |
 
 ## The launcher
 
