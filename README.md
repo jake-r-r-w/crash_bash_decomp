@@ -210,7 +210,8 @@ The button prompts are [Kenney](https://www.kenney.nl)'s [Input Prompts](https:/
 [port/assets/prompts/](port/assets/prompts/License.txt)).
 
 **Contributors:** [Giuseppe209](https://github.com/Giuseppe209), for fixes to the port: a warp room's crash, Crashball's scoreboards
-at 60 and 120 frames a second, and playing with no window.
+at 60 and 120 frames a second, and playing with no window. [marksam95](https://github.com/marksam95), for online Ballistix's camera
+behind your own player.
 
 Written with [Claude](https://claude.com/claude-code) by Anthropic. And Eurocom, who made Crash Bash.
 
