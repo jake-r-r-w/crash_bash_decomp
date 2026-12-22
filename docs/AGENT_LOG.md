@@ -63,6 +63,42 @@ leads**, add any new gotcha, and add one short entry at the top of the
 
 ## Next
 
+The remaster layer (docs/REMASTER.md, REMASTER_PLAN.md; draft PR 34, branch `claude/project-thread-rmn27e`): the Jungle Bash slice
+has Nitro-Fueled's heroes, posed every frame from the game's own moves (pose.c; on foot only), crates, stone blocks, fruit and
+plants, its whole arena of placed Nitro-Fueled pieces (a first layout, by eye; a ziggurat at its back and palms on its banks
+since the user's report of 2026-12-21), Nitro-Fueled's racer icons on the HUD, stretched to the faces' places, plants
+that sway, and the crate's explosion drawn with Nitro-Fueled's fire and smoke. Snow, Space and Drain Bash are laid out to the
+same standard since 2026-12-22 (the user's word: all the bash levels; REMASTER.md, Snow, Space and Drain Bash), each with a
+light of its own (a `look` line), lamps (`lamp=`), the game's parts left out (a line with `-`) and its pieces read in their own turn
+after the start (`remaster_arena`); their lists come from `scratch/nf/snow.py`, `space.py`, `drain.py` through `arena2c.py`,
+and `lvshot.sh MODE empty.txt NAME` shoots a level from the built-in lines. The four levels' crystal arenas (model banks 37,
+39, 35, 41: Adventure's gem and crystal challenges) are laid out too (REMASTER.md, The crystal arenas): the jungle's is the
+day's lines under a night look (`mirror.py`, and a look's `piece`), the others places of their own (`snowy.py`, `egypt.py`,
+`works.py`; `chshot.sh LEVEL 2 NAME` shoots a challenge), and so is the Tie-Breaker's (mode 32, bank 42, `tiebreak.py`). **Every other level is laid out too since 2026-12-22** (the
+user's goal: when the bash levels are done, all the other minigames; REMASTER.md, The other minigames): Pogo, Crash Dash,
+Ballistix, Polar Push, Tank Wars, Medieval and the four bosses, with their crystal arenas, 52 arenas, 61 in all. An arena's
+light is a `look` line in the props now, an arena is read when the game loads its bank (`remaster_bank_loading`), and the
+lists come from `scratch/nf/` scripts on `arenalib.py` (`pogo.py`, `dash.py`, `bx.py`, `po.py`, `tk.py`, `md.py`, `bs.py`)
+through `arena2c.py`; `lv.sh MODE NAME [LIST]` shoots a level (`CRYSTAL=1` its crystal arena), `vall.sh` many as built in,
+`timeall.sh` times them. What plays stays the game's where a sheet can't follow it (Dash tracks, Polar Push's floors, round
+lawns and yards, Metal Fox's panels), and so do riding heroes, liquids' movement and effects. Next there: the user's word on all of it, by
+playing (none of the last day's work has been played by hand, only seen in shots); `scratch/nf/edge.py` and `tobuiltin.py`
+write the arena's lines, and `shot.sh LIST NAME [wide]` beside them shoots the game with a list. Not done: the shafts of light,
+a crate's pieces and the pickups' sparkles are the game's; leaves drifting and dust in the light; heroes that ride or hold
+something aren't posed; a two-layer material is face by face, not mixed. The frame's triangles are the remaster's budget: the Jungle Bash arena is at the edge of full speed
+at the user's settings (REMASTER.md, What paid for them), and since the banks' plants were spread it's about 5% under it
+in the busiest stretch (the user's word, 2026-12-21: not to worry about speed yet, only not to go overboard; to be dialled
+down later, REMASTER.md, A border that wanders), so whatever is added there has to be paid for, and timed
+(`--frames 600` and `1500` with `--fps 120 --vsync 1 --antialias 8 --upscale 4 --widescreen`, the difference being the
+busiest 900 frames, against the build before).
+For the look (the user's word: not AAA yet), the list told to the user is done at their word, "do it all" (REMASTER.md, The
+rest of the list): the HUD, wind, sharper pictures, the far side, the heroes' animation, the game's explosions. With all of it
+the busiest stretch is about 6% under full speed at the user's settings (16.0 s for 900 frames against 15.0), to be dialled
+down when they say.
+**The remaster is Windows only for now (the user's word), and its
+shadow work stalls the Linux build in an arena under the container's software Vulkan, with the remaster off too
+(REMASTER.md, Windows only for now): that has to be fixed before PR 34 goes into `main`.**
+
 The launcher's VIDEO examples' to-do (2026-12-05) is done (2026-12-20, PR 27, the user's to look at): they look at a player's
 hero and at a hero's picture, by the game's own word. Seen once while testing, not followed up: four launcher windows at once,
 two of them 3440 wide, all crashed in the same second in `D3D12_PushVertexUniformData` under `launcher_draw` (a lost device,
@@ -109,6 +145,16 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 ## Open leads
 
+- **TODO, remaster: the new hero models with remastered props (the user's word, 2026-12-22).** Where a hero rides or holds something
+  (Pogo's stick, Crash Dash's hovercraft and fish, Polar Push's bear cubs, the tanks, Mallet Mash's mallets, Keg Kaboom's kegs, Dragon
+  Drop's dragons, Ballistix's craft, Oxide Ride's jet) hero and thing are still one model of the game's. Wanted: the Nitro-Fueled
+  hero posed on or holding a Nitro-Fueled version of it. To do: the hero packs' maps of those kinds (`pack_template_map`) for the pose,
+  the game's faces of the thing told apart from the hero's, a Nitro-Fueled model for each (its karts, `Ride_*`, `crash_ride_polarbear`-like
+  mounts and props are worth a search), and `Rides` in remaster.c, which leaves these to the game now.
+- **Remaster, the arenas' wants (2026-12-22):** what the layouts of the other minigames wanted and isn't made (REMASTER.md,
+  The other minigames): a piece that glows unlit, `tilt=`/`roll=` on a model with a box, and the haze going by the
+  depth of pieces behind a floor of the game's (Dante's crystal arena has no haze for it). Riding and holding heroes are
+  the game's models in every one of these levels, which is most of what a player looks at there.
 - **Port, online: a player's 1.4.1 Adventure parted as Beach Ball began, three games running (2026-11-22, a joiner's log the user
   passed on):** `the games differ` a second or two after BEACH BALL loads, every other level fine. Not reproduced (2026-11-24) with
   two copies here online or by offline fingerprints, under the joiner's picture settings, 30/60/120 FPS, sound by the game's clock, a
@@ -684,6 +730,186 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-22 (life): the user's word, real water and goo and more life and Crash in the scenes. `liquid=` (water, still water,
+  goo, lava, a whirlpool) in the fragment shader, HLSL and GLSL, with what's about it seen in it; Nitro-Fueled's creatures with
+  its own animations, whose Havok files are read (`havok.c`, `creature.c`: `act=`, `go=`), and `motes=` (REMASTER.md, Water, goo and
+  lava; Life). Speed paid back by fewer triangles for what's small (`detail_for`). Gotchas: a sheet past 32,767 folds over itself;
+  many creatures' animation files don't name their tracks' bones (`bones_of` has the rule).
+- 2026-12-22 (the floors): the user's word, all the floors. The 26 arenas whose floors were still the game's (Crash Dash, Polar
+  Push, Medieval, Metal Fox) have Nitro-Fueled's surfaces on the game's own shape, melting and breaking as it does
+  (REMASTER.md, The floors; new words `like= own= round= ring= edge= spots= patch= worn= raise=`). `playtest.mjs bosses` and
+  `modes` pass with it on; the picture's the same with it off. Gotcha: two of the remaster's pieces go by real depth, not the
+  game's order, so a start line that lies under its floor has to be raised.
+- 2026-12-22 (the bosses): the user's word, all the bosses. Papu, the Komodo brothers and Oxide are Nitro-Fueled's racers and
+  the Bearminator its giant polar bear, moving as the game's do (REMASTER.md, The bosses); Oxide's ship is laid out; `skin=` puts
+  a new surface on the game's own shape; the game's fade takes the new pieces with it; the bosses' faces, and Brio's, Kong's
+  and Rilla Roo's, on the panel. `playtest.mjs bosses` and `modes` pass with it on. Gotcha: `ox.sh` (scratch) plays a whole
+  fight through the menus; `--mode` alone leaves Oxide's on hold.
+- 2026-12-22 (later): the user's word, fix what looked wrong in the new arenas. Missing parts were a 20,000-triangle limit:
+  scenery is simplified to 10,000 now (`simplify.c`), which put the four slow arenas at full speed. Arenas popped in because
+  the level's map load never told the reader; it does now, reading is 4 to 7 times faster, and the load waits for it. Oxide
+  Ride has a `sky=`. The port's own wide-screen filling is off where an arena's pieces are drawn. Found on the way: the
+  rides (bears, Ballistix's craft, the jet) had been replaced by standing heroes, and Oxide Ride crashed half way through
+  (`bank_of`), with the look off too. Gotcha: compare with the plain game's shot, and play a level through, not only its
+  start (`PLAYTEST_FLAGS="--remaster --widescreen"` with `playtest.mjs bosses` and `modes`: all pass).
+- 2026-12-22 (night): the user's next goal, "when bash levels are done do all the other mini games": 52 more arenas (Pogo,
+  Crash Dash, Ballistix, Polar Push, Tank Wars, Medieval, the four bosses, with their crystal arenas), 61 in all. First the
+  groundwork: a light is a `look` line, an arena is read when the game loads its bank, `paint=` (a piece takes the colour
+  of the game's one-quad model, for Pogo's squares), then `back` (a piece before all of the game's drawing), the look's
+  colour as the picture's first over the whole width, and no placed pieces on the port's wide-screen copies of a model
+  (`remaster_filler`: N. Ballism was at a third of its speed). Pogo and Dash by hand; the other five families each by a
+  forked helper writing only lists and shots in `scratch/nf/` with one game run at a time, then looked at, put in by
+  `arena2c.py`, shot again as built in and timed here. Gotchas: a test list (`lv.sh MODE NAME LIST`) is on top of the
+  built-in lines, so once an arena is built in a short list no longer shows that arena bare; pieces go on a model drawn
+  before the floor; a `rim=` sheet needs a whole `ground=`; a box without `whole` stretches; an arena with a `look` and no
+  piece stays off; time every arena, not a sample (the one slow arena looked fine in its shot). Timed: 48 of 52 within
+  0.4 s of full speed, four 5 to 9% under. Not played by hand; `identical` and the play-test suites not run (the user's
+  word); Linux compiles, not run.
+- 2026-12-22 (later): the same goal's other half, the four Bash levels' crystal arenas (banks 37, 39, 35, 41). The jungle's is
+  the day's arena model for model, so it takes the day's lines (`mirror.py`) under a night look, with `piece` (a look's
+  multiplier on placed pieces' light) to dim them. The other three are their own places in the game (igloos, Egypt, a
+  factory): Nitro-Fueled has no igloo and nothing Egyptian, so they are a snow village at sundown, desert ruins at nightfall
+  and a works (`snowy.py`, `egypt.py`, `works.py`). The Tie-Breaker (mode 32, the crate game for two) has a crate arena as well,
+  bank 42, and is laid out too (`tiebreak.py`; its stars stay the game's). All nine arenas looked at in 4:3, 16:9 and 21:9
+  shots, timed (all at the game's speed) and the plain game compared to the pixel; not played by hand. Gotchas: a run
+  timed against another started with it tells nothing (they fall out of step; time one after another); four runs at once
+  under `CRASHBASH_REMASTER_WAIT` take long enough to hit a 200 s timeout, now that eight arenas are read; a picture's path
+  in a line has every folder (`T151_Metal_Plate_Ground!T151_Metal_Plate_Ground_03_C`), and a wrong one leaves the whole
+  entity the game's, with a line in the log; `colpic.py ARCHIVE NAME OUT` takes a plain part of the name, not a glob.
+- 2026-12-22: the user's goal: all the bash levels to Jungle Bash's standard. Snow Bash (a rink at night under a moon, pines,
+  a lit cabin, lamp posts), Space Bash (a panel on each of the floor's tiles, towers, a glowing sign, dusk) and Drain Bash (a
+  grate, goo barrels lit green, a valve for the hatch, pipes, brick walls) are placed Nitro-Fueled pieces in `BuiltIn`
+  (REMASTER.md, Snow, Space and Drain Bash). For them: a light per arena and the sun's colour as a shader uniform (HLSL and
+  GLSL), `lamp=`, lines that leave a game's model out, each arena's pieces read in turn after the shared ones with one thread
+  in the archives at a time, the game's one-quad models given to the remaster (`draw_model_quad`: Space Bash's standing
+  tiles), 512 objects a frame. Gotchas met: a frame's objects ran out at 128 with the tiles in (the arena's pieces vanished);
+  a hero's icon read by the game's thread while the reader was in an archive came back empty (the lock); the snoop's
+  "N points" is a frame's total for a model, so one tile shown isn't the floor; a placed piece's light is baked once, so
+  pieces first drawn before the look changed kept the last arena's light (`look_ready`), and every shot under
+  `CRASHBASH_REMASTER_WAIT` had hidden it, so run a level without it too. Timed at the user's settings, the busiest 900
+  frames: Snow 14.7 s, Space 15.0 s, Drain 14.7 s (15.0 is full speed), Jungle 15.5 s as before; remaster off, the picture
+  is unchanged to the pixel. Seen in shots at 16:9
+  only; not played by hand, no play-test suite, `identical` not run (the user's word).
+- 2026-12-21 (night): the user's report on the remaster's arena: a black square at the back, the back looked overlapped, stretch
+  the HUD's icons, more jungle and fewer flowers. The square was the dark sheet in the stone head's mouth: the head, its two
+  stacks and the two slanted walls went for Crash 1's ziggurat, solid (REMASTER.md, The back, again). The racer icons are cut
+  from their margins and drawn 1.45 times as wide (`FACE_STRETCH`). Palms, banana ferns, roots, a log and totems on the banks;
+  flower clumps 18 to 2. Checked in shots, the plain game's picture unchanged (0 pixels), about 15.5 s for the busiest 900
+  frames at the user's settings. Not run: `identical`, the play-test suites, hand play, Linux.
+- 2026-12-21 (late evening): the user's word on the list of what would make the remaster look better: do it all. Done, a commit each
+  (REMASTER.md, The rest of the list): Nitro-Fueled's racer icons for the HUD's faces; plants that sway in a wind, moved in
+  the vertex shaders; Crash 1's grass on the banks, the remaster's pictures always filtered and cut-outs antialiased by
+  coverage; the far grass strip the right way round (it had hung over the floor as a dark ramp); the heaviest plants thinned;
+  the heroes posed every frame from the game's own moves (pose.c: Nitro-Fueled's skeletons read, the game's joints measured on
+  its model by the hero packs' maps); and a crate's explosion as Nitro-Fueled's fire, smoke and glow on the game's own cards.
+  Checked in shots against the plain game at the same frames (which is pixel for pixel as before with the look off), and
+  timed; not played by hand, no play-test suite, `identical` not run (the user's word: another time), Linux only compiled.
+  Gotchas: a game's hero model may not be the hero packs' map's (Jungle Bash's N. Brio is `crate`, 333 corners, the map's
+  `crate2`, 396): the markers are found on the model drawn. A hero's file can hold a flat picture too, which is no hero.
+  A test list given by `CRASHBASH_REMASTER_PROPS` with a prop of its own left the arena's pieces out of two shots: not
+  looked into.
+
+- 2026-12-21 (evening; first written as the 22nd): the user's word: start the floor. Done (REMASTER.md, The floor): Crash 1's cobbled dirt with
+  its normal map as one made sheet with the rim (`ground=N rim=W tint=R,G,B`), varied point by point, fallen leaves on it.
+  Then, while that was timed, three more words from them: a natural mud and grass border, not ruled lines; the foliage
+  spread, not clumped at the edges, and less clipping; and not to worry about speed yet, only not to go overboard. Done
+  (REMASTER.md, A border that wanders): the grass strips bend down the rim and out over the flat with a wandering edge
+  (`wander=`, `bend=`), and all the banks' plants are scattered together with room between them (`edge_plants.py`). 400
+  lines now. One timed run has the busiest stretch 5% under full speed: told to the user, with what to take out first.
+- 2026-12-21 (late night): the user asked what was still missing ("not AAA"): told, biggest first, the PS1 HUD, heroes that
+  don't move, flat light, a plain floor, nothing moving, mixed sharpness, the game's own effects. Their word: start the
+  lighting pass. Done (REMASTER.md, Light on the whole picture): the world's depths drawn once more from the eye, contact
+  shading from them, haze by distance (`gfx_haze`, asked for by Jungle Bash), bright faces eased up to white, and a look
+  (contrast, cool shadows, warm lights, darker corners) on the world only. HLSL in gfx.c and GLSL (`light.vert`, `light.frag`,
+  `gfx.frag`; `make.sh` knows them). No cost on the game's side; the card's load is 35% with it on or off. Gotcha for timing:
+  runs went erratic this session (the same build 35 s and 45 s) with the card at a third of its load: a Logitech program
+  (`logioptionsplus_agent`) had one core to itself all day. Time two builds in turn, take each one's best, and look at
+  what else is running first. Still on the list for the look, in the order told: the HUD, the heroes' animation (the plan's
+  phase 4), the floor, things that move (wind, dust), sharper pictures, the game's own effects.
+
+- 2026-12-21 (night, after that again): the user's word: the dirt meets the grass in a hard line, more foliage, Crash
+  Bandicoot's look. Done (REMASTER.md, The floor's edge): a ragged strip of grass over the rim on all four sides (a new props
+  word, `fringe=N`: Nitro-Fueled's own way of joining grass and dirt is a decal that fades, so the strip's picture is made
+  here with blades cut out of it), and 60 pieces of Crash 1's jungle along it (tufts, ferns, big leaves, stones, pebbles, two
+  mushrooms). They cost 5% of the game's speed in a round's busiest part, so three savings went in with them: an arena's
+  faces turned from the eye aren't given for shadows (`CRASHBASH_REMASTER_BACKS=1` for a test), two unseen walls became
+  sheets, and a piece wholly off the picture is left out whole. Timed at the user's settings, the busiest 900 frames take
+  15.4 s with it all and 15.4 s for the build before (15.0 is full speed, and runs differ by 0.3 s). Gotchas: a model with
+  no thickness has no normal once it's fitted to a box (the fit's size each way divides it): give a flat piece its source's
+  thickness; a timed run's first 600 frames are mostly start-up (the models take 8 s to read), so compare the stretch after.
+
+- 2026-12-21 (night, after that): the user's report and word: something under the stone head "tripping out and going on
+  forever", and bloom, and the tiki torches lit. All three, on Windows (REMASTER.md, Fire, its light and the glow; No gaps).
+  The first was gaps between the arena's pieces, where each picture kept the last (the game never clears an arena's picture):
+  the picture now starts dark with placed pieces, and the gaps under the head have stone in them (`CRASHBASH_REMASTER_GAPS=1`
+  paints any pink). The torches burn with Nitro-Fueled's own fire pictures on cards (a new blend, `GFX_GLOW`, depth-tested and
+  drawn after the world), each a flickering light in the fragment shader (`gfx_light`), and the picture's bright parts glow
+  (`draw_glow`, a picture of its own that's shown; the HUD's left out by the game's picture's alpha). The timed run at the
+  user's settings takes as long as the build before it (59.6 s against 59.4 s for 3000 frames), and with the remaster off the
+  picture is the same to the pixel. The GLSL has it too and the Linux menu draws with it; the Linux arena still isn't run.
+  Gotcha: a blended triangle that should test the world's depths has to be drawn after the world's solid faces, whatever its
+  key, and the HUD's models are depth-layered too (so "after the last depth-layered face" isn't enough: not light class 0 or 4).
+
+- 2026-12-21 (night, last): the user's word: hide the blob shadows. The game's one blob model (the powerups' 8193, under
+  heroes, crates and fruit) is left out with the remaster on in Jungle Bash, where the sun casts real shadows (`blob_left_out`
+  in remaster.c: add an arena's bank there when its pieces are the remaster's). Seen in a shot; with the remaster off the
+  picture is the same as before, to the pixel.
+
+- 2026-12-21 (night, later): the user's choice of what next: "shadows and lighting". Done, on Windows (REMASTER.md, The sun
+  and its shadows): a sun's shadow map over the world, the sun worked out at each pixel with Nitro-Fueled's normal maps and
+  gloss (a second atlas), faces turned from the eye cast too. Shadows lay apart from their casters until three things were
+  found: the PS1's view is squashed (matrix rows 0.8 and 0.5 long), the projection the renderer was given was the last
+  model's (a HUD one's), and HUD models were lit as the world. Speed: the layer now tells the renderer where each triangle
+  was (`gfx_was`), so matching costs nothing, and a 3000-frame run at the user's settings takes 55.5 s, as before. Checked
+  in shots (sun overhead, then where it's meant to be; the normals and the second atlas in test views). **Not right: the
+  Linux build stalls in an arena under lavapipe, remaster on or off; the user's word: note it, the proof of concept is
+  Windows only.** Android not built. `identical` not run (the user's word: another time). Gotcha: `Projection` in
+  remaster.c is the world's only since `note_projection`: before, it was whatever the frame's last model was drawn by.
+
+- 2026-12-21 (late): the user's word on the Jungle Bash slice: flickering at the back, the temple didn't fit, the scene flat and
+  not Crash Bash, materials not working (Tiny's spikes), grass in the other game isn't flat; and it lagged again. Done: gloss and
+  metal read from each material's Composite3 picture and lit per point; warm and cool light; depths from 128 with the remaster
+  on (the flicker's cause: no precision at an arena's back); a great stone head for the temple, torches, idols, 42 grass and
+  flower pieces on the banks (`leaves`); and the speed work in REMASTER.md (Speed): placed pieces baked, early culling, no libm
+  calls in the loops, pictures built on four threads. 155,000 triangles at most, and a 3000-frame run at 120 with vsync keeps the
+  game's speed. Gotchas: `port/remaster` is built `-fno-builtin`, so `floorf`, `lrintf`, `powf` and friends are real calls: keep
+  them out of per-point loops. `CRASHBASH_GFX_TIME=1` prints where a frame's time goes. Not done, and what a "modern" look still
+  needs: light per pixel with the normal maps, shadows cast by the pieces, bloom; the steps between frames in the vertex shader
+  (the next speed step); the heroes' animation.
+- 2026-12-21 (night): the remaster lagged badly with the arena in (the user's report): 190,000 triangles a frame cost the
+  renderer 14 ms matching them to the last frame's and 7 ms building each picture, four a frame at 120. Now the layer's
+  triangles off the picture or turned away aren't drawn (105,000 left), the remaster's are matched by walking each model in
+  order (only its start in the table), and the table is larger: about 4 ms and 3 ms, and a run keeps the game's speed.
+  `CRASHBASH_GFX_TIME=1` logs these. Gotcha: never `getenv` per triangle (a test run took minutes). Asked for and not done yet:
+  the floor more of a bowl, as the original's. Done after: the banks in four steps, steep from the floor's edge (57 lines).
+- 2026-12-21 (evening): Jungle Bash's arena of placed Nitro-Fueled pieces on PR 34, at the user's word ("place pieces for all"):
+  45 built-in lines stand in for the shell, floor, backdrop, leaves, vines and near stones (REMASTER.md, Placed pieces and Built
+  in). New in the props list: `box=` (several lines to one of the game's models, each piece in its own box), `tilt=`, `roll=`,
+  `crop=` (a patch cut from a wide ground). Each piece's faces are ordered as the game's own are, by their farthest point, so the
+  game's shadows still lie on the new floor. The reader takes two-layer materials (stone and moss by the points' fourth colour
+  value), draws ground pictures whole (their alpha is a height) and keeps only sharp-edged decals. A frame holds 320,000 triangles
+  with the layer (it was already past 100,000 with four heroes and the blocks). Tools: `CRASHBASH_REMASTER_DUMP` (the game's models
+  as OBJ, with each face's picture), `CRASHBASH_REMASTER_WAIT`, `nfview --plan`. Seen in shots, 4:3 and 16:9; `identical` 20 of 20.
+  Gotcha: a `--turbo` shot at a frame can come before the models are read and show the old look: set `CRASHBASH_REMASTER_WAIT`.
+- 2026-12-21 (afternoon): The remaster's Jungle Bash slice on PR 34, at the user's word ("swap more models in so this slice is
+  fully remastered"): stone blocks, wumpa fruit and the arena's plants as Nitro-Fueled's (`BuiltIn` in `model.c`; props lines take
+  `whole`, `spin`, `size=`, `shade=`, `turn=`, `with=`), seen in shots of the game. Reader fixes that most level models needed: a
+  model's own material file, BC1's see-through texels, swaying plants' point colours. Tools: `nfview` (any Nitro-Fueled model to a
+  PNG), `CRASHBASH_REMASTER_HIDE` and `_PROPS`, and the snoop logs a model first seen later. Not swapped: the arena's shell, floor,
+  overhead leaves and near stones (REMASTER.md, Built in), which is the user's to help design. The host has Python 3.14 now
+  (`python`), which runs `pak.py` and `nfmat.py` on the E: drive's archives; Docker can't see that drive.
+- 2026-12-21 (later): Remaster plan phases on PR 34: phase 1's identical cases pass 20/20; phase 2 relit classic in the shader
+  (`gfx_relight`); props swapped for Nitro-Fueled models (`props.txt`, built-in Crate Crush Nitro/TNT, bank 24 entities 8193/8201).
+  Checked in-game by shots and a separate reviewer: TNT passes, the Nitro's side label smears (no mipmaps in the atlas); the user said
+  leave the crates as they are. Heroes still unanimated (NF skeleton reader `hkx.py` in project files only). QA shots are staged from
+  `build\port\windows-clang\qa\` on the user's PC.
+- 2026-12-21: The remaster layer on its own (`port/remaster/`, CMake's `BASH_REMASTER`): its heroes read straight from the player's
+  Nitro-Fueled archives in `remaster/nitro/` (`nitro.c`: Alchemy .pak, LZMA, .igz models, materials and BC pictures), lit as the
+  game's heroes are (the matrix's scale had made them dark), pictures that repeat, and the menus' heroes (character select, hub).
+  Only Crash's archives read here (no game data in the cloud); not yet played with the change.
+- 2026-12-20: The remaster layer's proof of concept (docs/REMASTER.md), on its own branch: a snapshot of each hero as drawn, F3 to
+  swap the look, and a glTF (or a stand-in) drawn in the hero's place, fitted and lit. Built in the cloud with no warnings; not played
+  yet, as the cloud has no game data. The art is to come from the user's own Nitro-Fueled dump (on a drive that was unplugged).
 - 2026-12-20: The user tried the launcher's examples (PR 27) and asked four things. ICONS's left side changed with the value:
   with ORIGINAL it showed UPSCALE's texture, as only a `crisp` one took its `plain` twin; now a hero's picture's does either way
   (`GFX_SHOWS_PORTRAIT`, `put_tris`). The examples' left label is PSX. PROMPTS' AS YOU PLAY is AUTO DETECT and THE GAME'S OWN is

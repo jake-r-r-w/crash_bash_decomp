@@ -5,6 +5,7 @@
 #include "bash/engine.h"
 #include "bash/extraheroes.h"
 #include "bash/menumouse.h"
+#include "../../remaster/remaster.h"
 
 /* PC: a main menu picture's USA number as the data has it (platform/paldata.c) */
 int pal_mainmenu_picture(int usa);
@@ -919,6 +920,9 @@ void draw_verts(DrawFace *poly, SVECTOR *v, u8 *runs) {
 
     gs = &RenderState;
     draw_owner_part(runs);
+    if (remaster_take_verts(poly, v, runs)) {
+        return;
+    }
     for (;;) {
         if (runs[1] == 0xFF) {
             return;
@@ -1682,6 +1686,15 @@ void draw_model_quad(ModelObj *obj, void *arg1, s32 flags) {
     colors = obj->model->data;
     t = draw_model_quad_setup(obj, arg1, flags, colors, entity_address(obj->index, colors));
     t = (u8 *)&((MeshHeader *)t)->verts + ((MeshHeader *)t)->verts;
+    {
+        /* the remaster's, as draw_verts': a model of one quad (a tile of Space Bash's floor) is its four points, with no faces */
+        static const u8 quad[] = { 0, 2, 0, 0xFF };
+
+        remaster_take_face(prim);
+        if (remaster_take_verts(NULL, &((MeshVerts *)t)->v[0], quad)) {
+            return;
+        }
+    }
     project_point(&((MeshVerts *)t)->v[0], &c[0]);
     project_point(&((MeshVerts *)t)->v[1], &c[1]);
     project_point(&((MeshVerts *)t)->v[2], &c[2]);
@@ -2771,7 +2784,11 @@ void draw_map_scene(map_enviroment *scene) {
         }
         sub = sub->next;
     }
-    wide_scenery_draw(scene, pv);
+    if (!remaster_fills_sides()) {
+        remaster_filler(1);
+        wide_scenery_draw(scene, pv);
+        remaster_filler(0);
+    }
     GfxSetSceneBg(&RenderState, scene);
 }
 
@@ -2864,6 +2881,9 @@ void mapscene_init(map_enviroment *env, obj_dbase *db) {
     }
     env->flags = 3;
     textureset_clear(&db->textures);
+    if (db >= &HeroModelBank[0] && db < &HeroModelBank[DB_COUNT]) {
+        remaster_bank_loading((int)(db - HeroModelBank)); /* the port's: the level's arena, whose new pieces are read from here */
+    }
     load_file_cb(db->textureFile, map_loaded_textureset, env);
 }
 

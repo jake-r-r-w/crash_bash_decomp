@@ -46,6 +46,15 @@ static void save_state_key(int key) {
     } else if (key == SDL_SCANCODE_F2) {
         savestate_key(SAVESTATE_LOAD);
     }
+#ifdef BASH_REMASTER
+    else if (key == SDL_SCANCODE_F3 && !launcher_open()) {
+        /* the remaster layer's look, swapped at once wherever the game is, its menus too: it only draws, so the game's the same either
+           way (remaster/remaster.c) */
+        settings()->remaster = !settings()->remaster;
+        printf("remaster: %s\n", settings()->remaster ? "on" : "off"); /* stdout, as the test lines are (remaster/model.c) */
+        fflush(stdout);
+    }
+#endif
 }
 static int UsingPad = -1; /* the last press was on a controller (1) or the keyboard (0), or there's been none (-1) */
 static bool PretendKeys[SDL_SCANCODE_COUNT];

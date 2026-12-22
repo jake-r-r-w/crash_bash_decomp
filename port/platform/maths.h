@@ -14,9 +14,13 @@ typedef struct { uint8_t r, g, b, cd; } CVECTOR;
 /* The view points are projected through. */
 void view_set_centre(int x, int y);
 void view_set_distance(int distance);
+/* Those two now, as a projected point's x and y are made from them */
+void view_get_projection(float *cx, float *cy, float *distance);
 void view_set_rotation(const void *matrix);
 void view_set_translation(const void *matrix);
 void view_set_translation_vector(const void *vector);
+/* The rotation and translation points are projected through now, as a MATRIX: to put back with the two above. */
+void view_get(void *matrix);
 
 /* A point after projecting: on the PS1's screen, rounded as it was; in the view; and exact, for drawing. */
 typedef struct ViewPoint {
@@ -28,6 +32,9 @@ typedef struct ViewPoint {
 
 /* The points are all three shorts, whatever they're called where they come from. */
 void project_point(const void *point, ViewPoint *out);
+/* The same, without the PS1's rounded screen position (sx, sy), which is most of the work: for the remaster's models, of a
+   hundred thousand points a frame, which are drawn by the exact one. */
+void project_point_plain(const void *point, ViewPoint *out);
 /* Just the screen position, as the two shorts it's stored in. */
 void project_xy(const void *point, void *xy);
 void project_xyz(const void *point, void *xy, void *depth);

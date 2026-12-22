@@ -15,11 +15,15 @@ typedef struct GfxVert {
 } GfxVert;
 
 /* Blends, as the PS1's semi-transparency modes. */
-enum { GFX_OPAQUE = -1, GFX_HALF = 0, GFX_ADD = 1, GFX_SUB = 2, GFX_ADD_QUARTER = 3 };
+enum { GFX_OPAQUE = -1, GFX_HALF = 0, GFX_ADD = 1, GFX_SUB = 2, GFX_ADD_QUARTER = 3, GFX_GLOW = 4 };
+/* GFX_GLOW isn't the PS1's: the remaster's fire. Added to the picture whole, as GFX_ADD (all its texels but the clear ones), but
+   behind what's nearer in the world (it tests the depths its layer's solid faces wrote, gfx_set_depth, and writes none), and drawn
+   after all the world's solid faces, wherever its key puts it. */
 
 typedef struct GfxTex {
     float u0, v0, us, vs; /* where it is in the atlas: origin and scale per texel */
-    int sharp;            /* always as it was: not upscaled, and not filtered */
+    int sharp;            /* always as it was: not upscaled, and not filtered; less than 0: always filtered, whatever the
+                             setting (a picture of the remaster's, made for it) */
     int w, h;             /* in its own texels */
     int joined;           /* filtered, which sides blend into the next tile (GFX_LEFT and so on) */
     int icon;             /* a hero's or boss's picture (gfx_texture_icon) */
@@ -77,10 +81,27 @@ void gfx_set_depth(int layer);
 void gfx_mark(uint64_t object, int face);
 /* the object drawing what's drawn next, whichever of its meshes (a flipbook's, as the bash modes' falling fruit): 0 for none */
 void gfx_mark_owner(uint64_t owner);
+/* The most triangles a frame has had (one more than the most there can be, if some were dropped), the most there can be, and how many
+ * times the atlas has filled and been emptied: for a test to see how near the limits a scene is. */
+void gfx_counts(int *most_tris, int *max_tris, unsigned *atlas_resets);
+/* A triangle wholly off one side of the picture, with room to spare: one a model of many thousands of faces needn't draw */
+int gfx_off_screen(const GfxVert v[3]);
+/* The edges it tests by: left, right, top, bottom */
+void gfx_screen_edges(float edge[4]);
+/* The time now, in thousandths of a second, for timing a part of a frame (CRASHBASH_GFX_TIME) */
+double gfx_now_ms(void);
 /* what the next triangles are, for the launcher's examples to look at (gfx_psx_model, gfx_psx_icon): player 1 to 4's hero
    (GFX_SHOWS_HERO + 0 to 3), or a hero's or boss's picture. Returns what it was */
 enum { GFX_SHOWS_NOTHING, GFX_SHOWS_HERO, GFX_SHOWS_PORTRAIT = GFX_SHOWS_HERO + 4 };
 int gfx_mark_shows(int what);
+/* The remaster's light on the game's own faces in the world, from this frame on (port/remaster/): the game's projection, its centre and
+   distance, takes a point on the screen back into the view for its face's slope; squash_x and squash_y are how much narrower and
+   shorter than it is the game's camera draws the world (its screen's dots aren't square: 0.8 and 0.5), so the light's worked out in
+   the world's own shape. What's drawn while gfx_own_light is on is lit already. */
+void gfx_relight(int on, float cx, float cy, float distance, float squash_x, float squash_y);
+void gfx_own_light(int own); /* (2: and it's turned from the eye, so isn't drawn: it only casts its shadow) */
+/* What's drawn while it's on isn't of the world the light is on: a model the game draws by another projection (one in the HUD) */
+void gfx_unlit(int on);
 
 /* A triangle, with key the sort order: higher draws first. tex NULL is untextured. */
 void gfx_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend);
@@ -106,10 +127,53 @@ const GfxTex *gfx_texture_sharp(uint64_t id, const void *pixels, int width_texel
 /* A picture made on the player's machine, art_w x art_h colours (red in the low byte, alpha in the top), standing for a texture
  * width_texels x height, as a mod's picture does: the extra heroes' faces (game/main/extraheroes.c). */
 const GfxTex *gfx_texture_art(uint64_t id, const uint32_t *art, int art_w, int art_h, int width_texels, int height);
+/* As gfx_texture_art, always filtered whatever the settings: a picture of the remaster's in the HUD (a racer's icon). */
+const GfxTex *gfx_texture_art_smooth(uint64_t id, const uint32_t *art, int art_w, int art_h, int width_texels, int height);
+/* As gfx_texture_art, for a picture of the remaster's, lit at each pixel (gfx_relight): with what its surface is like there, sw by sh
+   texels (any size: it's kept at half the picture's), red in the low byte: red and green the surface's slope across and up the
+   picture (128 none), blue how glossy it is, alpha how much a metal. NULL: flat and dull. */
+const GfxTex *gfx_texture_art_lit(uint64_t id, const uint32_t *art, int art_w, int art_h, int width_texels, int height, const uint32_t *surface,
+                                  int sw, int sh);
+/* The next triangle's corners' normals in the game's view (x right, y down, z away), each -127 to 127: one of the remaster's
+   (gfx_own_light), whose light from the sun is worked out at each pixel by them. Without, by the triangle's own slope. */
+void gfx_normals(const signed char n[3][3]);
+/* How much the next triangle's corners sway in the wind, each 0 to 127 (a leaf's tip; 0, and a triangle not told: not at all).
+   The renderer moves them, in its vertex shaders. */
+void gfx_sway(const unsigned char s[3]);
+/* Where the next triangle's corners were in the game's last frame (x, y and w of each), for the pictures between the two: one of
+   the remaster's, which knows, so the renderer needn't look for it among the last frame's (it has ten times the game's
+   triangles). NULL: it wasn't there. */
+void gfx_was(const float *was);
+/* The way to the remaster's sun, in the game's view: a unit */
+void gfx_sun(float to[3]);
+/* Whether that sun casts shadows: the renderer can draw its map (gfx.c, draw_shadows) */
+int gfx_sun_casts(void);
+/* A light of the remaster's in the frame being drawn (a torch's fire), on the world's faces round it: where it is on the game's
+   screen (x, y and w, as a GfxVert's), how far it reaches in the view's units, and its colour (1: as bright as the picture's own).
+   It flickers. GFX_MAX_LIGHTS a frame; more are left out. */
+#define GFX_MAX_LIGHTS 6
+void gfx_light(float x, float y, float w, float reach, float r, float g, float b);
+/* The same, but steady: a lamp's or a lit window's, not a fire's */
+void gfx_lamp(float x, float y, float w, float reach, float r, float g, float b);
+/* Where the remaster's sun stands from now on (degrees up from the ground, and round from behind the eye) and its colour: what it
+   adds to a face it's full on, over what the face has of the sky's. An arena's own: a jungle's noon, a moon over snow. */
+void gfx_sun_look(float up, float round, float r, float g, float b);
+
+/* This frame's arena, for the remaster's liquids and the light under water: from a place in the view (x right, y down, z away) to the
+   arena's across, up and away, three rows of x, y, z and what's added; the sky liquids show, at the horizon and above (1 a part
+   full); and how much light plays on what's under water (0: it isn't). A face is a liquid's by gfx_sway: 256 less 1 for water, 2 goo, 3
+   lava, 4 a whirlpool, 5 still water, which its colour tints; and 256 less 100 to 127 floats, bobbing, more the higher. */
+void gfx_liquid(const float rows[12], const float level[3], const float above[3], float play);
+/* Haze over the world in the frame being drawn, with the remaster's look: none nearer than from, the whole of it at to (both how
+   far from the eye, a GfxVert's w), much of the picture's colour given up to it at most (0 to 1), and its colour. A frame that
+   doesn't ask has none. */
+void gfx_haze(float from, float to, float much, float r, float g, float b);
 
 /* An icon, made sharp at 4x if icons is on (GfxConfig), or else as gfx_texture. Its id has to be another than the same pixels' as gfx_texture. */
 const GfxTex *gfx_texture_icon(uint64_t id, const void *pixels, int width_texels, int height, int bpp, const void *palette);
 int gfx_sharp_icons(void);
+/* As gfx_texture_icon with icons on, whatever the setting, and not marked an icon: the remaster's text. */
+const GfxTex *gfx_texture_crisp(uint64_t id, const void *pixels, int width_texels, int height, int bpp, const void *palette);
 
 /* As gfx_texture, for one with the tiles beside it known, in GFX_LEFT order. */
 const GfxTex *gfx_texture_joined(uint64_t id, const void *pixels, int width_texels, int height, int bpp, const void *palette, const GfxEdge edges[4]);
