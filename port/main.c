@@ -1287,7 +1287,18 @@ int main(int argc, char **argv) {
     } else {
         mods_apply_files();
     }
+    /* what SDL says went wrong is what host_init left, not something from before it */
+    SDL_ClearError();
     if (!NoWindow && !host_init()) {
+        /* a player's game with no window would play on unseen: say so and stop. A test run plays on without one, as --no-window's does */
+        if (StopAt < 0) {
+            char message[600];
+            const char *why = SDL_GetError();
+
+            /* out of memory past the window (gfx_init), SDL has nothing to say */
+            SDL_snprintf(message, sizeof(message), "Crash Bash couldn't open its window.%s%s", why[0] != '\0' ? "\n\n" : "", why);
+            platform_fatal(message);
+        }
         fprintf(stderr, "No window; running without one.\n");
         NoWindow = 1;
     }

@@ -70,6 +70,7 @@ typedef struct {
     const GfxTex *tex;
     uint64_t object;
     uint64_t owner; /* the object drawing it, whichever mesh (gfx_mark_owner), or 0 */
+    float anchor_x, anchor_y; /* where its owner's own place is on the screen (gfx_mark_anchor), if anchored */
     int face;
     int key;
     short blend;
@@ -79,6 +80,7 @@ typedef struct {
     signed char wind; /* a model's face: which way it shows, or 0 for either way */
     char hidden;
     char mesh;
+    char anchored;
     char shows; /* a hero or a hero's picture, for the launcher's examples (gfx_mark_shows) */
 } Tri;
 
@@ -117,6 +119,9 @@ static int ClearPending = 1;
 
 /* The game's frame being added to, and the one being shown. */
 static Tri *Tris, *Shown;
+/* whether gfx_init made it all: without it (--no-window, or a window that couldn't be made in a test run) nothing's drawn, and
+   the game plays on as it would with a window, as its logic never waits on a picture */
+static int Ready;
 static int *Order;
 static int NumTris, NumShown;
 static SDL_Rect Clips[MAX_CLIPS], ShownClips[MAX_CLIPS];
@@ -125,6 +130,8 @@ static int ShownClear; /* the shown frame starts from a cleared picture */
 
 static int DepthOn;
 static uint64_t MarkObject, MarkOwner;
+static float MarkAnchorX, MarkAnchorY;
+static int MarkAnchored;
 static int MarkShows;
 static int MarkFace;
 
@@ -537,7 +544,7 @@ static int atlas_size_for(int factor) {
 }
 
 static void set_upscale(int factor) {
-    int size;
+    int size, old_factor = Upscale, old_size = AtlasSize;
 
     PackGeneration = texpack_generation();
     size = atlas_size_for(factor);
@@ -548,6 +555,17 @@ static void set_upscale(int factor) {
         free(AtlasPixels);
         AtlasSize = size;
         make_atlas();
+        /* no room for the bigger atlas: the factor it had stays, on the atlas it had. Without even that, nothing's drawn from here
+           (Ready), rather than drawn through an atlas that isn't there */
+        if (Atlas == NULL || AtlasPixels == NULL) {
+            fprintf(stderr, "gfx: no room for textures upscaled %dx; staying at %dx\n", factor, old_factor);
+            SDL_ReleaseGPUTexture(Device, Atlas);
+            free(AtlasPixels);
+            Upscale = old_factor;
+            AtlasSize = old_size;
+            make_atlas();
+            Ready = Atlas != NULL && AtlasPixels != NULL;
+        }
     }
     atlas_reset();
 }
@@ -555,6 +573,9 @@ static void set_upscale(int factor) {
 void gfx_configure(const GfxConfig *config) {
     SDL_GPUSampleCount samples;
 
+    if (!Ready) {
+        return;
+    }
     SDL_WaitForGPUIdle(Device);
     /* filtered, a tile's border holds the next tile's edge, and it doesn't otherwise */
     if (config->upscale != Upscale || texpack_generation() != PackGeneration || !config->smooth != !Smooth) {
@@ -844,9 +865,10 @@ int gfx_init(void *window, const GfxConfig *config) {
     Shown = malloc(sizeof(Tri) * MAX_TRIS);
     Order = malloc(sizeof(int) * MAX_TRIS);
     Textures = malloc(sizeof(Cached) * MAX_TEXTURES);
+    Ready = Tris != NULL && Shown != NULL && Order != NULL && Textures != NULL && AtlasPixels != NULL;
     launcher_gpu(Device, Window, (int)SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM);
     gfx_begin_frame();
-    return 1;
+    return Ready;
 }
 
 void gfx_quit(void) {
@@ -920,6 +942,13 @@ void gfx_mark(uint64_t object, int face) {
 
 void gfx_mark_owner(uint64_t owner) {
     MarkOwner = owner;
+    MarkAnchored = 0;
+}
+
+void gfx_mark_anchor(float x, float y) {
+    MarkAnchorX = x;
+    MarkAnchorY = y;
+    MarkAnchored = 1;
 }
 
 int gfx_mark_shows(int what) {
@@ -939,7 +968,7 @@ void gfx_begin_frame(void) {
 void gfx_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend) {
     Tri *t;
 
-    if (NumTris >= MAX_TRIS) {
+    if (!Ready || NumTris >= MAX_TRIS) {
         return;
     }
     t = &Tris[NumTris++];
@@ -955,6 +984,9 @@ void gfx_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend) {
     t->mesh = 0;
     t->object = MarkObject;
     t->owner = MarkOwner;
+    t->anchored = (char)MarkAnchored;
+    t->anchor_x = MarkAnchorX;
+    t->anchor_y = MarkAnchorY;
     t->shows = (char)MarkShows;
     t->face = MarkFace++;
 }
@@ -1181,6 +1213,9 @@ static const GfxTex *texture_scaled(uint64_t id, const void *pixels, int w, int 
     size_t bytes;
     IdSlot *slot = &IdCache[(id * 0x9E3779B97F4A7C15ULL) >> 48];
 
+    if (!Ready) {
+        return NULL;
+    }
     if (id != 0 && slot->gen == IdGen && slot->id == id) {
         return &Textures[slot->index].t;
     }
@@ -1404,6 +1439,9 @@ const GfxTex *gfx_texture_art(uint64_t id, const uint32_t *art, int art_w, int a
     Cached *c;
     int i, y;
 
+    if (!Ready) {
+        return NULL;
+    }
     if (id != 0 && slot->gen == IdGen && slot->id == id) {
         return &Textures[slot->index].t;
     }
@@ -1480,6 +1518,10 @@ void gfx_forget_textures(void) {
 }
 
 void gfx_screenshot(const char *path) {
+    if (!Ready) {
+        fprintf(stderr, "gfx: no picture for %s, as nothing's drawn without a window\n", path);
+        return;
+    }
     ShotPath = path;
 }
 
@@ -2372,13 +2414,22 @@ static int near_screen(float x, float y, float w) {
 /* An object that's drawn another of its meshes this frame (a flipbook: the bash modes' falling fruit turn by 14 meshes, a new one every
    other frame) has none of its triangles found, as another mesh is another thing; drawn where they are now, while the frames between
    are drawn moving from where they were, it went ahead and back every frame as it fell. Its new triangles move as it has, all of its
-   triangles' middle from the last frame to this one, as far as a triangle may (the player's report, 2026-11-30). */
+   triangles' middle from the last frame to this one, as far as a triangle may (the player's report, 2026-11-30).
+   But a mesh can change where its triangles are without the object moving: Crashball's scoreboards light up for a goal by a mesh of
+   their own (360 triangles to 438, and fewer still when a wide view's edge cuts the right one), and the middle of what's drawn moved
+   by up to 18 pixels, so at 60 the boards jumped up and down as they flashed; a wide view's mirror image of the left pipe's end, by
+   115 (a player's report, 2026-12-06). So an object whose own place on the screen is known (gfx_mark_anchor, its model's origin as
+   the game placed it) and hasn't moved stays where it's drawn, and one that has moved with another number of triangles moves as its
+   place did. Other objects, the falling fruit, move as before. */
 #define OWNER_SLOTS (1 << 14)
+#define ANCHOR_STILL 0.5f /* how little an object's place may move, in the game's screen units, and it's standing still */
 
 typedef struct {
     uint64_t owner;
     int gen, was, now, found;
     float wx, wy, nx, ny;
+    float was_ax, was_ay, now_ax, now_ay;
+    char was_anchored, now_anchored;
 } OwnerSlot;
 
 static OwnerSlot *owner_slot(OwnerSlot *slots, uint64_t owner, int gen, int make) {
@@ -2411,6 +2462,11 @@ static void follow_owners(float limit_x, float limit_y) {
         const Tri *t = &Shown[i];
 
         if (t->owner != 0 && (o = owner_slot(slots, t->owner, gen, 1)) != NULL) {
+            if (o->was == 0 && t->anchored) {
+                o->was_anchored = 1;
+                o->was_ax = t->anchor_x;
+                o->was_ay = t->anchor_y;
+            }
             for (j = 0; j < 3; j++) {
                 o->wx += t->v[j].x;
                 o->wy += t->v[j].y;
@@ -2422,6 +2478,11 @@ static void follow_owners(float limit_x, float limit_y) {
         const Tri *t = &Tris[i];
 
         if (t->owner != 0 && (o = owner_slot(slots, t->owner, gen, 0)) != NULL) {
+            if (o->now == 0 && t->anchored) {
+                o->now_anchored = 1;
+                o->now_ax = t->anchor_x;
+                o->now_ay = t->anchor_y;
+            }
             for (j = 0; j < 3; j++) {
                 o->nx += t->v[j].x;
                 o->ny += t->v[j].y;
@@ -2439,6 +2500,17 @@ static void follow_owners(float limit_x, float limit_y) {
         }
         dx = o->nx / o->now - o->wx / o->was;
         dy = o->ny / o->now - o->wy / o->was;
+        if (o->was_anchored && o->now_anchored) {
+            float ax = o->now_ax - o->was_ax, ay = o->now_ay - o->was_ay;
+
+            if (SDL_fabsf(ax) < ANCHOR_STILL && SDL_fabsf(ay) < ANCHOR_STILL) {
+                continue;
+            }
+            if (o->was != o->now) {
+                dx = ax;
+                dy = ay;
+            }
+        }
         if (SDL_fabsf(dx) > limit_x || SDL_fabsf(dy) > limit_y) {
             continue;
         }
@@ -2523,6 +2595,9 @@ void gfx_draw_every(int frames) {
 void gfx_end_frame(void) {
     Tri *swap = Tris;
 
+    if (!Ready) {
+        return;
+    }
     if (Stepping) {
         Uint64 now = SDL_GetPerformanceCounter(), freq = SDL_GetPerformanceFrequency();
 
@@ -2639,6 +2714,9 @@ static void pace_note(float t, Uint64 shown) {
 }
 
 void gfx_present(void) {
+    if (!Ready) {
+        return;
+    }
     if (Stepping) {
         StepsDone++;
         if (picture_fits()) {

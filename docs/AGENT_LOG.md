@@ -665,8 +665,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 - The GTE table's `ll`/`lc`/`sqr` entries come from encodings, not a retail
   match: if one mismatches by a bit, check `tools/scripts/dmpsx.py` first.
 - Grepping asm for `4A`/`4B` opcode bytes also hits ASCII in data ("MARK").
-- The port's `--no-window` is for one-frame boot checks only (playtest.mjs): a level run with it crashes in `texture_scaled`
-  (no window, no texture cache), with or without any change. Shoot levels with `--window W H`.
+- The port's `--no-window` runs a whole test with nothing drawn (gfx.c's `Ready`: no texture cache, no triangles kept), so it takes
+  no shots: shoot levels with `--window W H`. It used to crash in `texture_scaled` once a mode drew.
 - In a test run of Crate Crush (`--mode 1 --skip-intro --skip-loading`) the round's GO is at about vblank 276 to 300; a press
   before it does nothing. A hero taunts on triangle (`--press N 1000`, the engine's `dir & 0x1000`), attacks on square (`8000`).
   With no presses the game's AI plays player 1 as `--bot` does, and a run goes the same way every time, so a move seen at a
@@ -684,6 +684,23 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-22: The README leads with the port, in pictures, for its RecompLauncher page (the user's ask; in-game pictures are
+  fine to commit, their word). `docs/screenshots/`: a hero shot, six games, the launcher's pages, Bobby, and three GIFs (the
+  PlayStation's 512 x 240 picture against the port's with a line wiping between; 4:3 opening to 16:9 and 21:9; the VIDEO page's
+  examples). The decomp's part comes after the port's, TRANSLATING.md is in the docs table, and Coming soon tells of the remaster
+  for Nitro-Fueled's owners, with no picture of it yet (the user's word). Taken with `--shot` from a build of `main`: games by
+  `--mode N` with every picture setting on, the launcher by `--launcher --press`, one window at a time. A `--mode` run has
+  TESTING on screen, so the build they were taken with had that word blanked (`PauseTexts[PAUSE_TEXT_DEMO]`), never committed.
+  RecompLauncher's page draws the README with its own small Markdown reader (its `site.js`, `mdFull`): Markdown pictures and
+  tables work and relative paths go to the default branch's raw files, HTML layout is flattened to lines, and a picture whose
+  address has `badge` in it is left out. So pictures side by side are Markdown tables, which GitHub shows too. GIFs are made
+  with Pillow in `tools/dk`, each frame storing only its changed pixels (the commit hook refuses a file over 2 MB).
+  Two are animated WebPs instead: the PlayStation comparison, as a GIF's 256 colours looked rough (the user's word), and the
+  frame rates, 30 beside 60 in N. Ballism, close in on the middle and at half speed: whole and at real speed the two sides
+  looked the same (the user's word), the balls moving two or three pixels a frame. 120 was tried beside them and taken out at the user's
+  word, as a picture on a web page shows 60 a second at most. For those: a test run draws the pictures between frames only
+  without `--turbo`; 60's are a game frame behind 30's (`--shot` at vblank V+2 is 30's V); and for 120, `--vsync 0` on a
+  60 Hz screen or pictures are left out, and `--shot` takes one picture a vblank, so its second needs a change to `gfx.c`.
 - 2026-12-20: The user tried the launcher's examples (PR 27) and asked four things. ICONS's left side changed with the value:
   with ORIGINAL it showed UPSCALE's texture, as only a `crisp` one took its `plain` twin; now a hero's picture's does either way
   (`GFX_SHOWS_PORTRAIT`, `put_tris`). The examples' left label is PSX. PROMPTS' AS YOU PLAY is AUTO DETECT and THE GAME'S OWN is
@@ -700,6 +717,22 @@ Newest first, a few lines each. Details are in the commits.
   ever been Pogo Painter, as its count of demos started again with the overlay), and the hero looked at is the one furthest up the
   screen, Cortex at the top goal in the demo. Looked at at 1280 x 720 and maximised (3440 x 1369 on this screen). `controls` and
   `identical` pass, Linux builds.
+- 2026-12-07: coming back to a warp room could crash (a player's report: Warp Room 3, from Snow Bash's gem challenge, reading
+  address 2 in `HubPreMoveHero`). `InitialiseHUB` moves the hero once (`HubInitHero`) before `HubInitGateways`, so the gateway it came
+  back to can have no table yet, and `HubGatewayKind` read through it, as the PS1 did harmlessly. A gateway with no table is no kind now
+  (`HubGatewayKind`, `HubGatewayIsKind`, `HubSelectedLevel`). `playtest.mjs adventure` for 15 minutes: 77 warp room entries, no crash.
+- 2026-12-07: a wide view's mirror image of Crashball's left pipe end, on the right, flashed with the left goal's light (a player's
+  report): it copied the left pipe's sub with its mesh, the lit one as that player was scored on, whose faces aren't the ones listed.
+  It now draws the left pipe's own placed mesh (`scene->placements`), unlit. Mode 14 at 60, wide: only the left goal's lit frames
+  change, and only there; the right goal's are byte for byte as before.
+- 2026-12-07: Crashball's scoreboards jumped up and down at 60 and 120 as they flashed for a goal (a player's report, all three
+  boards, in a wide view). The flash swaps a board's mesh for its lit one every 4 frames (`BLINK_D38`, `UpdateArkFloor`), 360
+  triangles to 414-438 (300 to 381 when a wide view's edge cuts the right one), and `follow_owners` moved an object with no triangles
+  found by the middle of what's drawn, which moved up to 18 pixels at 1280x720; the wide view's mirror image of the left pipe's end,
+  115. Each object's place on the screen is now its first part's origin as the game placed it (`gfx_mark_anchor`, from
+  `draw_owner_part`): one that hasn't moved stays put, and one that moved with another number of triangles moves as its place did.
+  The rest, the falling fruit among them, move as before: Space Bash at 60, 61 of 63 shots byte for byte 1.7.1's, the other two a
+  fruit 1-2 pixels off where it stood still. A first try by the drawn box's middle fixed only the top board, so it isn't that.
 - 2026-12-05: The launcher's VIDEO examples are the game's own frame (the user's word: real models, not made-up ones): `gfx.c`
   draws the demo's frame a second time, at step 1 into a 240-line, 1-sample, nearest target, only while the launcher asks
   (`gfx_want_psx`), and the preview splits PLAYSTATION | YOURS zoomed in. Then, at the user's word (240 lines as squares was
