@@ -732,6 +732,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (nothing made by hand): the user's word: whatever's still made here should be Nitro-Fueled's, and shown to them with choices where it isn't clear. The bars, handles,
+  grips, hatches, springs, the slow-motion clock, the dart and Pogo's TNT countdown are its models now. Nine things wait for the user's pick (REMASTER.md, Everything else that
+  plays; `scratch/nf/choices.py` draws the choices). Next: put the picks in.
 - 2026-12-26 (tanks): the user's word: the tanks don't look great. They're made again of Nitro-Fueled's tracks, jeep and riveted crab shell, each in its driver's own
   colour (`coat=hero`), the swamp's boats too (REMASTER.md, What the heroes ride and hold). Next: every hero and animal watched in motion, the last of the user's QA list.
 - 2026-12-26 (effects): the user's word: look through everything made by hand again for something of Nitro-Fueled's, and the effects too. Every game's explosions, smoke, sparks,

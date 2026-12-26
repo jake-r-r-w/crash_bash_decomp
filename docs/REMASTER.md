@@ -835,8 +835,13 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
   you built"): Crash Dash's steering wheels are its karts' own, a different one to each pair of heroes; Tiny's, Kong's, Dingodile's and
   Rilla's clubs its spiked log; Cortex's cart has its tesla coils and Tiny's its castle's spikes; the balloons are Hot Air Skyway's, the
   laser's ring its laser gate, the stone crates' pieces its rocks, the generators' tops its warp orb. The **Komodo brothers** in their fort's
-  dome, flat pictures in the game, are its dancing Komodo Joe. **Nothing like it is in there** for the lightning bolt, the "Z", the weight, the
-  cone, the pogo sticks, the dart, the figures on the TNT and Ripper Roo's hat and tie: those stay made here.
+  dome, flat pictures in the game, are its dancing Komodo Joe. Then the user's word was that anything still
+  made here goes too, theirs to choose where it isn't clear (2026-12-26): the plain bars (pogo sticks, handles, grips, steering columns, tank hulls) are Dragon
+  Mines' metal cylinder and its wooden post stood `along=` the same line, the springs the coil round a tower's aerial, the "Z" N. Tropy's clock (it's the
+  slow-motion pickup, `InitSlowmoPickup`), the dart Papu's spear, the figures on Pogo's TNT the time crates' lids, a locked square's bolts Dragon Mines'.
+  **Still made here, waiting for the user's choice**: the lightning bolt, the weight, the cone, the bounce pad, the striped ball's stripes, Ripper Roo's hat
+  and tie, Cortex's and Brio's hammers, the sludge monster's face and the goo on the sludge barrels (`scratch/nf/choices.py` draws them beside what
+  there is). The round bumpers of Ballistix's carts stay: the user asked for that shape.
 - **`trail=X,UP,Z,X,UP,Z,R[,R,G,B]`** is a rocket's flame, as that game's missile has: its puffs of fire on cards from the nozzle back, a glow and a
   light (`draw_trail`). The rockets, the tanks' comet. Only while the thing moves: the game's model of a rocket in flight is the one that lies there to be
   picked up. Two rockets of one line are told apart from frame to frame by which was nearest (`TRAILS`, 48 at once).
@@ -844,8 +849,9 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
   That driver has no hat, bow tie or pogo stick, so those are bars that go by corners of the game's model (`remaster_worn`; `part=1` the stick, whose
   two ends are followed so it's as long as his bounce makes it, `2` the hat, `3` the tie).
 - **Pogo's squares** that aren't only painted had been lost under the new floor, and are played by: his TNT and its count, and the locked ones.
-  **`when=RRGGBB`** draws a line only while the game's quad has the picture whose mean is that, `when=strong` while it's a strong colour. TNT and
-  the figures are the game's red and yellow, laid flat; a locked square has a steel frame and four bolts.
+  **`when=RRGGBB`** draws a line only while the game's quad has the picture whose mean is that, `when=strong` while it's a strong colour. The TNT
+  and the figures are the lids of its TNT crate and its time crates, the rest of the crate sunk under the floor (pressed flat, a lid's boards and its
+  figure fight; and `most=2400`, as with fewer triangles the figure can't be read); a locked square has a steel frame and four bolts.
 - **Other new words**: `dye=R,G,B` recolours a model's oranges and browns, on its own copy of the pictures; `onend` stands up a model that lies along x, `onend=z` one
   along z; `only=BOX` keeps nothing of a model but its loose parts in that box, the other way about from `cut=` (a kart's steering wheel);
   `held` keeps a creature where it is whatever its move does.

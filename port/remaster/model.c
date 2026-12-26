@@ -8743,50 +8743,50 @@ static const char *const BuiltIn[] = {
     "ride most=2500 along=-183.7,376.9,-136.3,-176,359.2,100.4,116",
     "105 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Barrel.igz "
     "ride most=2500 along=-240.2,325.6,-129.7,-269.5,433.7,85.7,116",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,0,2,0,67.4,-17.1 tube=17,17,5,7 tint=205,215,235",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,51.4,-11.8,0,268,-84 tube=11,11 tint=40,120,255",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-90,67.4,-17.1,90,67.4,-17.1 tube=11,11 tint=40,120,255",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-107.9,269.2,-96.5,-39.7,269.2,-63.9 tube=13.4,13.4,5,1.6 tint=52,52,58",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-104.3,269.2,-94.7,-114,269.2,-99.3 tube=18.1,18.1 tint=40,120,255",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-43.3,269.2,-65.7,-33.6,269.2,-61.1 tube=18.1,18.1 tint=40,120,255",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=40.5,268.8,-65.6,108.9,268.8,-97.8 tube=13.4,13.4,5,1.6 tint=52,52,58",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=44.2,268.8,-67.3,34.5,268.8,-62.7 tube=18.1,18.1 tint=40,120,255",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=105.2,268.8,-96.1,114.9,268.8,-100.7 tube=18.1,18.1 tint=40,120,255",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,268,-84,-39.7,269.2,-63.9 tube=9.4,9.4 tint=205,215,235",
-    "9 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,268,-84,40.5,268.8,-65.6 tube=9.4,9.4 tint=205,215,235",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,0,2,0,71.9,-18.8 tube=17,17,5,7 tint=205,215,235",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,53.3,-12.5,0,306,-98 tube=11,11 tint=255,95,150",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-90,71.9,-18.8,90,71.9,-18.8 tube=11,11 tint=255,95,150",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-83.3,313.8,-108.5,-32.3,313.8,-95.9 tube=9.3,9.3,5,1.1 tint=52,52,58",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-80.6,313.8,-107.9,-87.8,313.8,-109.6 tube=12.6,12.6 tint=255,95,150",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-35,313.8,-96.5,-27.8,313.8,-94.8 tube=12.6,12.6 tint=255,95,150",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=33.2,313,-96.9,84.2,313,-109.3 tube=9.3,9.3,5,1.1 tint=52,52,58",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=35.9,313,-97.6,28.7,313,-95.8 tube=12.6,12.6 tint=255,95,150",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=81.5,313,-108.6,88.7,313,-110.4 tube=12.6,12.6 tint=255,95,150",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,306,-98,-32.3,313.8,-95.9 tube=6.5,6.5 tint=205,215,235",
-    "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,306,-98,33.2,313,-96.9 tube=6.5,6.5 tint=205,215,235",
+    "9 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/T233_Building_TopCoil.igz "
+    "ride only=-0.9,0.8,4.5,8.5,-0.9,0.85 most=700 shade=1.5 along=0,0,2,0,67.4,-17.1,20.5",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,51.4,-11.8,0,268,-84,11 tint=40,120,255",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-90,67.4,-17.1,90,67.4,-17.1,11 tint=40,120,255",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-107.9,269.2,-96.5,-39.7,269.2,-63.9,14.5 tint=52,52,58",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-104.3,269.2,-94.7,-114,269.2,-99.3,18.1 tint=40,120,255",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-43.3,269.2,-65.7,-33.6,269.2,-61.1,18.1 tint=40,120,255",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=40.5,268.8,-65.6,108.9,268.8,-97.8,14.5 tint=52,52,58",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=44.2,268.8,-67.3,34.5,268.8,-62.7,18.1 tint=40,120,255",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=105.2,268.8,-96.1,114.9,268.8,-100.7,18.1 tint=40,120,255",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,268,-84,-39.7,269.2,-63.9,9.4 tint=205,215,235",
+    "9 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,268,-84,40.5,268.8,-65.6,9.4 tint=205,215,235",
+    "10 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/T233_Building_TopCoil.igz "
+    "ride only=-0.9,0.8,4.5,8.5,-0.9,0.85 most=700 shade=1.5 along=0,0,2,0,71.9,-18.8,20.5",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,53.3,-12.5,0,306,-98,11 tint=255,95,150",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-90,71.9,-18.8,90,71.9,-18.8,11 tint=255,95,150",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-83.3,313.8,-108.5,-32.3,313.8,-95.9,10 tint=52,52,58",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-80.6,313.8,-107.9,-87.8,313.8,-109.6,12.6 tint=255,95,150",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-35,313.8,-96.5,-27.8,313.8,-94.8,12.6 tint=255,95,150",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=33.2,313,-96.9,84.2,313,-109.3,10 tint=52,52,58",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=35.9,313,-97.6,28.7,313,-95.8,12.6 tint=255,95,150",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=81.5,313,-108.6,88.7,313,-110.4,12.6 tint=255,95,150",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,306,-98,-32.3,313.8,-95.9,6.5 tint=205,215,235",
+    "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,306,-98,33.2,313,-96.9,6.5 tint=205,215,235",
     "11 * t151_ngin_labs.pak actors/Octane/Levels/T151_NGin_Labs/Props/Lab_Jetpack.igz "
     "ride most=3200 cut=-2,2,-1,3,-0.28,2 box=-92,92,135,305,22,98",
     "12 * t151_ngin_labs.pak actors/Octane/Levels/T151_NGin_Labs/Props/Lab_Jetpack.igz "
@@ -8799,262 +8799,262 @@ static const char *const BuiltIn[] = {
     "ride most=1200 tint=235,170,40 shade=1.3 box=-208,-32,-24,24,-104,72",
     "15 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
     "ride most=1200 tint=235,170,40 shade=1.3 box=32,208,-24,24,-93,83",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,79,-28.7,0,255,-78 tube=46,58 tint=255,150,35",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,155,-50,0,179,-56.7 tube=62,62 tint=205,215,235",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=432 shade=2.3 along=0,79,-28.7,0,255,-78,52 tint=255,150,35",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=432 shade=2.3 along=0,155,-50,0,179,-56.7,62 tint=205,215,235",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_borring_drill.igz "
     "ride most=1500 shade=1.8 along=0,103,-35.4,0,-8,-14,54",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-118.4,326.4,-93,-48,326.4,-59.6 tube=13.8,13.8,5,1.7 tint=52,52,58",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-114.7,326.4,-91.3,-124.7,326.4,-96 tube=18.7,18.7 tint=255,150,35",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-51.7,326.4,-61.3,-41.7,326.4,-56.6 tube=18.7,18.7 tint=255,150,35",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=65.4,325.4,-59.1,137,325.4,-90.1 tube=13.8,13.8,5,1.7 tint=52,52,58",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=69.2,325.4,-60.8,59,325.4,-56.4 tube=18.7,18.7 tint=255,150,35",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=133.2,325.4,-88.4,143.4,325.4,-92.8 tube=18.7,18.7 tint=255,150,35",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-18,247,-78,-48,326.4,-59.6 tube=14,12 tint=205,215,235",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=18,247,-78,65.4,325.4,-59.1 tube=14,12 tint=205,215,235",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-112,72,20,112,72,20 tube=13,13 tint=205,215,235",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,79.8,-103.4,0,262,-165 tube=46,58 tint=150,215,60",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,158.5,-130,0,183.3,-138.4 tube=62,62 tint=205,215,235",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-118.4,326.4,-93,-48,326.4,-59.6,14.9 tint=52,52,58",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-114.7,326.4,-91.3,-124.7,326.4,-96,18.7 tint=255,150,35",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-51.7,326.4,-61.3,-41.7,326.4,-56.6,18.7 tint=255,150,35",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=65.4,325.4,-59.1,137,325.4,-90.1,14.9 tint=52,52,58",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=69.2,325.4,-60.8,59,325.4,-56.4,18.7 tint=255,150,35",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=133.2,325.4,-88.4,143.4,325.4,-92.8,18.7 tint=255,150,35",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-18,247,-78,-48,326.4,-59.6,13 tint=205,215,235",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=18,247,-78,65.4,325.4,-59.1,13 tint=205,215,235",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-112,72,20,112,72,20,13 tint=205,215,235",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=432 shade=2.3 along=0,79.8,-103.4,0,262,-165,52 tint=150,215,60",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=432 shade=2.3 along=0,158.5,-130,0,183.3,-138.4,62 tint=205,215,235",
     "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_borring_drill.igz "
     "ride most=1500 shade=1.8 along=0,104.7,-111.8,0,-8,-87,54",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-263.4,335.4,-176.5,-143.2,335.4,-123.3 tube=23.3,23.3,5,2.8 tint=52,52,58",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-257,335.4,-173.7,-274.1,335.4,-181.3 tube=31.5,31.5 tint=150,215,60",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-149.6,335.4,-126.1,-132.5,335.4,-118.5 tube=31.5,31.5 tint=150,215,60",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=134,335.4,-123.3,254.2,335.4,-176.5 tube=23.3,23.3,5,2.8 tint=52,52,58",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=140.4,335.4,-126.1,123.3,335.4,-118.5 tube=31.5,31.5 tint=150,215,60",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=247.8,335.4,-173.7,264.9,335.4,-181.3 tube=31.5,31.5 tint=150,215,60",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-18,254,-165,-143.2,335.4,-123.3 tube=14,12 tint=205,215,235",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=18,254,-165,134,335.4,-123.3 tube=14,12 tint=205,215,235",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-112,72,-60,112,72,-60 tube=13,13 tint=205,215,235",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-263.4,335.4,-176.5,-143.2,335.4,-123.3,25.2 tint=52,52,58",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-257,335.4,-173.7,-274.1,335.4,-181.3,31.5 tint=150,215,60",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-149.6,335.4,-126.1,-132.5,335.4,-118.5,31.5 tint=150,215,60",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=134,335.4,-123.3,254.2,335.4,-176.5,25.2 tint=52,52,58",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=140.4,335.4,-126.1,123.3,335.4,-118.5,31.5 tint=150,215,60",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=247.8,335.4,-173.7,264.9,335.4,-181.3,31.5 tint=150,215,60",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-18,254,-165,-143.2,335.4,-123.3,13 tint=205,215,235",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=18,254,-165,134,335.4,-123.3,13 tint=205,215,235",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-112,72,-60,112,72,-60,13 tint=205,215,235",
     "84 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Barrel.igz "
     "ride most=2500 along=-86.6,505.8,-118.8,-55.1,418.5,92.8,88",
-    "84 * t152_cortex_castle.pak ColorMap,textures@!levels!Crash3!Medieval!C3_WoodFloor01_C`tga,111.igz "
-    "ride along=-160,172,-133,-70.9,462.2,-13 tube=16,17 tint=235,190,130",
+    "84 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_wood_post_long_01.igz "
+    "ride most=300 shade=1.3 along=-160,172,-133,-70.9,462.2,-13,16.5",
     "85 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Barrel.igz "
     "ride most=2500 along=-156.8,548.2,88.9,-201.8,352,194.8,88",
-    "85 * t152_cortex_castle.pak ColorMap,textures@!levels!Crash3!Medieval!C3_WoodFloor01_C`tga,111.igz "
-    "ride along=-69.6,231.3,-133.3,-179.3,450.1,141.8 tube=16,17 tint=235,190,130",
+    "85 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_wood_post_long_01.igz "
+    "ride most=300 shade=1.3 along=-69.6,231.3,-133.3,-179.3,450.1,141.8,16.5",
     "86 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=-245,152,-98,-245,152,-262 tube=88,96,4,26 tint=245,225,150",
-    "86 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=120,95,-165,-60,130,-165 tube=17,20 tint=205,215,235",
-    "86 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-60,130,-165,-200,175,-120 tube=20,30 tint=205,215,235",
+    "86 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=120,95,-165,-60,130,-165,18.5 tint=205,215,235",
+    "86 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-60,130,-165,-200,175,-120,25 tint=205,215,235",
     "86 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=-200,180,-120,-190,230,20 tube=30,15 tint=205,215,235",
     "87 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=82,292,208,82,436,268 tube=85,96,4,26 tint=60,200,225",
     "87 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=91,208,166,91,270,190 tube=62,72,1,12 tint=60,200,225",
-    "87 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=98,422,-130,98,388,50 tube=15,18 tint=205,215,235",
-    "87 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=98,388,50,94,300,195 tube=18,30 tint=205,215,235",
-    "87 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=94,300,195,94,150,158 tube=24,18 tint=205,215,235",
+    "87 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=98,422,-130,98,388,50,16.5 tint=205,215,235",
+    "87 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=98,388,50,94,300,195,24 tint=205,215,235",
+    "87 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=94,300,195,94,150,158,21 tint=205,215,235",
     "87 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=94,172,162,94,124,154 tube=28,28,1,12 tint=225,45,35",
     "90 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/GPI_Spiked_Log.igz "
     "ride only=-0.03,0.03,-0.09,-0.0455,-0.13,-0.04 onend=z most=1600 along=-236,965,-165,-236,825,158,120",
-    "90 * t152_cortex_castle.pak ColorMap,textures@!levels!Crash3!Medieval!C3_WoodFloor01_C`tga,111.igz "
-    "ride along=-340,365,-298,-262,800,-78 tube=24,34 tint=235,190,130",
-    "90 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-269.8,756.5,-100,-262.8,795.6,-80.2 tube=74,80 tint=205,215,235",
+    "90 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_wood_post_long_01.igz "
+    "ride most=300 shade=1.3 along=-340,365,-298,-262,800,-78,29",
+    "90 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=432 shade=2.3 along=-269.8,756.5,-100,-262.8,795.6,-80.2,77 tint=205,215,235",
     "91 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/GPI_Spiked_Log.igz "
     "ride only=-0.03,0.03,-0.09,-0.0455,-0.13,-0.04 onend=z most=1600 along=-140.6,924.3,61.3,-163.7,633.7,258.7,120",
-    "91 * t152_cortex_castle.pak ColorMap,textures@!levels!Crash3!Medieval!C3_WoodFloor01_C`tga,111.igz "
-    "ride along=-236.9,492.6,-377.8,-173.2,739.6,44.9 tube=24,34 tint=235,190,130",
-    "91 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-179.5,714.9,2.6,-173.8,737.1,40.7 tube=74,80 tint=205,215,235",
+    "91 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_wood_post_long_01.igz "
+    "ride most=300 shade=1.3 along=-236.9,492.6,-377.8,-173.2,739.6,44.9,29",
+    "91 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=432 shade=2.3 along=-179.5,714.9,2.6,-173.8,737.1,40.7,77 tint=205,215,235",
     "88 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/GPI_Spiked_Log.igz "
     "ride only=-0.03,0.03,-0.09,-0.0455,-0.13,-0.04 onend=z most=1600 shade=1.3 tint=215,225,255 along=9.3,852.4,-121.9,71.4,688.5,171.4,112",
-    "88 * t152_cortex_castle.pak ColorMap,textures@!levels!Crash3!Medieval!C3_WoodFloor01_C`tga,111.igz "
-    "ride along=-291.4,379.1,-114.7,43.3,762.6,38.9 tube=24,28 tint=235,190,130",
+    "88 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_wood_post_long_01.igz "
+    "ride most=300 shade=1.3 along=-291.4,379.1,-114.7,43.3,762.6,38.9,26",
     "89 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/GPI_Spiked_Log.igz "
     "ride only=-0.03,0.03,-0.09,-0.0455,-0.13,-0.04 onend=z most=1600 shade=1.3 tint=255,235,190 along=-81.9,835.7,-179.2,-4.6,669.5,109.6,112",
-    "89 * t152_cortex_castle.pak ColorMap,textures@!levels!Crash3!Medieval!C3_WoodFloor01_C`tga,111.igz "
-    "ride along=-309.8,323.9,-200.7,-39.6,744.6,-20.9 tube=24,28 tint=235,190,130",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-119.9,208,87.1,-55.7,208,99.3 tube=11.6,11.6,5,1.4 tint=52,52,58",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-116.5,208,87.7,-125.6,208,86 tube=15.7,15.7 tint=40,120,255",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-59.1,208,98.7,-50,208,100.4 tube=15.7,15.7 tint=40,120,255",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=57.1,208,99.3,121.3,208,87.1 tube=11.6,11.6,5,1.4 tint=52,52,58",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=60.5,208,98.7,51.4,208,100.4 tube=15.7,15.7 tint=40,120,255",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=117.9,208,87.7,127,208,86 tube=15.7,15.7 tint=40,120,255",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-119.9,208,87.1,-352,204,63.5 tube=12,12 tint=205,215,235",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-352,204,63.5,-356,18,20 tube=13,15 tint=205,215,235",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=121.3,208,87.1,352,204,63.5 tube=12,12 tint=205,215,235",
-    "114 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=352,204,63.5,356,18,20 tube=13,15 tint=205,215,235",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-82.8,208,50.6,-46.2,208,53.2 tube=6.5,6.5,5,0.8 tint=52,52,58",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-80.9,208,50.8,-86.1,208,50.4 tube=8.8,8.8 tint=255,95,150",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-48.1,208,53,-42.9,208,53.4 tube=8.8,8.8 tint=255,95,150",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=34.5,208,53.2,71.1,208,50.6 tube=6.5,6.5,5,0.8 tint=52,52,58",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=36.4,208,53,31.2,208,53.4 tube=8.8,8.8 tint=255,95,150",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=69.2,208,50.8,74.4,208,50.4 tube=8.8,8.8 tint=255,95,150",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-82.8,208,50.6,-352,204,45.3 tube=12,12 tint=205,215,235",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-352,204,45.3,-356,18,20 tube=13,15 tint=205,215,235",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=71.1,208,50.6,352,204,45.3 tube=12,12 tint=205,215,235",
-    "115 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=352,204,45.3,356,18,20 tube=13,15 tint=205,215,235",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-89.1,165,19.6,-33.3,165,5.8 tube=10.2,10.2,5,1.2 tint=52,52,58",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-86.1,165,18.8,-94,165,20.8 tube=13.7,13.7 tint=245,225,150",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-36.3,165,6.6,-28.4,165,4.6 tube=13.7,13.7 tint=245,225,150",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=46.1,165,5.8,101.9,165,19.6 tube=10.2,10.2,5,1.2 tint=52,52,58",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=49.1,165,6.6,41.2,165,4.6 tube=13.7,13.7 tint=245,225,150",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=98.9,165,18.8,106.8,165,20.8 tube=13.7,13.7 tint=245,225,150",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-89.1,165,19.6,-352,204,29.8 tube=12,12 tint=205,215,235",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-352,204,29.8,-356,18,20 tube=13,15 tint=205,215,235",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=101.9,165,19.6,352,204,29.8 tube=12,12 tint=205,215,235",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=352,204,29.8,356,18,20 tube=13,15 tint=205,215,235",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-95.5,208,175,-39.9,208,177.6 tube=9.9,9.9,5,1.2 tint=52,52,58",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-92.5,208,175.2,-100.4,208,174.8 tube=13.3,13.3 tint=60,200,225",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-42.9,208,177.4,-35,208,177.8 tube=13.3,13.3 tint=60,200,225",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=39.9,208,177.6,95.5,208,175 tube=9.9,9.9,5,1.2 tint=52,52,58",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=42.9,208,177.4,35,208,177.8 tube=13.3,13.3 tint=60,200,225",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=92.5,208,175.2,100.4,208,174.8 tube=13.3,13.3 tint=60,200,225",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-95.5,208,175,-352,204,107.5 tube=12,12 tint=205,215,235",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-352,204,107.5,-356,18,20 tube=13,15 tint=205,215,235",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=95.5,208,175,352,204,107.5 tube=12,12 tint=205,215,235",
-    "117 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=352,204,107.5,356,18,20 tube=13,15 tint=205,215,235",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-342.6,208,140.8,-232,208,143.6 tube=19.6,19.6,5,2.4 tint=52,52,58",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-336.7,208,141,-352.4,208,140.6 tube=26.4,26.4 tint=95,65,200",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-237.9,208,143.4,-222.2,208,143.8 tube=26.4,26.4 tint=95,65,200",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=247.1,208,143.6,357.7,208,140.8 tube=19.6,19.6,5,2.4 tint=52,52,58",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=253,208,143.4,237.3,208,143.8 tube=26.4,26.4 tint=95,65,200",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=351.8,208,141,367.5,208,140.6 tube=26.4,26.4 tint=95,65,200",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-342.6,208,140.8,-362.6,204,90.4 tube=12,12 tint=205,215,235",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-362.6,204,90.4,-362.6,18,20 tube=13,15 tint=205,215,235",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=357.7,208,140.8,377.7,204,90.4 tube=12,12 tint=205,215,235",
-    "120 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=377.7,204,90.4,377.7,18,20 tube=13,15 tint=205,215,235",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-288.4,208,92.1,-200.6,208,115.7 tube=16.1,16.1,5,1.9 tint=52,52,58",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-283.7,208,93.3,-296.2,208,90 tube=21.8,21.8 tint=235,170,40",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-205.3,208,114.5,-192.8,208,117.8 tube=21.8,21.8 tint=235,170,40",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=201.6,208,115.7,289.4,208,92.1 tube=16.1,16.1,5,1.9 tint=52,52,58",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=206.3,208,114.5,193.8,208,117.8 tube=21.8,21.8 tint=235,170,40",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=284.7,208,93.3,297.2,208,90 tube=21.8,21.8 tint=235,170,40",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-288.4,208,92.1,-352,204,66 tube=12,12 tint=205,215,235",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-352,204,66,-356,18,20 tube=13,15 tint=205,215,235",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=289.4,208,92.1,352,204,66 tube=12,12 tint=205,215,235",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=352,204,66,356,18,20 tube=13,15 tint=205,215,235",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-201.8,186.8,6.7,-115.2,186.8,23.1 tube=15.6,15.6,5,1.9 tint=52,52,58",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-197.2,186.8,7.5,-209.5,186.8,5.2 tube=21.1,21.1 tint=255,150,35",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-119.8,186.8,22.3,-107.5,186.8,24.6 tube=21.1,21.1 tint=255,150,35",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=76.5,186.8,23.4,163.1,186.8,6.4 tube=15.6,15.6,5,1.9 tint=52,52,58",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=81.1,186.8,22.5,68.9,186.8,24.9 tube=21.1,21.1 tint=255,150,35",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=158.5,186.8,7.3,170.7,186.8,4.9 tube=21.1,21.1 tint=255,150,35",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-201.8,186.8,6.7,-352,204,23.3 tube=12,12 tint=205,215,235",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-352,204,23.3,-356,18,20 tube=13,15 tint=205,215,235",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=163.1,186.8,6.4,352,204,23.2 tube=12,12 tint=205,215,235",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=352,204,23.2,356,18,20 tube=13,15 tint=205,215,235",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-322,208,55.4,-193.4,208,83.2 tube=23.3,23.3,5,2.8 tint=52,52,58",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-315.2,208,56.9,-333.4,208,53 tube=31.5,31.5 tint=150,215,60",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-200.2,208,81.7,-182,208,85.6 tube=31.5,31.5 tint=150,215,60",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=187.1,208,83.2,315.7,208,55.4 tube=23.3,23.3,5,2.8 tint=52,52,58",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=193.9,208,81.7,175.7,208,85.6 tube=31.5,31.5 tint=150,215,60",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=308.9,208,56.9,327.1,208,53 tube=31.5,31.5 tint=150,215,60",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-322,208,55.4,-352,204,47.7 tube=12,12 tint=205,215,235",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-352,204,47.7,-356,18,20 tube=13,15 tint=205,215,235",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=315.7,208,55.4,352,204,47.7 tube=12,12 tint=205,215,235",
-    "119 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=352,204,47.7,356,18,20 tube=13,15 tint=205,215,235",
+    "89 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_wood_post_long_01.igz "
+    "ride most=300 shade=1.3 along=-309.8,323.9,-200.7,-39.6,744.6,-20.9,26",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-119.9,208,87.1,-55.7,208,99.3,12.5 tint=52,52,58",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-116.5,208,87.7,-125.6,208,86,15.7 tint=40,120,255",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-59.1,208,98.7,-50,208,100.4,15.7 tint=40,120,255",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=57.1,208,99.3,121.3,208,87.1,12.5 tint=52,52,58",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=60.5,208,98.7,51.4,208,100.4,15.7 tint=40,120,255",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=117.9,208,87.7,127,208,86,15.7 tint=40,120,255",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-119.9,208,87.1,-352,204,63.5,12 tint=205,215,235",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-352,204,63.5,-356,18,20,14 tint=205,215,235",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=121.3,208,87.1,352,204,63.5,12 tint=205,215,235",
+    "114 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=352,204,63.5,356,18,20,14 tint=205,215,235",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-82.8,208,50.6,-46.2,208,53.2,7 tint=52,52,58",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-80.9,208,50.8,-86.1,208,50.4,8.8 tint=255,95,150",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-48.1,208,53,-42.9,208,53.4,8.8 tint=255,95,150",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=34.5,208,53.2,71.1,208,50.6,7 tint=52,52,58",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=36.4,208,53,31.2,208,53.4,8.8 tint=255,95,150",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=69.2,208,50.8,74.4,208,50.4,8.8 tint=255,95,150",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-82.8,208,50.6,-352,204,45.3,12 tint=205,215,235",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-352,204,45.3,-356,18,20,14 tint=205,215,235",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=71.1,208,50.6,352,204,45.3,12 tint=205,215,235",
+    "115 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=352,204,45.3,356,18,20,14 tint=205,215,235",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-89.1,165,19.6,-33.3,165,5.8,11 tint=52,52,58",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-86.1,165,18.8,-94,165,20.8,13.7 tint=245,225,150",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-36.3,165,6.6,-28.4,165,4.6,13.7 tint=245,225,150",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=46.1,165,5.8,101.9,165,19.6,11 tint=52,52,58",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=49.1,165,6.6,41.2,165,4.6,13.7 tint=245,225,150",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=98.9,165,18.8,106.8,165,20.8,13.7 tint=245,225,150",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-89.1,165,19.6,-352,204,29.8,12 tint=205,215,235",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-352,204,29.8,-356,18,20,14 tint=205,215,235",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=101.9,165,19.6,352,204,29.8,12 tint=205,215,235",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=352,204,29.8,356,18,20,14 tint=205,215,235",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-95.5,208,175,-39.9,208,177.6,10.6 tint=52,52,58",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-92.5,208,175.2,-100.4,208,174.8,13.3 tint=60,200,225",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-42.9,208,177.4,-35,208,177.8,13.3 tint=60,200,225",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=39.9,208,177.6,95.5,208,175,10.6 tint=52,52,58",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=42.9,208,177.4,35,208,177.8,13.3 tint=60,200,225",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=92.5,208,175.2,100.4,208,174.8,13.3 tint=60,200,225",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-95.5,208,175,-352,204,107.5,12 tint=205,215,235",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-352,204,107.5,-356,18,20,14 tint=205,215,235",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=95.5,208,175,352,204,107.5,12 tint=205,215,235",
+    "117 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=352,204,107.5,356,18,20,14 tint=205,215,235",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-342.6,208,140.8,-232,208,143.6,21.2 tint=52,52,58",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-336.7,208,141,-352.4,208,140.6,26.4 tint=95,65,200",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-237.9,208,143.4,-222.2,208,143.8,26.4 tint=95,65,200",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=247.1,208,143.6,357.7,208,140.8,21.2 tint=52,52,58",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=253,208,143.4,237.3,208,143.8,26.4 tint=95,65,200",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=351.8,208,141,367.5,208,140.6,26.4 tint=95,65,200",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-342.6,208,140.8,-362.6,204,90.4,12 tint=205,215,235",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-362.6,204,90.4,-362.6,18,20,14 tint=205,215,235",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=357.7,208,140.8,377.7,204,90.4,12 tint=205,215,235",
+    "120 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=377.7,204,90.4,377.7,18,20,14 tint=205,215,235",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-288.4,208,92.1,-200.6,208,115.7,17.4 tint=52,52,58",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-283.7,208,93.3,-296.2,208,90,21.8 tint=235,170,40",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-205.3,208,114.5,-192.8,208,117.8,21.8 tint=235,170,40",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=201.6,208,115.7,289.4,208,92.1,17.4 tint=52,52,58",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=206.3,208,114.5,193.8,208,117.8,21.8 tint=235,170,40",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=284.7,208,93.3,297.2,208,90,21.8 tint=235,170,40",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-288.4,208,92.1,-352,204,66,12 tint=205,215,235",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-352,204,66,-356,18,20,14 tint=205,215,235",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=289.4,208,92.1,352,204,66,12 tint=205,215,235",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=352,204,66,356,18,20,14 tint=205,215,235",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-201.8,186.8,6.7,-115.2,186.8,23.1,16.9 tint=52,52,58",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-197.2,186.8,7.5,-209.5,186.8,5.2,21.1 tint=255,150,35",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-119.8,186.8,22.3,-107.5,186.8,24.6,21.1 tint=255,150,35",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=76.5,186.8,23.4,163.1,186.8,6.4,16.9 tint=52,52,58",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=81.1,186.8,22.5,68.9,186.8,24.9,21.1 tint=255,150,35",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=158.5,186.8,7.3,170.7,186.8,4.9,21.1 tint=255,150,35",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-201.8,186.8,6.7,-352,204,23.3,12 tint=205,215,235",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-352,204,23.3,-356,18,20,14 tint=205,215,235",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=163.1,186.8,6.4,352,204,23.2,12 tint=205,215,235",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=352,204,23.2,356,18,20,14 tint=205,215,235",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-322,208,55.4,-193.4,208,83.2,25.2 tint=52,52,58",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-315.2,208,56.9,-333.4,208,53,31.5 tint=150,215,60",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-200.2,208,81.7,-182,208,85.6,31.5 tint=150,215,60",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=187.1,208,83.2,315.7,208,55.4,25.2 tint=52,52,58",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=193.9,208,81.7,175.7,208,85.6,31.5 tint=150,215,60",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=308.9,208,56.9,327.1,208,53,31.5 tint=150,215,60",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-322,208,55.4,-352,204,47.7,12 tint=205,215,235",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-352,204,47.7,-356,18,20,14 tint=205,215,235",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=315.7,208,55.4,352,204,47.7,12 tint=205,215,235",
+    "119 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=352,204,47.7,356,18,20,14 tint=205,215,235",
     "123 8196 kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=70,200,130 shade=1 "
@@ -9070,36 +9070,36 @@ static const char *const BuiltIn[] = {
     "56 17152-17279 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
     "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 coat=hero shade=1.35 "
     "box=-142,142,42,205,-182,176",
-    "56 17152-17279 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,104,-138,0,104,142 tube=92,92 coat=hero shade=1.15",
+    "56 17152-17279 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "coat=hero shade=1.15 along=0,104,-138,0,104,142,92",
     "56 16640-16767 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
-    "56 16640-16767 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
+    "56 16640-16767 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,286,324,-36,120",
     "56 16640-16767 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
     "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,190,342,-275,-15",
     "56 8210 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
-    "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
+    "56 8210 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,286,324,-36,120",
     "56 8210 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
     "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,190,342,-275,-15",
     "56 16768-16895 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
-    "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
+    "56 16768-16895 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,286,324,-36,120",
     "56 16768-16895 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech02_SideGun.igz "
     "most=2300 shade=1.2 box=-52,52,186,338,-275,-30",
     "56 8208 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
-    "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
+    "56 8208 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,286,324,-36,120",
     "56 8208 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech02_SideGun.igz "
     "most=2300 shade=1.2 box=-52,52,186,338,-275,-30",
     "56 16896-17023 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
-    "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
+    "56 16896-17023 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,286,324,-36,120",
     "56 16896-17023 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech_MissilePod.igz "
     "most=2500 shade=1.2 box=-78,78,186,318,-225,-70",
     "56 16896-17023 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
@@ -9108,8 +9108,8 @@ static const char *const BuiltIn[] = {
     "most=1200 box=84,184,185,287,-33,67",
     "56 8201 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
-    "56 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
+    "56 8201 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,286,324,-36,120",
     "56 8201 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech_MissilePod.igz "
     "most=2500 shade=1.2 box=-78,78,186,318,-225,-70",
     "56 8201 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
@@ -9118,30 +9118,30 @@ static const char *const BuiltIn[] = {
     "most=1200 box=84,184,185,287,-33,67",
     "56 17024-17151 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
-    "56 17024-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
+    "56 17024-17151 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,286,324,-36,120",
     "56 17024-17151 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
     "most=2500 tint=200,170,255 shade=1.2 box=-88,88,182,358,-250,-115",
     "56 8209 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
-    "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
+    "56 8209 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,286,324,-36,120",
     "56 8209 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
     "most=2500 tint=200,170,255 shade=1.2 box=-88,88,182,358,-250,-115",
     "60 16384-17407 t111_crash_cove.pak models/Levels/Crash3/JetSki/Rowboat.igz "
     "coat=hero shade=1.25 box=-250,250,10,200,-300,285",
     "60 16384-17407 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-126,126,92,240,-165,150",
-    "60 16384-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,210,20,0,244,20 tube=74,74 tint=105,108,118",
+    "60 16384-17407 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,214,252,-58,98",
     "60 16384-17407 t151_ngin_labs.pak models/Levels/Crash2/Sewer/SEW_FanRingLrg.igz "
     "most=2000 coat=hero shade=1.2 box=-215,215,85,505,205,285",
     "60 16384-17407 t114_sewer_speedway.pak models/Levels/Octane/T114_Sewer_Speedway/T114_Fanblade_static.igz "
     "whirl=2.6 along=0,295,255,0,295,225,165",
-    "60 16384-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,295,120,0,295,240 tube=52,40,3,6 tint=220,208,190",
-    "60 16384-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,120,165,0,295,165 tube=22,22 tint=220,208,190",
+    "60 16384-17407 t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/T233_Building_TopCoil.igz "
+    "only=-0.9,0.8,4.5,8.5,-0.9,0.85 most=700 shade=1.5 along=0,295,120,0,295,240,55",
+    "60 16384-17407 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=0,120,165,0,295,165,22 tint=220,208,190",
     "60 16384-16639 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
     "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,118,270,-275,-15",
     "60 16640-16895 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech_MissilePod.igz "
@@ -9176,8 +9176,8 @@ static const char *const BuiltIn[] = {
     "ride whole most=700 box=69.2,118.6,88.5,147.8,154.6,204",
     "162 * kartcrash.pak actors/Karts/KartCrash/KartCrash_Lod1.igz "
     "ride most=1100 only=-0.19,0.19,0.41,0.74,0.1,0.36 box=-68.8,68.8,73.9,193.7,-71.3,11.3",
-    "162 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,133.8,-30,0,103.8,-88 tube=7.5,7.5 tint=220,208,190",
+    "162 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,133.8,-30,0,103.8,-88,7.5 tint=220,208,190",
     "115 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=255,95,150 "
@@ -9204,8 +9204,8 @@ static const char *const BuiltIn[] = {
     "ride whole tint=255,190,230 shade=1.5 most=900 box=103.7,153.1,73.7,162.6,137.3,181.7",
     "171 * kartteamcrash.pak actors/Karts/KartTeamCrash/KartTeamCrash_Lod1.igz "
     "ride most=1200 only=-0.19,0.19,0.39,0.73,0.11,0.46 box=-49.7,49.7,104.8,191.2,-47.3,12.3",
-    "171 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,148,-17.5,0,118,-75.5 tube=3.5,3.5 tint=220,208,190",
+    "171 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,148,-17.5,0,118,-75.5,3.5 tint=220,208,190",
     "116 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=245,225,150 "
@@ -9218,22 +9218,22 @@ static const char *const BuiltIn[] = {
     "ride still whole most=1800 shade=1.5 tint=235,215,255 box=-210.1,-113.1,76.6,311.8,265.9,362.9",
     "116 * t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_TeslaCoil09.igz "
     "ride still whole most=1800 shade=1.5 tint=235,215,255 box=113.1,210.1,76.6,311.8,265.9,362.9",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=0,108,294.2,0,108,467.9 tube=52.5,76.8 tint=120,120,135",
-    "116 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=0,108,455.8,0,108,476 tube=56.6,56.6 tint=255,120,30",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=432 shade=2.3 along=0,108,294.2,0,108,467.9,64.6 tint=120,120,135",
+    "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=432 shade=2.3 along=0,108,455.8,0,108,476,56.6 tint=255,120,30",
     "163 * t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_TeslaCoil09.igz "
     "ride whole most=1800 shade=1.5 tint=235,215,255 box=-128.4,-69.2,68.7,216.9,154.6,213.8",
     "163 * t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_TeslaCoil09.igz "
     "ride whole most=1800 shade=1.5 tint=235,215,255 box=69.2,128.4,68.7,216.9,154.6,213.8",
-    "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,88.5,171.9,0,88.5,278.1 tube=32.1,46.9 tint=120,120,135",
-    "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,88.5,270.6,0,88.5,283 tube=34.6,34.6 tint=255,120,30",
+    "163 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,88.5,171.9,0,88.5,278.1,39.5 tint=120,120,135",
+    "163 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,88.5,270.6,0,88.5,283,34.6 tint=255,120,30",
     "163 * kartteamcortex.pak actors/Karts/KartTeamCortex/KartTeamCortex_lod1.igz "
     "ride most=1800 only=-0.19,0.19,0.48,0.79,0.19,0.43 box=-49.2,49.2,105.2,190.8,-15.4,43.6",
-    "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,148,14.1,0,118,-43.9 tube=3.2,3.2 tint=220,208,190",
+    "163 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,148,14.1,0,118,-43.9,3.2 tint=220,208,190",
     "117 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=60,200,225 "
@@ -9252,8 +9252,8 @@ static const char *const BuiltIn[] = {
     "ride whole most=1500 shade=1.3 box=34.6,113.6,81.1,189.8,159.5,238.5",
     "166 * kartteamcortex.pak actors/Karts/KartTeamCortex/KartTeamCortex_lod1.igz "
     "ride most=1800 only=-0.19,0.19,0.48,0.79,0.19,0.43 box=-52.8,52.8,102.1,193.9,-61.7,1.7",
-    "166 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,148,-30,0,118,-88 tube=5.2,5.2 tint=220,208,190",
+    "166 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,148,-30,0,118,-88,5.2 tint=220,208,190",
     "120 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=95,65,200 "
@@ -9284,8 +9284,8 @@ static const char *const BuiltIn[] = {
     "ride onend shade=1.5 tint=255,248,225 along=-111.1,68.7,168.4,-161.9,142.8,229,18.5",
     "164 * kartteamtrance.pak actors/Karts/KartTeamTrance/KartTeamTrance_lod1.igz "
     "ride most=800 only=-0.17,0.21,0.45,0.69,0.13,0.37 box=-66.8,66.8,89.9,206.1,-70.1,10.1",
-    "164 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,148,-30,0,118,-88 tube=7.2,7.2 tint=220,208,190",
+    "164 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,148,-30,0,118,-88,7.2 tint=220,208,190",
     "121 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=235,170,40 "
@@ -9294,38 +9294,38 @@ static const char *const BuiltIn[] = {
     "ride still arc=0,-6,72,305,-124,124 tube=46,46 tint=200,45,40",
     "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride still arc=0,62,72,318,-124,124 tube=33,33 tint=235,170,40",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=-250.5,170.7,322.5,250.5,170.7,322.5 tube=14.1,14.1 tint=205,210,220",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=-159.6,170.7,322.5,-195.9,170.7,322.5 tube=80.8,80.8 tint=60,62,70",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=-200,170.7,322.5,-236.3,170.7,322.5 tube=64.6,64.6 tint=200,45,40",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=-80.8,88.4,322.5,-80.8,170.7,322.5 tube=18.2,18.2 tint=150,155,165",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=159.6,170.7,322.5,195.9,170.7,322.5 tube=80.8,80.8 tint=60,62,70",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=200,170.7,322.5,236.3,170.7,322.5 tube=64.6,64.6 tint=200,45,40",
-    "121 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=80.8,88.4,322.5,80.8,170.7,322.5 tube=18.2,18.2 tint=150,155,165",
-    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-153.1,128,189.1,153.1,128,189.1 tube=8.6,8.6 tint=205,210,220",
-    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-97.6,128,189.1,-119.8,128,189.1 tube=49.4,49.4 tint=60,62,70",
-    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-122.3,128,189.1,-144.5,128,189.1 tube=39.5,39.5 tint=200,45,40",
-    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-49.4,76.2,189.1,-49.4,128,189.1 tube=11.1,11.1 tint=150,155,165",
-    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=97.6,128,189.1,119.8,128,189.1 tube=49.4,49.4 tint=60,62,70",
-    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=122.3,128,189.1,144.5,128,189.1 tube=39.5,39.5 tint=200,45,40",
-    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=49.4,76.2,189.1,49.4,128,189.1 tube=11.1,11.1 tint=150,155,165",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=200 shade=2.3 along=-250.5,170.7,322.5,250.5,170.7,322.5,14.1 tint=205,210,220",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=432 shade=2.3 along=-159.6,170.7,322.5,-195.9,170.7,322.5,80.8 tint=60,62,70",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=432 shade=2.3 along=-200,170.7,322.5,-236.3,170.7,322.5,64.6 tint=200,45,40",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=200 shade=2.3 along=-80.8,88.4,322.5,-80.8,170.7,322.5,18.2 tint=150,155,165",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=432 shade=2.3 along=159.6,170.7,322.5,195.9,170.7,322.5,80.8 tint=60,62,70",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=432 shade=2.3 along=200,170.7,322.5,236.3,170.7,322.5,64.6 tint=200,45,40",
+    "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=200 shade=2.3 along=80.8,88.4,322.5,80.8,170.7,322.5,18.2 tint=150,155,165",
+    "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-153.1,128,189.1,153.1,128,189.1,8.6 tint=205,210,220",
+    "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=432 shade=2.3 along=-97.6,128,189.1,-119.8,128,189.1,49.4 tint=60,62,70",
+    "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-122.3,128,189.1,-144.5,128,189.1,39.5 tint=200,45,40",
+    "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-49.4,76.2,189.1,-49.4,128,189.1,11.1 tint=150,155,165",
+    "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=432 shade=2.3 along=97.6,128,189.1,119.8,128,189.1,49.4 tint=60,62,70",
+    "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=122.3,128,189.1,144.5,128,189.1,39.5 tint=200,45,40",
+    "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=49.4,76.2,189.1,49.4,128,189.1,11.1 tint=150,155,165",
     "173 * kartteamtrance.pak actors/Karts/KartTeamTrance/KartTeamTrance_lod1.igz "
     "ride most=800 only=-0.17,0.21,0.45,0.69,0.13,0.37 box=-61.7,61.7,94.3,201.7,-67,7",
-    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,148,-30,0,118,-88 tube=6.5,6.5 tint=220,208,190",
+    "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,148,-30,0,118,-88,6.5 tint=220,208,190",
     "118 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=255,150,35 "
@@ -9336,28 +9336,28 @@ static const char *const BuiltIn[] = {
     "ride still arc=0,62,72,318,-124,124 tube=33,33 tint=255,150,35",
     "118 * t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "ride still whole most=934 box=-173.7,-52.5,100.2,217.8,249.8,427.5",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=-113.1,159,415.4,-113.1,194.2,500.2 tube=20.2,34.3 tint=110,112,120",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=200 shade=2.3 along=-113.1,159,415.4,-113.1,194.2,500.2,27.3 tint=110,112,120",
     "118 * t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "ride still whole most=934 box=52.5,173.7,100.2,217.8,249.8,427.5",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=113.1,159,415.4,113.1,194.2,500.2 tube=20.2,34.3 tint=110,112,120",
-    "118 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride still along=-113.1,225.6,314.4,113.1,225.6,314.4 tube=12.1,12.1 tint=110,112,120",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=200 shade=2.3 along=113.1,159,415.4,113.1,194.2,500.2,27.3 tint=110,112,120",
+    "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride still most=200 shade=2.3 along=-113.1,225.6,314.4,113.1,225.6,314.4,12.1 tint=110,112,120",
     "165 * t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "ride whole most=934 box=-106.2,-32.1,83.6,157.7,144.7,253.4",
-    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-69.2,120.6,245.9,-69.2,142.8,297.8 tube=12.4,21 tint=110,112,120",
+    "165 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-69.2,120.6,245.9,-69.2,142.8,297.8,16.7 tint=110,112,120",
     "165 * t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "ride whole most=934 box=32.1,106.2,83.6,157.7,144.7,253.4",
-    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=69.2,120.6,245.9,69.2,142.8,297.8 tube=12.4,21 tint=110,112,120",
-    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-69.2,162.6,184.2,69.2,162.6,184.2 tube=7.4,7.4 tint=110,112,120",
+    "165 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=69.2,120.6,245.9,69.2,142.8,297.8,16.7 tint=110,112,120",
+    "165 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=-69.2,162.6,184.2,69.2,162.6,184.2,7.4 tint=110,112,120",
     "165 * kartcrash.pak actors/Karts/KartCrash/KartCrash_Lod1.igz "
     "ride most=1100 only=-0.19,0.19,0.41,0.74,0.1,0.36 box=-68,68,88.9,207.1,-57.6,24",
-    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,148,-16.8,0,118,-74.8 tube=7.4,7.4 tint=220,208,190",
+    "165 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,148,-16.8,0,118,-74.8,7.4 tint=220,208,190",
     "119 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=150,215,60 "
@@ -9376,8 +9376,8 @@ static const char *const BuiltIn[] = {
     "ride whole most=1800 shade=1.6 box=42,145.7,73.7,197.2,132.3,236.1",
     "172 * kartteamcrash.pak actors/Karts/KartTeamCrash/KartTeamCrash_Lod1.igz "
     "ride most=1200 only=-0.19,0.19,0.39,0.73,0.11,0.46 box=-67.7,67.7,89.1,206.9,-37.7,43.5",
-    "172 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,148,2.9,0,118,-55.1 tube=7.3,7.3 tint=220,208,190",
+    "172 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "ride most=200 shade=2.3 along=0,148,2.9,0,118,-55.1,7.3 tint=220,208,190",
     "167 20486 t114_sewer_speedway.pak actors/Octane/Levels/OctaneToxicBarrel.igz "
     "onend most=3000 box=-172,172,-2,420,-170,164",
     "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
@@ -9434,12 +9434,8 @@ static const char *const BuiltIn[] = {
     "along=-91.9,428,74.1,-134.8,412,110.1 tube=28.6,26 tint=190,255,90 shade=0.8",
     "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
     "along=-134.8,418,110.1,-137.9,148,112.7 tube=20.8,29.9 tint=190,255,90 shade=0.8",
-    "23 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-100,298,0,100,298,0 tube=24,24 tint=170,70,255",
-    "23 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=98,294,0,-98,92,0 tube=24,24 tint=170,70,255",
-    "23 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-100,88,0,100,88,0 tube=24,24 tint=170,70,255",
+    "23 8201 kartcrash.pak models/VFX/CTR/fxm_ntropyclock_clock.igz "
+    "whole most=2500 tint=205,150,255 box=-138.1,139.1,44.7,341.4,-45.9,44.9",
     "24 8236 h100_hub_chunk_nsanity_beach.pak models/Levels/Octane/T112_Roos_Tubes/T112_Roos_Tube_Assets/H110_Rock_02.igz "
     "whole tint=190,195,165 shade=1.1 box=-62,62,-62,62,-62,62",
     "170 8265-8278 t111_crash_cove.pak models/Levels/Octane/Global/OCT_WumpaFruit_Single.igz "
@@ -9476,10 +9472,10 @@ static const char *const BuiltIn[] = {
     "whole held act=hologramdance_komodojoe most=6000 tint=255,255,255 box=-200,200,-130,300,-200,200",
     "57 8247-8260 t121_slide_coliseum.pak actors/Octane/Levels/T121_Slide_Coliseum/Props/KomodoJoe_Hologram.igz "
     "whole held act=hologramdance_komodojoe most=6000 tint=255,170,215 box=-200,200,-130,300,-200,200",
-    "23 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=22,274,0,-34,180,0 tube=24,15 tint=255,225,60 shade=1.4",
-    "23 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-38,184,0,38,193.4,0 tube=15,15 tint=255,225,60 shade=1.4",
+    "23 8204 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=22,274,0,-34,180,0,19.5 tint=255,225,60 shade=3.22",
+    "23 8204 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-38,184,0,38,193.4,0,15 tint=255,225,60 shade=3.22",
     "23 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=34,197.4,0,-20,100,0 tube=17,3 tint=255,225,60 shade=1.4",
     "23 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -9491,11 +9487,11 @@ static const char *const BuiltIn[] = {
     "23 8207 permanent.pak models/VFX/CTR/GreenShield.igz "
     "tint=170,235,255 shade=1.6 box=-93.3,93.3,-108.1,108.1,-108.1,108.1",
     "24 8210 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_03.igz "
-    "tint=255,120,95 box=-128,128,0,256,-128,128",
+    "most=2400 tint=255,120,95 box=-128,128,0,256,-128,128",
     "24 8209 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_02.igz "
-    "tint=255,120,95 box=-128,128,0,256,-128,128",
+    "most=2400 tint=255,120,95 box=-128,128,0,256,-128,128",
     "24 8208 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_01.igz "
-    "tint=255,120,95 box=-128,128,0,256,-128,128",
+    "most=2400 tint=255,120,95 box=-128,128,0,256,-128,128",
     "24 8218 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_00.igz "
     "paint=2.2 box=-130,130,-61,61,-9,9",
     "24 8219 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_02.igz "
@@ -9524,10 +9520,10 @@ static const char *const BuiltIn[] = {
     "onend turn=0 most=1400 tint=235,100,255 shade=1.25 box=-151,150,0,52,-246,251",
     "79 8206 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
     "onend turn=0 most=1400 tint=235,100,255 shade=1.25 box=-151,150,0,52,-250,251",
-    "79 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=22,274,0,-34,169.8,0 tube=24,15 tint=255,225,60 shade=1.4",
-    "79 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-38,173.8,0,38,185.1,0 tube=15,15 tint=255,225,60 shade=1.4",
+    "79 8194 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=22,274,0,-34,169.8,0,19.5 tint=255,225,60 shade=3.22",
+    "79 8194 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-38,173.8,0,38,185.1,0,15 tint=255,225,60 shade=3.22",
     "79 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=34,189.1,0,-20,81,0 tube=17,3 tint=255,225,60 shade=1.4",
     "79 8203 a234_desert_storm.pak actors/Octane/Levels/Crates/SwitchCrate.igz "
@@ -9566,24 +9562,24 @@ static const char *const BuiltIn[] = {
     "whole box=-150,150,60,460,-150,150",
     "97 16384-16511 t222_barin_ruins.pak models/Levels/Octane/T222_Barin_Ruins/T222_LavaBall.igz "
     "most=2500 fire=1.15 shade=1.6 box=-126,126,40,240,-136,116",
-    "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-44,210,-118,-44,214,-140 tube=30,26 tint=255,255,250 shade=1.5",
-    "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-40,210,-138,-40,211,-150 tube=13,11 tint=10,10,12",
-    "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-52,18,30,-56,16,-80 tube=24,34 tint=150,60,190",
-    "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=44,210,-118,44,214,-140 tube=30,26 tint=255,255,250 shade=1.5",
-    "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=40,210,-138,40,211,-150 tube=13,11 tint=10,10,12",
-    "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=52,18,30,56,16,-80 tube=24,34 tint=150,60,190",
+    "97 16384-16511 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-44,210,-118,-44,214,-140,28 tint=255,255,250 shade=3.45",
+    "97 16384-16511 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-40,210,-138,-40,211,-150,12 tint=10,10,12",
+    "97 16384-16511 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-52,18,30,-56,16,-80,29 tint=150,60,190",
+    "97 16384-16511 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=44,210,-118,44,214,-140,28 tint=255,255,250 shade=3.45",
+    "97 16384-16511 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=40,210,-138,40,211,-150,12 tint=10,10,12",
+    "97 16384-16511 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=52,18,30,56,16,-80,29 tint=150,60,190",
     "55 8204 permanent.pak models/Levels/Crash3/JetSki/C3_JetSki_Bomb01.igz "
     "box=-76,82,-66,180,-79,67",
     "55 8214 t112_roos_tubes.pak models/Levels/Octane/T112_Roos_Tubes/T112_Roos_Tube_Assets/T112_Roos_Tube_Naval_Mine_02.igz "
     "cut=-0.4,0.4,-10,4.55,-0.4,0.4 most=3000 box=-168,168,-150,150,-168,168",
-    "55 8225 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,0,-66,0,0,489 tube=38,3 tint=90,255,120 shade=1.6",
+    "55 8225 t133_papus_pyramid.pak models/Levels/Crash1/village/C1_Papu_Spear.igz "
+    "most=900 shade=1.3 along=0,0,-66,0,0,489",
     "55 8235 t153_hot_air_skyway.pak models/Levels/Octane/T153_Hot_Air_Skyway/T153_FlyingCrate_01.igz "
     "whole box=-174,145,-310,145,-222,146",
     "55 8244 permanent.pak models/Levels/Crash3/JetSki/C3_JetSki_Bomb01.igz "
@@ -9599,8 +9595,8 @@ static const char *const BuiltIn[] = {
     "56 8194 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
     "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 shade=0.32 "
     "box=-142,142,42,205,-182,176",
-    "56 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,104,-138,0,104,142 tube=92,92 shade=0.32",
+    "56 8194 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "shade=0.32 along=0,104,-138,0,104,142,92",
     "56 8195 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
     "most=2600 only=-30,18.2,-12.5,0,-20,-7 turn=90 shade=0.32 box=-160,-80,0,112,-172,172",
     "56 8195 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
@@ -9608,8 +9604,8 @@ static const char *const BuiltIn[] = {
     "56 8195 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
     "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 shade=0.32 "
     "box=-142,142,42,205,-182,176",
-    "56 8195 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,104,-138,0,104,142 tube=92,92 shade=0.32",
+    "56 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "shade=0.32 along=0,104,-138,0,104,142,92",
     "56 8196 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
     "most=2600 only=-30,18.2,-12.5,0,-20,-7 turn=90 shade=0.32 box=-160,-80,0,112,-172,172",
     "56 8196 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
@@ -9617,8 +9613,8 @@ static const char *const BuiltIn[] = {
     "56 8196 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
     "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 shade=0.32 "
     "box=-142,142,42,205,-182,176",
-    "56 8196 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,104,-138,0,104,142 tube=92,92 shade=0.32",
+    "56 8196 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "shade=0.32 along=0,104,-138,0,104,142,92",
     "56 8197 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
     "most=2600 only=-30,18.2,-12.5,0,-20,-7 turn=90 shade=0.32 box=-160,-80,0,112,-172,172",
     "56 8197 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
@@ -9626,12 +9622,12 @@ static const char *const BuiltIn[] = {
     "56 8197 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
     "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 shade=0.32 "
     "box=-142,142,42,205,-182,176",
-    "56 8197 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,104,-138,0,104,142 tube=92,92 shade=0.32",
+    "56 8197 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "shade=0.32 along=0,104,-138,0,104,142,92",
     "56 8200 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
     "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
-    "56 8200 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
+    "56 8200 t223_deep_sea_driving.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Joint.igz "
+    "most=900 shade=1.2 box=-78,78,286,324,-36,120",
     "56 8200 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
     "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,190,342,-275,-15",
     "56 8211 t154_oxide_station.pak models/Levels/Octane/T154_Oxide_Station/T154_Oxide_Station_GooBarrel.igz "
@@ -9678,12 +9674,6 @@ static const char *const BuiltIn[] = {
     "shade=1.5 box=-110,110,-110,110,-110,110",
     "122 8215 permanent.pak models/VFX/CTR/fxm_pwrup_warp_orb.igz "
     "tint=255,250,235 box=-110,110,-110,110,-110,110",
-    "122 8215 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "arc=0,62,0,70.9,-186,186,0 tube=23,23 tint=235,50,45",
-    "122 8215 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "arc=0,0,0,90,-186,186,0 tube=23,23 tint=255,205,40",
-    "122 8215 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "arc=0,-62,0,70.9,-186,186,0 tube=23,23 tint=45,110,235",
     "110 8222 t143_polar_pass.pak models/Levels/Octane/T143_Polar_Pass/T143_Disco_Ball.igz "
     "tint=150,120,215 shade=0.8 box=-209,209,-211,208,-209,105",
     "110 8213 permanent.pak models/VFX/CTR/fxm_pwrup_warp_orb.igz "
@@ -9702,16 +9692,16 @@ static const char *const BuiltIn[] = {
     "box=-237,233,-174,333,-83,41",
     "151 8204 permanent.pak models/Characters/Octane/Characters/UkaUka_Static.igz "
     "box=-237,233,-174,333,-83,41",
-    "130 8195 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,0,0,0,660,0 tube=420,270 tint=70,72,84",
-    "130 8195 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,640,0,0,700,0 tube=276,250 tint=95,98,112",
-    "130 8195 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-105,680,0,-105,890,0 tube=34,34 tint=150,155,170",
-    "130 8195 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=105,680,0,105,890,0 tube=34,34 tint=150,155,170",
-    "130 8195 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-125,890,0,125,890,0 tube=36,36 tint=150,155,170",
+    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=432 shade=2.3 along=0,0,0,0,660,0,345 tint=70,72,84",
+    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=432 shade=2.3 along=0,640,0,0,700,0,263 tint=95,98,112",
+    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-105,680,0,-105,890,0,34 tint=150,155,170",
+    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=105,680,0,105,890,0,34 tint=150,155,170",
+    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-125,890,0,125,890,0,36 tint=150,155,170",
     "130 8204 permanent.pak models/effects/IceChunk.igz "
     "box=-101,104,0,163,-115,95",
     "130 8205 permanent.pak models/effects/IceChunk.igz "
@@ -9739,12 +9729,12 @@ static const char *const BuiltIn[] = {
     "along=0,123,36,0,123,-33,112 tint=255,60,110 shade=1.2",
     "169 8217 t113_mystery_caves.pak actors/Crash1/Hazards/Boulder/Boulder.igz "
     "tint=255,120,50 shade=1.5 fire=0.8 box=-111,131,-121,128,-143,105",
-    "184 20487 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,5257,0,0,5310,0 tube=146,146 tint=255,110,30",
+    "184 20487 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=432 shade=2.3 along=0,5257,0,0,5310,0,146 tint=255,110,30",
     "184 20487 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,5290,0,0,5673,0 tube=104,14 tint=255,110,30",
-    "184 20487 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,5410,0,0,5490,0 tube=82,62 tint=245,245,245",
+    "184 20487 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=432 shade=2.3 along=0,5410,0,0,5490,0,72 tint=245,245,245",
     "183 16512-16639 t113_mystery_caves.pak actors/Octane/Levels/Global/Npc/Octane_Pterodactyl.igz "
     "whole act=fly box=-420,420,-160,560,-420,420",
     "168 20484 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
@@ -9772,161 +9762,77 @@ static const char *const BuiltIn[] = {
     "182 20485 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
     "onend turn=121.5 most=1400 tint=255,255,255 box=267.6,1205.7,-89,-33.7,-2120.4,-1275.7",
     "73 20481-20544 permanent.pak actors/Octane/Levels/Crates/TNTCrate.igz "
-    "onend turn=-90 when=A85F00 shade=1.15 box=-240,240,-2,16,-240,240",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ground=1 tint=215,30,22 shade=1.1 when=A77800 box=-240,240,0,8,-240,240",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-80,14,150,70,14,150 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=70,14,150,20,14,18 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=20,14,18,84,14,-30 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=84,14,-30,70,14,-130 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=70,14,-130,-20,14,-158 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-20,14,-158,-88,14,-120 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,-212,215,8,-212 tube=15,15 tint=255,215,30 shade=1.3 when=A77800",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,212,215,8,212 tube=15,15 tint=255,215,30 shade=1.3 when=A77800",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ground=1 tint=215,30,22 shade=1.1 when=A57500 box=-240,240,0,8,-240,240",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-84,14,100,-50,14,150 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-50,14,150,40,14,155 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=40,14,155,84,14,90 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=84,14,90,60,14,20 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=60,14,20,-86,14,-145 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-86,14,-145,92,14,-145 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,-212,215,8,-212 tube=15,15 tint=255,215,30 shade=1.3 when=A57500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,212,215,8,212 tube=15,15 tint=255,215,30 shade=1.3 when=A57500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ground=1 tint=215,30,22 shade=1.1 when=A96500 box=-240,240,0,8,-240,240",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-50,14,95,10,14,155 tube=27,27 tint=255,215,30 shade=1.3 when=A96500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=10,14,155,10,14,-150 tube=27,27 tint=255,215,30 shade=1.3 when=A96500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-56,14,-150,76,14,-150 tube=27,27 tint=255,215,30 shade=1.3 when=A96500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,-212,215,8,-212 tube=15,15 tint=255,215,30 shade=1.3 when=A96500",
-    "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,212,215,8,212 tube=15,15 tint=255,215,30 shade=1.3 when=A96500",
+    "onend turn=-90 when=A85F00 shade=1.15 box=-240,240,-190,22,-240,240",
+    "73 20481-20544 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_03.igz "
+    "onend most=2400 turn=-90 when=A77800 shade=1.05 box=-240,240,-190,22,-240,240",
+    "73 20481-20544 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_02.igz "
+    "onend most=2400 turn=-90 when=A57500 shade=1.05 box=-240,240,-190,22,-240,240",
+    "73 20481-20544 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_01.igz "
+    "onend most=2400 turn=-90 when=A96500 shade=1.05 box=-240,240,-190,22,-240,240",
     "77 20481-20544 permanent.pak actors/Octane/Levels/Crates/TNTCrate.igz "
-    "onend turn=-90 when=A85F00 shade=1.15 box=-240,240,-2,16,-240,240",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ground=1 tint=215,30,22 shade=1.1 when=A77800 box=-240,240,0,8,-240,240",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-80,14,150,70,14,150 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=70,14,150,20,14,18 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=20,14,18,84,14,-30 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=84,14,-30,70,14,-130 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=70,14,-130,-20,14,-158 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-20,14,-158,-88,14,-120 tube=27,27 tint=255,215,30 shade=1.3 when=A77800",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,-212,215,8,-212 tube=15,15 tint=255,215,30 shade=1.3 when=A77800",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,212,215,8,212 tube=15,15 tint=255,215,30 shade=1.3 when=A77800",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ground=1 tint=215,30,22 shade=1.1 when=A57500 box=-240,240,0,8,-240,240",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-84,14,100,-50,14,150 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-50,14,150,40,14,155 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=40,14,155,84,14,90 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=84,14,90,60,14,20 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=60,14,20,-86,14,-145 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-86,14,-145,92,14,-145 tube=27,27 tint=255,215,30 shade=1.3 when=A57500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,-212,215,8,-212 tube=15,15 tint=255,215,30 shade=1.3 when=A57500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,212,215,8,212 tube=15,15 tint=255,215,30 shade=1.3 when=A57500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ground=1 tint=215,30,22 shade=1.1 when=A96500 box=-240,240,0,8,-240,240",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-50,14,95,10,14,155 tube=27,27 tint=255,215,30 shade=1.3 when=A96500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=10,14,155,10,14,-150 tube=27,27 tint=255,215,30 shade=1.3 when=A96500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-56,14,-150,76,14,-150 tube=27,27 tint=255,215,30 shade=1.3 when=A96500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,-212,215,8,-212 tube=15,15 tint=255,215,30 shade=1.3 when=A96500",
-    "77 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-215,8,212,215,8,212 tube=15,15 tint=255,215,30 shade=1.3 when=A96500",
-    "74 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-176,-6,-176,-176,24,-176 tube=34,28 tint=225,228,235 when=strong",
-    "74 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-176,-6,176,-176,24,176 tube=34,28 tint=225,228,235 when=strong",
-    "74 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=176,-6,-176,176,24,-176 tube=34,28 tint=225,228,235 when=strong",
-    "74 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=176,-6,176,176,24,176 tube=34,28 tint=225,228,235 when=strong",
-    "74 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-200,8,-214,200,8,-214 tube=17,17 tint=150,155,168 when=strong",
-    "74 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-200,8,214,200,8,214 tube=17,17 tint=150,155,168 when=strong",
-    "74 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-214,8,-200,-214,8,200 tube=17,17 tint=150,155,168 when=strong",
-    "74 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=214,8,-200,214,8,200 tube=17,17 tint=150,155,168 when=strong",
-    "78 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-176,-6,-176,-176,24,-176 tube=34,28 tint=225,228,235 when=strong",
-    "78 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-176,-6,176,-176,24,176 tube=34,28 tint=225,228,235 when=strong",
-    "78 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=176,-6,-176,176,24,-176 tube=34,28 tint=225,228,235 when=strong",
-    "78 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=176,-6,176,176,24,176 tube=34,28 tint=225,228,235 when=strong",
-    "78 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-200,8,-214,200,8,-214 tube=17,17 tint=150,155,168 when=strong",
-    "78 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-200,8,214,200,8,214 tube=17,17 tint=150,155,168 when=strong",
-    "78 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-214,8,-200,-214,8,200 tube=17,17 tint=150,155,168 when=strong",
-    "78 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=214,8,-200,214,8,200 tube=17,17 tint=150,155,168 when=strong",
+    "onend turn=-90 when=A85F00 shade=1.15 box=-240,240,-190,22,-240,240",
+    "77 20481-20544 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_03.igz "
+    "onend most=2400 turn=-90 when=A77800 shade=1.05 box=-240,240,-190,22,-240,240",
+    "77 20481-20544 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_02.igz "
+    "onend most=2400 turn=-90 when=A57500 shade=1.05 box=-240,240,-190,22,-240,240",
+    "77 20481-20544 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_01.igz "
+    "onend most=2400 turn=-90 when=A96500 shade=1.05 box=-240,240,-190,22,-240,240",
+    "74 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Rusted_Bolt_01.igz "
+    "shade=1.5 when=strong box=-218,-134,-2,32,-218,-134",
+    "74 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Rusted_Bolt_01.igz "
+    "shade=1.5 when=strong box=-218,-134,-2,32,134,218",
+    "74 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Rusted_Bolt_01.igz "
+    "shade=1.5 when=strong box=134,218,-2,32,-218,-134",
+    "74 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Rusted_Bolt_01.igz "
+    "shade=1.5 when=strong box=134,218,-2,32,134,218",
+    "74 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-200,8,-214,200,8,-214,17 tint=150,155,168 when=strong",
+    "74 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-200,8,214,200,8,214,17 tint=150,155,168 when=strong",
+    "74 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-214,8,-200,-214,8,200,17 tint=150,155,168 when=strong",
+    "74 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=214,8,-200,214,8,200,17 tint=150,155,168 when=strong",
+    "78 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Rusted_Bolt_01.igz "
+    "shade=1.5 when=strong box=-218,-134,-2,32,-218,-134",
+    "78 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Rusted_Bolt_01.igz "
+    "shade=1.5 when=strong box=-218,-134,-2,32,134,218",
+    "78 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Rusted_Bolt_01.igz "
+    "shade=1.5 when=strong box=134,218,-2,32,-218,-134",
+    "78 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Rusted_Bolt_01.igz "
+    "shade=1.5 when=strong box=134,218,-2,32,134,218",
+    "78 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-200,8,-214,200,8,-214,17 tint=150,155,168 when=strong",
+    "78 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-200,8,214,200,8,214,17 tint=150,155,168 when=strong",
+    "78 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=-214,8,-200,-214,8,200,17 tint=150,155,168 when=strong",
+    "78 20481-20544 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 along=214,8,-200,214,8,200,17 tint=150,155,168 when=strong",
     "196 8193 h100_hub.pak actors/Octane/Levels/Global/Props/GreenGem.igz "
     "tint=70,255,110 shade=1.5 box=-185,186,-126,94,-214,215",
     "196 8194 h100_hub.pak actors/Octane/Levels/Global/Props/PurpleGem.igz "
     "tint=230,90,255 shade=1.5 box=-185,186,-126,94,-214,215",
     "45 16384-17407 a115_skull_rock.pak actors/Crash1/Enemies/Native_01.igz "
     "whole act=race_native_walk/race_native_jump box=-160,160,0,410,-160,160",
-    "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride part=1 along=0,2,0,0,34,0 tube=30,30,6,8 tint=220,208,190",
-    "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride part=1 along=0,30,0,0,92,0 tube=17,17 tint=235,60,45",
-    "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride part=1 along=0,-6,0,0,5,0 tube=34,34 tint=40,40,46",
-    "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride part=2 along=0,650,-38,0,664,-40 tube=118,118 tint=46,40,78",
-    "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride part=2 along=0,656,-38,0,768,-52 tube=72,92 tint=46,40,78",
-    "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride part=2 along=0,660,-39,0,688,-43 tube=77,80 tint=215,40,50",
+    "80 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/T233_Building_TopCoil.igz "
+    "only=-0.9,0.8,4.5,8.5,-0.9,0.85 most=700 shade=1.5 ride part=1 along=0,2,0,0,34,0,34",
+    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 ride part=1 along=0,30,0,0,92,0,17 tint=235,60,45",
+    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 ride part=1 along=0,-6,0,0,5,0,34 tint=40,40,46",
+    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=432 shade=2.3 ride part=2 along=0,650,-38,0,664,-40,118 tint=46,40,78",
+    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=432 shade=2.3 ride part=2 along=0,656,-38,0,768,-52,82 tint=46,40,78",
+    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=432 shade=2.3 ride part=2 along=0,660,-39,0,688,-43,78.5 tint=215,40,50",
     "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride part=3 along=-6,452,-26,-78,452,-46 tube=10,46 tint=225,30,35",
     "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride part=3 along=6,452,-26,78,452,-46 tube=10,46 tint=225,30,35",
-    "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride part=3 along=0,452,-10,0,452,-46 tube=17,17 tint=225,30,35",
+    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=200 shade=2.3 ride part=3 along=0,452,-10,0,452,-46,17 tint=225,30,35",
     "80 8193 t121_slide_coliseum.pak actors/Octane/Levels/T121_Slide_Coliseum/Props/RipperRoo_Hologram.igz "
     "whole held act=hologramdance_ripperroo box=-330,330,0,690,-330,330",
     "27 8193 h100_hub_chunk_glacier_park.pak actors/Octane/Levels/Global/Props/Penguin.igz "
@@ -9943,8 +9849,8 @@ static const char *const BuiltIn[] = {
     "along=0,2,0,0,26,0 tube=150,150 tint=150,155,170",
     "37 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,20,0,0,130,0 tube=70,70,5,16 tint=235,70,50",
-    "37 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,126,0,0,158,0 tube=150,150 tint=255,205,50",
+    "37 16384-16511 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
+    "most=432 shade=2.3 along=0,126,0,0,158,0,150 tint=255,205,50",
     /* What the heroes ride and hold, and the vehicles: to here */
 };
 
@@ -11322,6 +11228,16 @@ static void add_prop(const char *line) {
         }
     } else {
         i = nitro_read_figure(&p->mesh, archive, file, nitro_folder(), p->fit.acts > 0);
+    }
+    if (i && p->fit.alongs && !p->fit.tubes && !p->fit.dye && p->fit.coat != 2) {
+        /* (every rod and post made from one of its models has that model's pictures, once) */
+        for (first = 0; first < NumProps; first++) {
+            if (Props[first].fit.alongs && !Props[first].fit.tubes && !Props[first].fit.dye && Props[first].fit.coat != 2 && Props[first].same == first &&
+                Props[first].pics == first && SDL_strcasecmp(Props[first].file, file) == 0 && SDL_strcasecmp(Props[first].archive, archive) == 0) {
+                p->pics = first;
+                break;
+            }
+        }
     }
     if (i && p->fit.onlys) {
         cut_out(&p->mesh, &p->fit.only, 1, 1);
