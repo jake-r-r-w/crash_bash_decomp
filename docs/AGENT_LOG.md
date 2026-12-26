@@ -732,6 +732,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (hands on every prop): the user's word: a QA pass on every hero with every prop, Dingodile's hands and arms first. Fists close round mallets' handles, palms
+  lie on kegs, fish riders hold the fin, bear and dinosaur riders' arms hang easily, pogo springs and drills stretch, Tiny and Kong stand on their springs and grip a wheel that
+  shows (REMASTER.md, Hands on every prop; `scratch/nf/qa.py DIR KIND [MOVE FRAME]`). Look from several sides and close up: one small angle hid these the first time.
 - 2026-12-26 (the heroes watched moving): every move of all eight heroes in every kind of game, beside the game's own (`CRASHBASH_REMASTER_MOVES`,
   `scratch/nf/parade.sh`, `msheet.sh`), and what was wrong put right in `pose.c`: heads and feet turn, tails trail, hands let go to wave, nobody sinks when
   lying down, jumps are full height, riders' joints are their own, Brio's arms on foot (REMASTER.md, Watched moving). Next: the mounts' and creatures' moves.

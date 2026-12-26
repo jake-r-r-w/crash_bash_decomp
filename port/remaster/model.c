@@ -8791,14 +8791,30 @@ static const char *const BuiltIn[] = {
     "ride most=3200 cut=-2,2,-1,3,-0.28,2 box=-92,92,135,305,22,98",
     "12 * t151_ngin_labs.pak actors/Octane/Levels/T151_NGin_Labs/Props/Lab_Jetpack.igz "
     "ride most=3200 cut=-2,2,-1,3,-0.28,2 box=-92,92,266,436,27,103",
+    "13 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/T233_Building_TopCoil.igz "
+    "ride only=-0.9,0.8,4.5,8.5,-0.9,0.85 most=700 shade=1.5 along=-110,1,12,-110,19,12,57",
     "13 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
-    "ride most=1200 tint=95,65,200 shade=1.3 box=-198,-22,-24,24,-76,100",
+    "ride most=1200 tint=95,65,200 shade=1.3 box=-190,-30,-12,4,-68,92",
     "13 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
-    "ride most=1200 tint=95,65,200 shade=1.3 box=22,198,-24,24,-103,73",
+    "ride most=1200 tint=95,65,200 shade=1.3 box=-182,-38,14,34,-60,84",
+    "13 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/T233_Building_TopCoil.igz "
+    "ride only=-0.9,0.8,4.5,8.5,-0.9,0.85 most=700 shade=1.5 along=110,1,-15,110,19,-15,57",
+    "13 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
+    "ride most=1200 tint=95,65,200 shade=1.3 box=30,190,-12,4,-95,65",
+    "13 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
+    "ride most=1200 tint=95,65,200 shade=1.3 box=38,182,14,34,-87,57",
+    "15 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/T233_Building_TopCoil.igz "
+    "ride only=-0.9,0.8,4.5,8.5,-0.9,0.85 most=700 shade=1.5 along=-120,1,-16,-120,19,-16,62",
     "15 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
-    "ride most=1200 tint=235,170,40 shade=1.3 box=-208,-32,-24,24,-104,72",
+    "ride most=1200 tint=235,170,40 shade=1.3 box=-208,-32,-12,4,-104,72",
     "15 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
-    "ride most=1200 tint=235,170,40 shade=1.3 box=32,208,-24,24,-93,83",
+    "ride most=1200 tint=235,170,40 shade=1.3 box=-199.2,-40.8,14,34,-95.2,63.2",
+    "15 * t233_thunder_struck.pak models/Levels/Octane/T233_Thunder_Struck/T233_Building_TopCoil.igz "
+    "ride only=-0.9,0.8,4.5,8.5,-0.9,0.85 most=700 shade=1.5 along=120,1,-5,120,19,-5,62",
+    "15 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
+    "ride most=1200 tint=235,170,40 shade=1.3 box=32,208,-12,4,-93,83",
+    "15 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
+    "ride most=1200 tint=235,170,40 shade=1.3 box=40.8,199.2,14,34,-84.2,74.2",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "ride most=432 shade=2.3 along=0,79,-28.7,0,255,-78,52 tint=255,150,35",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
@@ -9282,8 +9298,8 @@ static const char *const BuiltIn[] = {
     "ride onend shade=1.5 tint=255,248,225 along=-152.7,68.7,117.2,-222.4,142.8,154.3,18.5",
     "164 * t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/Cortex_Castle_Assets/Cortex_Castle_metal_spike_01.igz "
     "ride onend shade=1.5 tint=255,248,225 along=-111.1,68.7,168.4,-161.9,142.8,229,18.5",
-    "164 * kartteamtrance.pak actors/Karts/KartTeamTrance/KartTeamTrance_lod1.igz "
-    "ride most=800 only=-0.17,0.21,0.45,0.69,0.13,0.37 box=-66.8,66.8,89.9,206.1,-70.1,10.1",
+    "164 * kartcrash.pak actors/Karts/KartCrash/KartCrash_Lod1.igz "
+    "ride most=1100 only=-0.19,0.19,0.41,0.74,0.1,0.36 box=-66.8,66.8,89.9,206.1,-70.1,10.1",
     "164 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "ride most=200 shade=2.3 along=0,148,-30,0,118,-88,7.2 tint=220,208,190",
     "121 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
@@ -9322,8 +9338,8 @@ static const char *const BuiltIn[] = {
     "ride most=200 shade=2.3 along=122.3,128,189.1,144.5,128,189.1,39.5 tint=200,45,40",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "ride most=200 shade=2.3 along=49.4,76.2,189.1,49.4,128,189.1,11.1 tint=150,155,165",
-    "173 * kartteamtrance.pak actors/Karts/KartTeamTrance/KartTeamTrance_lod1.igz "
-    "ride most=800 only=-0.17,0.21,0.45,0.69,0.13,0.37 box=-61.7,61.7,94.3,201.7,-67,7",
+    "173 * kartcrash.pak actors/Karts/KartCrash/KartCrash_Lod1.igz "
+    "ride most=1100 only=-0.19,0.19,0.41,0.74,0.1,0.36 box=-88.2,88.2,71.2,224.8,-82.9,22.9",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "ride most=200 shade=2.3 along=0,148,-30,0,118,-88,6.5 tint=220,208,190",
     "118 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "

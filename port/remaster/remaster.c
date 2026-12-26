@@ -2443,6 +2443,22 @@ static void parade_write(const RemasterObject *o) {
     if (!parade_on(o) || bank < 0 || bank > 255) {
         return;
     }
+    {
+        /* the joints it was posed by, each bone a line (a triangle of no width, -2) */
+        static const float Red[3] = { 255, 60, 60 };
+        float ends[10][2][3];
+        int i, j, count = remaster_pose_joints(o->hero, bank, ends);
+
+        for (i = 0; i < count; i++) {
+            SVECTOR at[2];
+
+            for (j = 0; j < 2; j++) {
+                at[j].vx = (s16)ends[i][j][0], at[j].vy = (s16)ends[i][j][1], at[j].vz = (s16)ends[i][j][2];
+            }
+            record_tri(&at[0], &at[1], &at[1], Red, -2);
+            RecordNew++;
+        }
+    }
     snprintf(path, sizeof(path), "%s/%d_%d.mv", getenv("CRASHBASH_REMASTER_MOVES"), (int)o->hero, bank);
     f = fopen(path, begun[o->hero][bank] ? "ab" : "wb");
     if (f == NULL) {
@@ -3111,6 +3127,7 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *ou
     int bank = bank_of(o->sub), i, k, j, c, piece = 0, going;
     float seconds = (float)((double)(platform_vblanks() % 21600000) / 60.0);
     Moved mv;
+    RemasterSprings springs;
 
     if (r == NULL || r->nprop == 0 || r->corners != n || n > HERO_POINTS) {
         return;
@@ -3134,6 +3151,7 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *ou
         going = Went[slot].fast > 120;
     }
     remaster_ride_moved(r, v, &mv);
+    remaster_ride_springs(r, v, &mv, &springs);
     for (i = remaster_ride_next(bank, -1); i >= 0; i = remaster_ride_next(bank, i)) {
         const RemasterFit *fit = remaster_prop_fit(i);
         const RemasterMesh *m = remaster_prop_index(i);
@@ -3196,7 +3214,7 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *ou
             p.x = (q[0] * cs + q[2] * sn - mid[0]) * ks[0] + (fit->box[0] + fit->box[1]) / 2;
             p.y = -(q[1] - low) * ks[1] - fit->box[2];
             p.z = -(-q[0] * sn + q[2] * cs - mid[2]) * ks[2] + (fit->box[4] + fit->box[5]) / 2;
-            p = fit->still ? p : hm_moved(&mv, p);
+            p = fit->still ? p : remaster_sprung(&springs, &mv, p);
             w.x = u[0] * cs + u[2] * sn, w.y = -u[1], w.z = u[0] * sn - u[2] * cs;
             w = fit->still ? w : hm_turned(&mv, w);
             d->pos[j * 3] = p.x, d->pos[j * 3 + 1] = -p.y, d->pos[j * 3 + 2] = -p.z;

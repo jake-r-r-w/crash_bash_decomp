@@ -23,6 +23,9 @@ typedef struct {
    have a map of where their joints are: bash/packtemplate.h), or bones the pose needs that the skeleton hasn't. slot: which hero
    on screen, 0 to REMASTER_POSE_SLOTS - 1, each with its own room. A boss's joints are lists of points instead (pose.c, Bosses). */
 int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVECTOR *v, int n, RemasterPosed *out);
+/* Where a hero's joints were found on the game's model this frame, as the two ends of each bone between them (up to 10), for CRASHBASH_REMASTER_MOVES
+   to show: how many */
+int remaster_pose_joints(int hero, int bank, float ends[][2][3]);
 /* Which way that slot's model is turned in the view, in radians, before it's posed: its eyes go ahead of a turn */
 void remaster_pose_facing(int slot, float facing);
 
@@ -31,6 +34,15 @@ void remaster_pose_facing(int slot, float facing);
 const RideParts *remaster_ride(int hero, int bank);
 /* How far what's ridden or held has moved from where its model has it at first, by the model's points now (v, all of them) */
 void remaster_ride_moved(const RideParts *r, const SVECTOR *v, Moved *mv);
+/* A pogo stick's spring (1), or each of two boots' (2), stretched as the game's is: where its foot was at first, and where that and its top are now; kind 0: it has
+   none. remaster_sprung: where a point of what's ridden goes, by those */
+typedef struct {
+    int kind;
+    V3 was[2], foot[2], top[2];
+    float high;
+} RemasterSprings;
+void remaster_ride_springs(const RideParts *r, const SVECTOR *v, const Moved *mv, RemasterSprings *out);
+V3 remaster_sprung(const RemasterSprings *sp, const Moved *mv, V3 p);
 
 /* Where what Ripper Roo wears or stands on is now, by his model's points: his pogo stick (1), whose ends are told, foot first, his hat (2) and his bow tie (3) */
 typedef struct {

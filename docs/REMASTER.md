@@ -314,6 +314,19 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
       height too.
     - N. Brio on foot holds a syringe across him, and his map is of him with his arms down, so his hands hung through every aim
       and throw: he has points of his own (`Syringe`). Nitro-Fueled's Brio has a flask in each hand, which stand for it.
+  - **Hands on every prop** (2026-12-26; the user's word: Dingodile's hands and arms don't look right). All eight heroes with
+    everything they ride or hold, from four sides and close up (`qa.py`, on `parade.sh`'s records). What was wrong, and is put right
+    in `pose.c`:
+    - Mallets and kegs only went where the game's hand did, which with other arms is beside the handle or in the keg. A mallet's
+      handle is told now (`Carried`), and the fist closes round it; a palm lies flat on a keg's side. A hand lets go as far as the
+      game's does (`carry_solve`).
+    - Riders with nothing to hold (bears, dinosaurs, tanks, Tiny's and Koala Kong's boots) point their arms as on foot, with half
+      open hands (`free_hands`).
+    - On fish the joints were found among the wrong corners: seven models have theirs told (`Told`), so riders stream out behind
+      with their hands on the fin.
+    - A pogo stick's spring and a drill's point stretch to where the game's are as it bounces (`Springs`, `remaster_sprung`), as do
+      the springs of Tiny's and Kong's boots, each a coil between two plates with a sole on the top one.
+    - Koala Kong's fists hid his boat's steering wheel: it's wider, and his and Tiny's are the round one of Crash's kart.
   - **The game's effects** (`Effects`, `Kinds`, `draw_effect` in remaster.c). An explosion, a puff of smoke, a spark is a flat
     model of the game's, a picture on a card, that the game moves, sizes and fades. Each card is drawn where the game's is, in
     the plane it's flat in, as bright as the game has it that frame and in its colour (its picture's and its corners', all taken
@@ -930,8 +943,7 @@ Made with Vicarious Visions' Alchemy engine (`nitro.c` has the layouts, found by
 
 - The heroes' pose takes no twist of an arm
   or a leg about its own length, nor the hands' own turns, and of the face only its eyes. The game stretches its heroes' arms and
-  bodies in some moves (a fish's rider thrown forward, a cheer); Nitro-Fueled's keep their lengths, so such a rider's hands don't reach
-  the fish.
+  bodies in some moves (a fish's rider thrown forward, a cheer); Nitro-Fueled's keep their lengths.
 - The new models are heroes, props and an arena's placed pieces, only what `draw_verts` draws, each in the place of one of the
   game's. Every level's arena is laid out, and its crystal arena (61 in all: The other
   minigames); the warp rooms and menus are the game's own. The new effects are a torch's
