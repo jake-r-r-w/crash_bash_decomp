@@ -90,6 +90,8 @@ int gfx_off_screen(const GfxVert v[3]);
 void gfx_screen_edges(float edge[4]);
 /* The time now, in thousandths of a second, for timing a part of a frame (CRASHBASH_GFX_TIME) */
 double gfx_now_ms(void);
+/* Where what's drawing now is on the screen, its own place whatever mesh it shows: what the frames between follow it by (follow_owners). */
+void gfx_mark_anchor(float x, float y);
 /* what the next triangles are, for the launcher's examples to look at (gfx_psx_model, gfx_psx_icon): player 1 to 4's hero
    (GFX_SHOWS_HERO + 0 to 3), or a hero's or boss's picture. Returns what it was */
 enum { GFX_SHOWS_NOTHING, GFX_SHOWS_HERO, GFX_SHOWS_PORTRAIT = GFX_SHOWS_HERO + 4 };

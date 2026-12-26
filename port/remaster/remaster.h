@@ -44,6 +44,9 @@ int remaster_parade(const struct subengine *sub, const uint8_t *file, int32_t *e
 /* prims.c's draw_verts: notes a model's points for the snapshot (and its faces, one a triangle, for the snoop's dump), and says
    whether the remaster draws it instead (1: the game's triangles are left out) */
 int remaster_take_verts(const struct DrawFace *faces, const SVECTOR *v, const uint8_t *runs);
+/* The model that's drawn next has its points turned so many quarters about its upright as they're drawn (prims.c, SpinArenaVerts: online Ballistix's
+   camera behind the player): what stands in its place is turned with it */
+void remaster_spin(int quarters);
 /* A model of one quad's face as the game is to draw it this frame (draw_model_quad): a prop with "paint=" takes its colour, as a
    square of Pogo Painter's floor does its player's */
 void remaster_take_face(const struct DrawFace *face);
@@ -124,6 +127,9 @@ static inline void remaster_bank_loading(int bank) {
     (void)bank;
 }
 static inline void remaster_level_loaded(void) {
+}
+static inline void remaster_spin(int quarters) {
+    (void)quarters;
 }
 static inline int remaster_take_verts(const struct DrawFace *faces, const SVECTOR *v, const uint8_t *runs) {
     (void)faces;

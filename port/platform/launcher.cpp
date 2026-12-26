@@ -98,8 +98,9 @@ enum {
     R_IMPORT,
     R_EXPORT,
 };
-enum { SET_SKIP_INTRO, SET_SKIP_LOADING, SET_CHEAT_MENU, SET_SAVE_STATES, SET_REMASTER, SET_LANGUAGE };
-const char *const OptionNames[] = { "game.skip_intro", "game.skip_loading", "game.cheat_menu", "game.save_states", "game.remaster", "game.language" };
+enum { SET_SKIP_INTRO, SET_SKIP_LOADING, SET_CHEAT_MENU, SET_SAVE_STATES, SET_ONLINE_BALLISTIX_CAM, SET_REMASTER, SET_LANGUAGE };
+const char *const OptionNames[] = { "game.skip_intro", "game.skip_loading", "game.cheat_menu", "game.save_states", "game.online_ballistix_cam", "game.remaster",
+                                    "game.language" };
 
 struct RowInfo {
     int kind, id;
@@ -391,6 +392,8 @@ void row_value(const RowInfo &r, char *out, size_t size, char *glyph, size_t gly
     case R_OPTION:
         if (r.id == SET_LANGUAGE) {
             SDL_strlcpy(out, text_language_name(language_at()), size);
+        } else if (r.id == SET_ONLINE_BALLISTIX_CAM) {
+            SDL_strlcpy(out, text(s->online_ballistix_camera ? "value.behind" : "value.original"), size);
         } else {
             int on = r.id == SET_SKIP_INTRO     ? s->skip_intro
                      : r.id == SET_SKIP_LOADING ? s->skip_loading
@@ -545,7 +548,9 @@ const char *row_help(const RowInfo &r, char *buf, size_t size) {
 const char *row_tag(const RowInfo &r) {
     switch (r.kind) {
     case R_OPTION:
-        return text(r.id == SET_SAVE_STATES ? "tag.never_online" : r.id == SET_LANGUAGE || r.id == SET_REMASTER ? "tag.own_online" : "tag.host");
+        return text(r.id == SET_SAVE_STATES                                                                      ? "tag.never_online"
+                    : r.id == SET_LANGUAGE || r.id == SET_REMASTER || r.id == SET_ONLINE_BALLISTIX_CAM ? "tag.own_online"
+                                                                                                                 : "tag.host");
     case R_VIDEO:
     case R_DEADZONE:
     case R_PROMPTS:
@@ -569,7 +574,9 @@ void row_default(const RowInfo &r, char *out, size_t size) {
     ready_defaults();
     switch (r.kind) {
     case R_OPTION:
-        if (r.id != SET_LANGUAGE) {
+        if (r.id == SET_ONLINE_BALLISTIX_CAM) {
+            text_fill(out, size, "tag.default", text("value.original"), nullptr);
+        } else if (r.id != SET_LANGUAGE) {
             text_fill(out, size, "tag.default", text("value.off"), nullptr);
         }
         break;
@@ -621,6 +628,7 @@ void change(const RowInfo &r, int dir) {
         case SET_CHEAT_MENU: s->cheat_menu = !s->cheat_menu; break;
         case SET_SAVE_STATES: s->save_states = !s->save_states; break;
         case SET_REMASTER: s->remaster = !s->remaster; break;
+        case SET_ONLINE_BALLISTIX_CAM: s->online_ballistix_camera = !s->online_ballistix_camera; break;
         case SET_LANGUAGE: use_language((language_at() + (dir < 0 ? NumLanguages - 1 : 1)) % NumLanguages); break;
         }
         settings_apply();

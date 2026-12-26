@@ -879,6 +879,24 @@ static void parade_take(const RemasterObject *o, const DrawFace *faces, const SV
 #define MASK_POINTS 512
 static SVECTOR MaskPoints[MASK_POINTS];
 
+static int Spin;
+
+void remaster_spin(int quarters) {
+    Spin = quarters;
+}
+
+/* The view with the points' own turn in it (project_arena_vert's) */
+static void spin_view(RemasterObject *o) {
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        s16 x = o->view.m[i][0], z = o->view.m[i][2];
+
+        o->view.m[i][0] = (s16)(Spin == 1 ? -z : Spin == 2 ? -x : z);
+        o->view.m[i][2] = (s16)(Spin == 1 ? x : Spin == 2 ? -z : -x);
+    }
+}
+
 int remaster_take_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *runs) {
     RemasterObject *o = Taking;
     const uint8_t *r;
@@ -1006,6 +1024,9 @@ int remaster_take_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *
     }
     if (o->verts == 0) {
         view_get(&o->view);
+        if (Spin != 0) {
+            spin_view(o);
+        }
         o->layer = RenderState.layer;
         o->fade = RenderState.modelDp;
         o->otz_add = RenderState.otzAdd;

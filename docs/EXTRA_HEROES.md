@@ -634,8 +634,7 @@ triangles, ...`) and in the checks' (`bonus heroes: roo is made: a model on foot
 bear, ...`). As a game starts, it says what each player who's an extra hero is drawn as: `extra
 heroes: player 1 is roo, in hero 8's place: riding a polar bear`.
 
-A test run needs a window once a mode draws (a small one will do). With `--no-window` it crashes
-there (AGENT_LOG.md), though his models are made before that.
+A test run with `--no-window` plays on with nothing drawn, so it takes no shots: for a picture it needs a window (a small one will do).
 
 A boss fight plays through the boss test, from a real Adventure: `node port/tests/playtest.mjs
 bosses oxide --hero roo` (mode 31 alone only starts its space phase, and nobody fights). Oxide's
