@@ -439,6 +439,19 @@ static const GfxTex *tex_of(u16 image, u16 palette) {
         if (face != NULL) {
             return face;
         }
+        if (remaster_look() && (OwnerSub == NULL || extra_hero_portrait(OwnerSub, t->w, t->h) == NULL)) {
+            /* PC: the remaster's too (titles.c's TeamModeHeroFrames: each hero's picture) */
+            static const u16 Pictures[9] = { 0, 0x6B, 0x67, 0x69, 0x7B, 0x73, 0x71, 0x6D, 0x6F };
+            s32 hero, fw, fh, which = pal_mainmenu_usa(im->index);
+
+            for (hero = 1; hero <= 8; hero++) {
+                const u32 *art = Pictures[hero] == which ? remaster_menu_face(hero, &fw, &fh) : NULL;
+
+                if (art != NULL) {
+                    return gfx_texture_art_smooth(0x52454D4D454E5546ULL + (uint64_t)hero, art, fw, fh, t->w, t->h);
+                }
+            }
+        }
     }
     if (DrawingSprite && ts != &HeroModelBank[DB_Interface].textures && remaster_look()) {
         /* PC: a boss's, from his own file: the remaster's too */

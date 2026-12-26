@@ -130,7 +130,11 @@ void remaster_level_loaded(void) {
 }
 
 static int look_ready(int bank) {
-    return Lit->bank == bank;
+    /* (the level select's little scenes, two banks of them, are drawn with the menus' own: the three are one place) */
+    const int menus = bank == DB_MainmenuModels || bank == DB_MainmenuArenaModels1 || bank == DB_MainmenuArenaModels2;
+
+    return Lit->bank == bank ||
+           (menus && (Lit->bank == DB_MainmenuModels || Lit->bank == DB_MainmenuArenaModels1 || Lit->bank == DB_MainmenuArenaModels2));
 }
 
 #define TITLES_ENTRY 722 /* the menus' overlay (platform/overlay_list.h) */
@@ -458,6 +462,9 @@ static void note_squash(void) {
     }
 }
 
+/* How far round the camera has turned in a room it turns about in (RemasterLook.turns), in degrees, by the first of its "once" pieces */
+static float RoomTurn;
+
 void remaster_frame_end(void) {
     /* the light on the game's own faces (gfx_relight; phase 2 of the plan), by the projection its models were drawn with: not under
        the launcher, whose examples are the game's own */
@@ -528,7 +535,7 @@ void remaster_frame_end(void) {
                 Lit = look;
             }
         }
-        gfx_sun_look(Lit->sun_up, Lit->sun_round, Lit->sun[0], Lit->sun[1], Lit->sun[2]);
+        gfx_sun_look(Lit->sun_up, Lit->sun_round + (Lit->turns ? RoomTurn : 0), Lit->sun[0], Lit->sun[1], Lit->sun[2]);
         for (i = 0; i < DB_COUNT; i++) {
             Drawn[i] -= Drawn[i] > 0;
         }
@@ -675,6 +682,11 @@ static int hero_of(const struct subengine *sub, int *player) {
             }
         }
         return hero;
+    }
+    if (bank == DB_MainmenuModels && sub->entity >= 0x4000 && sub->entity < 0x4200) {
+        /* the title's Crash, a finer model than his others (its first two moves are his alone: the picked heroes' are after them) */
+        *player = -1;
+        return remaster_hero_mesh(1) != NULL ? 1 : 0;
     }
     if (bank >= 0 && sub->entity >= 0x4000 && sub->entity < 0x5000) {
         /* a boss: a model that moves is 0x4000 and up, 128 to each of its moves. The brothers share a model on foot, and one in
@@ -1268,12 +1280,15 @@ static int BakeAs = -1;
 
 /* Where the arena is in the view, for its liquids to stay put as the view moves: the frame's first liquid piece's model's own place,
    or, for the light under water alone, its first piece's */
+static const RemasterObject *PlacedOn; /* the game's model whose placed pieces are being drawn, as it stands, whichever way each is swung */
+
 static void liquid_place(const RemasterObject *o, int liquid) {
     static u32 at;
     static int by_liquid;
     float m[3][3], in[3][3], rows[12], det;
     int i, j;
 
+    o = PlacedOn != NULL ? PlacedOn : o;
     if (at == FrameNo && (by_liquid || !liquid)) {
         return;
     }
@@ -1964,11 +1979,16 @@ static int when_now(const RemasterObject *o, const RemasterFit *fit) {
 #define SKY_CELLS 16
 static void draw_sky(const RemasterObject *o, const RemasterMesh *m, const RemasterFit *fit, int prop, uint64_t name) {
     static float was[6][SKY_CELLS + 1][SKY_CELLS + 1][3];
-    static unsigned was_frame;
-    static uint64_t was_name;
+    static unsigned was_frame[6];
+    static uint64_t was_name[6];
     static const signed char Flat[3][3] = { { 0, 0, -127 }, { 0, 0, -127 }, { 0, 0, -127 } };
     static const float FAR_OFF = 16000;
-    int cells = (int)fit->sky * 2, had = was_name == name && was_frame + 1 == FrameNo, side, i, j, k, t;
+    /* a sky of a picture a side: which way each side is, and its picture's own right and up there */
+    static const signed char Faces[6][3][3] = {
+        { { 0, 0, 1 }, { 1, 0, 0 }, { 0, -1, 0 } },   { { 1, 0, 0 }, { 0, 0, -1 }, { 0, -1, 0 } }, { { 0, 0, -1 }, { -1, 0, 0 }, { 0, -1, 0 } },
+        { { -1, 0, 0 }, { 0, 0, 1 }, { 0, -1, 0 } }, { { 0, -1, 0 }, { 1, 0, 0 }, { 0, 0, -1 } },  { { 0, 1, 0 }, { 1, 0, 0 }, { 0, 0, 1 } },
+    };
+    int cells = fit->face > 0 ? 8 : (int)fit->sky * 2, side, i, j, k, t;
     const GfxTex *tex = m->nimages > 0 ? picture_of(16 + remaster_prop_pictures(prop), 0, &m->images[0]) : NULL;
     float cx, cy, distance;
     uint32_t rgba = 0xFF000000u, colour[3];
@@ -1985,10 +2005,10 @@ static void draw_sky(const RemasterObject *o, const RemasterMesh *m, const Remas
     }
     colour[0] = colour[1] = colour[2] = rgba;
     gfx_unlit(1);
-    for (side = 0; side < 6; side++) {
+    for (side = fit->face > 0 ? fit->face - 1 : 0; side < (fit->face > 0 ? fit->face : 6); side++) {
         ViewPoint at[SKY_CELLS + 1][SKY_CELLS + 1];
         float now[SKY_CELLS + 1][SKY_CELLS + 1][3];
-        int axis = side / 2;
+        int axis = side / 2, had = was_name[side] == name && was_frame[side] + 1 == FrameNo;
 
         for (j = 0; j <= cells; j++) {
             for (i = 0; i <= cells; i++) {
@@ -1998,6 +2018,10 @@ static void draw_sky(const RemasterObject *o, const RemasterMesh *m, const Remas
                 d[axis] = side & 1 ? 1.0f : -1.0f;
                 d[(axis + 1) % 3] = (float)i * 2 / (float)cells - 1;
                 d[(axis + 2) % 3] = (float)j * 2 / (float)cells - 1;
+                for (k = 0; k < 3 && fit->face > 0; k++) {
+                    d[k] = (float)Faces[side][0][k] + (float)Faces[side][1][k] * ((float)i * 2 / (float)cells - 1) +
+                           (float)Faces[side][2][k] * ((float)j * 2 / (float)cells - 1);
+                }
                 for (k = 0; k < 3; k++) {
                     v[k] = ((float)o->view.m[k][0] * d[0] + (float)o->view.m[k][1] * d[1] + (float)o->view.m[k][2] * d[2]) / 4096 * FAR_OFF;
                     p->view[k] = (int32_t)v[k];
@@ -2029,6 +2053,11 @@ static void draw_sky(const RemasterObject *o, const RemasterMesh *m, const Remas
                         memcpy(&from[k * 3], was[side][y][x], sizeof(float) * 3);
                         uv[k * 2] = (float)((i & 1) + Corner[t][k][0]) * 0.5f * (float)tex->w;
                         uv[k * 2 + 1] = (float)((j & 1) + Corner[t][k][1]) * 0.5f * (float)tex->h;
+                        if (fit->face > 0) {
+                            /* (not quite to its edges, where a picture's smoothed into what's beside it) */
+                            uv[k * 2] = 0.5f + (float)x / (float)cells * (float)(tex->w - 1);
+                            uv[k * 2 + 1] = 0.5f + (float)y / (float)cells * (float)(tex->h - 1);
+                        }
                     }
                     if (seen) {
                         draw_remaster_tri(o->layer + o->ot_len, q, colour, Flat, tex, uv, name, side * 1024 + (j * cells + i) * 2 + t, 0, 0,
@@ -2038,10 +2067,10 @@ static void draw_sky(const RemasterObject *o, const RemasterMesh *m, const Remas
             }
         }
         memcpy(was[side], now, sizeof(now));
+        was_frame[side] = FrameNo;
+        was_name[side] = name;
     }
     gfx_unlit(0);
-    was_frame = FrameNo;
-    was_name = name;
 }
 
 /* The faces of the game's model that's being drawn, for a surface to be put on them ("skin="): kept only while one's asked for */
@@ -2742,7 +2771,8 @@ static void draw_creature(const RemasterObject *o, const RemasterMesh *m, const 
 
 static void draw_placed(const RemasterObject *o) {
     static RemasterMesh painted;
-    int bank = bank_of(o->sub), i, sky = -1;
+    const RemasterObject *const own = o;
+    int bank = bank_of(o->sub), i, skies[6], num_skies = 0;
 
     prop_out(o);
 
@@ -2775,18 +2805,45 @@ static void draw_placed(const RemasterObject *o) {
     PlacedAt = FrameNo;
     /* and what's far off is in the arena's haze: none on the floor, most on what's behind it */
     gfx_haze(Lit->haze_from, Lit->haze_to, Lit->haze_much, Lit->haze[0], Lit->haze[1], Lit->haze[2]);
+    PlacedOn = own;
     for (i = o->prop; i >= 0; i = remaster_prop_next(bank, o->entity, Drawn, i)) {
         const RemasterMesh *m = remaster_prop_index(i);
         const RemasterFit *fit = remaster_prop_fit(i);
         float e[3] = { fit->box[1] - fit->box[0], fit->box[3] - fit->box[2], fit->box[5] - fit->box[4] }, k[3], a;
+        RemasterObject swung;
+        uint64_t name;
         Fit f;
         int j;
+
+        o = own;
 
         if (fit->whens && !when_now(o, fit)) {
             continue;
         }
+        name = ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL;
+        if (fit->once) {
+            /* (the room's own, not the model's it's drawn with, which is another as the view turns) */
+            static unsigned drawn[REMASTER_MAX_PROPS];
+
+            if (drawn[i] == FrameNo) {
+                continue;
+            }
+            drawn[i] = FrameNo;
+            name = ((uint64_t)bank + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL;
+            RoomTurn = atan2f((float)o->view.m[0][2], (float)o->view.m[0][0]) * 57.29578f;
+        }
+        if (fit->swing != 0) {
+            const float c = cosf(fit->swing / 57.29578f), s = sinf(fit->swing / 57.29578f);
+
+            swung = *own;
+            for (j = 0; j < 3; j++) {
+                swung.view.m[j][0] = (s16)lrintf((float)own->view.m[j][0] * c - (float)own->view.m[j][2] * s);
+                swung.view.m[j][2] = (s16)lrintf((float)own->view.m[j][0] * s + (float)own->view.m[j][2] * c);
+            }
+            o = &swung;
+        }
         if (fit->motes > 0) {
-            draw_motes(o, fit, i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4D4F544553ULL);
+            draw_motes(o, fit, i, name ^ 0x52454D4D4F544553ULL);
             continue;
         }
         if (fit->features[0] != 0) {
@@ -2803,7 +2860,7 @@ static void draw_placed(const RemasterObject *o) {
                 f.shade = fit->shade;
                 f.tint[0] = f.tint[1] = f.tint[2] = 1;
                 f.each = f.prop = 1;
-                draw_mesh(o, &face, &f, 16 + i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4641434521ULL, -1);
+                draw_mesh(o, &face, &f, 16 + i, name ^ 0x52454D4641434521ULL, -1);
             }
             continue;
         }
@@ -2811,15 +2868,18 @@ static void draw_placed(const RemasterObject *o) {
             continue;
         }
         if (fit->skin > 0) {
-            draw_skin(o, fit, i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D534B494E21ULL);
+            draw_skin(o, fit, i, name ^ 0x52454D534B494E21ULL);
             continue;
         }
         if (fit->acts > 0 || fit->goes > 0 || fit->whirl != 0) {
-            draw_creature(o, m, fit, i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4C49464521ULL);
+            draw_creature(o, m, fit, i, name ^ 0x52454D4C49464521ULL);
             continue;
         }
         if (fit->sky > 0) {
-            sky = i; /* after the rest: at one place in the frame's order, what's put there last is drawn first */
+            /* after the rest: at one place in the frame's order, what's put there last is drawn first */
+            if (num_skies < (int)SDL_arraysize(skies)) {
+                skies[num_skies++] = i;
+            }
             continue;
         }
         for (j = 0; j < 3; j++) {
@@ -2871,25 +2931,30 @@ static void draw_placed(const RemasterObject *o) {
             coat(&painted, m, owner_paint(o));
         }
         draw_mesh(o, fit->coat == 2 ? &painted : m, &f, 16 + remaster_prop_pictures(i),
-                  ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4153544552ULL, fit->coat == 2 ? -1 : i);
+                  name ^ 0x52454D4153544552ULL, fit->coat == 2 ? -1 : i);
         if (fit->trail) {
-            draw_trail(o, fit, i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D5452414921ULL);
+            draw_trail(o, fit, i, name ^ 0x52454D5452414921ULL);
         }
         if (fit->fire > 0) {
             draw_fire(o, fit, &f, i,
-                      ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4649524521ULL);
+                      name ^ 0x52454D4649524521ULL);
         } else if (fit->lamp) {
             draw_lamp(o, fit, &f, i,
-                      ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4C414D5021ULL);
+                      name ^ 0x52454D4C414D5021ULL);
         }
     }
+    o = own;
+    PlacedOn = NULL;
     if (PropOut != NULL) {
         fclose(PropOut);
         PropOut = NULL;
     }
-    if (sky >= 0) {
-        draw_sky(o, remaster_prop_index(sky), remaster_prop_fit(sky), sky,
-                 ((uint64_t)(uintptr_t)o->sub + (uint64_t)sky * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D534B595921ULL);
+    for (i = 0; i < num_skies; i++) {
+        const RemasterFit *fit = remaster_prop_fit(skies[i]);
+
+        draw_sky(o, remaster_prop_index(skies[i]), fit, skies[i],
+                 ((fit->once ? (uint64_t)bank : (uint64_t)(uintptr_t)o->sub) + (uint64_t)skies[i] * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^
+                     0x52454D534B595921ULL);
     }
 }
 
@@ -3551,6 +3616,7 @@ int remaster_look(void) {
    as it would be unstretched, or as wide as the place if that's less.
    Those who joined that game later (Brio, Koala Kong, Rilla Roo and Komodo Moe) have theirs in its update. */
 #define FACE_STRETCH 1.45f
+#define MENU_FACE 192
 int remaster_boss_face(int bank, int index) {
     /* (their files' own pictures; the Bearminator's stays the game's: that bear has no icon) */
     return bank == DB_Papu && index == 10                         ? REMASTER_PAPU
@@ -3649,6 +3715,44 @@ const uint32_t *remaster_face(int hero, int tw, int th, int *w, int *h) {
     *w = Face[hero - 1].w;
     *h = Face[hero - 1].h;
     return Face[hero - 1].rgba;
+}
+
+/* A hero's picture on the menus, where they're picked and before a battle: the same icon, as it is, on a square of the colour the game has
+   behind his (a little lighter to its top) */
+const uint32_t *remaster_menu_face(int hero, int *w, int *h) {
+    static const uint8_t Back[9][3] = { { 0 }, { 250, 160, 30 }, { 245, 95, 165 }, { 110, 185, 30 }, { 190, 60, 190 }, { 25, 135, 85 }, { 30, 195, 205 }, { 40, 85, 215 }, { 110, 50, 195 } };
+    static uint32_t *made[9];
+    static int tried[9];
+    int iw = 0, ih = 0, x, y, c;
+
+    if (hero < 1 || hero > 8 || !remaster_look()) {
+        return NULL;
+    }
+    if (!tried[hero]) {
+        const uint32_t *icon = remaster_face(hero, 1000, 1450, &iw, &ih); /* (that shape's place has him in his own) */
+
+        tried[hero] = 1;
+        made[hero] = icon != NULL ? malloc(sizeof(uint32_t) * MENU_FACE * MENU_FACE) : NULL;
+        for (y = 0; made[hero] != NULL && y < MENU_FACE; y++) {
+            for (x = 0; x < MENU_FACE; x++) {
+                /* the head as large as fits, in the middle */
+                const float far = (float)(iw > ih ? iw : ih) * 1.04f / MENU_FACE;
+                const int ix = (int)(((float)x + 0.5f - MENU_FACE / 2.0f) * far + (float)iw / 2), iy = (int)(((float)y + 0.5f - MENU_FACE / 2.0f) * far + (float)ih / 2);
+                const uint32_t px = ix >= 0 && iy >= 0 && ix < iw && iy < ih ? icon[iy * iw + ix] : 0;
+                const float light = 1.15f - 0.5f * (float)y / MENU_FACE, solid = (float)(px >> 24) / 255;
+                uint32_t out = 0xFF000000u;
+
+                for (c = 0; c < 3; c++) {
+                    float back = (float)Back[hero][c] * light, v = (back > 255 ? 255 : back) * (1 - solid) + (float)((px >> (8 * c)) & 255) * solid;
+
+                    out |= (uint32_t)(v + 0.5f) << (8 * c);
+                }
+                made[hero][y * MENU_FACE + x] = out;
+            }
+        }
+    }
+    *w = *h = MENU_FACE;
+    return made[hero];
 }
 
 void remaster_owner(const struct subengine *sub) {

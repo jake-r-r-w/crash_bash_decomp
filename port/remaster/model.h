@@ -200,6 +200,12 @@ typedef struct {
     float trail_at[10];
     float tilt, roll; /* "tilt=DEGREES": leant so its far edge rises; "roll=DEGREES": so its right does; about the middle of the
                         box's floor, after it's fitted (a bank of grass) */
+    int face;        /* "face=front", "right", "back", "left", "up" or "down": with sky=, only that side of the sky, the picture whole on it: a
+                        sky of that game's is five pictures, or six (1 to 6; 0: the one picture all round) */
+    float swing;     /* "swing=DEGREES": its box, and all that's in it, swung round the game's model's own upright by so many degrees, from
+                        away towards the right: a room's things that stand round its middle are given as if each stood straight ahead */
+    int once;        /* "once": on a range of an arena's models that all share one frame (a warp room's, which is a ring round the eye
+                        in sectors, most of them out of the picture): drawn with whichever of them is drawn first, once a frame */
     float min[3], max[3]; /* a placed piece's model's extent once turned */
 } RemasterFit;
 
@@ -239,6 +245,8 @@ typedef struct {
     float figure[3];                      /* a hero's, a crate's and a fruit's light times this: they keep their colours at night */
     float level[3], high[3];              /* the sky its liquids show, at the horizon and above ("air": else its haze and clear) */
     float play;                           /* how much light plays on what's under water, in an arena that is */
+    int turns;                            /* "turns BANK": its camera turns about in it (a warp room's), so its sun_round is the room's
+                                             own, from its far side, and not the picture's */
     float piece[3];                       /* and an arena's placed pieces' times this: a night is the day's pieces, dimmed */
 } RemasterLook;
 /* The arenas the lines name, once the models are ready (none before), and each one's light */

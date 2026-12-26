@@ -356,6 +356,20 @@ typedef struct {
     } joint[J_KNEE];
 } BossMap;
 static const BossMap Bosses[] = {
+    { 1, DB_MainmenuModels, 473, -450, 2, /* Crash on the title */
+      {
+        { 6, { 284, 285, 299, 300, 310, 338 }, { 0.0f, -155.0f, 9.0f } },
+        { 6, { 207, 209, 211, 213, 265, 273 }, { 0.0f, -233.0f, 29.3f } },
+        { 24, { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 26, 34 }, { 7.2f, -358.2f, -68.8f } },
+        { 2, { 171, 172 }, { -55.0f, -298.0f, -4.0f } },
+        { 2, { 79, 80 }, { 55.5f, -298.5f, -4.5f } },
+        { 3, { 165, 167, 169 }, { -83.7f, -213.7f, 58.7f } },
+        { 3, { 77, 227, 228 }, { 82.7f, -209.3f, 48.3f } },
+        { 12, { 162, 164, 166, 368, 369, 370, 374, 376, 378, 381, 382, 391 }, { -80.2f, -144.5f, -9.5f } },
+        { 13, { 60, 61, 62, 66, 68, 70, 71, 73, 74, 75, 76, 94, 97 }, { 86.9f, -135.9f, -15.6f } },
+        { 10, { 292, 294, 371, 443, 451, 452, 453, 454, 455, 461 }, { -59.3f, -32.6f, -27.9f } },
+        { 15, { 63, 64, 280, 320, 322, 417, 418, 419, 420, 422, 423, 424, 425, 426, 427 }, { 53.3f, -45.6f, -46.5f } },
+      } },
     { REMASTER_ROO, DB_Roo, 359, -774, -6, /* Ripper Roo */
       {
         { 6, { 206, 216, 223, 254, 255, 257 }, { -9.7f, -234.2f, -25.7f } },
@@ -1450,6 +1464,13 @@ static int pose_setup(Pose *p, int hero, int bank, const RemasterMesh *m, int n)
     }
     memset(&part, 0, sizeof(part));
     why = "the model drawn can't be read from the archive";
+    if (bank == DB_MainmenuModels) {
+        /* (the menus' eight are one bank's, and each is the hero's own of the warp rooms, corner for corner) */
+        static const short Warp[9] = { 0, DB_CharsWarpCrash, DB_CharsWarpCoco, DB_CharsWarpCortex, DB_CharsWarpBrio, DB_CharsWarpTiny, DB_CharsWarpKong,
+                                       DB_CharsWarpDingo, DB_CharsWarpRilla };
+
+        bank = Warp[hero];
+    }
     if (!hm_game_part(bank, keep_all, NULL, &part)) {
         goto done;
     }
@@ -1460,6 +1481,35 @@ static int pose_setup(Pose *p, int hero, int bank, const RemasterMesh *m, int n)
     anim = hm_model_anim(&part, "BREATHE", NULL);
     if (at == NULL || !hm_model_at(&part, anim < 0 ? 0 : anim, 0, at)) {
         goto done;
+    }
+    if (anim < 0 && bank != map->bank) {
+        /* the warp rooms' models have no move of standing about, and Rilla's first is him bent low to run, where the map's markers miss his
+           chest and his head: where it's the same model as the map's own, corner for corner, that one's standing is it */
+        GamePart own;
+        V3 *stands = malloc(sizeof(V3) * (size_t)n);
+
+        memset(&own, 0, sizeof(own));
+        if (stands != NULL && hm_game_part(map->bank, keep_all, NULL, &own)) {
+            i = own.corners == n ? hm_model_anim(&own, "BREATHE", NULL) : -1;
+            if (i >= 0 && hm_model_at(&own, i, 0, stands)) {
+                float off = 0, all = 1;
+
+                for (k = 0; k + 1 < n; k++) {
+                    const float a1[3] = { at[k + 1].x - at[k].x, at[k + 1].y - at[k].y, at[k + 1].z - at[k].z };
+                    const float b1[3] = { stands[k + 1].x - stands[k].x, stands[k + 1].y - stands[k].y, stands[k + 1].z - stands[k].z };
+                    const float la = __builtin_sqrtf(vdot(a1, a1)), lb = __builtin_sqrtf(vdot(b1, b1));
+
+                    off += la > lb ? la - lb : lb - la;
+                    all += lb;
+                }
+                if (off < all * 0.2f) {
+                    memcpy(at, stands, sizeof(V3) * (size_t)n);
+                }
+                remaster_note("remaster: hero %d's model %d stands as its map's (%.0f%% apart)", hero, bank, off / all * 100);
+            }
+            hm_part_free(&own);
+        }
+        free(stands);
     }
     why = "a marker of its map has no corners";
     for (k = 0; k < n; k++) {

@@ -70,6 +70,10 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
   | `wander=A` | A fringe's ragged edge wanders and isn't ruled: out at the strip's far side in one place, A of the strip short of it in another |
   | `bend=B` | A fringe lies down a bank and on the flat at its foot: from the box's top at its whole side down to the box's floor at B of its width, flat from there |
   | `ground=N` | The line's file is a picture, not a model: the piece is a floor of it, N times across, with its relief (The floor, below) |
+  | `pane` | With `ground=1`: the picture whole, once across the box and once down it (a view behind a little scene) |
+  | `once` | On a run of an arena's models that share one frame (a warp room's): the piece is drawn with whichever of them is in view, once |
+  | `swing=DEGREES` | A placed piece, its box and all, swung round the model's middle (a warp room is a ring round the eye) |
+  | `face=front` (`right`, `back`, `left`, `up`, `down`) | With `ground=1 sky=1`: one side of a sky that's all round |
   | `rim=W` | A ground's left, right and far sides rise to the box's top over that width: a bowl's rim, one sheet with the floor |
   | `tint=R,G,B` | Its colours times these, each of 255: a picture the other game colours itself (a ground's, a fallen leaf's) |
   | `trail=X,UP,Z,X,UP,Z,R[,R,G,B]` | A rocket's flame, from the first place in the game's model to the second, R wide, while it moves (Everything else that plays) |
@@ -891,12 +895,31 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
   `scratch/nf/thingview.py` draws it beside the game's own. `trun.sh` plays levels for that, and `things.py` has the lines (`ride.py -b` builds them in).
 - **Left as the game's**: the HUD's flat pictures, the angel's wings, the Tie-Breaker's planet, Papu's falling slabs, the Komodos' fort,
   Pogo's coloured borders, Ballistix's corner rails and bumpers (the ball bounces off their shape), the cracks in the ice, the targets and barriers, and
-  the warp rooms and menus.
+  the cutscenes (the adventure's opening, the endings).
 
 Looked at in shots of all 32 levels, and of 4 of their crystal arenas; not run through the play tests, and not yet looked at by playing.
 
-The props' table (`REMASTER_MAX_PROPS`) holds 8,000; the built-in lines make about 5,600, a line of a range of models one for
-each. A line past the table's end isn't read, and the log says so once.
+The props' table (`REMASTER_MAX_PROPS`) holds 8,000; the built-in lines are about 6,350. A line past the table's end isn't read, and the log says so once.
+
+### The warp rooms and the menus
+
+The user's word, 2026-12-26: "all the menus" and "the warp rooms". By the scripts `hub.py`, `menus.py` and `dio.py` in `scratch/nf` (not committed).
+
+- **The five warp rooms** (banks 206 to 210) are rings round the eye, so a piece is given by its angle and how far out it is (`swing=`), on a run of the
+  room's own models that share its frame (`once`). Each has a hub's podium for its walkway, race portals for its gateways, a hub's gate for the way
+  out and N. Gin's computers where the game's saved, under a sky that's all round (`face=`) with rocks adrift: 1 is a jungle temple, 2 Glacier Park, 3
+  Gemstone Valley with dinosaurs, 4 a wood of mushrooms, and 5, the secret room, Cortex's works in orbit. The game's boards with the
+  levels' names stay. A `turns BANK` line says the room turns about the eye, and the sun with it. The secret room's bank is the credits' too, which
+  draw only its sky; `--mode 37` starts with them.
+- **The menus** (bank 199, and 28, 198, 205): Crash's stand before a portal between two Tesla coils, the four stands of the character select in the
+  players' colours, Aku Aku and Uka Uka, the trophies, the podium, the loading tunnel.
+- **The heroes on the menus**: the title's Crash has joints of his own (`Bosses[]` in `pose.c`), and the eight that are picked are the warp rooms'
+  models corner for corner, so they're posed by those banks. Those have no move of standing about, and Rilla's first is him bent to run: where such a
+  model is the map's own corner for corner, the map's standing is what its markers are taken from.
+- **Their pictures** (`remaster_menu_face`): Nitro-Fueled's racer icons on the game's colours.
+- **The level select's 28 little scenes** (banks 200 and 201): each has a view from Nitro-Fueled's menus behind it (`pane`) and its own arena's pieces in
+  front. They're read as soon as the menus' are (9 seconds for both, on another thread), and count as one place with the menus (`look_ready`): without
+  that, whichever was drawn left the other the game's.
 
 ## Nitro-Fueled's files
 
@@ -946,7 +969,7 @@ Made with Vicarious Visions' Alchemy engine (`nitro.c` has the layouts, found by
   bodies in some moves (a fish's rider thrown forward, a cheer); Nitro-Fueled's keep their lengths.
 - The new models are heroes, props and an arena's placed pieces, only what `draw_verts` draws, each in the place of one of the
   game's. Every level's arena is laid out, and its crystal arena (61 in all: The other
-  minigames); the warp rooms and menus are the game's own. The new effects are a torch's
+  minigames), and so are the warp rooms and menus; the cutscenes are the game's own. The new effects are a torch's
   fire (Fire, its light and the glow) and the games' own flat ones (The game's effects); what isn't a flat model of the game's
   (the shafts of light, blob shadows) is still the game's.
 - Nitro-Fueled's own moves aren't read (they're a kart's): Havok's, in `anims/Drivers/Driver<Name>.hka`, with the skeleton again in

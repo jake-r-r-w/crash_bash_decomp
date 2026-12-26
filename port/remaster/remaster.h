@@ -72,6 +72,8 @@ const RemasterObject *remaster_objects(int *count);
    w x h colours with red in the low byte and alpha in the top, while the remaster's look is on. NULL: the game's own (the
    look's off, or no picture of that hero) */
 const uint32_t *remaster_face(int hero, int tw, int th, int *w, int *h);
+/* and on the menus: on its square of colour, NULL for the game's own */
+const uint32_t *remaster_menu_face(int hero, int *w, int *h);
 /* The figure (model.h) whose face an icon of a model bank is, a boss's on the panel: 0 for one it has none for */
 int remaster_boss_face(int bank, int index);
 /* Whether the remaster's look is on in the game being drawn: draw.c's text is then made crisp, as the icons setting makes
@@ -85,6 +87,10 @@ static inline int remaster_boss_face(int bank, int index) {
     (void)bank;
     (void)index;
     return 0;
+}
+static inline const uint32_t *remaster_menu_face(int hero, int *w, int *h) {
+    (void)hero, (void)w, (void)h;
+    return NULL;
 }
 static inline const uint32_t *remaster_face(int hero, int tw, int th, int *w, int *h) {
     (void)hero;
