@@ -17,6 +17,7 @@
 #include "../platform/launcher.h"
 #include "../platform/platform.h"
 #include "../platform/settings.h"
+#include <SDL3/SDL_timer.h>
 #include "model.h"
 #include "nitro.h"
 #include "pose.h"
@@ -118,13 +119,30 @@ void remaster_bank_loading(int bank) {
     }
 }
 
+static void place_list(int ahead);
+static int place_on(double ms);
+
 void remaster_level_loaded(void) {
+    double from;
     int bank;
 
     if (!settings()->remaster || launcher_open()) {
         return;
     }
-    bank = remaster_arenas_wait(10000);
+    from = gfx_now_ms();
+    /* (half a minute at most: a big arena's first time, from a slow disk) */
+    bank = remaster_arenas_wait(30000);
+    gfx_hitch(GFX_HITCH_WAIT, from);
+    if (remaster_models_ready()) {
+        /* and all of it on the card */
+        place_list(0);
+        place_on(1e9);
+        gfx_art_send();
+    }
+    /* and the shader that lights it */
+    while (!gfx_lit_ready()) {
+        SDL_Delay(1);
+    }
     if (bank > 0) {
         /* as if it had been drawn already, for the few frames until it is: the level's first picture has its light, and so its
            pieces (look_ready), rather than the game's arena for a frame */
@@ -345,39 +363,118 @@ const RemasterObject *remaster_objects(int *count) {
 /* hero 1 to 8, or a prop's 16 on */
 static const GfxTex *picture_of(int hero, int image, const RemasterImage *img) {
     return gfx_texture_art_lit(0x52454D0000000000ULL | (uint64_t)hero << 16 | (uint64_t)image, img->rgba, img->w, img->h, img->w, img->h,
-                               img->surface, img->sw, img->sh);
+                               img->surface, img->sw, img->sh, img->sum);
 }
 
 static const RemasterMesh *mesh_of(const RemasterObject *o) {
     return o->prop >= 0 ? remaster_prop_index(o->prop) : remaster_hero_mesh(o->hero);
 }
 
-/* The models' pictures put in the renderer's atlas one a frame once they're read, so a hero's first sight doesn't do them all at once */
-static void warm_pictures(void) {
-    static int hero = 1, image = 0;
+/* The pictures to be put in the renderer's atlas before they're drawn: a list of them, and how far down it that's got */
+static struct {
+    struct {
+        const RemasterImage *im;
+        int hero, image;
+    } *of;
+    int n, room, at;
+} Place;
 
-    while (hero <= 16 + REMASTER_MAX_PROPS) {
-        /* a prop's by the first line of its file: the lines after share them. An arena's pieces aren't done ahead: the atlas
-           hasn't room for every arena's, and they're put in it as the arena is first drawn. */
-        const RemasterMesh *m = hero <= 8 ? remaster_hero_mesh(hero)
-                                : hero >= 16 && remaster_prop_shared(hero - 16) && remaster_prop_pictures(hero - 16) == hero - 16
-                                      ? remaster_prop_index(hero - 16)
-                                      : NULL;
+static void place_mesh(int hero, const RemasterMesh *m) {
+    int i;
 
-        if (hero >= 16 + remaster_prop_count()) {
-            return;
+    for (i = 0; m != NULL && i < m->nimages; i++) {
+        if (m->images[i].rgba == NULL) {
+            continue;
         }
+        if (Place.n == Place.room) {
+            void *more = realloc(Place.of, sizeof(*Place.of) * (size_t)(Place.room + 1024));
 
-        if (m != NULL && image < m->nimages) {
-            const RemasterImage *img = &m->images[image];
-
-            picture_of(hero, image, img);
-            image++;
-            return;
+            if (more == NULL) {
+                return;
+            }
+            Place.of = more;
+            Place.room += 1024;
         }
-        hero++;
-        image = 0;
+        Place.of[Place.n].im = &m->images[i];
+        Place.of[Place.n].hero = hero;
+        Place.of[Place.n++].image = i;
     }
+}
+
+/* By height, the tallest first, as the atlas is filled in rows */
+static int SDLCALL by_height(const void *a, const void *b) {
+    const RemasterImage *p = *(const RemasterImage *const *)a, *q = *(const RemasterImage *const *)b;
+
+    return p->h != q->h ? q->h - p->h : p->sum < q->sum ? -1 : p->sum > q->sum;
+}
+
+/* The list made: the heroes', what every game shares, and what the level just loaded asked for, or with ahead all that's read. The atlas is emptied first if they'd leave too little of it, so that it isn't in the middle of the level */
+static void place_list(int ahead) {
+    size_t texels = 0;
+    int i;
+
+    Place.n = Place.at = 0;
+    for (i = 1; i <= REMASTER_FIGURES; i++) {
+        place_mesh(i, remaster_hero_mesh(i));
+    }
+    for (i = 0; i < remaster_prop_count(); i++) {
+        if (ahead || remaster_prop_shared(i) || remaster_prop_fresh(i)) {
+            place_mesh(16 + remaster_prop_pictures(i), remaster_prop_index(i));
+        }
+    }
+    SDL_qsort(Place.of, (size_t)Place.n, sizeof(*Place.of), by_height);
+    for (i = 0; i < Place.n; i++) {
+        /* (one used by many models is there once) */
+        if (i == 0 || Place.of[i].im->sum != Place.of[i - 1].im->sum) {
+            texels += (size_t)(Place.of[i].im->w + 2) * (size_t)(Place.of[i].im->h + 2);
+        }
+    }
+    gfx_art_room(texels);
+}
+
+/* Down the list for so many milliseconds: 1 once it's done */
+static int place_on(double ms) {
+    double from = gfx_now_ms();
+
+    while (Place.at < Place.n && gfx_now_ms() - from < ms) {
+        picture_of(Place.of[Place.at].hero, Place.of[Place.at].image, Place.of[Place.at].im);
+        if (++Place.at % 512 == 0 && ms > 1000) {
+            gfx_art_send(); /* (before there are more than the renderer keeps a list of) */
+        }
+    }
+    return Place.at == Place.n;
+}
+
+/* What's read ahead put in the atlas while the launcher's open, some of it each time this is called: 1 once it's all there */
+static int place_ahead(double ms) {
+    static int listed;
+    float done;
+
+    if (!listed) {
+        if (!remaster_models_ready() || !remaster_models_ahead(&done)) {
+            return 0;
+        }
+        listed = 1;
+        place_list(1);
+    }
+    return place_on(ms);
+}
+
+int remaster_play_ready(float *done) {
+    int placed, lit;
+
+    *done = 1;
+    if (!settings()->remaster) {
+        return 1;
+    }
+    lit = gfx_lit_ready();
+    if (!remaster_models_ready() && !remaster_models_started()) {
+        return lit; /* (no files to read: only the light on the game's own faces) */
+    }
+    placed = place_ahead(6);
+    remaster_models_ahead(done);
+    *done = *done * 0.8f + (Place.n > 0 ? 0.2f * (float)Place.at / (float)Place.n : 0);
+    return placed && lit && !gfx_art_waiting();
 }
 
 static double DrawTime, StageTime[4];
@@ -570,9 +667,12 @@ void remaster_frame_end(void) {
     if (settings()->remaster && !remaster_models_ready() && getenv("CRASHBASH_REMASTER_WAIT") != NULL) {
         remaster_models_wait();
     }
-    /* the models read ahead, as soon as the look is on (in the launcher too, while it's open), so none is read as it's drawn */
-    if (settings()->remaster && remaster_models_ready()) {
-        warm_pictures();
+    /* the models read ahead and the shader made, as soon as the look is on: in the launcher, while it's open, so PLAY has little to wait for */
+    if (settings()->remaster) {
+        gfx_lit_ready();
+        if (launcher_open()) {
+            place_ahead(1);
+        }
     }
     if (overlay_loaded() != TallestIn) {
         memset(NumHeights, 0, sizeof(NumHeights));
@@ -3769,28 +3869,20 @@ int remaster_boss_face(int bank, int index) {
 }
 
 const uint32_t *remaster_face(int hero, int tw, int th, int *w, int *h) {
-    static const int Racer[REMASTER_FIGURES] = { 1, 12, 15, 40, 3, 41, 11, 45, 14, 9, 39, 20, 0 };
     static struct {
         uint32_t *rgba;
         int w, h, tried;
     } Face[REMASTER_FIGURES];
 
-    if (hero < 1 || hero > REMASTER_FIGURES || Racer[hero - 1] == 0 || tw < 1 || th < 1 || !settings()->remaster || launcher_open() ||
-        nitro_status() == NITRO_NONE) {
+    if (hero < 1 || hero > REMASTER_FIGURES || remaster_icon(hero) == NULL || tw < 1 || th < 1 || !settings()->remaster || launcher_open() ) {
         return NULL;
     }
     if (!Face[hero - 1].tried) {
-        char file[160];
-        uint32_t *icon, *out = NULL;
-        int iw = 0, ih = 0, ow = 0, oh = 0, x, y, x0, x1, y0, y1;
+        const uint32_t *icon = remaster_icon(hero)->rgba;
+        uint32_t *out = NULL;
+        int iw = remaster_icon(hero)->w, ih = remaster_icon(hero)->h, ow = 0, oh = 0, x, y, x0, x1, y0, y1;
 
         Face[hero - 1].tried = 1;
-        snprintf(file, sizeof(file), "GuiStandard_diffuse,textures@!ui!Octane!Customization!Icons!octane_ui_custo_ico_char_racer_%02d`tga,101.igz",
-                 Racer[hero - 1]);
-        /* (not while the models' reader is in an archive: remaster_reading) */
-        remaster_reading(1);
-        icon = nitro_read_picture(Racer[hero - 1] > 26 ? "update2.pak" : "juicedomain_race.pak", file, nitro_folder(), &iw, &ih, 0);
-        remaster_reading(0);
         /* the head's own box in the icon: what isn't clear */
         x0 = iw, x1 = -1, y0 = ih, y1 = -1;
         for (y = 0; icon != NULL && y < ih; y++) {

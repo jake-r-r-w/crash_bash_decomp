@@ -732,6 +732,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (loading): the user's word: PLAY should load everything so there's no slowdown in the game, efficiently. What's made from Nitro-Fueled's files is kept
+  in `remaster/prepared` (`prepared.c`), PLAY has a loading bar, a level's pictures are all on the card before its first frame, and the big shader compiles on a
+  thread (REMASTER.md, Loading, with the times). Looked at: Jungle Bash, mode 14 and the Bearminator, made fresh and kept, the same as before; cut and damaged files made
+  again; PLAY with no files. The first PLAY, with nothing kept, wasn't timed with the hard drive cold. A test run with the remaster on writes in the player's own folder unless `CRASHBASH_USER_FOLDER` is set.
 - 2026-12-26 (Nitro-Fueled's folder picked): the launcher's GAME page has NITRO-FUELED FOLDER under REMASTER (BETA), so nobody writes
   `folders.txt` by hand (REMASTER.md, The models). Tried with pretend picks: the real folder from an empty user folder, played on without a restart; an
   empty one; the game and its update apart. The system's chooser itself wasn't opened by a test.

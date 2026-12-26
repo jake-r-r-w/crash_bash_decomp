@@ -90,6 +90,19 @@ int gfx_off_screen(const GfxVert v[3]);
 void gfx_screen_edges(float edge[4]);
 /* The time now, in thousandths of a second, for timing a part of a frame (CRASHBASH_GFX_TIME) */
 double gfx_now_ms(void);
+/* The remaster's pictures put on the card before they're wanted (remaster.c, Place). gfx_art_room: room made for so many texels of them, the
+   atlas emptied if need be, so what's in it already is put there again as it's next drawn; gfx_art_send: all that's been put in the atlas goes
+   to the card now, not some of it a frame; gfx_art_waiting: whether any hasn't gone */
+void gfx_art_room(size_t texels);
+void gfx_art_send(void);
+int gfx_art_waiting(void);
+/* Whether the remaster's shader is made, or can't be: the first call starts making it, on a thread */
+int gfx_lit_ready(void);
+/* CRASHBASH_GFX_HITCH=MS, for finding what makes the game stutter: a line on stdout for each step of the game that takes longer, with what was
+   done in it. gfx_hitch: one of these was done from then (gfx_now_ms) till now; gfx_hitch_step: the game's step is done */
+enum { GFX_HITCH_PICTURE, GFX_HITCH_SHADER, GFX_HITCH_WAIT, GFX_HITCH_DRAW, GFX_HITCHES };
+void gfx_hitch(int what, double from);
+void gfx_hitch_step(int step);
 /* Where what's drawing now is on the screen, its own place whatever mesh it shows: what the frames between follow it by (follow_owners). */
 void gfx_mark_anchor(float x, float y);
 /* what the next triangles are, for the launcher's examples to look at (gfx_psx_model, gfx_psx_icon): player 1 to 4's hero
@@ -133,9 +146,10 @@ const GfxTex *gfx_texture_art(uint64_t id, const uint32_t *art, int art_w, int a
 const GfxTex *gfx_texture_art_smooth(uint64_t id, const uint32_t *art, int art_w, int art_h, int width_texels, int height);
 /* As gfx_texture_art, for a picture of the remaster's, lit at each pixel (gfx_relight): with what its surface is like there, sw by sh
    texels (any size: it's kept at half the picture's), red in the low byte: red and green the surface's slope across and up the
-   picture (128 none), blue how glossy it is, alpha how much a metal. NULL: flat and dull. */
+   picture (128 none), blue how glossy it is, alpha how much a metal. NULL: flat and dull. sum: a number only a picture of these texels has, or 0 to work one
+   out. */
 const GfxTex *gfx_texture_art_lit(uint64_t id, const uint32_t *art, int art_w, int art_h, int width_texels, int height, const uint32_t *surface,
-                                  int sw, int sh);
+                                  int sw, int sh, uint64_t sum);
 /* The next triangle's corners' normals in the game's view (x right, y down, z away), each -127 to 127: one of the remaster's
    (gfx_own_light), whose light from the sun is worked out at each pixel by them. Without, by the triangle's own slope. */
 void gfx_normals(const signed char n[3][3]);

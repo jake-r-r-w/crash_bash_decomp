@@ -224,7 +224,15 @@ target_include_directories(crashbash PRIVATE ${cgltf_SOURCE_DIR})
 # The remaster layer, its own part, only with BASH_REMASTER (above): built as the game's C is, as it reads the game's own
 if(BASH_REMASTER)
   add_library(remaster OBJECT remaster/remaster.c remaster/skin.c remaster/model.c remaster/nitro.c remaster/simplify.c remaster/lzma.c remaster/pose.c
-              remaster/havok.c remaster/nitrofolder.c remaster/creature.c remaster/face.c remaster/monster.c)
+              remaster/havok.c remaster/nitrofolder.c remaster/prepared.c remaster/creature.c remaster/face.c remaster/monster.c)
+  # What's kept ready of Nitro-Fueled's models (remaster/prepared.c) is made again when what makes it has changed: known by a sum of its source
+  set(READER_SUM "")
+  foreach(part model.c model.h nitro.c simplify.c lzma.c havok.c havok.h prepared.c)
+    file(SHA256 ${CMAKE_CURRENT_SOURCE_DIR}/remaster/${part} PART_SUM)
+    string(SHA256 READER_SUM "${READER_SUM}${PART_SUM}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/remaster/${part})
+  endforeach()
+  set_source_files_properties(remaster/prepared.c PROPERTIES COMPILE_DEFINITIONS "REMASTER_READER=\"${READER_SUM}\"")
   target_include_directories(remaster PRIVATE game/include ${cgltf_SOURCE_DIR})
   target_compile_options(remaster PRIVATE $<TARGET_PROPERTY:game,COMPILE_OPTIONS>)
   if(TARGET SDL3::SDL3-static)
@@ -235,7 +243,7 @@ if(BASH_REMASTER)
   target_sources(crashbash PRIVATE $<TARGET_OBJECTS:remaster>)
   # nfview (remaster/tools/nfview.c): Nitro-Fueled's models drawn to a PNG, to look at before one is swapped in. Not part of the
   # game, and built only by name: cmake --build --preset windows-clang --target nfview
-  add_executable(nfview EXCLUDE_FROM_ALL remaster/tools/nfview.c remaster/face.c remaster/model.c remaster/nitro.c remaster/nitrofolder.c remaster/simplify.c remaster/lzma.c remaster/havok.c)
+  add_executable(nfview EXCLUDE_FROM_ALL remaster/tools/nfview.c remaster/face.c remaster/model.c remaster/nitro.c remaster/nitrofolder.c remaster/simplify.c remaster/lzma.c remaster/havok.c remaster/prepared.c)
   target_include_directories(nfview PRIVATE ${cgltf_SOURCE_DIR})
   target_compile_options(nfview PRIVATE -Wall -Wextra)
   if(TARGET SDL3::SDL3-static)

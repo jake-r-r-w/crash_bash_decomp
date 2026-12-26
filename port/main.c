@@ -300,6 +300,7 @@ void platform_vblank(void) {
         if (!(Turbo && Epoch >= TurboFrom) && !net_behind()) {
             host_wait_vblank();
         }
+        gfx_hitch_step(Vblanks);
     }
     if (StopAt >= 0 && TEST_NOW >= StopAt) {
         printf("%d vblanks\n", Vblanks);

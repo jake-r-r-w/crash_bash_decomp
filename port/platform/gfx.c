@@ -277,6 +277,7 @@ static int PaceLog;
 static Uint64 IdealPrev, IdealStart, PaceLastShown, PaceCount, PaceHolds;
 static double PaceLastGame, PaceErr, PaceReal, PaceBehind;
 
+static int Holding; /* the atlas was emptied or made anew between frames: the last picture stays in the window till the next frame's drawn */
 static int AtlasSize = ATLAS_NORMAL;
 static int Upscale = 1;
 static int Icons;
@@ -735,15 +736,11 @@ static SDL_GPUShader *create_shader(const void *code, size_t size, const char *e
     return s;
 }
 
-/* shadow: 1 for the sun's map's shaders, 2 for the glow's, 3 for the whole picture's light's, 4 for the game's own faces', 0 for the remaster's.
- * src and profile are the HLSL's, which Direct3D's are compiled from as the game starts. Vulkan's are the shaders in shaders/, compiled
- * ahead to SPIR-V, and Metal's those made into MSL by SPIRV-Cross, which calls each one's entry point main0 (make.sh). */
-static SDL_GPUShader *make_shader(const char *src, const char *profile, SDL_GPUShaderStage stage, int samplers, int uniforms, int shadow) {
 #ifdef _WIN32
+/* (the first is the game's own, as it starts: the thread's comes after) */
+static ID3DBlob_ *compile_shader(const char *src, const char *profile) {
     static D3DCompileFn compile;
     ID3DBlob_ *code = NULL, *err = NULL;
-
-    (void)shadow;
 
     if (compile == NULL) {
         HMODULE dll = LoadLibraryA("d3dcompiler_47.dll");
@@ -755,6 +752,22 @@ static SDL_GPUShader *make_shader(const char *src, const char *profile, SDL_GPUS
     }
     if (compile(src, strlen(src), "gfx", NULL, NULL, "main", profile, 0, 0, &code, &err) < 0) {
         fprintf(stderr, "Shader: %s\n", err ? (char *)err->v->GetBufferPointer(err) : "failed");
+        return NULL;
+    }
+    return code;
+}
+#endif
+
+/* shadow: 1 for the sun's map's shaders, 2 for the glow's, 3 for the whole picture's light's, 4 for the game's own faces', 0 for the remaster's.
+ * src and profile are the HLSL's, which Direct3D's are compiled from as the game starts. Vulkan's are the shaders in shaders/, compiled
+ * ahead to SPIR-V, and Metal's those made into MSL by SPIRV-Cross, which calls each one's entry point main0 (make.sh). */
+static SDL_GPUShader *make_shader(const char *src, const char *profile, SDL_GPUShaderStage stage, int samplers, int uniforms, int shadow) {
+#ifdef _WIN32
+    ID3DBlob_ *code = compile_shader(src, profile);
+
+    (void)shadow;
+
+    if (code == NULL) {
         return NULL;
     }
     return create_shader(code->v->GetBufferPointer(code), code->v->GetBufferSize(code), "main", SDL_GPU_SHADERFORMAT_DXBC, stage, samplers,
@@ -1109,21 +1122,66 @@ static int make_pipelines(void) {
     return PipeOpaque && PipeDepth && PipeHalf && PipeAdd && PipeSub && PipeQuarter && PipeGlow;
 }
 
+#ifdef _WIN32
+/* Its shader is a second's work for Direct3D's compiler, so that's done on a thread of its own from when it's known to be wanted */
+static SDL_Thread *LitThread;
+static SDL_AtomicInt LitCompiled;
+static ID3DBlob_ *LitCode;
+
+static int SDLCALL compile_lit(void *unused) {
+    (void)unused;
+    LitCode = compile_shader(FS_SRC, "ps_5_1");
+    SDL_SetAtomicInt(&LitCompiled, 1);
+    return 0;
+}
+
+static void start_lit(void) {
+    if (LitThread == NULL && ShaderF == NULL && !LitFailed) {
+        LitThread = SDL_CreateThread(compile_lit, "remaster shader", NULL);
+        if (LitThread == NULL) {
+            compile_lit(NULL);
+        }
+    }
+}
+
+static SDL_GPUShader *lit_shader(void) {
+    SDL_GPUShader *s = NULL;
+
+    start_lit();
+    SDL_WaitThread(LitThread, NULL);
+    LitThread = NULL;
+    SDL_SetAtomicInt(&LitCompiled, 0);
+    if (LitCode != NULL) {
+        s = create_shader(LitCode->v->GetBufferPointer(LitCode), LitCode->v->GetBufferSize(LitCode), "main", SDL_GPU_SHADERFORMAT_DXBC,
+                          SDL_GPU_SHADERSTAGE_FRAGMENT, 5, 1);
+    }
+    return s;
+}
+#else
+static SDL_GPUShader *lit_shader(void) {
+    return make_shader(FS_SRC, "ps_5_1", SDL_GPU_SHADERSTAGE_FRAGMENT, 5, 1, 0);
+}
+#endif
+
 /* The remaster's own two, the first time they're wanted: a card or a driver that can't have them still draws the game */
 static int ready_lit(void) {
+    double from;
+
     if (PipeLitOpaque != NULL) {
         return 1;
     }
     if (LitFailed) {
         return 0;
     }
+    from = gfx_now_ms();
     if (ShaderF == NULL) {
-        ShaderF = make_shader(FS_SRC, "ps_5_1", SDL_GPU_SHADERSTAGE_FRAGMENT, 5, 1, 0);
+        ShaderF = lit_shader();
     }
     if (ShaderF != NULL) {
         PipeLitOpaque = make_pipeline(ShaderV, ShaderF, 0, 0, 0, 0, 0);
         PipeLitDepth = make_pipeline(ShaderV, ShaderF, 0, 0, 0, 0, 1);
     }
+    gfx_hitch(GFX_HITCH_SHADER, from);
     if (PipeLitOpaque == NULL || PipeLitDepth == NULL) {
         fprintf(stderr, "gfx: the remaster's light can't be made (%s), so its faces have none\n", SDL_GetError());
         SDL_ReleaseGPUGraphicsPipeline(Device, PipeLitOpaque);
@@ -1133,6 +1191,64 @@ static int ready_lit(void) {
         return 0;
     }
     return 1;
+}
+
+int gfx_lit_ready(void) {
+    if (!Ready || LitFailed || PipeLitOpaque != NULL) {
+        return 1;
+    }
+#ifdef _WIN32
+    if (ShaderF == NULL && !SDL_GetAtomicInt(&LitCompiled)) {
+        start_lit();
+        return 0;
+    }
+#endif
+    ready_lit();
+    return 1;
+}
+
+/* --- CRASHBASH_GFX_HITCH=MS: each time a step of the game takes longer than that, a line saying what was done in it that could be why --- */
+static struct {
+    double limit, last, cost[GFX_HITCHES];
+    int count[GFX_HITCHES], up, steps, late, on;
+} Hitch = { .on = -1 };
+
+static int hitch_on(void) {
+    if (Hitch.on < 0) {
+        const char *e = SDL_getenv("CRASHBASH_GFX_HITCH");
+
+        Hitch.limit = e != NULL ? SDL_atof(e) : 0;
+        Hitch.on = Hitch.limit > 0;
+    }
+    return Hitch.on;
+}
+
+void gfx_hitch(int what, double from) {
+    if (hitch_on()) {
+        Hitch.cost[what] += gfx_now_ms() - from;
+        Hitch.count[what]++;
+    }
+}
+
+void gfx_hitch_step(int step) {
+    double now;
+
+    if (!hitch_on()) {
+        return;
+    }
+    now = gfx_now_ms();
+    Hitch.steps++;
+    if (Hitch.last > 0 && now - Hitch.last > Hitch.limit) {
+        Hitch.late++;
+        printf("hitch: step %d took %.0f ms (%d of %d so far): %d pictures placed %.0f ms, %.1f MB sent to the card, shaders %.0f ms, waiting for models %.0f ms, "
+               "drawing it %.0f ms\n", step, now - Hitch.last, Hitch.late, Hitch.steps, Hitch.count[GFX_HITCH_PICTURE], Hitch.cost[GFX_HITCH_PICTURE],
+               Hitch.up / 1048576.0, Hitch.cost[GFX_HITCH_SHADER], Hitch.cost[GFX_HITCH_WAIT], Hitch.cost[GFX_HITCH_DRAW]);
+        fflush(stdout);
+    }
+    Hitch.last = now;
+    Hitch.up = 0;
+    SDL_zeroa(Hitch.cost);
+    SDL_zeroa(Hitch.count);
 }
 
 /* The most the card can do, of what's asked for. */
@@ -1316,9 +1432,10 @@ static void make_atlas(void) {
 /* What's on it was made at the old factor, or with other textures in place of the game's, so it all goes, to come back as it's next
    drawn. */
 static unsigned PackGeneration;
+static int ArtBig; /* the remaster's pictures have been drawn: a big atlas from then on, whatever the factor (gfx_art_room) */
 
 static int atlas_size_for(int factor) {
-    return factor == 4 || texpack_active() ? ATLAS_BIG : ATLAS_NORMAL;
+    return factor == 4 || texpack_active() || ArtBig ? ATLAS_BIG : ATLAS_NORMAL;
 }
 
 static void set_upscale(int factor) {
@@ -1354,6 +1471,25 @@ static void set_upscale(int factor) {
         }
     }
     atlas_reset();
+}
+
+void gfx_art_room(size_t texels) {
+    if (!Ready) {
+        return;
+    }
+    if (!ArtBig) {
+        ArtBig = 1;
+        if (atlas_size_for(Upscale) != AtlasSize) {
+            SDL_WaitForGPUIdle(Device);
+            set_upscale(Upscale);
+            Holding = 1;
+        }
+    }
+    /* a row of pictures is as tall as its tallest, and the game's own need room too */
+    if (texels + texels / 6 + (size_t)AtlasSize * AtlasSize / 8 > (size_t)AtlasSize * (size_t)(AtlasSize - ShelfY - ShelfH)) {
+        atlas_reset();
+        Holding = 1;
+    }
 }
 
 void gfx_configure(const GfxConfig *config) {
@@ -2485,10 +2621,11 @@ static void surface_write(int art_w, int art_h, const uint32_t *surface, int sw,
 }
 
 static const GfxTex *texture_art(uint64_t id, const uint32_t *art, int art_w, int art_h, int w, int h, int lit, const uint32_t *surface, int sw,
-                                 int sh) {
+                                 int sh, uint64_t sum) {
     IdSlot *slot = &IdCache[(id * 0x9E3779B97F4A7C15ULL) >> 48];
     uint64_t hash;
     Cached *c;
+    double from;
     int i, y;
 
     if (!Ready) {
@@ -2500,7 +2637,8 @@ static const GfxTex *texture_art(uint64_t id, const uint32_t *art, int art_w, in
     if (art == NULL || w <= 0 || h <= 0 || art_w <= 0 || art_h <= 0 || art_w + 2 > AtlasSize || art_h + 2 > AtlasSize) {
         return NULL;
     }
-    hash = hash_bytes((const uint8_t *)art, (size_t)art_w * art_h * 4, 0xCBF29CE484222325ULL);
+    from = gfx_now_ms();
+    hash = sum != 0 ? sum : hash_bytes((const uint8_t *)art, (size_t)art_w * art_h * 4, 0xCBF29CE484222325ULL);
     for (i = NumTextures - 1; i >= 0; i--) {
         c = &Textures[i];
         if (c->hash == hash && c->w == w && c->h == h && c->factor == FACTOR_ART) {
@@ -2547,6 +2685,7 @@ static const GfxTex *texture_art(uint64_t id, const uint32_t *art, int art_w, in
     if (lit) {
         surface_write(art_w, art_h, surface, sw, sh);
     }
+    gfx_hitch(GFX_HITCH_PICTURE, from);
     ShelfX += art_w + 2;
     if (art_h + 2 > ShelfH) {
         ShelfH = art_h + 2;
@@ -2555,11 +2694,11 @@ static const GfxTex *texture_art(uint64_t id, const uint32_t *art, int art_w, in
 }
 
 const GfxTex *gfx_texture_art(uint64_t id, const uint32_t *art, int art_w, int art_h, int w, int h) {
-    return texture_art(id, art, art_w, art_h, w, h, 0, NULL, 0, 0);
+    return texture_art(id, art, art_w, art_h, w, h, 0, NULL, 0, 0, 0);
 }
 
 const GfxTex *gfx_texture_art_smooth(uint64_t id, const uint32_t *art, int art_w, int art_h, int w, int h) {
-    GfxTex *t = (GfxTex *)texture_art(id, art, art_w, art_h, w, h, 0, NULL, 0, 0);
+    GfxTex *t = (GfxTex *)texture_art(id, art, art_w, art_h, w, h, 0, NULL, 0, 0, 0);
 
     if (t != NULL) {
         t->sharp = -1;
@@ -2567,8 +2706,9 @@ const GfxTex *gfx_texture_art_smooth(uint64_t id, const uint32_t *art, int art_w
     return t;
 }
 
-const GfxTex *gfx_texture_art_lit(uint64_t id, const uint32_t *art, int art_w, int art_h, int w, int h, const uint32_t *surface, int sw, int sh) {
-    return texture_art(id, art, art_w, art_h, w, h, 1, surface, sw, sh);
+const GfxTex *gfx_texture_art_lit(uint64_t id, const uint32_t *art, int art_w, int art_h, int w, int h, const uint32_t *surface, int sw, int sh,
+                                  uint64_t sum) {
+    return texture_art(id, art, art_w, art_h, w, h, 1, surface, sw, sh, sum);
 }
 
 const GfxTex *gfx_texture_icon(uint64_t id, const void *pixels, int w, int h, int bpp, const void *palette) {
@@ -3825,7 +3965,138 @@ static int ready_launcher_picture(Uint32 w, Uint32 h) {
     return 1;
 }
 
-static void draw_shown(float step) {
+/* What's new of the atlases sent to the card, as much of it as fits at once */
+static void atlas_send(SDL_GPUCopyPass *copy) {
+    if (NumDirty != 0) {
+        uint8_t *a = SDL_MapGPUTransferBuffer(Device, AtlasXfer, true);
+        Uint32 offset = 0;
+        int done = 0;
+
+        /* what doesn't fit this frame goes in the next */
+        while (done < NumDirty) {
+            const SDL_Rect *r = &Dirty[done];
+            Uint32 size = (Uint32)r->w * r->h * 4;
+            SDL_GPUTextureTransferInfo src;
+            SDL_GPUTextureRegion dst;
+            int y;
+
+            if (offset + size > ATLAS_UPLOAD_BYTES) {
+                break;
+            }
+            for (y = 0; y < r->h; y++) {
+                memcpy(a + offset + (size_t)y * r->w * 4, AtlasPixels + ((size_t)(r->y + y) * AtlasSize + r->x) * 4, (size_t)r->w * 4);
+            }
+            SDL_zero(src);
+            SDL_zero(dst);
+            src.transfer_buffer = AtlasXfer;
+            src.offset = offset;
+            src.pixels_per_row = r->w;
+            src.rows_per_layer = r->h;
+            dst.texture = Atlas;
+            dst.x = r->x;
+            dst.y = r->y;
+            dst.w = r->w;
+            dst.h = r->h;
+            dst.d = 1;
+            SDL_UploadToGPUTexture(copy, &src, &dst, false); /* no cycling: the rest of the atlas has to stay */
+            offset += size;
+            done++;
+        }
+        SDL_UnmapGPUTransferBuffer(Device, AtlasXfer);
+        Hitch.up += (int)offset;
+        NumDirty -= done;
+        memmove(Dirty, Dirty + done, sizeof(Dirty[0]) * NumDirty);
+    }
+    /* the second atlas: made when it's first written, and what's new of it sent up, as much as fits a frame */
+    if (SurfPixels != NULL && SurfTex == NULL) {
+        SDL_GPUTextureCreateInfo t;
+
+        SDL_zero(t);
+        t.type = SDL_GPU_TEXTURETYPE_2D;
+        t.layer_count_or_depth = 1;
+        t.num_levels = 1;
+        t.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
+        t.width = t.height = AtlasSize / 2;
+        t.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+        SurfTex = SDL_CreateGPUTexture(Device, &t);
+    }
+    if (!SurfNoneUp || (NumSurfDirty != 0 && SurfTex != NULL)) {
+        uint8_t *a = SDL_MapGPUTransferBuffer(Device, SurfXfer, true);
+        Uint32 offset = 0;
+        int done = 0, size = AtlasSize / 2;
+        SDL_GPUTextureTransferInfo src;
+        SDL_GPUTextureRegion dst;
+
+        if (!SurfNoneUp) {
+            const uint32_t flat = SURF_FLAT;
+
+            memcpy(a, &flat, 4);
+            SDL_zero(src);
+            SDL_zero(dst);
+            src.transfer_buffer = SurfXfer;
+            src.pixels_per_row = 1;
+            src.rows_per_layer = 1;
+            dst.texture = SurfNone;
+            dst.w = dst.h = dst.d = 1;
+            SDL_UploadToGPUTexture(copy, &src, &dst, false);
+            offset = 4;
+            SurfNoneUp = 1;
+        }
+        while (SurfTex != NULL && done < NumSurfDirty) {
+            const SDL_Rect *r = &SurfDirty[done];
+            Uint32 bytes = (Uint32)r->w * r->h * 4;
+            int y;
+
+            if (offset + bytes > SURF_UPLOAD_BYTES) {
+                break;
+            }
+            for (y = 0; y < r->h; y++) {
+                memcpy(a + offset + (size_t)y * r->w * 4, SurfPixels + ((size_t)(r->y + y) * size + r->x) * 4, (size_t)r->w * 4);
+            }
+            SDL_zero(src);
+            SDL_zero(dst);
+            src.transfer_buffer = SurfXfer;
+            src.offset = offset;
+            src.pixels_per_row = r->w;
+            src.rows_per_layer = r->h;
+            dst.texture = SurfTex;
+            dst.x = r->x;
+            dst.y = r->y;
+            dst.w = r->w;
+            dst.h = r->h;
+            dst.d = 1;
+            SDL_UploadToGPUTexture(copy, &src, &dst, false);
+            offset += bytes;
+            done++;
+        }
+        SDL_UnmapGPUTransferBuffer(Device, SurfXfer);
+        Hitch.up += (int)offset;
+        NumSurfDirty -= done;
+        memmove(SurfDirty, SurfDirty + done, sizeof(SurfDirty[0]) * (size_t)NumSurfDirty);
+    }
+}
+
+int gfx_art_waiting(void) {
+    return Ready && (NumDirty != 0 || NumSurfDirty != 0);
+}
+
+void gfx_art_send(void) {
+    int tries;
+
+    for (tries = 0; gfx_art_waiting() && tries < 4096; tries++) {
+        SDL_GPUCommandBuffer *cmd = SDL_AcquireGPUCommandBuffer(Device);
+        SDL_GPUCopyPass *copy = cmd != NULL ? SDL_BeginGPUCopyPass(cmd) : NULL;
+
+        if (copy == NULL) {
+            return;
+        }
+        atlas_send(copy);
+        SDL_EndGPUCopyPass(copy);
+        SDL_SubmitGPUCommandBuffer(cmd);
+    }
+}
+
+static void draw_picture(float step) {
     static Run runs[MAX_TRIS];
     int numRuns = 0, mainRuns, overlay, overlay_bodies, psx = 0;
     Uint32 overlay_first;
@@ -3906,111 +4177,7 @@ static void draw_shown(float step) {
         dst.size = used * sizeof(GpuVert);
         SDL_UploadToGPUBuffer(copy, &src, &dst, true);
     }
-    if (NumDirty != 0) {
-        uint8_t *a = SDL_MapGPUTransferBuffer(Device, AtlasXfer, true);
-        Uint32 offset = 0;
-        int done = 0;
-
-        /* what doesn't fit this frame goes in the next */
-        while (done < NumDirty) {
-            const SDL_Rect *r = &Dirty[done];
-            Uint32 size = (Uint32)r->w * r->h * 4;
-            SDL_GPUTextureTransferInfo src;
-            SDL_GPUTextureRegion dst;
-            int y;
-
-            if (offset + size > ATLAS_UPLOAD_BYTES) {
-                break;
-            }
-            for (y = 0; y < r->h; y++) {
-                memcpy(a + offset + (size_t)y * r->w * 4, AtlasPixels + ((size_t)(r->y + y) * AtlasSize + r->x) * 4, (size_t)r->w * 4);
-            }
-            SDL_zero(src);
-            SDL_zero(dst);
-            src.transfer_buffer = AtlasXfer;
-            src.offset = offset;
-            src.pixels_per_row = r->w;
-            src.rows_per_layer = r->h;
-            dst.texture = Atlas;
-            dst.x = r->x;
-            dst.y = r->y;
-            dst.w = r->w;
-            dst.h = r->h;
-            dst.d = 1;
-            SDL_UploadToGPUTexture(copy, &src, &dst, false); /* no cycling: the rest of the atlas has to stay */
-            offset += size;
-            done++;
-        }
-        SDL_UnmapGPUTransferBuffer(Device, AtlasXfer);
-        NumDirty -= done;
-        memmove(Dirty, Dirty + done, sizeof(Dirty[0]) * NumDirty);
-    }
-    /* the second atlas: made when it's first written, and what's new of it sent up, as much as fits a frame */
-    if (SurfPixels != NULL && SurfTex == NULL) {
-        SDL_GPUTextureCreateInfo t;
-
-        SDL_zero(t);
-        t.type = SDL_GPU_TEXTURETYPE_2D;
-        t.layer_count_or_depth = 1;
-        t.num_levels = 1;
-        t.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM;
-        t.width = t.height = AtlasSize / 2;
-        t.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
-        SurfTex = SDL_CreateGPUTexture(Device, &t);
-    }
-    if (!SurfNoneUp || (NumSurfDirty != 0 && SurfTex != NULL)) {
-        uint8_t *a = SDL_MapGPUTransferBuffer(Device, SurfXfer, true);
-        Uint32 offset = 0;
-        int done = 0, size = AtlasSize / 2;
-        SDL_GPUTextureTransferInfo src;
-        SDL_GPUTextureRegion dst;
-
-        if (!SurfNoneUp) {
-            const uint32_t flat = SURF_FLAT;
-
-            memcpy(a, &flat, 4);
-            SDL_zero(src);
-            SDL_zero(dst);
-            src.transfer_buffer = SurfXfer;
-            src.pixels_per_row = 1;
-            src.rows_per_layer = 1;
-            dst.texture = SurfNone;
-            dst.w = dst.h = dst.d = 1;
-            SDL_UploadToGPUTexture(copy, &src, &dst, false);
-            offset = 4;
-            SurfNoneUp = 1;
-        }
-        while (SurfTex != NULL && done < NumSurfDirty) {
-            const SDL_Rect *r = &SurfDirty[done];
-            Uint32 bytes = (Uint32)r->w * r->h * 4;
-            int y;
-
-            if (offset + bytes > SURF_UPLOAD_BYTES) {
-                break;
-            }
-            for (y = 0; y < r->h; y++) {
-                memcpy(a + offset + (size_t)y * r->w * 4, SurfPixels + ((size_t)(r->y + y) * size + r->x) * 4, (size_t)r->w * 4);
-            }
-            SDL_zero(src);
-            SDL_zero(dst);
-            src.transfer_buffer = SurfXfer;
-            src.offset = offset;
-            src.pixels_per_row = r->w;
-            src.rows_per_layer = r->h;
-            dst.texture = SurfTex;
-            dst.x = r->x;
-            dst.y = r->y;
-            dst.w = r->w;
-            dst.h = r->h;
-            dst.d = 1;
-            SDL_UploadToGPUTexture(copy, &src, &dst, false);
-            offset += bytes;
-            done++;
-        }
-        SDL_UnmapGPUTransferBuffer(Device, SurfXfer);
-        NumSurfDirty -= done;
-        memmove(SurfDirty, SurfDirty + done, sizeof(SurfDirty[0]) * (size_t)NumSurfDirty);
-    }
+    atlas_send(copy);
     if ((Stepping || Multisampled != NULL) && !ShownClear) {
         /* each step starts from the same picture, so what blends over it doesn't build up */
         SDL_GPUTextureLocation a, b;
@@ -4198,6 +4365,17 @@ static void draw_shown(float step) {
         AcquireFailed = 0;
         reclaim_window(SDL_GetError());
     }
+}
+
+static void draw_shown(float step) {
+    double from = gfx_now_ms();
+
+    if (Holding) {
+        return;
+    }
+
+    draw_picture(step);
+    gfx_hitch(GFX_HITCH_DRAW, from);
 }
 
 /* Finds each named triangle of the new frame in the one shown, to move it from there. */
@@ -4516,6 +4694,7 @@ void gfx_end_frame(void) {
         IdealPrev = IdealStart;
         IdealStart = StepAt;
     }
+    Holding = 0;
     Tris = Shown;
     Shown = swap;
     {

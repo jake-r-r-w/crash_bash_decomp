@@ -39,11 +39,15 @@ any drive, and you tell the port where.
 2. Choose **NITRO-FUELED FOLDER** and pick the `archives` folder. The row then says FOUND. If it says PART FOUND, your update is
    probably in a folder apart: choose the row again and pick the update's `archives` folder too.
 3. Turn on **REMASTER (BETA)**, the row above it.
-4. Play. The new models come in over the first few seconds, and **F3** swaps between the original and the remaster.
+4. Play. The first time, **PLAY** shows a loading bar while the remaster is made ready, for a quarter of a minute or more by how fast the
+   drive is, and each level takes a little longer to load the first time it's played. After that it's ready almost at once. **F3** swaps
+   between the original and the remaster.
 
 If only some things look new, some of the `.pak` files are missing: whatever isn't found stays as the original.
 
-None of Nitro-Fueled's files are included here, as none of Crash Bash's are, and yours are only read, never changed or copied. It's a
+None of Nitro-Fueled's files are included here, as none of Crash Bash's are, and yours are only read, never changed. What the
+port makes from them is kept on your PC, in `remaster/prepared` in its user folder, so that it loads quickly: up to about a gigabyte once every
+level's been played, and safe to delete, as it's made again when it's needed. It's a
 beta: made and tried on Windows only so far, it wants a real graphics card, and some things still look rough. It comes with the release
 after 1.7.1, so 1.7.1 doesn't have it. [docs/REMASTER.md](docs/REMASTER.md) has how it's made.
 

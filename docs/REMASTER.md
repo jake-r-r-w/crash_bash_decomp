@@ -40,8 +40,8 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
   2. That hero from the player's own Crash Team Racing Nitro-Fueled files in `remaster/nitro/` in the user's folder (made, with a
      note, as the game starts): `driverNAME_outfit_default_skins.pak` and `driverNAME_outfit_default_materials.pak` from its
      `archives` folder, and the 1.21 update's `update2.pak`, which has the later Grand Prix drivers' archives inside it. Or a
-     `folders.txt` there names the folders that have them, a path a line, to read them where they are. Nothing is written
-     anywhere: they're read when the look first shows that hero. The launcher's NITRO-FUELED FOLDER (the GAME page, under REMASTER;
+     `folders.txt` there names the folders that have them, a path a line, to read them where they are. Nothing of
+     theirs is changed; what's made of them is kept in `remaster/prepared/` (Loading). The launcher's NITRO-FUELED FOLDER (the GAME page, under REMASTER;
      the user's yes to it, 2026-12-26; `nitrofolder.c`) writes that file: the system's folder chooser, the pick first, in place of the
      one of its kind (the game's, or an update's kept apart, whose archives are all `update*.pak`), and any folder that's not there
      now left in. It says FOUND with `permanent.pak` and `update2.pak` there, PART FOUND with only some, or NOT SET. The reader isn't
@@ -492,9 +492,8 @@ What it took, beside the lists:
   before; then an arena's lines (`line_group`: by the model's bank or its `with=`), on the same thread, when the game
   loads that arena's model bank or draws it (`remaster_arena_want`, `remaster_arena`; all of them in turn at the start
   until 2026-12-22, when there were nine and not dozens). The game reads only as many props as are finished (`Ready`). Until an arena's
-  are read, the game's own arena is drawn. The archives' reader is one thread's at a time: the reader holds a lock for
-  each model, and the game's thread (a hero's icon) is let in between two (`remaster_reading`). An arena's pictures aren't
-  put in the atlas ahead (`warm_pictures`): it hasn't room for four arenas', so they go in as the arena is first drawn.
+  are read, the game's own arena is drawn. Only the reader's thread is ever in the archives. When a level's pictures are put on the
+  card, and what's read ahead: Loading.
 - **The game's one-quad models** (`draw_model_quad` in prims.c, Space Bash's standing tiles) are given to the remaster too, as
   four points with no faces, so a placed piece can stand in for one. A frame holds 512 of the remaster's objects (128
   before: the tiles are 64).
@@ -960,6 +959,28 @@ neighbours were the same depth, and the surface seemed to turn. One of the four 
 
 The camera behind the player turns the stadium's own points, not its view (`SpinArenaVerts`, `prims.c`), so `remaster_spin` tells the remaster to turn
 what stands in its place. Sky Balls' backdrop hangs on its disc here, so there the disc's is turned back.
+
+## Loading
+
+The user's word, 2026-12-26: PLAY loads what the game needs, with good loading times and no stutter. Before, Jungle Bash had 121 steps over
+30 ms in its first quarter of a minute; now it has none from its arena, and a level that's been played before loads in about 50 ms more than the game's own.
+
+- **What's made is kept** (`prepared.c`): the finished meshes, pictures and moves of each group of lines that's read at once (the heroes and all
+  that's shared, then each arena's or ride's), a file each in `remaster/prepared/` in the user's folder, as this machine has them in memory. Jungle
+  Bash is 266 MB unpacked from 514 places of the archives, 2.3 seconds with the files in Windows' cache and more from a hard drive; kept, it's a
+  21 MB file and 40 ms. A picture is there once, by its texels' sum, which is also how the atlas knows it. A model is found by its whole line of the
+  props, so a changed line is made again; everything is, when the archives' names, sizes or dates change (`nitro_stamp`) or the source of what makes them does
+  (`REMASTER_READER`, a sum of those files from CMake). A file cut short or damaged is found by its sum, and made again. A player's own lines (`props.txt`) aren't kept.
+- **PLAY** (`remaster_play_ready`, the launcher's SUB_LOADING): with the look on, the game starts once the heroes, what's shared, the menus' and the
+  cutscenes' places (`Ahead` in `model.c`), their pictures and the shader are ready, under a bar; Triangle goes back. Reading starts as
+  the launcher opens, so there's often nothing to wait for: 0.15 seconds when it's all kept, 17 the first time (the files in Windows' cache).
+- **A level's load** (`remaster_level_loaded`) waits for that level's banks alone, then puts all their pictures in the atlas and on the card before
+  the first frame (`place_list`, `gfx_art_send`), the tallest first. The atlas is emptied there if it's getting full, not in the middle of a level, and is
+  the 8192 one from when the remaster's pictures are first drawn. With no launcher the menus' load waits for all that PLAY would.
+- **The shader** is a second's work for Direct3D's compiler, so it's compiled on a thread from when the look's known to be on (`gfx_lit_ready`).
+- **Nothing is read ahead during a level** (`Playing`). F3 for the first time in the middle of one still brings its things in as they're drawn.
+- **Finding a stutter**: `CRASHBASH_GFX_HITCH=30` prints each step over 30 ms with what was done in it: pictures placed, MB sent to the card,
+  shaders, waiting for models, drawing. In real time, not `--turbo`.
 
 ## Nitro-Fueled's files
 

@@ -28,7 +28,9 @@ const char *nitro_folder(void) {
                 "2. Turn on REMASTER (BETA), the row above it.\r\n"
                 "3. F3 swaps between the original and the remaster as you play.\r\n"
                 "\r\n"
-                "The files are only read, never changed or copied. Whatever isn't found stays as the original.\r\n"
+                "The files are only read, never changed. Whatever isn't found stays as the original.\r\n"
+                "What's made from them is kept in the prepared folder beside this one, to load quickly. It can be\r\n"
+                "deleted: it's made again when it's needed.\r\n"
                 "The folders picked are kept in folders.txt here, a path a line, which can be written by hand too.\r\n";
             SDL_IOStream *io = SDL_IOFromFile(note, "wb");
 
@@ -107,6 +109,45 @@ static Found look_in(const char *folder) {
 
     SDL_EnumerateDirectory(folder, count_one, &f);
     return f;
+}
+
+static SDL_EnumerationResult SDLCALL stamp_one(void *ud, const char *dir, const char *name) {
+    uint64_t *sum = ud;
+    size_t n = strlen(name);
+    char path[NITRO_PATH];
+
+    if (n > 4 && SDL_strcasecmp(name + n - 4, ".pak") == 0) {
+        SDL_PathInfo info;
+        uint64_t h = 0xCBF29CE484222325ULL;
+        size_t i;
+
+        SDL_snprintf(path, sizeof(path), "%s%s", dir, name);
+        if (SDL_GetPathInfo(path, &info)) {
+            for (i = 0; i < n; i++) {
+                h = (h ^ (uint64_t)SDL_tolower((unsigned char)name[i])) * 0x100000001B3ULL;
+            }
+            h = (h ^ info.size) * 0x9E3779B97F4A7C15ULL;
+            h = (h ^ (h >> 32) ^ (uint64_t)info.modify_time) * 0x9E3779B97F4A7C15ULL;
+            *sum += h ^ (h >> 32); /* (whatever order they're listed in) */
+        }
+    } else if (SDL_strcasecmp(name, "archives") == 0) {
+        SDL_snprintf(path, sizeof(path), "%s%s/", dir, name);
+        SDL_EnumerateDirectory(path, stamp_one, sum);
+    }
+    return SDL_ENUM_CONTINUE;
+}
+
+uint64_t nitro_stamp(uint64_t from) {
+    char folder[NITRO_PATH];
+    char *text = nitro_folders_text(nitro_folder());
+    const char *at = text;
+
+    SDL_EnumerateDirectory(nitro_folder(), stamp_one, &from);
+    while (nitro_next_folder(&at, folder)) {
+        SDL_EnumerateDirectory(folder, stamp_one, &from);
+    }
+    SDL_free(text);
+    return from;
 }
 
 static int Status = -1;

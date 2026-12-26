@@ -42,6 +42,7 @@ extern "C" {
 #include "../remaster/nitrofolder.h"
 int remaster_models_started(void); /* ../remaster/model.h */
 void nitro_forget(void);           /* ../remaster/nitro.h */
+int remaster_play_ready(float *done); /* ../remaster/remaster.h */
 #endif
 
 /* game/main/videomenu.c's (bash/videomenu.h, with the game's own types) */
@@ -66,7 +67,7 @@ const char *const TabNames[NUM_TABS] = { "tab.play", "tab.online", "tab.settings
 const char *const TabIds[NUM_TABS] = { "play", "online", "settings", "credits", "quit" };
 
 /* a screen in place of a tab's own rows: the players' order before playing, and online's lobbies */
-enum { SUB_NONE, SUB_PLAYERS, SUB_HOST, SUB_JOIN, SUB_JOINED };
+enum { SUB_NONE, SUB_LOADING, SUB_PLAYERS, SUB_HOST, SUB_JOIN, SUB_JOINED };
 
 enum { PAGE_GAME, PAGE_VIDEO, PAGE_CONTROLS, PAGE_MODS, PAGE_DATA };
 #ifdef SDL_PLATFORM_ANDROID
@@ -829,7 +830,7 @@ void update_waiting(void) {
 #define LIT_STEPS 40
 int PlayerLit[PLAYERS];
 
-void start_game(void) {
+void begin_game(void) {
     compare_end();
     if (log_on()) {
         printf("launcher: play at vblank %d\n", platform_vblanks());
@@ -840,6 +841,41 @@ void start_game(void) {
     /* the game again from its very beginning, without the demo that played behind: as the program would start with no launcher */
     fflush(stdout);
     platform_restart(0);
+}
+
+/* The remaster's models, pictures and shaders are made ready first, under a bar (docs/REMASTER.md, Loading): at once, if they are already */
+float Loaded, LoadedShown;
+
+int loading_done(void) {
+#ifdef NITRO_ROW
+    return remaster_play_ready(&Loaded);
+#else
+    return 1;
+#endif
+}
+
+void start_game(void) {
+    LoadedShown = 0;
+    if (loading_done()) {
+        begin_game();
+        return;
+    }
+    if (log_on()) {
+        printf("launcher: loading at vblank %d\n", platform_vblanks());
+    }
+    Tab = TAB_PLAY;
+    Sub = SUB_LOADING;
+    InBody = 1;
+}
+
+void step_loading(int pressed) {
+    if (pressed & PAD_TRIANGLE) {
+        sound(LAUNCHER_SOUND_PICK);
+        Sub = SUB_NONE;
+        InBody = 0;
+    } else if (loading_done()) {
+        begin_game();
+    }
 }
 
 void open_players(void) {
@@ -2334,6 +2370,15 @@ void draw_play(ImDrawList *d, float top, float bottom) {
     char line[64], one[16];
     float x = LIST_X, y = top + 50;
 
+    if (Sub == SUB_LOADING) {
+        /* (it eases to where it's got to, as that goes by whole models) */
+        LoadedShown += (Loaded - LoadedShown) * SDL_min(ImGui::GetIO().DeltaTime * 6, 1.0f);
+        say(d, Inter, 14, x, top + 7, Yellow, text("play.loading"));
+        box(d, x, y, LIST_W, 14, Panel, 7);
+        box(d, x, y, SDL_max(LIST_W * LoadedShown, 14.0f), 14, Yellow, 7);
+        right_side(d, LIST_X + LIST_W + 40, top, bottom, text("play.loading"), text("play.loading.help"), nullptr, nullptr, 0, nullptr, 0);
+        return;
+    }
     if (Sub == SUB_PLAYERS) {
         say(d, Inter, 14, x, top + 7, Yellow, text("players.title"));
         for (int i = 0; i < PLAYERS; i++) {
@@ -2501,7 +2546,7 @@ void draw_footer(ImDrawList *d) {
     } else if (Sub == SUB_JOIN && Typing) {
         x += hint(d, x, y, CONTROL_START, text("hint.join"), PAD_START);
         x += hint(d, x, y, CONTROL_TRIANGLE, text("hint.back"), 0);
-    } else if (Sub == SUB_PLAYERS) {
+    } else if (Sub == SUB_PLAYERS || Sub == SUB_LOADING) {
         x += hint(d, x, y, CONTROL_TRIANGLE, text("hint.back"), PAD_TRIANGLE);
     } else if (Sub == SUB_HOST || Sub == SUB_JOINED) {
         x += hint(d, x, y, CONTROL_TRIANGLE, text("hint.leave"), PAD_TRIANGLE);
@@ -2517,7 +2562,7 @@ void draw_footer(ImDrawList *d) {
     /* PLAY, or online's START */
     {
         const char *what = Sub == SUB_HOST ? text("hint.start_online") : text("hint.play");
-        int can = Sub == SUB_HOST ? net_lobby_machines() >= 2 && Lobby == LOBBY_OPEN : Sub != SUB_JOIN && Sub != SUB_JOINED;
+        int can = Sub == SUB_HOST ? net_lobby_machines() >= 2 && Lobby == LOBBY_OPEN : Sub != SUB_JOIN && Sub != SUB_JOINED && Sub != SUB_LOADING;
         float bw = measure(Lilita, 22, what).x + 64, bx = W - 40 - bw;
 
         say(d, Inter, 12, bx - measure(Inter, 12, version).x - 20, y - 7, Dim, version);
@@ -2798,6 +2843,10 @@ void launcher_step(void) {
         build_rows();
     }
     /* a screen of its own takes every press */
+    if (Sub == SUB_LOADING) {
+        step_loading(pressed);
+        return;
+    }
     if (Sub == SUB_PLAYERS) {
         update_players(pressed);
         return;

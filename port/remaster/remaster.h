@@ -67,6 +67,9 @@ void remaster_bank_loading(int bank);
    aren't read yet, under the last picture of the loading screen, so the arena isn't seen to change. Time is all it takes: the
    game's steps are the same */
 void remaster_level_loaded(void);
+/* PLAY's been pressed: called each step till it's 1, while what the game needs as it starts is made ready (the models read, their pictures put on
+   the card, the shader that lights them made). How far that's got into *done, 0 to 1. 1 at once with the look off or nothing to draw it with */
+int remaster_play_ready(float *done);
 /* draw.c's draw_end_frame: the frame is done */
 void remaster_frame_end(void);
 /* This frame's snapshot so far */

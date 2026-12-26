@@ -18,6 +18,8 @@ int nitro_next_folder(const char **at, char folder[NITRO_PATH]);
    seconds while there's nothing */
 enum { NITRO_NONE, NITRO_PART, NITRO_ALL };
 int nitro_status(void);
+/* The archives there as a number, by their names, sizes and dates, from another number: what was made from them is known by it (prepared.c) */
+uint64_t nitro_stamp(uint64_t from);
 /* The folders with archives in them, a line each, into out */
 void nitro_where(char *out, size_t size);
 

@@ -26,6 +26,7 @@ typedef struct {
     uint32_t *surface; /* sw * sh, or NULL: what the surface is like at each texel, for the sun's light on it (gfx_texture_art_lit):
                           red and green its slope across and up the picture (128 none), blue how glossy, alpha how much a metal */
     int sw, sh;
+    uint64_t sum;   /* its texels' and its surface's, once it's done, to tell one from another by (prepared.h); 0 before */
 } RemasterImage;
 
 typedef struct {
@@ -76,10 +77,6 @@ int remaster_models_ready(void);
 int remaster_models_started(void);
 /* A test's (CRASHBASH_REMASTER_WAIT): waits until they are, a minute at most */
 void remaster_models_wait(void);
-/* Round a read of Nitro-Fueled's archives by the game's own thread (a hero's icon), 1 before and 0 after: the archives' reader
-   is one thread's at a time, and the models' reader, which goes on reading the arenas after the game has started, stands
-   back between two models while the game reads */
-void remaster_reading(int on);
 /* Where it came from, for the log: "file", "Nitro-Fueled", "stand-in" or "none" */
 const char *remaster_hero_source(int hero);
 /* The ways a creature goes ("go=") and the most moves it has ("act=") */
@@ -260,6 +257,14 @@ int remaster_arena_count(void);
 const RemasterLook *remaster_arena_look(int index);
 /* The game is loading this model bank: if it's an arena's, its pieces are the next to be read */
 void remaster_arena_want(int bank);
+/* Whether what's wanted as the game starts is read: the heroes, what every game shares, and the menus' and the opening's places. How far it's
+   got into *done, 0 to 1 */
+int remaster_models_ahead(float *done);
+/* A racer's icon (numbered as remaster_hero_mesh), its rows from the bottom up: NULL for none, or until it's read */
+const RemasterImage *remaster_icon(int figure);
+/* Whether that prop is of a bank the level asked for that was last waited for (remaster_arenas_wait), or, in the menus and the cutscenes, of any of
+   theirs */
+int remaster_prop_fresh(int index);
 /* Until every arena asked for is read, so many milliseconds at most: the bank of the one asked for last, or 0 if none has been since
    the last time this was called */
 int remaster_arenas_wait(int ms);

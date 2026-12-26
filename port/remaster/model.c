@@ -15,6 +15,7 @@
 #include "../platform/folders.h"
 #include "model.h"
 #include "nitro.h"
+#include "prepared.h"
 
 #define MAX_HEROES REMASTER_FIGURES
 #define MAX_IMAGE_SIDE 512
@@ -648,11 +649,17 @@ static void load_hero(int i) {
         if (glb != NULL) {
             remaster_note("remaster: remaster/%s.glb isn't a glTF with triangles", HeroFiles[i]);
         }
+        char key[32];
+
+        SDL_snprintf(key, sizeof(key), "hero %d", i + 1);
         remaster_mesh_free(&Meshes[i]);
-        if (i + 1 == REMASTER_BEAR ? read_bear(&Meshes[i]) : nitro_read_hero(&Meshes[i], i + 1, nitro_folder())) {
+        if (prepared_mesh(key, &Meshes[i], NULL, 0)) {
+            Source[i] = "Nitro-Fueled";
+        } else if (i + 1 == REMASTER_BEAR ? read_bear(&Meshes[i]) : nitro_read_hero(&Meshes[i], i + 1, nitro_folder())) {
             Source[i] = "Nitro-Fueled";
             /* (13,600 of them for a figure two hundred pixels tall, four at a time, was a quarter of what a frame had to draw) */
             remaster_mesh_simplify(&Meshes[i], HERO_TRIS);
+            prepared_mesh_keep(key, &Meshes[i], NULL, 0);
         } else if (getenv("CRASHBASH_REMASTER_STANDINS") != NULL) {
             /* a stand-in only when asked for, to see the layer working without any art */
             remaster_mesh_free(&Meshes[i]);
@@ -665,6 +672,7 @@ static void load_hero(int i) {
         }
     }
     SDL_free(glb);
+    prepared_mesh_sums(&Meshes[i]);
     remaster_note("remaster: %s's model: %s (%d triangles, %d pictures)", HeroFiles[i], Source[i], Meshes[i].ntri, Meshes[i].nimages);
 }
 
@@ -765,33 +773,14 @@ static SDL_AtomicInt ArenaRead[MAX_ARENAS], WantBank[256], WantTick;
 static short Late[96];
 static int NumLate;
 static SDL_AtomicInt LateRead[96];
-/* One thread in the archives at a time: the reader holds this for each model it reads, and lets the game's thread in first */
-static SDL_Mutex *Reading;
-static SDL_AtomicInt GameReads;
-
-void remaster_reading(int on) {
-    if (Reading == NULL) {
-        return;
-    }
-    if (on) {
-        SDL_AddAtomicInt(&GameReads, 1);
-        SDL_LockMutex(Reading);
-    } else {
-        SDL_UnlockMutex(Reading);
-        SDL_AddAtomicInt(&GameReads, -1);
-    }
-}
-
-static void reader_in(void) {
-    while (SDL_GetAtomicInt(&GameReads) > 0) {
-        SDL_Delay(1);
-    }
-    SDL_LockMutex(Reading);
-}
-
-static void reader_out(void) {
-    SDL_UnlockMutex(Reading);
-}
+/* The arenas read ahead, asked for or not, in this order: the menus' (DB_MainmenuModels), the level select's little scenes, and the
+   cutscenes' places, that the opening and the masks' speeches need as they start. PLAY waits for them (remaster_models_ahead) */
+static const short Ahead[] = { 199, 230, 229, 222, 201, 200 };
+static SDL_AtomicInt HeroesRead; /* of the first part of that wait, for its bar */
+/* A level's being played that isn't one of those: nothing's read then but what it asks for */
+static SDL_AtomicInt Playing;
+/* The banks asked for by the last level that was loaded (remaster_arenas_wait) */
+static uint8_t Fresh[256];
 
 static int AddingGroup = -1; /* the lines being added: an arena's bank, 0 for those that are no arena's, -1 for all */
 
@@ -13758,7 +13747,7 @@ static int NumMoves;
 
 /* The moves named, one after another with a / between, of the creature in that file: its animations' is beside it, of its name */
 static void read_acts(RemasterFit *fit, const char *archive, const char *file, const char *names) {
-    char path[192], name[32];
+    char path[192], name[32], key[320];
     const char *at = names;
     size_t n = strlen(file);
     int i;
@@ -13773,7 +13762,12 @@ static void read_acts(RemasterFit *fit, const char *archive, const char *file, c
         SDL_snprintf(name, sizeof(name), "%.*s", (int)(l < 31 ? l : 31), at);
         for (i = 0; i < NumMoves && (strcmp(Moves[i].name, name) != 0 || SDL_strcasecmp(Moves[i].file, path) != 0); i++) {
         }
-        if (i == NumMoves && NumMoves < (int)SDL_arraysize(Moves) && nitro_read_move(&Moves[i].move, archive, path, name, nitro_folder())) {
+        SDL_snprintf(key, sizeof(key), "%s %s %s", archive, path, name);
+        if (i < NumMoves) {
+            prepared_move_keep(key, &Moves[i].move); /* (read for another arena: this one's file has it too) */
+        } else if (NumMoves < (int)SDL_arraysize(Moves) &&
+                   (prepared_move(key, &Moves[i].move) || nitro_read_move(&Moves[i].move, archive, path, name, nitro_folder()))) {
+            prepared_move_keep(key, &Moves[i].move);
             SDL_strlcpy(Moves[i].file, path, sizeof(Moves[i].file));
             SDL_strlcpy(Moves[i].name, name, sizeof(Moves[i].name));
             NumMoves++;
@@ -13796,8 +13790,13 @@ static int NumBroken;
 static void add_prop(const char *line) {
     char entity[32], archive[64], file[192], words[400] = "", *word, *next;
     int sway;
-    int bank, first, last, i;
+    int bank, first, last, i, kept, made;
     Prop *p;
+    /* what the making of its model says of how it's put in place */
+    struct {
+        int placed, whole;
+        float box[6], min[3], max[3];
+    } fit;
 
     if (NumProps >= MAX_PROPS) {
         static int said;
@@ -14114,16 +14113,17 @@ static void add_prop(const char *line) {
             return;
         }
     }
-    if (p->fit.tubes) {
+    /* (the player's own lines, which they may be trying one after another, aren't kept) */
+    kept = AddingBuiltIn && prepared_mesh(line, &p->mesh, &fit, sizeof(fit));
+    if (kept) {
+        p->fit.placed = fit.placed;
+        p->fit.whole = fit.whole;
+        memcpy(p->fit.box, fit.box, sizeof(fit.box));
+        memcpy(p->fit.min, fit.min, sizeof(fit.min));
+        memcpy(p->fit.max, fit.max, sizeof(fit.max));
+        i = 1;
+    } else if (p->fit.tubes) {
         i = p->fit.alongs && tube_mesh(&p->mesh, archive, file, &p->fit);
-        /* (every bar of one metal has the one picture) */
-        for (first = 0; i && first < NumProps; first++) {
-            if (Props[first].fit.tubes && Props[first].same == first && SDL_strcasecmp(Props[first].file, file) == 0 &&
-                SDL_strcasecmp(Props[first].archive, archive) == 0) {
-                p->pics = Props[first].pics;
-                break;
-            }
-        }
     } else if (p->ground) {
         /* (a sky's, or a surface for the game's own shape: only its picture's wanted) */
         static const float Any[6] = { 0, 1000, 0, 10, 0, 1000 };
@@ -14156,6 +14156,15 @@ static void add_prop(const char *line) {
     } else {
         i = nitro_read_figure(&p->mesh, archive, file, nitro_folder(), p->fit.acts > 0);
     }
+    made = i && !kept;
+    /* (every bar of one metal has the one picture) */
+    for (first = 0; i && p->fit.tubes && first < NumProps; first++) {
+        if (Props[first].fit.tubes && Props[first].same == first && SDL_strcasecmp(Props[first].file, file) == 0 &&
+            SDL_strcasecmp(Props[first].archive, archive) == 0) {
+            p->pics = Props[first].pics;
+            break;
+        }
+    }
     if (i && p->fit.alongs && !p->fit.tubes && !p->fit.dye && p->fit.coat != 2) {
         /* (every rod and post made from one of its models has that model's pictures, once) */
         for (first = 0; first < NumProps; first++) {
@@ -14166,11 +14175,11 @@ static void add_prop(const char *line) {
             }
         }
     }
-    if (i && p->fit.onlys) {
+    if (made && p->fit.onlys) {
         cut_out(&p->mesh, &p->fit.only, 1, 1);
         bounds(&p->mesh);
     }
-    if (i && p->fit.on_end) {
+    if (made && p->fit.on_end) {
         int v;
 
         for (v = 0; v < p->mesh.nvert * 2; v++) {
@@ -14185,11 +14194,11 @@ static void add_prop(const char *line) {
         }
         bounds(&p->mesh);
     }
-    if (i && p->fit.cuts) {
+    if (made && p->fit.cuts) {
         cut_out(&p->mesh, p->fit.cut, p->fit.cuts, 0);
         bounds(&p->mesh);
     }
-    if (i) {
+    if (made) {
         int whole = p->mesh.ntri, most = p->most > 0 ? p->most : REMASTER_SCENERY_TRIS;
 
         if (whole > most) {
@@ -14230,6 +14239,18 @@ static void add_prop(const char *line) {
             }
         }
         turned_extent(&p->mesh, &p->fit);
+        if (AddingBuiltIn) {
+            memset(&fit, 0, sizeof(fit));
+            fit.placed = p->fit.placed;
+            fit.whole = p->fit.whole;
+            memcpy(fit.box, p->fit.box, sizeof(fit.box));
+            memcpy(fit.min, p->fit.min, sizeof(fit.min));
+            memcpy(fit.max, p->fit.max, sizeof(fit.max));
+            prepared_mesh_keep(line, &p->mesh, &fit, sizeof(fit));
+        }
+    }
+    if (i) {
+        prepared_mesh_sums(&p->mesh);
         remaster_note("remaster: model %d entity %s as %s's %s (%d triangles, %d pictures)", bank, entity, archive, file, p->mesh.ntri,
                       p->mesh.nimages);
         NumProps++;
@@ -14283,6 +14304,9 @@ static void load_fire(void) {
         uint32_t *rgba = NULL;
         int w = 0, h = 0;
 
+        if (prepared_image(File[k], &FireImages[k])) {
+            continue;
+        }
         for (i = 0; i < (int)SDL_arraysize(In) && rgba == NULL; i++) {
             rgba = nitro_read_image(In[i], File[k], nitro_folder(), &w, &h);
         }
@@ -14318,6 +14342,7 @@ static void load_fire(void) {
         FireImages[k].rgba = rgba;
         FireImages[k].w = w;
         FireImages[k].h = h;
+        prepared_image_keep(File[k], &FireImages[k]);
     }
     remaster_note("remaster: a fire's pictures read, %d and %d a side", FireImages[0].w, FireImages[1].w);
 }
@@ -14355,11 +14380,17 @@ static void load_burst(void) {
     int i, k, got = 0;
 
     for (k = 0; k < REMASTER_BURSTS; k++) {
-        char file[128];
+        char file[128], key[32];
         uint32_t *rgba;
         int w, h;
 
         snprintf(file, sizeof(file), "ColorMap,textures@!VFX!%s,111.igz", Bursts[k].file);
+        /* (two of them are one file, each made its own way) */
+        SDL_snprintf(key, sizeof(key), "burst %d", k);
+        if (prepared_image(key, &BurstImages[k])) {
+            got++;
+            continue;
+        }
         rgba = nitro_read_image(Bursts[k].archive, file, nitro_folder(), &BurstImages[k].w, &BurstImages[k].h);
         w = BurstImages[k].w;
         h = BurstImages[k].h;
@@ -14401,6 +14432,7 @@ static void load_burst(void) {
         BurstImages[k].rgba = rgba;
         BurstImages[k].w = w;
         BurstImages[k].h = h;
+        prepared_image_keep(key, &BurstImages[k]);
         got++;
     }
     remaster_note("remaster: %d of %d pictures of effects read", got, REMASTER_BURSTS);
@@ -14414,6 +14446,30 @@ const RemasterImage *remaster_fire_image(int which) {
     return SDL_GetAtomicInt(&Phase) == 2 && FireImages[0].rgba != NULL && FireImages[1].rgba != NULL ? &FireImages[which != 0] : NULL;
 }
 
+/* The racers' icons, for the panels and the menus (remaster.c, remaster_face) */
+static RemasterImage Icons[REMASTER_FIGURES];
+
+static void load_icons(void) {
+    static const int Racer[REMASTER_FIGURES] = { 1, 12, 15, 40, 3, 41, 11, 45, 14, 9, 39, 20, 0 };
+    int i;
+
+    for (i = 0; i < REMASTER_FIGURES; i++) {
+        char file[160];
+
+        SDL_snprintf(file, sizeof(file), "GuiStandard_diffuse,textures@!ui!Octane!Customization!Icons!octane_ui_custo_ico_char_racer_%02d`tga,101.igz",
+                     Racer[i]);
+        if (Racer[i] == 0 || prepared_image(file, &Icons[i])) {
+            continue;
+        }
+        Icons[i].rgba = nitro_read_picture(Racer[i] > 26 ? "update2.pak" : "juicedomain_race.pak", file, nitro_folder(), &Icons[i].w, &Icons[i].h, 0);
+        prepared_image_keep(file, &Icons[i]);
+    }
+}
+
+const RemasterImage *remaster_icon(int figure) {
+    return SDL_GetAtomicInt(&Phase) == 2 && figure >= 1 && figure <= REMASTER_FIGURES && Icons[figure - 1].rgba != NULL ? &Icons[figure - 1] : NULL;
+}
+
 /* The built-in lines of an arena, or with 0 those that are no arena's */
 static void load_built_in(int group) {
     size_t i;
@@ -14421,17 +14477,13 @@ static void load_built_in(int group) {
     AddingBuiltIn = 1;
     AddingGroup = group;
     for (i = 0; i < SDL_arraysize(BuiltIn); i++) {
-        reader_in();
         add_prop(BuiltIn[i]);
-        reader_out();
     }
     AddingBuiltIn = 0;
     AddingGroup = -1;
     whole_models_free();
     sheets_free();
-    reader_in();
     nitro_close();
-    reader_out();
     pieces_off();
 }
 
@@ -14467,18 +14519,16 @@ static void load_props(void) {
         next = line + n;
         next += strspn(next, "\r\n");
         line[n] = 0;
-        reader_in();
         if (!add_look(line)) {
             add_prop(line);
         }
-        reader_out();
     }
     SDL_free(text);
     load_built_in(0);
-    reader_in();
     load_fire();
     load_burst();
-    reader_out();
+    load_icons();
+    nitro_close();
 }
 
 const RemasterMesh *remaster_prop_mesh(int bank, int entity, const uint8_t *drawn, int *index) {
@@ -14562,10 +14612,47 @@ void remaster_arena_want(int bank) {
     }
 }
 
+int remaster_prop_fresh(int index) {
+    int group = index >= 0 && index < SDL_GetAtomicInt(&Ready) ? Props[index].group : 0, i;
+
+    for (i = 0; i < (int)SDL_arraysize(Ahead) && !SDL_GetAtomicInt(&Playing); i++) {
+        if (group == Ahead[i]) {
+            return 1;
+        }
+    }
+    return group > 0 && Fresh[group & 255];
+}
+
+static int arena_read(int bank) {
+    int i;
+
+    for (i = 0; i < NumArenas; i++) {
+        if (Arenas[i].bank == bank) {
+            return SDL_GetAtomicInt(&ArenaRead[i]);
+        }
+    }
+    return 1;
+}
+
+int remaster_models_ahead(float *done) {
+    int phase = SDL_GetAtomicInt(&Phase), i, n = 0;
+
+    if (phase != 2) {
+        *done = 0.5f * (float)SDL_GetAtomicInt(&HeroesRead) / (MAX_HEROES + 2);
+        return 0;
+    }
+    for (i = 0; i < (int)SDL_arraysize(Ahead); i++) {
+        n += arena_read(Ahead[i]);
+    }
+    *done = 0.5f + 0.5f * (float)n / (float)SDL_arraysize(Ahead);
+    return n == (int)SDL_arraysize(Ahead);
+}
+
 int remaster_arenas_wait(int ms) {
     static int last; /* the latest asked for when it was last here */
     Uint64 from = SDL_GetTicks();
-    int i, latest, bank;
+    int i, latest, bank, playing = 1;
+    float done;
 
     for (;;) {
         int waiting = !remaster_models_ready() && remaster_models_started();
@@ -14580,14 +14667,24 @@ int remaster_arenas_wait(int ms) {
                 bank = Arenas[i].bank;
             }
         }
+        /* (the menus and the cutscenes go from one of those to another without a load between) */
+        for (i = 0; i < (int)SDL_arraysize(Ahead) && Ahead[i] != bank; i++) {
+        }
+        playing = i == (int)SDL_arraysize(Ahead);
+        waiting |= !waiting && !playing && !remaster_models_ahead(&done);
         for (i = 0; !waiting && i < NumLate; i++) {
             waiting |= SDL_GetAtomicInt(&WantBank[Late[i]]) > 0 && !SDL_GetAtomicInt(&LateRead[i]);
         }
         if (!waiting || SDL_GetTicks() - from >= (Uint64)ms) {
             break;
         }
+        SDL_PumpEvents(); /* (or Windows says the game's not responding) */
         SDL_Delay(2);
     }
+    for (i = 0; i < (int)SDL_arraysize(Fresh); i++) {
+        Fresh[i] = i > 0 && SDL_GetAtomicInt(&WantBank[i]) > last;
+    }
+    SDL_SetAtomicInt(&Playing, playing);
     if (SDL_GetTicks() - from > 20) {
         SDL_Log("remaster: a level's load waited %d ms for its arena", (int)(SDL_GetTicks() - from));
     }
@@ -14652,15 +14749,6 @@ int remaster_arena(int bank) {
     }
     if (!known[a]) {
         known[a] = 1;
-        if (bank == 199) {
-            /* (the menus' models, DB_MainmenuModels) the level select's little scenes next, while the menus before it are gone through, and
-               then the cutscenes' places, that the opening and the masks' speeches need as they start */
-            remaster_arena_want(230);
-            remaster_arena_want(229);
-            remaster_arena_want(222);
-            remaster_arena_want(201);
-            remaster_arena_want(200);
-        }
         count = SDL_GetAtomicInt(&Ready);
         for (i = 0; i < count; i++) {
             on[a] |= Props[i].fit.placed && !Props[i].off && Props[i].bank == bank;
@@ -14669,20 +14757,36 @@ int remaster_arena(int bank) {
     return on[a];
 }
 
+/* A group of the built-in lines, by its bank, for the game to draw, and kept for the next time */
+static void load_group(int bank, const char *what, SDL_AtomicInt *read) {
+    Uint64 from = SDL_GetTicks();
+    char name[32];
+    int there;
+
+    SDL_snprintf(name, sizeof(name), "%d", bank);
+    there = prepared_open(name);
+    load_built_in(bank);
+    remaster_note("remaster: %s %d read in %d ms%s", what, bank, (int)(SDL_GetTicks() - from), there ? ", kept ready" : "");
+    publish();
+    SDL_SetAtomicInt(read, 1);
+    prepared_close();
+}
+
 static int SDLCALL load_all(void *unused) {
     Uint64 start = SDL_GetTicks();
     int i;
 
     (void)unused;
+    prepared_open("shared");
     for (i = 0; i < MAX_HEROES; i++) {
-        reader_in();
         load_hero(i);
-        reader_out();
+        SDL_AddAtomicInt(&HeroesRead, 1);
     }
     load_props();
     remaster_note("remaster: the models read in %d ms", (int)(SDL_GetTicks() - start));
     publish();
     SDL_SetAtomicInt(&Phase, 2);
+    prepared_close();
     /* then an arena's pieces when the game asks for them, the latest asked for first, for as long as the game runs */
     for (;;) {
         int pick = -1, late = -1, latest = 0;
@@ -14704,22 +14808,24 @@ static int SDLCALL load_all(void *unused) {
             }
         }
         if (pick < 0 && late >= 0) {
-            start = SDL_GetTicks();
-            load_built_in(Late[late]);
-            remaster_note("remaster: model %d's rides read in %d ms", Late[late], (int)(SDL_GetTicks() - start));
-            publish();
-            SDL_SetAtomicInt(&LateRead[late], 1);
+            load_group(Late[late], "the rides of model", &LateRead[late]);
             continue;
+        }
+        /* with nothing asked for, those that will be */
+        if (pick < 0 && !SDL_GetAtomicInt(&Playing)) {
+            int k;
+
+            for (k = 0; k < (int)SDL_arraysize(Ahead) && pick < 0; k++) {
+                for (i = 0; i < NumArenas && pick < 0; i++) {
+                    pick = Arenas[i].bank == Ahead[k] && !SDL_GetAtomicInt(&ArenaRead[i]) ? i : -1;
+                }
+            }
         }
         if (pick < 0) {
-            SDL_Delay(20);
+            SDL_Delay(5);
             continue;
         }
-        start = SDL_GetTicks();
-        load_built_in(Arenas[pick].bank);
-        remaster_note("remaster: arena %d's pieces read in %d ms", Arenas[pick].bank, (int)(SDL_GetTicks() - start));
-        publish();
-        SDL_SetAtomicInt(&ArenaRead[pick], 1);
+        load_group(Arenas[pick].bank, "the pieces of arena", &ArenaRead[pick]);
     }
     return 0;
 }
@@ -14763,7 +14869,6 @@ int remaster_models_ready(void) {
         SDL_Thread *t;
 
         nitro_folder(); /* its path made here, before the thread reads it */
-        Reading = SDL_CreateMutex();
         t = SDL_CreateThread(load_all, "remaster models", NULL);
         if (t == NULL) {
             load_all(NULL);
