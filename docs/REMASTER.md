@@ -772,8 +772,12 @@ nine kinds of game where they do.
   colour, green in Ballistix; the bear cubs that game's polar bear; the dragons its baby T. rex in the egg, which Crash rode; the fish a
   flying fish (Crash, Coco), a cyborg fish (Cortex, Brio), a white shark (Tiny, Kong) and a shark (Dingodile, Rilla Roo); the kegs Dragon Mines' barrel, which
   is the head of Crash's and Coco's mallets too; bars made here for the pogo sticks, Cortex's and Brio's jet packs and bellows hammers, Tiny's and
-  Kong's hover discs and clubs, and the others' jackhammers and spiked hammers. The tanks are Meteor Gorge's crab tank without claws and pipes, with a
-  turret and four guns of bars, the swamp's airboats a rowing boat with a sewer's ring and a turning fan.
+  Kong's hover discs and clubs, and the others' jackhammers and spiked hammers. The tanks (made again 2026-12-26, the user's word: "They dont look thag
+  great") are three of Nitro-Fueled's machines in one: the caterpillar tracks of Deep Sea Driving's drill machine, the body of Turbo Track's jeep
+  kart round a riveted tank, and for the turret the shell of Meteor Gorge's crab tank, eyes and all, with its boss machines' guns. A wreck is the
+  same hull, burnt. The swamp's airboats are a rowing boat with that turret, a sewer's ring and a turning fan. Each is in its driver's own colour,
+  the carts' (`coat=hero`: the game has one model for all eight, so whose it is goes by which hero is on it, `owner_paint`; the pictures are made
+  grey first, so the paint is even over rust; olive with nobody on it). A tank's guns don't kick when they fire.
 - `scratch/nf/ride.py` writes the lines (`-b` into `BuiltIn`), from the game's things as `CRASHBASH_REMASTER_RIDES=FOLDER` writes them out
   (`ridebox.py` measures them). They're read when the game loads their bank (`remaster_rides_ready`), not at the start, which they'd have made ten seconds longer.
 - Found on the way: Rilla Roo's pogo stick map for hero packs had his hands at his ears. Put right (`packtemplates.c`), so a pack that follows

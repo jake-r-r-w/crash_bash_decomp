@@ -2390,6 +2390,76 @@ static void prop_out(const RemasterObject *o) {
     PropOut = fopen(path, "w");
 }
 
+/* "coat=": d's points' colours, m's with that paint on what's white */
+static void coat(RemasterMesh *d, const RemasterMesh *m, const float paint[3]) {
+    static uint32_t *room;
+    static int had;
+
+    if (m->nvert > had) {
+        uint32_t *more = realloc(room, sizeof(*room) * (size_t)m->nvert);
+
+        if (more == NULL) {
+            return;
+        }
+        room = more;
+        had = m->nvert;
+    }
+    remaster_mesh_coat(m, paint, room);
+    d->rgba = room;
+}
+
+/* Whose a thing is that's one model for every hero, a tank: where each hero was last drawn, and who was on each thing the last time
+   one was near enough to be on it (a tank whose driver's thrown out of it keeps its colour). Theirs are the carts' colours. */
+static struct {
+    const struct subengine *sub;
+    int32_t hero, at[3];
+    unsigned frame;
+} HeroesAt[8], OwnedBy[16];
+
+static void hero_at(const RemasterObject *o) {
+    int i;
+
+    if (o->hero < 1 || o->hero > 8 || o->filler) {
+        return;
+    }
+    i = o->hero - 1;
+    HeroesAt[i].sub = o->sub;
+    HeroesAt[i].hero = o->hero;
+    HeroesAt[i].frame = FrameNo;
+    memcpy(HeroesAt[i].at, o->view.t, sizeof(HeroesAt[i].at));
+}
+
+static const float *owner_paint(const RemasterObject *o) {
+    static const float Paint[9][3] = { { 122, 146, 62 }, { 40, 120, 255 }, { 255, 95, 150 }, { 245, 225, 150 }, { 60, 200, 225 },
+                                       { 95, 65, 200 }, { 235, 170, 40 }, { 255, 125, 30 }, { 150, 215, 60 } };
+    int i, slot = -1, old = 0, best = -1;
+    float least = 0;
+
+    for (i = 0; i < 16 && slot < 0; i++) {
+        slot = OwnedBy[i].sub == o->sub ? i : -1;
+        old = OwnedBy[i].frame < OwnedBy[old].frame ? i : old;
+    }
+    if (slot < 0 || FrameNo - OwnedBy[slot].frame > 2) {
+        slot = slot < 0 ? old : slot;
+        OwnedBy[slot].sub = o->sub;
+        OwnedBy[slot].hero = 0;
+    }
+    OwnedBy[slot].frame = FrameNo;
+    for (i = 0; i < 8; i++) {
+        float x = (float)(HeroesAt[i].at[0] - o->view.t[0]), y = (float)(HeroesAt[i].at[1] - o->view.t[1]), z = (float)(HeroesAt[i].at[2] - o->view.t[2]);
+        float d = x * x + y * y + z * z;
+
+        if (HeroesAt[i].hero != 0 && FrameNo - HeroesAt[i].frame <= 1 && d < 250.0f * 250 && (best < 0 || d < least)) {
+            best = i;
+            least = d;
+        }
+    }
+    if (best >= 0) {
+        OwnedBy[slot].hero = HeroesAt[best].hero;
+    }
+    return Paint[OwnedBy[slot].hero];
+}
+
 /* "whirl=": m turned about the line it stands along, as far as it's gone round by now (it's gone when the next is made) */
 static const RemasterMesh *whirled(const RemasterMesh *m, const RemasterFit *fit, float seconds) {
     static RemasterMesh out;
@@ -2509,6 +2579,7 @@ static void draw_creature(const RemasterObject *o, const RemasterMesh *m, const 
 }
 
 static void draw_placed(const RemasterObject *o) {
+    static RemasterMesh painted;
     int bank = bank_of(o->sub), i, sky = -1;
 
     prop_out(o);
@@ -2633,8 +2704,12 @@ static void draw_placed(const RemasterObject *o) {
         f.leaves = fit->leaves;
         posed_write(PropOut, m, &f, i);
         /* each piece a thing of its own to the renderer, the same one from frame to frame */
-        draw_mesh(o, m, &f, 16 + remaster_prop_pictures(i),
-                  ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4153544552ULL, i);
+        if (fit->coat == 2) {
+            painted = *m;
+            coat(&painted, m, owner_paint(o));
+        }
+        draw_mesh(o, fit->coat == 2 ? &painted : m, &f, 16 + remaster_prop_pictures(i),
+                  ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4153544552ULL, fit->coat == 2 ? -1 : i);
         if (fit->trail) {
             draw_trail(o, fit, i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D5452414921ULL);
         }
@@ -2850,24 +2925,6 @@ static void draw_effect(const RemasterObject *o) {
         FxKept[slot].frame = FrameNo;
         memcpy(FxKept[slot].was, now, sizeof(now));
     }
-}
-
-/* "coat=": d's points' colours, m's with that paint on what's white */
-static void coat(RemasterMesh *d, const RemasterMesh *m, const float paint[3]) {
-    static uint32_t *room;
-    static int had;
-
-    if (m->nvert > had) {
-        uint32_t *more = realloc(room, sizeof(*room) * (size_t)m->nvert);
-
-        if (more == NULL) {
-            return;
-        }
-        room = more;
-        had = m->nvert;
-    }
-    remaster_mesh_coat(m, paint, room);
-    d->rgba = room;
 }
 
 static struct {
@@ -3096,6 +3153,7 @@ static void draw_new(const RemasterObject *o) {
     }
     height = (float)(o->max[1] - o->min[1]);
     if (o->prop < 0) {
+        hero_at(o);
         height = usual_height(o->hero, height);
     }
     if (Snooping > 0 && o->prop < 0 && NumHeights[o->hero] == HEIGHTS) {

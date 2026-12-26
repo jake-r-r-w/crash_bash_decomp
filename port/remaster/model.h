@@ -169,7 +169,8 @@ typedef struct {
     float tube[4];
     int dye;         /* "dye=R,G,B": what's wood in its pictures, orange or brown, that colour instead: a purple crate */
     float dyed[3];
-    int coat;        /* "coat=R,G,B": that paint on what's white in its pictures: a cart's body, its player's colour */
+    int coat;        /* "coat=R,G,B": that paint on what's white in its pictures: a cart's body, its player's colour. "coat=hero": the
+                        colour of whoever is on it, by which hero is nearest (2), all over but for its small plain pictures: the tanks, which are one model for them all */
     float coated[3];
     int liquid;      /* "liquid=water", "goo", "lava", "whirl" or "pond" (still water): its faces are that, moving, worked out at each pixel (gfx_liquid;
                         1 to 5), in the colour of its tint= and shade=; its picture isn't used */

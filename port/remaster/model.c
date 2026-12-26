@@ -9063,89 +9063,79 @@ static const char *const BuiltIn[] = {
     "most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=70,200,130 shade=1 "
     "box=-352,352,-85,205,-280,424",
-    "56 17152-17279 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
-    "most=5000 cut=-13.6,13.6,-1,12.6,15,44 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 cut=-10.3,10.3,7,24,-25.6,-2.6 "
-    "box=-153,153,0,182,-178,162",
+    "56 17152-17279 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,-20,-7 turn=90 shade=1.15 box=-160,-80,0,112,-172,172",
+    "56 17152-17279 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,7,20 turn=90 shade=1.15 box=80,160,0,112,-172,172",
+    "56 17152-17279 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
+    "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 coat=hero shade=1.35 "
+    "box=-142,142,42,205,-182,176",
+    "56 17152-17279 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "along=0,104,-138,0,104,142 tube=92,92 coat=hero shade=1.15",
+    "56 16640-16767 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
     "56 16640-16767 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
-    "56 16640-16767 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
-    "56 16640-16767 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
+    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
     "56 16640-16767 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
     "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,190,342,-275,-15",
+    "56 8210 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
     "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
-    "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
-    "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
+    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
     "56 8210 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
     "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,190,342,-275,-15",
+    "56 16768-16895 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
     "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
-    "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
-    "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
+    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
     "56 16768-16895 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech02_SideGun.igz "
     "most=2300 shade=1.2 box=-52,52,186,338,-275,-30",
+    "56 8208 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
     "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
-    "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
-    "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
+    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
     "56 8208 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech02_SideGun.igz "
     "most=2300 shade=1.2 box=-52,52,186,338,-275,-30",
+    "56 16896-17023 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
     "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
-    "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
-    "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
+    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
     "56 16896-17023 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech_MissilePod.igz "
     "most=2500 shade=1.2 box=-78,78,186,318,-225,-70",
     "56 16896-17023 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "most=1200 box=-184,-84,185,287,-33,67",
     "56 16896-17023 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "most=1200 box=84,184,185,287,-33,67",
+    "56 8201 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
     "56 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
-    "56 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
-    "56 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
+    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
     "56 8201 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech_MissilePod.igz "
     "most=2500 shade=1.2 box=-78,78,186,318,-225,-70",
     "56 8201 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "most=1200 box=-184,-84,185,287,-33,67",
     "56 8201 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "most=1200 box=84,184,185,287,-33,67",
+    "56 17024-17151 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
     "56 17024-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
-    "56 17024-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
-    "56 17024-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
+    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
     "56 17024-17151 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
     "most=2500 tint=200,170,255 shade=1.2 box=-88,88,182,358,-250,-115",
+    "56 8209 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
     "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
-    "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
-    "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
+    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
     "56 8209 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
     "most=2500 tint=200,170,255 shade=1.2 box=-88,88,182,358,-250,-115",
     "60 16384-17407 t111_crash_cove.pak models/Levels/Crash3/JetSki/Rowboat.igz "
-    "shade=1.6 box=-250,250,10,200,-300,285",
+    "coat=hero shade=1.25 box=-250,250,10,200,-300,285",
+    "60 16384-17407 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-126,126,92,240,-165,150",
     "60 16384-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,90,20,0,228,20 tube=122,104 tint=120,170,90",
-    "60 16384-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,218,20,0,238,20 tube=70,70 tint=220,208,190",
+    "along=0,210,20,0,244,20 tube=74,74 tint=105,108,118",
     "60 16384-17407 t151_ngin_labs.pak models/Levels/Crash2/Sewer/SEW_FanRingLrg.igz "
-    "most=2000 box=-215,215,85,505,205,285",
+    "most=2000 coat=hero shade=1.2 box=-215,215,85,505,205,285",
     "60 16384-17407 t114_sewer_speedway.pak models/Levels/Octane/T114_Sewer_Speedway/T114_Fanblade_static.igz "
     "whirl=2.6 along=0,295,255,0,295,225,165",
     "60 16384-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -9602,22 +9592,46 @@ static const char *const BuiltIn[] = {
     "tint=255,120,30 shade=1.5 trail=0,0,20,0,0,330,95 box=-80,80,-80,80,-90,70",
     "55 8240 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_LaserTrack01.igz "
     "onend most=2600 tint=120,235,255 shade=1.7 box=-178,178,-26,26,-178,178",
-    "56 8194 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
-    "most=3000 cut=-13.6,13.6,-1,12.6,15,44 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 cut=-10.3,10.3,7,24,-25.6,-2.6 shade=0.28 "
-    "box=-200,200,-6,190,-170,150",
-    "56 8195 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
-    "most=3000 cut=-13.6,13.6,-1,12.6,15,44 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 cut=-10.3,10.3,7,24,-25.6,-2.6 shade=0.28 "
-    "box=-200,200,-6,190,-170,150",
-    "56 8196 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
-    "most=3000 cut=-13.6,13.6,-1,12.6,15,44 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 cut=-10.3,10.3,7,24,-25.6,-2.6 shade=0.28 "
-    "box=-200,200,-6,190,-170,150",
-    "56 8197 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
-    "most=3000 cut=-13.6,13.6,-1,12.6,15,44 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 cut=-10.3,10.3,7,24,-25.6,-2.6 shade=0.28 "
-    "box=-200,200,-6,190,-170,150",
+    "56 8194 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,-20,-7 turn=90 shade=0.32 box=-160,-80,0,112,-172,172",
+    "56 8194 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,7,20 turn=90 shade=0.32 box=80,160,0,112,-172,172",
+    "56 8194 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
+    "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 shade=0.32 "
+    "box=-142,142,42,205,-182,176",
+    "56 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "along=0,104,-138,0,104,142 tube=92,92 shade=0.32",
+    "56 8195 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,-20,-7 turn=90 shade=0.32 box=-160,-80,0,112,-172,172",
+    "56 8195 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,7,20 turn=90 shade=0.32 box=80,160,0,112,-172,172",
+    "56 8195 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
+    "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 shade=0.32 "
+    "box=-142,142,42,205,-182,176",
+    "56 8195 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "along=0,104,-138,0,104,142 tube=92,92 shade=0.32",
+    "56 8196 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,-20,-7 turn=90 shade=0.32 box=-160,-80,0,112,-172,172",
+    "56 8196 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,7,20 turn=90 shade=0.32 box=80,160,0,112,-172,172",
+    "56 8196 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
+    "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 shade=0.32 "
+    "box=-142,142,42,205,-182,176",
+    "56 8196 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "along=0,104,-138,0,104,142 tube=92,92 shade=0.32",
+    "56 8197 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,-20,-7 turn=90 shade=0.32 box=-160,-80,0,112,-172,172",
+    "56 8197 t221_meteor_gorge.pak models/Levels/Octane/T223_Deep_Sea_Driving/T223_Deep_Sea_Driving_Assets/T223_Deep_Sea_Driving_Drill_Machine.igz "
+    "most=2600 only=-30,18.2,-12.5,0,7,20 turn=90 shade=0.32 box=80,160,0,112,-172,172",
+    "56 8197 t122_turbo_track.pak models/Levels/Octane/T122_Turbo_Track/T122_Statue_KartCrikey.igz "
+    "most=3200 only=-0.64,0.64,0.2,1,-1.03,0.95 cut=-0.3,0.3,0.76,1,0.3,0.8 cut=-0.33,0.33,0.2,1,-0.42,-0.14 shade=0.32 "
+    "box=-142,142,42,205,-182,176",
+    "56 8197 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "along=0,104,-138,0,104,142 tube=92,92 shade=0.32",
+    "56 8200 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
+    "most=2600 only=-14,14,6.5,23,-17,25.2 cut=8,12.3,8,16.6,4,18 cut=-12.3,-8,8,16.6,4,18 coat=hero shade=1.1 box=-132,132,166,312,-150,205",
     "56 8200 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
-    "56 8200 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
+    "along=0,282,42,0,316,42 tube=74,74 tint=105,108,118",
     "56 8200 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
     "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,190,342,-275,-15",
     "56 8211 t154_oxide_station.pak models/Levels/Octane/T154_Oxide_Station/T154_Oxide_Station_GooBarrel.igz "
@@ -10813,6 +10827,34 @@ void remaster_mesh_coat(const RemasterMesh *m, const float paint[3], uint32_t *t
     }
 }
 
+/* "coat=hero": its pictures in greys, as light as each other all together, for a paint to take evenly (rust, old paint). A small one's a
+   plain colour (an eye, a light) and stays */
+static void greyed(RemasterMesh *m) {
+    int i, k;
+
+    for (i = 0; i < m->nimages; i++) {
+        RemasterImage *im = &m->images[i];
+        double sum = 0;
+        float by;
+
+        if (im->rgba == NULL || im->w < 32) {
+            continue;
+        }
+        for (k = 0; k < im->w * im->h; k++) {
+            uint32_t q = im->rgba[k];
+
+            sum += (q & 255) * 0.4 + (q >> 8 & 255) * 0.45 + (q >> 16 & 255) * 0.15;
+        }
+        by = (float)(165 / fmax(sum / (im->w * im->h), 20));
+        for (k = 0; k < im->w * im->h; k++) {
+            uint32_t q = im->rgba[k];
+            float light = ((float)(q & 255) * 0.4f + (float)(q >> 8 & 255) * 0.45f + (float)(q >> 16 & 255) * 0.15f) * by;
+
+            im->rgba[k] = (q & 0xFF000000u) | (uint32_t)fminf(light, 255) * 0x010101u;
+        }
+    }
+}
+
 /* "dye=": its pictures' browns and oranges in that colour, as light or dark as they were; what's yellow, red or grey stays */
 static void dye(RemasterMesh *m, const float to[3]) {
     int i, k;
@@ -11135,7 +11177,7 @@ static void add_prop(const char *line) {
         } else if (strncmp(word, "dye=", 4) == 0) {
             p->fit.dye = sscanf(word + 4, "%f,%f,%f", &p->fit.dyed[0], &p->fit.dyed[1], &p->fit.dyed[2]) == 3;
         } else if (strncmp(word, "coat=", 5) == 0) {
-            p->fit.coat = sscanf(word + 5, "%f,%f,%f", &p->fit.coated[0], &p->fit.coated[1], &p->fit.coated[2]) == 3;
+            p->fit.coat = strcmp(word + 5, "hero") == 0 ? 2 : sscanf(word + 5, "%f,%f,%f", &p->fit.coated[0], &p->fit.coated[1], &p->fit.coated[2]) == 3;
         } else if (strncmp(word, "pace=", 5) == 0) {
             p->fit.pace = (float)atof(word + 5);
         } else if (strncmp(word, "go=", 3) == 0) {
@@ -11215,12 +11257,12 @@ static void add_prop(const char *line) {
         p->most = 2000; /* (a crate, a fruit: small, and there are dozens) */
     }
     /* (a ground is made for its own box: no other line's is the same) */
-    for (i = 0; i < NumProps && !p->ground && !p->fit.alongs && !p->fit.dye && (!p->fit.coat || p->fit.ride) && p->wander == 0 && p->bend == 0; i++) {
-        if (!Props[i].ground && !Props[i].fit.alongs && !Props[i].fit.dye && (!Props[i].fit.coat || Props[i].fit.ride) && SDL_strcasecmp(Props[i].archive, archive) == 0 && SDL_strcasecmp(Props[i].file, file) == 0 && Props[i].turn == p->turn &&
+    for (i = 0; i < NumProps && !p->ground && !p->fit.alongs && !p->fit.dye && (p->fit.coat != 1 || p->fit.ride) && p->wander == 0 && p->bend == 0; i++) {
+        if (!Props[i].ground && !Props[i].fit.alongs && !Props[i].fit.dye && (Props[i].fit.coat != 1 || Props[i].fit.ride) && SDL_strcasecmp(Props[i].archive, archive) == 0 && SDL_strcasecmp(Props[i].file, file) == 0 && Props[i].turn == p->turn &&
             Props[i].crops == p->crops && memcmp(Props[i].crop, p->crop, sizeof(p->crop)) == 0 && Props[i].fringe == p->fringe &&
             Props[i].wander == p->wander && Props[i].bend == p->bend && Props[i].most == p->most && !Props[i].acts[0] == !p->acts[0] &&
             memcmp(Props[i].fit.cut, p->fit.cut, sizeof(p->fit.cut)) == 0 &&
-            memcmp(Props[i].fit.only, p->fit.only, sizeof(p->fit.only)) == 0 && Props[i].fit.on_end == p->fit.on_end) {
+            (Props[i].fit.coat == 2) == (p->fit.coat == 2) && memcmp(Props[i].fit.only, p->fit.only, sizeof(p->fit.only)) == 0 && Props[i].fit.on_end == p->fit.on_end) {
             p->same = Props[i].same;
             turned_extent(&Props[p->same].mesh, &p->fit);
             NumProps++;
@@ -11331,7 +11373,10 @@ static void add_prop(const char *line) {
         if (p->fit.dye) {
             dye(&p->mesh, p->fit.dyed);
         }
-        if (p->fit.coat && !p->fit.ride) {
+        if (p->fit.coat == 2) {
+            greyed(&p->mesh);
+        }
+        if (p->fit.coat == 1 && !p->fit.ride) {
             /* (a ride's is put on as it's drawn: the eight heroes' are one model in eight colours) */
             uint32_t *painted = malloc(sizeof(*painted) * (size_t)p->mesh.nvert);
 

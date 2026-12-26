@@ -732,6 +732,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (tanks): the user's word: the tanks don't look great. They're made again of Nitro-Fueled's tracks, jeep and riveted crab shell, each in its driver's own
+  colour (`coat=hero`), the swamp's boats too (REMASTER.md, What the heroes ride and hold). Next: every hero and animal watched in motion, the last of the user's QA list.
 - 2026-12-26 (effects): the user's word: look through everything made by hand again for something of Nitro-Fueled's, and the effects too. Every game's explosions, smoke, sparks,
   rings, stars, lightning and bubbles are drawn with its pictures now, not only the crate games'; steering wheels, clubs, balloons, tesla coils and the Komodo brothers are its
   models (REMASTER.md, The game's effects; Everything else that plays; new words `only=`, `onend=z`).
