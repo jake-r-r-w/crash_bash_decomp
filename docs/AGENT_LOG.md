@@ -733,6 +733,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (beta): the user's word: the remaster is fine for a beta. The launcher's row is REMASTER (BETA), `main` is merged in (its Ballistix camera turns the
+  remaster's stadium too, `remaster_spin`), and the README shows it near the top (`docs/screenshots/remaster-*`, by `clip.sh` and `readmepics.py` in
+  `scratch/nf`; TESTING blanked in the build they were taken with, never committed). Found on the way: dark lines across every remastered picture, the
+  contact shading's rounding (REMASTER.md, Lines across the picture). Gotcha: six game runs at once with the remaster time out here; three are fine.
 - 2026-12-26 (cutscenes): the user's word. The opening, the three endings and the masks' twelve speeches are Nitro-Fueled's: a temple laid out once for forty banks (`like` lines),
   the meadow, Cortex's lab, the heroes posed and the masks talking with the game's own lips (REMASTER.md, The cutscenes; `--mode 100` to `115`). Gotcha: the first `like`
   line that fits wins, so a changed one has to be built in to be seen. Next: the mounts' and creatures' moves, if they're wanted.

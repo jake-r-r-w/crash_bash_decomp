@@ -36,7 +36,13 @@ vec3 at(vec2 uv, float w) {
 
 void main() {
     vec2 uv = v_uv;
-    float w0 = eye(uv);
+    // the first two steps are at half the picture's size, their pixels right on the corners between the depths': one of the four
+    // is chosen here, as rounding chose now one row and now the next, which drew dark lines across the picture
+    if (mode.x < 0.5) {
+        uv = (floor(uv / dz.zw + 0.25) + 0.5) * dz.zw;
+    }
+    vec2 e = mode.x > 0.5 && mode.x < 1.5 ? dz.zw * 0.25 : vec2(0.0);
+    float w0 = eye(uv + e);
     if (mode.x < 0.5) {
         // how open the point is to the sky, from ten points round it
         if (w0 > 1e8) {
@@ -77,7 +83,7 @@ void main() {
         float sum = 0.0, all = 0.0;
         for (int k = -3; k <= 3; k++) {
             vec2 q = uv + mode.yz * float(k);
-            float g = exp(-float(k * k) / 6.0) * clamp(1.0 - abs(eye(q) - w0) / (0.012 * w0), 0.0, 1.0) + 0.0001;
+            float g = exp(-float(k * k) / 6.0) * clamp(1.0 - abs(eye(q + e) - w0) / (0.012 * w0), 0.0, 1.0) + 0.0001;
             sum += textureLod(a, q, 0.0).r * g;
             all += g;
         }

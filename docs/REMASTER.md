@@ -1,4 +1,4 @@
-# The remaster layer (a proof of concept)
+# The remaster (a beta)
 
 What Diablo II: Resurrected does, tried on the PC port: the game runs as it always has, and a second look is drawn from what it
 shows, swapped with one key. The plan, with what D2R's developers said about theirs and where each phase stands, is
@@ -6,7 +6,7 @@ shows, swapped with one key. The plan, with what D2R's developers said about the
 
 ## Apart from the rest
 
-All of it is in `port/remaster/`, and it's built only with CMake's `BASH_REMASTER` option (on by default on this branch;
+All of it is in `port/remaster/`, and it's built only with CMake's `BASH_REMASTER` option (on by default;
 `-DBASH_REMASTER=OFF` leaves it out). Off, `remaster.h`'s hooks are empty inline functions, F3 does nothing and none of its code is in
 the program. The game's own C has three hooks for it: `draw_owner` and `draw_end_frame` (`game/main/draw.c`) and `draw_verts`
 (`game/main/prims.c`), plus `draw_remaster_tri` in draw.c, which draws a triangle with the renderer's own key and depth.
@@ -939,6 +939,17 @@ All sixteen (2026-12-26): the adventure's opening, the three endings, and what t
   speech's moves with its head held still, has its mouth opened as far (`creature_mask`), so it keeps the game's own timing.
 
 Looked at in shots all through; not yet by playing.
+
+### Lines across the picture
+
+Dark lines right across the picture, at the same heights over every surface, were the contact shading's (2026-12-26). It's worked out at half the
+picture's size, so each of its pixels is exactly on the corner between four of the depths', and rounding took one row here and the next there: two
+neighbours were the same depth, and the surface seemed to turn. One of the four is chosen now (`light.frag`, and `LIGHT_FS_SRC` in `gfx.c`).
+
+### Online Ballistix's camera
+
+The camera behind the player turns the stadium's own points, not its view (`SpinArenaVerts`, `prims.c`), so `remaster_spin` tells the remaster to turn
+what stands in its place. Sky Balls' backdrop hangs on its disc here, so there the disc's is turned back.
 
 ## Nitro-Fueled's files
 

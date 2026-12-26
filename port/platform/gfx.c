@@ -559,7 +559,11 @@ static const char *const LIGHT_FS_SRC =
     "  return float3((uv.x * 2.0 - 1.0 - view.x) * view.y, (view.z - 1.0 + uv.y * 2.0) * view.w, 1.0) * w;\n"
     "}\n"
     "float4 main(float2 uv : TEXCOORD0) : SV_Target0 {\n"
-    "  float w0 = eye(uv);\n"
+    /* (the first two steps are at half the picture's size, their pixels right on the corners between the depths': one of the four is
+       chosen here, as rounding chose now one row and now the next, which drew dark lines across the picture) */
+    "  if (mode.x < 0.5) uv = (floor(uv / dz.zw + 0.25) + 0.5) * dz.zw;\n"
+    "  float2 e = mode.x > 0.5 && mode.x < 1.5 ? dz.zw * 0.25 : float2(0.0, 0.0);\n"
+    "  float w0 = eye(uv + e);\n"
     "  if (mode.x < 0.5) {\n"
     "    if (w0 > 1e8) return float4(1.0, 1.0, 1.0, 1.0);\n"
     "    float3 p = at(uv, w0);\n"
@@ -591,7 +595,7 @@ static const char *const LIGHT_FS_SRC =
     "    float sum = 0.0, all = 0.0;\n"
     "    for (int k = -3; k <= 3; k++) {\n"
     "      float2 q = uv + mode.yz * float(k);\n"
-    "      float g = exp(-float(k * k) / 6.0) * saturate(1.0 - abs(eye(q) - w0) / (0.012 * w0)) + 0.0001;\n"
+    "      float g = exp(-float(k * k) / 6.0) * saturate(1.0 - abs(eye(q + e) - w0) / (0.012 * w0)) + 0.0001;\n"
     "      sum += a.SampleLevel(sa, q, 0.0).r * g;\n"
     "      all += g;\n"
     "    }\n"

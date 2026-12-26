@@ -21,7 +21,7 @@ else()
   add_link_options(-g)
 endif()
 option(BASH_FETCH_SDL3 "Download and build SDL3 if it isn't installed" OFF)
-# The remaster layer, a proof of concept (port/remaster/, docs/REMASTER.md): F3 draws new models in the heroes' place, from the player's
+# The remaster, a beta (port/remaster/, docs/REMASTER.md): F3 draws new models in the heroes' place, from the player's
 # own Nitro-Fueled files or glTFs. Off, nothing of it is built: the game's drawing has no hooks for it.
 option(BASH_REMASTER "The remaster layer (port/remaster/)" ON)
 if(BASH_REMASTER)
