@@ -734,6 +734,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (carts): the user's word: Ballistix's carts have the original's round front, to be fair, and each hero has a cart of their own there and in Crash Dash
+  (REMASTER.md, What the heroes ride and hold; `still`, `arc=`).
 - 2026-12-26: the sludge monster of Crash Dash's toxic arenas has its eyes and mouth again, made in code (`monster.c`, `features=`). Nitro-Fueled's
   archives are on the user's external drive: with it unplugged only the heroes' files are there and the arenas stay the game's.
   The user's word on tests: only what a change touches; the full suites for a release.

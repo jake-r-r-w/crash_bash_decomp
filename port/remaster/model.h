@@ -142,13 +142,18 @@ typedef struct {
     int ride;        /* "ride": on the line of a hero's model where it rides or holds something (its bank, any entity): the piece stands
                         for that thing, in a box of that model as it first moves, and goes with it as it moves. With skin=, a surface
                         on the thing's own shape. With act=, its first move while the hero's still and its second as it goes */
-#define REMASTER_CUTS 4
+#define REMASTER_CUTS 6
     float cut[REMASTER_CUTS][6]; /* "cut=X0,X1,UP0,UP1,Z0,Z1", once or more: the model's loose parts wholly in that box, in its own units
                                     as nfview --parts lists them, are left out (a cart's exhausts) */
     int cuts;
     int alongs;      /* "along=X,UP,Z,X,UP,Z[,R]": with ride, the piece stands from the first place to the second, in the game's model as it
                         first moves, whichever way that leans, and R out from the line between: a keg on a shoulder, a hammer's head */
     float along[7];
+    int still;       /* "still": with ride, it stays where its box is in the model, and doesn't go with the thing held (Ballistix's carts, whose
+                        hero's model has only their handles) */
+    float arc[6];    /* "arc=X,UP,Z,R,FROM,TO": with tube=, the bar bent round that place, R from it, from one turn to the other in degrees
+                        from straight ahead: a bumper */
+    int arcs;
     float whirl;     /* "whirl=N": with along, not ride, it goes round that line N times a second: a boat's fan */
     int tubes;       /* "tube=R,R[,RIBS,DEEP]": with along, no piece but a round bar made here from the one place to the other, that far
                         out at each, with so many ribs that deep (a spring, a bellows), and the line's picture on it (a sheet's) */

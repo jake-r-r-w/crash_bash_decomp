@@ -2480,6 +2480,32 @@ static struct {
 
 /* What a hero rides or holds: each of its lines' pieces, put in its box of the game's model as that first moves and then moved as the
    game's thing has moved since (the turn that best takes its corners there), or its own shape with a surface on it */
+/* Whether Ballistix's carts are the heroes' own ("still", on their lines): only if every player's can be drawn, or the one plain cart is
+   everyone's as before */
+static int own_carts(void) {
+    static unsigned at;
+    static int own;
+    int i, b, k;
+
+    if (at == FrameNo) {
+        return own;
+    }
+    at = FrameNo;
+    own = 1;
+    for (i = 0; i < 4 && own; i++) {
+        int hero = Heroes[i].hero_name;
+        const RemasterMesh *m = hero >= 1 && hero <= 8 ? remaster_hero_mesh(hero) : NULL;
+
+        for (b = DB_CharsBallCrash; b < DB_COUNT && !(Rides[b] && HeroOfModel[b] == hero); b++) {
+        }
+        own = m != NULL && m->nbones > 0 && Posing && b < DB_COUNT && remaster_rides_ready(b) && remaster_ride(hero, b) != NULL;
+        for (k = own ? remaster_ride_next(b, -1) : -1; k >= 0 && !(remaster_prop_fit(k)->still && remaster_prop_fit(k)->cuts); k = remaster_ride_next(b, k)) {
+        }
+        own &= k >= 0;
+    }
+    return own;
+}
+
 static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n) {
     enum { FITTED = 160 };
     static V3 from[HERO_POINTS], to[HERO_POINTS];
@@ -2528,7 +2554,7 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n) {
         float off[3] = { 0, 0, 0 }, ks[3], a = fit->turn * 3.14159265f / 180, cs = cosf(a), sn = sinf(a), mid[3], low;
         Fit f;
 
-        if (m == NULL || m->ntri == 0) {
+        if (m == NULL || m->ntri == 0 || (fit->still && (!Drawn[DB_BallsVehicle] || !own_carts()))) {
             continue;
         }
         if (fit->skin > 0) {
@@ -2582,9 +2608,9 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n) {
             p.x = (q[0] * cs + q[2] * sn - mid[0]) * ks[0] + (fit->box[0] + fit->box[1]) / 2;
             p.y = -(q[1] - low) * ks[1] - fit->box[2];
             p.z = -(-q[0] * sn + q[2] * cs - mid[2]) * ks[2] + (fit->box[4] + fit->box[5]) / 2;
-            p = hm_moved(&mv, p);
+            p = fit->still ? p : hm_moved(&mv, p);
             w.x = u[0] * cs + u[2] * sn, w.y = -u[1], w.z = u[0] * sn - u[2] * cs;
-            w = hm_turned(&mv, w);
+            w = fit->still ? w : hm_turned(&mv, w);
             d->pos[j * 3] = p.x, d->pos[j * 3 + 1] = -p.y, d->pos[j * 3 + 2] = -p.z;
             d->normal[j * 3] = w.x, d->normal[j * 3 + 1] = -w.y, d->normal[j * 3 + 2] = -w.z;
         }
@@ -2618,6 +2644,9 @@ static void draw_new(const RemasterObject *o) {
     }
     if (m == NULL || o->verts == 0) {
         return;
+    }
+    if (o->prop >= 0 && bank_of(o->sub) == DB_BallsVehicle && fit != NULL && fit->cuts > 0 && own_carts()) {
+        return; /* (each hero's own is drawn with them) */
     }
     if (fit != NULL && fit->placed) {
         if (!o->filler) {
@@ -2831,6 +2860,9 @@ static int left_out(const struct subengine *sub) {
 
     if (bank < 0 || !settings()->remaster || launcher_open()) {
         return 0;
+    }
+    if (bank == DB_BallsVehicle && sub->entity == 8194 && remaster_rides_ready(bank) && remaster_prop_mesh(bank, 8196, Drawn, &prop) != NULL) {
+        return 1; /* (the flat shadow under Ballistix's carts, which came up through the new ones: they cast their own) */
     }
     return remaster_prop_mesh(bank, sub->entity, Drawn, &prop) != NULL && remaster_prop_fit(prop)->hides && look_ready(bank);
 }

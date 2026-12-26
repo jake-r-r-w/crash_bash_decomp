@@ -771,6 +771,13 @@ Not done: Oxide Ride's jet, the bears' reflections in the ice, the robot bears, 
 doesn't). The play tests' bosses (4) and modes (39) pass with it on, a hero pack still loads, and with the remaster off the picture is the same to the pixel (modes 0, 18, 25
 and 30). Linux compiles, not run. Not timed. Seen in shots, all eight heroes in each kind of game; none of it played by hand.
 
+**Each hero's own cart** (the user's word, 2026-12-26), in Ballistix and Crash Dash: one body for all, in the hero's colours, with their things on its back: Aku Aku and
+wumpas (Crash), flowers and speakers (Coco), Tesla coils (Cortex), tanks of goo (Brio), a dinosaur's skull and spikes (Tiny), a dumbbell (Kong), fuel drums (Dingodile), a
+barrel of wumpas and an anchor (Rilla Roo). **In Ballistix its front is the original's**, so what the ball bounces off is what's seen: an arc 350 units out from
+(0, 72) in its model, the kart's headlights off (`cut=`) and a round bumper on that line (`arc=X,UP,Z,R,FROM,TO` bends a `tube=`). Keep to it. The cart there is a model of its own
+(bank 123) and the hero's has only the handles, so the hero's lines have it, **`still`** (it doesn't go with the handles), and bank 123's is left out when all four players'
+can be drawn (`own_carts`); if not, the one green cart stands for all. The game's flat shadow under it is hidden.
+
 ### The eyes
 
 Nitro-Fueled's models rest with their eyelids half down, for that game's own moves to open, and nothing here did: Crash looked stoned (the user's
