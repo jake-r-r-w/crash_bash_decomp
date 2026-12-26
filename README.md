@@ -28,10 +28,35 @@ Only the picture changes. The game underneath plays exactly as it always has, an
 | ![Pogo Painter, remastered](docs/screenshots/remaster-pogo-painter.jpg) | ![A warp room, remastered](docs/screenshots/remaster-warp-room.jpg) |
 | ![Aku Aku and Uka Uka in the opening, remastered](docs/screenshots/remaster-masks.jpg) | ![Crash asleep in the opening, remastered](docs/screenshots/remaster-meadow.jpg) |
 
-It's off until you turn it on: REMASTER (BETA), in the launcher's SETTINGS. It reads Nitro-Fueled's models from your own copy of
-that game's PlayStation 4 files, in `remaster/nitro` in your user folder, and none of them are included here, as none of Crash
-Bash's are. It's a beta: made and tried on Windows only so far, it wants a real graphics card, and some things still look rough.
-It comes with the release after 1.7.1. [docs/REMASTER.md](docs/REMASTER.md) has how it's made.
+### Turning it on
+
+You need Crash Bash set up as in [Get the port](#get-the-port), and your own copy of *Crash Team Racing Nitro-Fueled*: the
+PlayStation 4 game with its 1.21 update, unpacked on your PC. The part that's read is its `archives` folder, about 23 GB with some 400
+`.pak` files in it. A disc or a `.pkg` can't be read as it is. Nitro-Fueled doesn't go beside `crashbash.exe`: it can stay wherever it is, on
+any drive, and you tell the port where.
+
+1. Run the port once and close it. It makes a folder for this. To open it, press Windows + R, paste this and press Enter:
+
+   ```
+   %APPDATA%\CrashBash\CrashBash\remaster\nitro
+   ```
+
+2. In that folder, make a text file called `folders.txt` with the path of Nitro-Fueled's `archives` folder in it, such as:
+
+   ```
+   D:\Games\Nitro-Fueled\archives
+   ```
+
+   If your update is in a folder apart, put the path of its `archives` folder on a second line.
+3. Run the port again and turn on **REMASTER (BETA)** in the launcher: SETTINGS, then the GAME page.
+4. Play. The new models come in over the first few seconds, and **F3** swaps between the original and the remaster.
+
+If everything still looks like the original, check the path in `folders.txt`, and that the file isn't really called `folders.txt.txt`
+(Windows hides endings). If only some things do, some of the `.pak` files are missing: whatever isn't found stays as the original.
+
+None of Nitro-Fueled's files are included here, as none of Crash Bash's are, and yours are only read, never changed or copied. It's a
+beta: made and tried on Windows only so far, it wants a real graphics card, and some things still look rough. It comes with the release
+after 1.7.1, so 1.7.1 doesn't have it. [docs/REMASTER.md](docs/REMASTER.md) has how it's made.
 
 ## The port against the PlayStation
 

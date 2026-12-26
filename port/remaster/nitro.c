@@ -1439,8 +1439,16 @@ static void list_sources(Sources *l, const char *dir) {
 
         next = line + n;
         next += strspn(next, "\r\n");
+        if (line == text && n >= 3 && memcmp(line, "\xEF\xBB\xBF", 3) == 0) { /* an editor's mark that the file is UTF-8 */
+            line += 3;
+            n -= 3;
+        }
         while (n > 0 && (line[n - 1] == ' ' || line[n - 1] == '\t')) {
             n--;
+        }
+        if (n >= 2 && line[0] == '"' && line[n - 1] == '"') { /* as Explorer's Copy as path has it */
+            line++;
+            n -= 2;
         }
         if (n == 0 || n + 2 >= sizeof(folder) || line[0] == '#' || line[0] == ';') {
             continue;
@@ -2104,16 +2112,21 @@ const char *nitro_folder(void) {
         SDL_snprintf(note, sizeof(note), "%sPUT NITRO-FUELED FILES HERE.txt", path);
         if (!SDL_GetPathInfo(note, NULL)) {
             static const char Text[] =
-                "The remaster layer (F3) draws the heroes with their models from your own copy of Crash Team\r\n"
-                "Racing Nitro-Fueled. Put that game's driver archives here, from its archives folder\r\n"
-                "(drivercrash_outfit_default_skins.pak, drivercrash_outfit_default_materials.pak and so on),\r\n"
-                "and the update's update2.pak for N. Brio, Koala Kong and Rilla Roo, which are inside it.\r\n"
+                "The remaster (a beta) draws the game with models from your own copy of Crash Team Racing\r\n"
+                "Nitro-Fueled, the PlayStation 4 game with its 1.21 update. It needs that game's archives folder,\r\n"
+                "unpacked: the one with some 400 .pak files in it (a disc or a .pkg can't be read as it is).\r\n"
                 "\r\n"
-                "Or leave them where they are: write the folders that have them in a file here called\r\n"
-                "folders.txt, one a line (the game's archives folder and the update's).\r\n"
+                "1. Leave that folder where it is, and make a text file here called folders.txt with its path on\r\n"
+                "   a line of its own, like this:\r\n"
                 "\r\n"
-                "They're read when the remaster's look first shows a hero, and nothing is copied anywhere.\r\n"
-                "A hero with a remaster/NAME.glb of its own uses that instead.\r\n";
+                "   D:\\Games\\Nitro-Fueled\\archives\r\n"
+                "\r\n"
+                "   If the update is in a folder apart, put its archives folder on a second line.\r\n"
+                "   (Or copy the whole archives folder in here. It's about 23 GB.)\r\n"
+                "2. Start the game again, and turn on REMASTER (BETA) in the launcher: SETTINGS, GAME.\r\n"
+                "3. F3 swaps between the original and the remaster as you play.\r\n"
+                "\r\n"
+                "The files are only read, never changed or copied. Whatever isn't found stays as the original.\r\n";
             SDL_IOStream *io = SDL_IOFromFile(note, "wb");
 
             if (io != NULL) {

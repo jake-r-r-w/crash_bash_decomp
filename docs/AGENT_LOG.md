@@ -732,6 +732,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (the beta's steps): the README says how to turn the remaster on, step by step, and the note the port leaves in
+  `remaster/nitro` asks for the whole `archives` folder (it named only the heroes' files, which left the arenas the game's own).
+  `folders.txt` takes a path in quotes, as Explorer copies it, and a UTF-8 mark at its start. Tried from an empty user folder.
 - 2026-12-26 (Linux): the user's word: look into the Linux freeze. It was the software Vulkan driver making the remaster's big shader again at every draw
   call, remaster on or off; the game's faces have their own small shader again and the remaster's hides its settings from that driver
   (REMASTER.md, Windows only for now). Seen on Linux: all 33 levels with it off, at 1.7.1's speed and memory, and Jungle Bash with it on and Nitro-Fueled's files lent to the container (read only, `linnf2.sh` in `scratch/nf`), memory level.
