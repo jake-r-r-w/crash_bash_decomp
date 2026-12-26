@@ -750,7 +750,7 @@ nine kinds of game where they do.
   closed (`curl_fingers`: each finger's three joints turned the way it's bent as the model rests, or towards the palm for one that's straight). A hero in
   a tank's hatch has no legs drawn. In a cart (Ballistix, Crash Dash) the game's has none either, but the new cockpits are open, so its own are sat there, knees out
   (`seated`).
-- **A bar in the hands** (Ballistix's carts, and the four pogo sticks with handles): worked out from the hand, not the bar. The hollow in a closed fist is found from its own
+- **A bar in the hands** (Ballistix's carts, Crash Dash's steering wheels, and the four pogo sticks with handles): worked out from the hand, not the bar. The hollow in a closed fist is found from its own
   finger joints (`fist`), the wrist goes where that puts the hollow on the bar, and the hand's turned about the bar until it's in line with the forearm (`hold_solve`), so no wrist is bent
   but by the bar's own way; the elbows go out and down, the thumb under the bar to the fingers (`thumb`). Where each hero's hands are easiest is worked out as the model first moves
   (`hold_setup`), and the bars are made to go there: with `CRASHBASH_REMASTER_RIDES` set it prints them (`GRIP`), `scratch/nf/griprun.sh` keeps them in `grips.json`, and `ride.py` builds from
@@ -784,6 +784,11 @@ barrel of wumpas and an anchor (Rilla Roo). **In Ballistix its front is the orig
 (0, 72) in its model, the kart's headlights off (`cut=`) and a round bumper on that line (`arc=X,UP,Z,R,FROM,TO` bends a `tube=`). Keep to it. The cart there is a model of its own
 (bank 123) and the hero's has only the handles, so the hero's lines have it, **`still`** (it doesn't go with the handles), and bank 123's is left out when all four players'
 can be drawn (`own_carts`); if not, the one green cart stands for all. The game's flat shadow under it is hidden.
+
+In Crash Dash each has a steering wheel instead of the kart's own (`cut=`), made as big as their fists ask and put where both arms are easy (`hold_setup` prints `WHEEL`; `arc=`'s seventh
+number leans the ring). It doesn't turn with the kart.
+
+**The sludge barrels** of its toxic arenas (banks 167 and 182, entity 20486) are Nitro-Fueled's `OctaneToxicBarrel`, stood up (`onend`), brimming with goo.
 
 ### The eyes
 

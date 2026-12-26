@@ -146,7 +146,7 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 - **TODO, remaster: a QA pass (the user's word, 2026-12-22, after the riding heroes).** Every game, arena and hero looked at with it on,
   by playing as well as in shots, and these put right:
-  - **Every model that's still the game's replaced**: Crash Dash's sludge barrels and track arrows (seen in the toxic arena, mode 24), Splash Dash's
+  - **Every model that's still the game's replaced**: Crash Dash's track arrows (its sludge barrels are done, 2026-12-26), Splash Dash's
     middle machine and arrows, Oxide Ride's jet, the robot bears, the bears' reflections, the balls, shots, mines, pickups (the red shoes, arrows
     and `!` crates of Pogo) and a crate's pieces. Start with a list by level: `CRASHBASH_REMASTER_SNOOP=1` names each bank and entity drawn,
     and what has no line in `BuiltIn` is what's left. The warp rooms and menus are the game's too: ask if they're meant.
@@ -734,6 +734,7 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (wheels and barrels): Crash Dash's drivers have their hands on steering wheels made to fit them, and its sludge barrels are new (REMASTER.md, What the heroes ride and hold).
 - 2026-12-26 (grips): the user's word: the drivers had no legs, then their grip looked off, wrists about to snap. They sit in their carts now, and hold their bars by the hollow
   of the fist with straight wrists, the bars made to fit each (REMASTER.md, What the heroes ride and hold; `griprun.sh`, `grips.py`).
 - 2026-12-26 (carts): the user's word: Ballistix's carts have the original's round front, to be fair, and each hero has a cart of their own there and in Crash Dash

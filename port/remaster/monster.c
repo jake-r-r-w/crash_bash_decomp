@@ -316,7 +316,7 @@ static int patch(const SkinFace *faces, const signed char *of, int n, int one, P
     return p->wide > 4 && p->high > 4;
 }
 
-int remaster_monster_face(RemasterMesh *m, const SkinFace *faces, int n, uint32_t eyes, uint32_t mouth_, const float goo[3], float seconds) {
+int remaster_monster_face(RemasterMesh *m, const SkinFace *faces, int n, uint32_t eyes, uint32_t mouth_, const float goo[3], float seconds, const float seen[3]) {
     enum { VERTS = 2600, TRIS = 5200, MOST = 512 };
     signed char of[MOST];
     Patch p[2], jaw;
@@ -370,7 +370,7 @@ int remaster_monster_face(RemasterMesh *m, const SkinFace *faces, int n, uint32_
     for (i = 0; i < num; i++) {
         float d[3] = { 0, 0, 0 };
 
-        if (!found[i]) {
+        if (!found[i] || dot3(p[i].out, seen) < -0.35f) {
             continue;
         }
         for (j = 0; j < 3 && num == 2 && found[1 - i]; j++) {
@@ -379,7 +379,7 @@ int remaster_monster_face(RemasterMesh *m, const SkinFace *faces, int n, uint32_
         a = dot3(d, p[i].x) > 0 ? 1 : -1;
         eye(&p[i], num == 2 && found[1 - i] ? (float)-a : 0, shut, look, goo);
     }
-    if (patch(faces, of, n, 9, &jaw)) {
+    if (patch(faces, of, n, 9, &jaw) && dot3(jaw.out, seen) > -0.1f) {
         mouth(&jaw, goo, seconds);
     }
     m->parts[0].count = m->ntri;

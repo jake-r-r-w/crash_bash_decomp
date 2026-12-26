@@ -2237,10 +2237,13 @@ static void draw_placed(const RemasterObject *o) {
         }
         if (fit->features[0] != 0) {
             static RemasterMesh face;
+            float to_eye[3] = { -(float)o->view.m[2][0], (float)o->view.m[2][1], (float)o->view.m[2][2] };
+            const float far = sqrtf(to_eye[0] * to_eye[0] + to_eye[1] * to_eye[1] + to_eye[2] * to_eye[2]);
             const float goo[3] = { fit->tint[0] * 255, fit->tint[1] * 255, fit->tint[2] * 255 };
 
+            to_eye[0] /= far, to_eye[1] /= far, to_eye[2] /= far;
             if (remaster_monster_face(&face, SkinFaces, NumSkinFaces, fit->features[0], fit->features[1], goo,
-                                      (float)((double)(platform_vblanks() % 21600000) / 60.0))) {
+                                      (float)((double)(platform_vblanks() % 21600000) / 60.0), to_eye)) {
                 memset(&f, 0, sizeof(f));
                 f.kx = f.ky = f.kz = f.cs = f.tc = f.rc = 1;
                 f.shade = fit->shade;

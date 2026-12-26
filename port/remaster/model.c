@@ -8650,21 +8650,29 @@ static const char *const BuiltIn[] = {
     "146 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
     "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
     "162 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 coat=40,120,255 box=-215,215,-35,150,-215,265",
+    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=40,120,255 "
+    "box=-215,215,-35,150,-215,265",
     "171 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 coat=255,95,150 box=-215,215,-35,150,-215,265",
+    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=255,95,150 "
+    "box=-215,215,-35,150,-215,265",
     "163 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 coat=245,225,150 box=-215,215,-35,150,-215,265",
+    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=245,225,150 "
+    "box=-215,215,-35,150,-215,265",
     "166 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 coat=60,200,225 box=-215,215,-35,150,-215,265",
+    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=60,200,225 "
+    "box=-215,215,-35,150,-215,265",
     "164 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 coat=95,65,200 box=-215,215,-35,150,-215,265",
+    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=95,65,200 "
+    "box=-215,215,-35,150,-215,265",
     "173 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 coat=235,170,40 box=-215,215,-35,150,-215,265",
+    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=235,170,40 "
+    "box=-215,215,-35,150,-215,265",
     "165 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 coat=255,150,35 box=-215,215,-35,150,-215,265",
+    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=255,150,35 "
+    "box=-215,215,-35,150,-215,265",
     "172 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 coat=150,215,60 box=-215,215,-35,150,-215,265",
+    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=150,215,60 "
+    "box=-215,215,-35,150,-215,265",
     "174 * t111_crash_cove.pak actors/Crash1/Enemies/FlyingFish_01.igz "
     "ride act=idle most=4000 tint=255,255,255 box=-200,200,-80,280,-260,260",
     "180 * t111_crash_cove.pak actors/Crash1/Enemies/FlyingFish_01.igz "
@@ -9272,6 +9280,18 @@ static const char *const BuiltIn[] = {
     "ride whole most=700 box=-118.6,-69.2,88.5,147.8,154.6,204",
     "162 * a115_skull_rock.pak models/Characters/Playable/Crash/Crash_Wumpa_Fruit.igz "
     "ride whole most=700 box=69.2,118.6,88.5,147.8,154.6,204",
+    "162 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride arc=0,133.8,-30,53.7,-186,186,60 tube=12.5,12.5 tint=52,52,58",
+    "162 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,133.8,-30,0,89.6,-4.5 tube=5.6,5.6 tint=220,208,190",
+    "162 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,133.8,-30,44.2,155.9,-42.8 tube=5.6,5.6 tint=220,208,190",
+    "162 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,133.8,-30,-44.2,155.9,-42.8 tube=5.6,5.6 tint=220,208,190",
+    "162 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,129.4,-37.6,0,139.4,-20.3 tube=16.1,14 tint=40,120,255",
+    "162 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,133.8,-30,0,103.8,-88 tube=7.5,7.5 tint=220,208,190",
     "115 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=255,95,150 "
@@ -9296,6 +9316,18 @@ static const char *const BuiltIn[] = {
     "ride whole leaves tint=255,150,215 shade=1.4 box=22.2,106.2,88.5,177.4,162,246",
     "171 * t121_slide_coliseum.pak actors/Octane/Levels/T121_Slide_Coliseum/Props/T121_Slide_Coliseum_SpeakersA.igz "
     "ride whole tint=255,190,230 shade=1.5 most=900 box=103.7,153.1,73.7,162.6,137.3,181.7",
+    "171 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride arc=0,148,-17.5,42,-186,186,60 tube=5.8,5.8 tint=52,52,58",
+    "171 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-17.5,0,113.4,2.5 tube=2.6,2.6 tint=220,208,190",
+    "171 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-17.5,34.6,165.3,-27.5 tube=2.6,2.6 tint=220,208,190",
+    "171 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-17.5,-34.6,165.3,-27.5 tube=2.6,2.6 tint=220,208,190",
+    "171 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,146,-21,0,150.6,-13 tube=12.6,10.9 tint=255,95,150",
+    "171 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-17.5,0,118,-75.5 tube=3.5,3.5 tint=220,208,190",
     "116 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=245,225,150 "
@@ -9336,6 +9368,18 @@ static const char *const BuiltIn[] = {
     "ride along=0,88.5,171.9,0,88.5,278.1 tube=32.1,46.9 tint=120,120,135",
     "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=0,88.5,270.6,0,88.5,283 tube=34.6,34.6 tint=255,120,30",
+    "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride arc=0,148,14.1,42,-186,186,60 tube=5.3,5.3 tint=52,52,58",
+    "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,14.1,0,113.4,34.1 tube=2.4,2.4 tint=220,208,190",
+    "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,14.1,34.6,165.3,4.1 tube=2.4,2.4 tint=220,208,190",
+    "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,14.1,-34.6,165.3,4.1 tube=2.4,2.4 tint=220,208,190",
+    "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,146.1,10.9,0,150.4,18.3 tube=12.6,10.9 tint=245,225,150",
+    "163 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,14.1,0,118,-43.9 tube=3.2,3.2 tint=220,208,190",
     "117 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=60,200,225 "
@@ -9352,6 +9396,18 @@ static const char *const BuiltIn[] = {
     "ride whole most=1500 shade=1.3 box=-113.6,-34.6,81.1,189.8,159.5,238.5",
     "166 * t154_oxide_station.pak models/Levels/Octane/T154_Oxide_Station/T154_Oxide_Station_GooBarrel.igz "
     "ride whole most=1500 shade=1.3 box=34.6,113.6,81.1,189.8,159.5,238.5",
+    "166 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride arc=0,148,-30,42,-186,186,60 tube=8.7,8.7 tint=52,52,58",
+    "166 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,0,113.4,-10 tube=3.9,3.9 tint=220,208,190",
+    "166 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,34.6,165.3,-40 tube=3.9,3.9 tint=220,208,190",
+    "166 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,-34.6,165.3,-40 tube=3.9,3.9 tint=220,208,190",
+    "166 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,144.9,-35.3,0,151.9,-23.2 tube=12.6,10.9 tint=60,200,225",
+    "166 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,0,118,-88 tube=5.2,5.2 tint=220,208,190",
     "120 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=95,65,200 "
@@ -9380,6 +9436,18 @@ static const char *const BuiltIn[] = {
     "ride along=-152.7,68.7,117.2,-222.4,142.8,154.3 tube=18.5,1.5 tint=245,238,215",
     "164 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=-111.1,68.7,168.4,-161.9,142.8,229 tube=18.5,1.5 tint=245,238,215",
+    "164 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride arc=0,148,-30,52.2,-186,186,60 tube=12,12 tint=52,52,58",
+    "164 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,0,105.1,-5.2 tube=5.4,5.4 tint=220,208,190",
+    "164 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,42.9,169.5,-42.4 tube=5.4,5.4 tint=220,208,190",
+    "164 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,-42.9,169.5,-42.4 tube=5.4,5.4 tint=220,208,190",
+    "164 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,143.8,-37.3,0,153.4,-20.7 tube=15.7,13.6 tint=95,65,200",
+    "164 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,0,118,-88 tube=7.2,7.2 tint=220,208,190",
     "121 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=235,170,40 "
@@ -9416,6 +9484,18 @@ static const char *const BuiltIn[] = {
     "ride along=122.3,128,189.1,144.5,128,189.1 tube=39.5,39.5 tint=200,45,40",
     "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=49.4,76.2,189.1,49.4,128,189.1 tube=11.1,11.1 tint=150,155,165",
+    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride arc=0,148,-30,48.5,-186,186,60 tube=10.8,10.8 tint=52,52,58",
+    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,0,108.1,-7 tube=4.9,4.9 tint=220,208,190",
+    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,39.9,168,-41.5 tube=4.9,4.9 tint=220,208,190",
+    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,-39.9,168,-41.5 tube=4.9,4.9 tint=220,208,190",
+    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,144.2,-36.6,0,152.9,-21.6 tube=14.5,12.6 tint=235,170,40",
+    "173 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-30,0,118,-88 tube=6.5,6.5 tint=220,208,190",
     "118 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=255,150,35 "
@@ -9444,6 +9524,18 @@ static const char *const BuiltIn[] = {
     "ride along=69.2,120.6,245.9,69.2,142.8,297.8 tube=12.4,21 tint=110,112,120",
     "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=-69.2,162.6,184.2,69.2,162.6,184.2 tube=7.4,7.4 tint=110,112,120",
+    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride arc=0,148,-16.8,53.1,-186,186,60 tube=12.3,12.3 tint=52,52,58",
+    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-16.8,0,104.3,8.4 tube=5.5,5.5 tint=220,208,190",
+    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-16.8,43.7,169.8,-29.4 tube=5.5,5.5 tint=220,208,190",
+    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-16.8,-43.7,169.8,-29.4 tube=5.5,5.5 tint=220,208,190",
+    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,143.7,-24.2,0,153.5,-7.2 tube=15.9,13.8 tint=255,150,35",
+    "165 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,-16.8,0,118,-74.8 tube=7.4,7.4 tint=220,208,190",
     "119 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=150,215,60 "
@@ -9460,6 +9552,74 @@ static const char *const BuiltIn[] = {
     "ride whole most=1800 box=-103.7,-4.9,78.6,187.3,144.7,243.5",
     "172 * t112_roos_tubes.pak models/Levels/Octane/T112_Roos_Tubes/T112_Roos_Tube_Assets/T112_Roos_Tube_Underwater_Anchor.igz "
     "ride whole most=1800 shade=1.6 box=42,145.7,73.7,197.2,132.3,236.1",
+    "172 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride arc=0,148,2.9,52.9,-186,186,60 tube=12.2,12.2 tint=52,52,58",
+    "172 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,2.9,0,104.5,28 tube=5.5,5.5 tint=220,208,190",
+    "172 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,2.9,43.5,169.8,-9.7 tube=5.5,5.5 tint=220,208,190",
+    "172 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,2.9,-43.5,169.8,-9.7 tube=5.5,5.5 tint=220,208,190",
+    "172 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,143.7,-4.5,0,153.5,12.4 tube=15.9,13.8 tint=150,215,60",
+    "172 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
+    "ride along=0,148,2.9,0,118,-55.1 tube=7.3,7.3 tint=220,208,190",
+    "167 20486 t114_sewer_speedway.pak actors/Octane/Levels/OctaneToxicBarrel.igz "
+    "onend most=3000 box=-172,172,-2,420,-170,164",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=0,398,-3,0,446,-3 tube=140,118 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=41,428,109.8,60.2,412,162.4 tube=26.4,24 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=60.2,418,162.4,61.6,268,166.1 tube=19.2,27.6 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=115.9,428,28.1,170,412,42.6 tube=33,30 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=170,418,42.6,173.9,178,43.6 tube=24,34.5 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=84.9,428,-87.9,124.5,412,-127.5 tube=22,20 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=124.5,418,-127.5,127.3,328,-130.3 tube=16,23 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-20.8,428,-121.2,-30.6,412,-176.3 tube=30.8,28 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-30.6,418,-176.3,-31.3,218,-180.3 tube=22.4,32.2 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-108.8,428,-53.7,-159.5,412,-77.4 tube=24.2,22 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-159.5,418,-77.4,-163.1,298,-79.1 tube=17.6,25.3 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-91.9,428,74.1,-134.8,412,110.1 tube=28.6,26 tint=190,255,90 shade=0.8",
+    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-134.8,418,110.1,-137.9,148,112.7 tube=20.8,29.9 tint=190,255,90 shade=0.8",
+    "182 20486 t114_sewer_speedway.pak actors/Octane/Levels/OctaneToxicBarrel.igz "
+    "onend most=3000 box=-172,172,-2,420,-170,164",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=0,398,-3,0,446,-3 tube=140,118 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=41,428,109.8,60.2,412,162.4 tube=26.4,24 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=60.2,418,162.4,61.6,268,166.1 tube=19.2,27.6 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=115.9,428,28.1,170,412,42.6 tube=33,30 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=170,418,42.6,173.9,178,43.6 tube=24,34.5 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=84.9,428,-87.9,124.5,412,-127.5 tube=22,20 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=124.5,418,-127.5,127.3,328,-130.3 tube=16,23 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-20.8,428,-121.2,-30.6,412,-176.3 tube=30.8,28 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-30.6,418,-176.3,-31.3,218,-180.3 tube=22.4,32.2 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-108.8,428,-53.7,-159.5,412,-77.4 tube=24.2,22 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-159.5,418,-77.4,-163.1,298,-79.1 tube=17.6,25.3 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-91.9,428,74.1,-134.8,412,110.1 tube=28.6,26 tint=190,255,90 shade=0.8",
+    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
+    "along=-134.8,418,110.1,-137.9,148,112.7 tube=20.8,29.9 tint=190,255,90 shade=0.8",
     /* What the heroes ride and hold, and the vehicles: to here */
 };
 
@@ -10027,11 +10187,13 @@ static int tube_mesh(RemasterMesh *m, const char *archive, const char *file, con
             /* (this ring's own place and way round the bend) */
             const float *c = fit->arc;
             float t = (c[4] + (c[5] - c[4]) * at[i] / len) * 3.14159265f / 180, s = c[5] >= c[4] ? 1 : -1;
+            float lift = sinf(c[6] * 3.14159265f / 180), flat = cosf(c[6] * 3.14159265f / 180);
 
-            way[0] = cosf(t) * s, way[1] = 0, way[2] = -sinf(t) * s;
-            one[0] = 0, one[1] = 1, one[2] = 0;
+            way[0] = cosf(t) * s, way[1] = -sinf(t) * s * lift, way[2] = -sinf(t) * s * flat;
+            one[0] = 0, one[1] = flat, one[2] = -lift;
             two[0] = way[1] * one[2] - way[2] * one[1], two[1] = way[2] * one[0] - way[0] * one[2], two[2] = way[0] * one[1] - way[1] * one[0];
-            from[0] = c[0] + sinf(t) * c[3] - way[0] * at[i], from[1] = c[1], from[2] = -c[2] + cosf(t) * c[3] - way[2] * at[i];
+            from[0] = c[0] + sinf(t) * c[3] - way[0] * at[i], from[1] = c[1] + cosf(t) * c[3] * lift - way[1] * at[i];
+            from[2] = -c[2] + cosf(t) * c[3] * flat - way[2] * at[i];
         }
         for (j = 0; j <= SIDES; j++) {
             float t = (float)j / SIDES * 6.2831853f, c = cosf(t), sn = sinf(t);
@@ -10597,12 +10759,14 @@ static void add_prop(const char *line) {
             float *a = p->fit.along;
 
             p->fit.alongs = sscanf(word + 6, "%f,%f,%f,%f,%f,%f,%f", &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6]) >= 6;
+        } else if (strcmp(word, "onend") == 0) {
+            p->fit.on_end = 1;
         } else if (strcmp(word, "still") == 0) {
             p->fit.still = 1;
         } else if (strncmp(word, "arc=", 4) == 0) {
             float *a = p->fit.arc;
 
-            p->fit.arcs = p->fit.alongs = sscanf(word + 4, "%f,%f,%f,%f,%f,%f", &a[0], &a[1], &a[2], &a[3], &a[4], &a[5]) == 6;
+            p->fit.arcs = p->fit.alongs = sscanf(word + 4, "%f,%f,%f,%f,%f,%f,%f", &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6]) >= 6;
         } else if (strncmp(word, "whirl=", 6) == 0) {
             p->fit.whirl = (float)atof(word + 6);
         } else if (strncmp(word, "tube=", 5) == 0) {
@@ -10694,7 +10858,7 @@ static void add_prop(const char *line) {
         if (!Props[i].ground && !Props[i].fit.alongs && (!Props[i].fit.coat || Props[i].fit.ride) && SDL_strcasecmp(Props[i].archive, archive) == 0 && SDL_strcasecmp(Props[i].file, file) == 0 && Props[i].turn == p->turn &&
             Props[i].crops == p->crops && memcmp(Props[i].crop, p->crop, sizeof(p->crop)) == 0 && Props[i].fringe == p->fringe &&
             Props[i].wander == p->wander && Props[i].bend == p->bend && Props[i].most == p->most && !Props[i].acts[0] == !p->acts[0] &&
-            memcmp(Props[i].fit.cut, p->fit.cut, sizeof(p->fit.cut)) == 0) {
+            memcmp(Props[i].fit.cut, p->fit.cut, sizeof(p->fit.cut)) == 0 && Props[i].fit.on_end == p->fit.on_end) {
             p->same = Props[i].same;
             turned_extent(&Props[p->same].mesh, &p->fit);
             NumProps++;
@@ -10754,6 +10918,16 @@ static void add_prop(const char *line) {
         }
     } else {
         i = nitro_read_figure(&p->mesh, archive, file, nitro_folder(), p->fit.acts > 0);
+    }
+    if (i && p->fit.on_end) {
+        int v;
+
+        for (v = 0; v < p->mesh.nvert * 2; v++) {
+            float *q = v & 1 ? &p->mesh.normal[v / 2 * 3] : &p->mesh.pos[v / 2 * 3], x = q[0];
+
+            q[0] = -q[1], q[1] = x;
+        }
+        bounds(&p->mesh);
     }
     if (i && p->fit.cuts) {
         cut_out(&p->mesh, p->fit.cut, p->fit.cuts);
