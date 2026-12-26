@@ -21,6 +21,8 @@ One game, two looks. If you also own *Crash Team Racing Nitro-Fueled*, the port 
 textures: the heroes and bosses, every arena, the warp rooms, menus and cutscenes, with real shadows, firelight and moving water.
 Only the picture changes. The game underneath plays exactly as it always has, and **F3** swaps between the two as you play.
 
+> **Windows only for now.** The rest of the port also runs on Linux and Android, but the remaster is made for Windows so far.
+
 ![Space Bash, Dante's Dash, El Pogo Loco and the opening, remastered](docs/screenshots/remaster-clip.webp)
 
 | ![Snow Bash, remastered](docs/screenshots/remaster-snow-bash.jpg) | ![Drain Bash, remastered](docs/screenshots/remaster-drain-bash.jpg) |
@@ -30,7 +32,7 @@ Only the picture changes. The game underneath plays exactly as it always has, an
 
 ### Turning it on
 
-You need Crash Bash set up as in [Get the port](#get-the-port), and your own copy of *Crash Team Racing Nitro-Fueled*: the
+You need a Windows PC, Crash Bash set up as in [Get the port](#get-the-port), and your own copy of *Crash Team Racing Nitro-Fueled*: the
 PlayStation 4 game with its 1.21 update, unpacked on your PC. The part that's read is its `archives` folder, about 23 GB with some 400
 `.pak` files in it. A disc or a `.pkg` can't be read as it is. Nitro-Fueled doesn't go beside `crashbash.exe`: it can stay wherever it is, on
 any drive, and you tell the port where.
@@ -48,7 +50,7 @@ If only some things look new, some of the `.pak` files are missing: whatever isn
 None of Nitro-Fueled's files are included here, as none of Crash Bash's are, and yours are only read, never changed. What the
 port makes from them is kept on your PC, in `remaster/prepared` in its user folder, so that it loads quickly: up to about a gigabyte once every
 level's been played, and safe to delete, as it's made again when it's needed. It's a
-beta: made and tried on Windows only so far, it wants a real graphics card, and some things still look rough. It comes with the release
+beta: it wants a real graphics card, and some things still look rough. It comes with the release
 after 1.7.1, so 1.7.1 doesn't have it. [docs/REMASTER.md](docs/REMASTER.md) has how it's made.
 
 ## The port against the PlayStation
@@ -121,7 +123,7 @@ It needs 64-bit Windows 10 or 11 and Direct3D 12, 64-bit Linux with glibc 2.34 o
 | **Filtering**     | Smooth textures, or the original's square texels       |
 | **Upscaling**     | Textures at 2x or 4x                                   |
 | **Icons**         | Crisp hero and boss pictures, or the original's        |
-| **Remaster**      | A beta, for owners of Crash Team Racing Nitro-Fueled: its models and textures in the game's place, swapped with F3 |
+| **Remaster**      | A beta, Windows only for now, for owners of Crash Team Racing Nitro-Fueled: its models and textures in the game's place, swapped with F3 |
 | **Launcher**      | A menu of its own over the game's demo, with every setting shown in the game as you change it; its words can be translated |
 | **Mods**          | Textures, game files and patches from zips, on the launcher's MODS page |
 | **Custom heroes** | Your own, from a 3D model, in every game, made with the hero tool; Bobby, a dachshund, comes in the tool as an example |

@@ -1,5 +1,7 @@
 # The remaster (a beta)
 
+**Windows only for now.**
+
 What Diablo II: Resurrected does, tried on the PC port: the game runs as it always has, and a second look is drawn from what it
 shows, swapped with one key. The plan, with what D2R's developers said about theirs and where each phase stands, is
 [REMASTER_PLAN.md](REMASTER_PLAN.md); this is its first step, on a branch of its own.
