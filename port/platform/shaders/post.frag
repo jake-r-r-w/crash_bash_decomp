@@ -6,12 +6,17 @@ layout(set = 2, binding = 0) uniform sampler2D a;
 layout(set = 2, binding = 1) uniform sampler2D b;
 layout(set = 2, binding = 2) uniform sampler2D c;
 layout(set = 3, binding = 0) uniform U {
-    vec4 mode;
+    vec4 u_mode;
 };
+// Mesa's software Vulkan makes a shader again each time a uniform that an "if" goes by is set, at every draw, and keeps them all: seconds
+// a picture, and its memory grew till it was killed. So those come by way of the pixel's place, which adds nothing to them.
+vec4 mode;
 layout(location = 0) in vec2 v_uv;
 layout(location = 0) out vec4 o;
 
 void main() {
+    float none = min(gl_FragCoord.x, 0.0);
+    mode = u_mode + none;
     if (mode.x < 0.5 || (mode.x > 1.5 && mode.x < 2.5)) {
         // a quarter the size: four reads, each the mean of four texels; for the first step, only the world's bright parts
         vec3 sum = vec3(0.0);

@@ -8,12 +8,12 @@ layout(set = 2, binding = 2) uniform sampler2DShadow shade;
 layout(set = 2, binding = 3) uniform sampler2D under;
 layout(set = 2, binding = 4) uniform sampler2D last;
 layout(set = 3, binding = 0) uniform U {
-    vec4 mode;
+    vec4 u_mode;
     vec4 view;
     vec4 l0;
     vec4 l1;
     vec4 l2;
-    vec4 lp;
+    vec4 u_lp;
     vec4 sn;
     vec4 la[6];
     vec4 lc[6];
@@ -21,10 +21,13 @@ layout(set = 3, binding = 0) uniform U {
     vec4 wx;
     vec4 wy;
     vec4 wz;
-    vec4 lq;
+    vec4 u_lq;
     vec4 skya;
     vec4 skyb;
 };
+// Mesa's software Vulkan makes a shader again each time a uniform that an "if" goes by is set, at every draw, and keeps them all: seconds
+// a picture, and its memory grew till it was killed. So those come by way of the pixel's place, which adds nothing to them.
+vec4 mode, lp, lq;
 layout(location = 0) centroid in vec2 v_uv;
 layout(location = 1) centroid in vec4 v_col;
 layout(location = 2) in vec3 v_at;
@@ -284,6 +287,10 @@ vec3 liquid(vec3 p, vec3 fn, vec3 tint, float kind, float lit) {
 // LIQUIDS END
 
 void main() {
+    float none = min(gl_FragCoord.x, 0.0);
+    mode = u_mode + none;
+    lp = u_lp + none;
+    lq = u_lq + none;
     // the point in the view, and its face's way, before anything's discarded (a slope needs the pixels round it)
     vec3 p = vec3((v_at.x - view.x * v_at.z) * view.y, (view.z * v_at.z - v_at.y) * view.w, v_at.z);
     vec3 px = dFdx(p), py = dFdy(p);

@@ -348,12 +348,16 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
   **Windows only for now** (the user's word, 2026-12-21: this proof of concept is Windows only). The same shaders are in GLSL
   (`shaders/gfx.vert`, `gfx.frag`, `shadow.vert`, `shadow.frag`, the glow's `post.vert`, `post.frag`, and the whole picture's
   light's `light.vert`, `light.frag`) and compile, and the
-  Linux build's menu draws with them, glow and all, but
-  under the container's software Vulkan (lavapipe, Mesa 22.3) the Linux build stalls as an arena starts, **with the remaster
-  off too**: each picture's 400 draw calls take over a second in the driver and its memory grows until it's killed (the last
-  commit before the shadows runs the same 330 frames in a second). Not the shadow read (a fragment shader without it stalls the
-  same). To be found and fixed before this goes into `main`: the first things to try are binding the two new samplers once a
-  pass, not once a draw call, and the game's own shader kept apart from the remaster's.
+  Linux build draws with them. Its stall as an arena started, with the remaster off too, is fixed (2026-12-26). The container's
+  software Vulkan (lavapipe, Mesa 22.3) makes a shader again whenever a uniform that an `if` goes by is set, which is every draw call, and
+  keeps every copy: seconds a picture, and memory till it was killed. Two things now:
+  - The game's own faces have a shader of their own again (`PLAIN_FS_SRC`, `plain.frag`), as short as `main`'s, so with the remaster off nothing of it
+    is run. The remaster's (`FS_SRC`, `gfx.frag`) is made the first time it's on (`ready_lit`), which takes 1.2 s here and was part of every start.
+  - In the remaster's GLSL those uniforms come by way of the pixel's place (`none` in each `main`), so that driver leaves them alone. A new uniform
+    an `if` goes by has to do the same.
+
+  To compare two builds' remastered pictures, know that a burst's shape is picked by an address (`pick`, remaster.c), so it differs from build
+  to build, and that torches flicker by the clock.
   **Depth**: with the remaster on, depths start 128 out, not 1 (gfx.c, `DEPTH_NEAR_REMASTER`): from 1, two faces at an arena's back
   had to be 140 apart to be told apart, and a wall's decals flickered through it (the user's report).
   **Speed** (the user's report: it lagged badly at 120 pictures a second): an arena piece's points are placed once and lit again

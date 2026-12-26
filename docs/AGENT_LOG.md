@@ -94,9 +94,8 @@ For the look (the user's word: not AAA yet), the list told to the user is done a
 rest of the list): the HUD, wind, sharper pictures, the far side, the heroes' animation, the game's explosions. With all of it
 the busiest stretch is about 6% under full speed at the user's settings (16.0 s for 900 frames against 15.0), to be dialled
 down when they say.
-**The remaster is Windows only for now (the user's word), and its
-shadow work stalls the Linux build in an arena under the container's software Vulkan, with the remaster off too
-(REMASTER.md, Windows only for now): that has to be fixed before PR 34 goes into `main`.**
+**The remaster is Windows only for now (the user's word). The Linux build's stall under the container's software Vulkan, which held
+PR 34 back, is fixed (2026-12-26; REMASTER.md, Windows only for now). Android has the new `plain.frag` but wasn't built with it.**
 
 The launcher's VIDEO examples' to-do (2026-12-05) is done (2026-12-20, PR 27, the user's to look at): they look at a player's
 hero and at a hero's picture, by the game's own word. Seen once while testing, not followed up: four launcher windows at once,
@@ -733,6 +732,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (Linux): the user's word: look into the Linux freeze. It was the software Vulkan driver making the remaster's big shader again at every draw
+  call, remaster on or off; the game's faces have their own small shader again and the remaster's hides its settings from that driver
+  (REMASTER.md, Windows only for now). Seen on Linux: all 33 levels with it off, at 1.7.1's speed and memory, and Jungle Bash with it on and Nitro-Fueled's files lent to the container (read only, `linnf2.sh` in `scratch/nf`), memory level.
 - 2026-12-26 (beta): the user's word: the remaster is fine for a beta. The launcher's row is REMASTER (BETA), `main` is merged in (its Ballistix camera turns the
   remaster's stadium too, `remaster_spin`), and the README shows it near the top (`docs/screenshots/remaster-*`, by `clip.sh` and `readmepics.py` in
   `scratch/nf`; TESTING blanked in the build they were taken with, never committed). Found on the way: dark lines across every remastered picture, the

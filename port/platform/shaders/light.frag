@@ -8,14 +8,17 @@ layout(set = 2, binding = 2) uniform sampler2D c;
 layout(set = 2, binding = 3) uniform sampler2D o;
 layout(set = 2, binding = 4) uniform sampler2D z;
 layout(set = 3, binding = 0) uniform U {
-    vec4 mode;
+    vec4 u_mode;
     vec4 view;
     vec4 dz;
-    vec4 ao;
+    vec4 u_ao;
     vec4 haze;
     vec4 hazec;
     vec4 look;
 };
+// Mesa's software Vulkan makes a shader again each time a uniform that an "if" goes by is set, at every draw, and keeps them all: seconds
+// a picture, and its memory grew till it was killed. So those come by way of the pixel's place, which adds nothing to them.
+vec4 mode, ao;
 layout(location = 0) in vec2 v_uv;
 layout(location = 0) out vec4 res;
 
@@ -35,6 +38,9 @@ vec3 at(vec2 uv, float w) {
 }
 
 void main() {
+    float none = min(gl_FragCoord.x, 0.0);
+    mode = u_mode + none;
+    ao = u_ao + none;
     vec2 uv = v_uv;
     // the first two steps are at half the picture's size, their pixels right on the corners between the depths': one of the four
     // is chosen here, as rounding chose now one row and now the next, which drew dark lines across the picture
