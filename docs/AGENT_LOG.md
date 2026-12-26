@@ -736,7 +736,7 @@ Newest first, a few lines each. Details are in the commits.
   call, remaster on or off; the game's faces have their own small shader again and the remaster's hides its settings from that driver
   (REMASTER.md, Windows only for now). Seen on Linux: all 33 levels with it off, at 1.7.1's speed and memory, and Jungle Bash with it on and Nitro-Fueled's files lent to the container (read only, `linnf2.sh` in `scratch/nf`), memory level.
 - 2026-12-26 (beta): the user's word: the remaster is fine for a beta. The launcher's row is REMASTER (BETA), `main` is merged in (its Ballistix camera turns the
-  remaster's stadium too, `remaster_spin`), and the README shows it near the top (`docs/screenshots/remaster-*`, by `clip.sh` and `readmepics.py` in
+  remaster's stadium too, `remaster_spin`), and the README shows it near the top (`docs/screenshots/remaster-*`, by `clip.sh`, `readmepics.py` and `readmepics2.py` in
   `scratch/nf`; TESTING blanked in the build they were taken with, never committed). Found on the way: dark lines across every remastered picture, the
   contact shading's rounding (REMASTER.md, Lines across the picture). Gotcha: six game runs at once with the remaster time out here; three are fine.
 - 2026-12-26 (cutscenes): the user's word. The opening, the three endings and the masks' twelve speeches are Nitro-Fueled's: a temple laid out once for forty banks (`like` lines),
