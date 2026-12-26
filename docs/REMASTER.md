@@ -748,7 +748,8 @@ nine kinds of game where they do.
 - **The hero** is posed as on foot, but sized by its trunk against the game's rider's, its hips on the game's, its feet where the game's
   are, and its hands too: a wrist's bent to where the game's hand is, not only pointed the same way, and the palm goes there. Its fingers are
   closed (`curl_fingers`: each finger's three joints turned the way it's bent as the model rests, or towards the palm for one that's straight). A hero in
-  a cockpit or a hatch has no legs drawn.
+  a tank's hatch has no legs drawn. In a cart (Ballistix, Crash Dash) the game's has none either, but the new cockpits are open, so its own are sat there, knees out
+  (`seated`). On Ballistix's bars each hand is over the bar with its fingers round it (`grip`), no further along than that hero's arm goes.
 - **The thing** is one or more props lines on the hero's bank with **`ride`**: a piece in a `box=` of the game's model as it first moves, moved each frame
   as the game's thing has moved (the turn that best takes its corners there). `act=IDLE/GOING` makes it a mount: the second move while it's going
   somewhere. A mount's kept under its rider whatever its move does (a flying fish leaps).
