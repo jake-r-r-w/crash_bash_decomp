@@ -22,6 +22,7 @@
 #include "pose.h"
 #include "creature.h"
 #include "remaster.h"
+#include "monster.h"
 #include "skin.h"
 
 #define MAX_OBJECTS 512 /* (Space Bash's floor is 64 tiles, each a model of its own) */
@@ -807,7 +808,9 @@ int remaster_take_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *
 
             NumSkinFaces = Skinning = 0;
             for (p = o->prop; p >= 0; p = remaster_prop_next(bank, o->entity, Drawn, p)) {
-                if (remaster_prop_fit(p)->skin > 0 && Skinning < 2) {
+                if (remaster_prop_fit(p)->features[0] != 0) {
+                    Skinning = 2;
+                } else if (remaster_prop_fit(p)->skin > 0 && Skinning < 2) {
                     Skinning = remaster_prop_fit(p)->keep > 0 || remaster_prop_fit(p)->skin_faces > 2 || remaster_prop_fit(p)->likes > 0 ? 2 : 1; /* (2: the game's colours are wanted too) */
                 }
             }
@@ -2230,6 +2233,21 @@ static void draw_placed(const RemasterObject *o) {
 
         if (fit->motes > 0) {
             draw_motes(o, fit, i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4D4F544553ULL);
+            continue;
+        }
+        if (fit->features[0] != 0) {
+            static RemasterMesh face;
+            const float goo[3] = { fit->tint[0] * 255, fit->tint[1] * 255, fit->tint[2] * 255 };
+
+            if (remaster_monster_face(&face, SkinFaces, NumSkinFaces, fit->features[0], fit->features[1], goo,
+                                      (float)((double)(platform_vblanks() % 21600000) / 60.0))) {
+                memset(&f, 0, sizeof(f));
+                f.kx = f.ky = f.kz = f.cs = f.tc = f.rc = 1;
+                f.shade = fit->shade;
+                f.tint[0] = f.tint[1] = f.tint[2] = 1;
+                f.each = f.prop = 1;
+                draw_mesh(o, &face, &f, 16 + i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4641434521ULL, -1);
+            }
             continue;
         }
         if (m == NULL) {

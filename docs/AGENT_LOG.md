@@ -150,9 +150,7 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
     middle machine and arrows, Oxide Ride's jet, the robot bears, the bears' reflections, the balls, shots, mines, pickups (the red shoes, arrows
     and `!` crates of Pogo) and a crate's pieces. Start with a list by level: `CRASHBASH_REMASTER_SNOOP=1` names each bank and entity drawn,
     and what has no line in `BuiltIn` is what's left. The warp rooms and menus are the game's too: ask if they're meant.
-  - **The sludge monster's eyes and mouth** (Crash Dash's toxic arenas, banks 167 and 182, entities 16384 to 17535). The game's has them; the goo's
-    `skin=` line is over all of its faces and hides them. They're faces of their own by picture: the eyes 4 (`1264_826`, mean colour 08A173 in
-    `fl.py`), the mouth 8 (`1263_825`, 007727), the body 200 (`1262_824`, 00A130). So the goo on the body only (`like=`), and new eyes and a mouth that go with it as it moves.
+  - **The sludge monster's eyes and mouth**: done (2026-12-26; REMASTER.md, The sludge monster's face).
   - **The animations look good**: every hero in every game, on foot, riding, holding, thrown, knocked down, winning and losing, watched moving and
     not only in stills; the mounts' and creatures' moves too (does a bear's or a T. rex's run keep up with its speed). Known: the new tanks' guns don't
     kick, and an arm or a leg takes no twist about its own length (REMASTER.md, Not yet).
@@ -736,6 +734,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26: the sludge monster of Crash Dash's toxic arenas has its eyes and mouth again, made in code (`monster.c`, `features=`). Nitro-Fueled's
+  archives are on the user's external drive: with it unplugged only the heroes' files are there and the arenas stay the game's.
+  The user's word on tests: only what a change touches; the full suites for a release.
 - 2026-12-22 (the eyes): the user's word, Crash looks stoned. Nitro-Fueled's models rest with their lids half down. They're open now, blink and look about,
   the bosses' too (`face.c`; `nfview` with `NFVIEW_FACE=` and `scratch/nf/faces.sh` draw a face close up).
 - 2026-12-22 (riding heroes): the user's word, start riding heroes. The new heroes sit on and hold new things in every game: the game's riding

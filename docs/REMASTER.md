@@ -780,6 +780,13 @@ the way he's turning. A shut lid is a straight line across a round ball, so the 
 game's count of frames, and only drawn. To see a face close up: `NFVIEW_FACE=UPPER,LOWER,SHUT,LEFT,UP[,IN,BROW] nfview OUT.png hero 1` (to 12).
 The boss fights (4) pass with it on, and with it off the picture is the same to the pixel in four games. The rest of a face is still.
 
+### The sludge monster's face
+
+The goo over Crash Dash's sludge monster (banks 167 and 182) hid the eyes and the mouth painted on the game's. **`features=RRGGBB,RRGGBB`** with `- -` for the
+file makes new ones (`monster.c`), in code, from no file: two wet eyeballs that look about, with lids of goo that blink, and a mouth with lips and teeth. The two colours are
+the game's pictures' means of its eyes and its mouth (red first: `fl.py` prints them blue first), and each part is placed by where those faces are that frame, so it goes with
+the monster as it rears up and is gone when it's sunk. Seen in both arenas in shots.
+
 The props' table (`REMASTER_MAX_PROPS`) holds 8,000; the built-in lines make about 5,600, a line of a range of models one for
 each. A line past the table's end isn't read, and the log says so once.
 

@@ -132,6 +132,8 @@ typedef struct {
        creature. */
     const struct RemasterMove *act[REMASTER_ACTS];
     int acts, goes;
+    uint32_t features[2]; /* "features=RRGGBB,RRGGBB", with - for its archive and file: an eyes' and a mouth's colours, as like='s: a face made where
+                             the game's model has those painted (monster.c), its lids and lips of tint= */
     int motes;       /* "motes=KIND,N,R,G,B[,SIZE]", with - for its archive and file: N small lights in its box, each R,G,B (100 a part
                         full) and about SIZE of the game's units: "snow" falling, "embers" rising, "fireflies", "bubbles", "dust" */
     int mote_kind;

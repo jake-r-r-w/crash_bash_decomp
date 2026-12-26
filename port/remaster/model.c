@@ -7535,6 +7535,7 @@ static const char *const BuiltIn[] = {
     "ground=1 skin=291 raise=20 shade=0.9 box=-20000,20000,-20000,20000,-20000,20000",
     "167 16384-17535 t142_dragon_mines.pak ColorMap,textures@!levels!Crash1!cave!C1_Lava02_C`tga,111.igz "
     "ground=1 skin=4000 liquid=goo tint=95,215,30 shade=0.8 box=-20000,20000,-20000,20000,-20000,20000",
+    "167 16384-17535 - - features=73A108,277700 tint=95,215,30 box=-20000,20000,-20000,20000,-20000,20000",
     "182 20481 t112_roos_tubes.pak ColorMap,textures@!levels!Octane!Metal!L505_metal_striped_02_C`tga,111.igz "
     "ground=1 skin=900 like=4A480B own=1,1,0,0,1 shade=1.1 box=-20000,20000,-20000,20000,-20000,20000",
     "182 20483 t112_roos_tubes.pak ColorMap,textures@!levels!Octane!Metal!L505_metal_striped_02_C`tga,111.igz "
@@ -7545,6 +7546,7 @@ static const char *const BuiltIn[] = {
     "ground=1 skin=291 raise=20 shade=0.9 box=-20000,20000,-20000,20000,-20000,20000",
     "182 16384-17535 t142_dragon_mines.pak ColorMap,textures@!levels!Crash1!cave!C1_Lava02_C`tga,111.igz "
     "ground=1 skin=4000 liquid=goo tint=95,215,30 shade=0.8 box=-20000,20000,-20000,20000,-20000,20000",
+    "182 16384-17535 - - features=73A108,277700 tint=95,215,30 box=-20000,20000,-20000,20000,-20000,20000",
     "168 20481 t121_slide_coliseum.pak ColorMap,textures@!levels!Octane!T122_Turbo_Track!T122_GenericCaution_01_C`tga,111.igz "
     "ground=1 skin=900 like=847E74 own=1,1,0,0.4,1 shade=0.55 box=-20000,20000,-20000,20000,-20000,20000",
     "168 20481 a115_skull_rock.pak ColorMap,textures@!levels!Crash3!Sea!C3_Sea_SandUnderwater01_D`tga,111.igz "
@@ -10213,6 +10215,8 @@ static void add_prop(const char *line) {
             p->fit.sky = (float)atoi(word + 4);
         } else if (strncmp(word, "act=", 4) == 0) {
             SDL_strlcpy(p->acts, word + 4, sizeof(p->acts));
+        } else if (strncmp(word, "features=", 9) == 0) {
+            sscanf(word + 9, "%x,%x", &p->fit.features[0], &p->fit.features[1]);
         } else if (strncmp(word, "motes=", 6) == 0) {
             static const char *const Kinds[] = { "snow", "embers", "fireflies", "bubbles", "dust" };
             static const float Size[] = { 16, 13, 26, 24, 9 };
@@ -10308,7 +10312,7 @@ static void add_prop(const char *line) {
     p->same = p->pics = NumProps;
     if (strcmp(archive, "-") == 0) {
         /* no model: the game's isn't drawn either (model.h, hides) */
-        p->fit.hides = p->fit.motes == 0;
+        p->fit.hides = p->fit.motes == 0 && p->fit.features[0] == 0;
         NumProps++;
         return;
     }
