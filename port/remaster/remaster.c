@@ -3008,6 +3008,20 @@ static void draw_mask(const RemasterObject *o, const RemasterMesh *m, const Rema
     draw_mesh(o, now, &f, 16 + remaster_prop_pictures(prop), name, -1);
 }
 
+/* How far the muzzle of a tank's gun is back from where it rests, in each frame of the game's firing it (its models 0x4000 on, twelve frames each): squashed
+   back, sprung out past its own length as the shot leaves, and settling. Its breech stays where it is, in the turret. The airboats' are every other move,
+   the one before it the boat at rest, rocking */
+static const float Kicks[12] = { 0, 41, 82, -200, -200, -150, -105, -58, -10, 20, 13, 6 };
+
+static float kicked(const RemasterObject *o, const RemasterFit *fit) {
+    const int frame = o->entity & 0x7F;
+
+    if (fit->kick == 0 || (o->entity & 0x7000) != 0x4000 || frame >= 12 || (bank_of(o->sub) == DB_TankVehicle && !(o->entity & 0x80))) {
+        return 0;
+    }
+    return Kicks[frame] * fit->kick;
+}
+
 static void draw_placed(const RemasterObject *o) {
     static RemasterMesh painted;
     const RemasterObject *const own = o;
@@ -3048,6 +3062,7 @@ static void draw_placed(const RemasterObject *o) {
         const RemasterMesh *m = remaster_prop_index(i);
         const RemasterFit *fit = remaster_prop_fit(i);
         float e[3] = { fit->box[1] - fit->box[0], fit->box[3] - fit->box[2], fit->box[5] - fit->box[4] }, k[3], a;
+        float kick;
         RemasterObject swung;
         uint64_t name;
         Fit f;
@@ -3141,6 +3156,17 @@ static void draw_placed(const RemasterObject *o) {
         f.kx = k[0] * fit->size;
         f.ky = k[1] * fit->size;
         f.kz = k[2] * fit->size;
+        kick = kicked(o, fit);
+        if (kick != 0) {
+            /* (shorter as it's fatter, about its own middle) */
+            const float fat = kick > 0 ? 1 + 0.4f * kick / 82 : 1 + 0.2f * kick / 200;
+
+            f.kz *= (e[2] - kick) / e[2];
+            f.cz += kick / 2;
+            f.kx *= fat;
+            f.ky *= fat;
+            f.foot += (fat - 1) * e[1] / 2;
+        }
         f.mx = (fit->min[0] + fit->max[0]) / 2;
         f.my = fit->min[1];
         f.mz = (fit->min[2] + fit->max[2]) / 2;
@@ -3173,7 +3199,7 @@ static void draw_placed(const RemasterObject *o) {
             coat(&painted, m, owner_paint(o));
         }
         draw_mesh(o, fit->coat == 2 ? &painted : m, &f, 16 + remaster_prop_pictures(i),
-                  name ^ 0x52454D4153544552ULL, fit->coat == 2 ? -1 : i);
+                  name ^ 0x52454D4153544552ULL, fit->coat == 2 || kick != 0 ? -1 : i);
         if (fit->trail) {
             draw_trail(o, fit, i, name ^ 0x52454D5452414921ULL);
         }
@@ -3521,8 +3547,10 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *ou
             p.x = (q[0] * cs + q[2] * sn - mid[0]) * ks[0] + (fit->box[0] + fit->box[1]) / 2;
             p.y = -(q[1] - low) * ks[1] - fit->box[2];
             p.z = -(-q[0] * sn + q[2] * cs - mid[2]) * ks[2] + (fit->box[4] + fit->box[5]) / 2;
+            p = fit->steer ? remaster_steered(pose_slot(o), p, 0) : p;
             p = fit->still ? p : remaster_sprung(&springs, &mv, p);
             w.x = u[0] * cs + u[2] * sn, w.y = -u[1], w.z = u[0] * sn - u[2] * cs;
+            w = fit->steer ? remaster_steered(pose_slot(o), w, 1) : w;
             w = fit->still ? w : hm_turned(&mv, w);
             d->pos[j * 3] = p.x, d->pos[j * 3 + 1] = -p.y, d->pos[j * 3 + 2] = -p.z;
             d->normal[j * 3] = w.x, d->normal[j * 3 + 1] = -w.y, d->normal[j * 3 + 2] = -w.z;
@@ -3595,6 +3623,39 @@ static void draw_worn(const RemasterObject *o, const SVECTOR *v, int n) {
         f.prop = 1;
         draw_mesh(o, &d, &f, 16 + remaster_prop_pictures(i), ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D574F524E21ULL, -1);
     }
+}
+
+#define STEER_MOST 0.9f    /* as far as a wheel's ever turned */
+#define STEER_FULL 3400.0f /* what a kart held hard over turns in a second, 4096 a turn */
+
+/* How far a kart's steering wheel is turned, in radians to the right: by how fast the kart's turning, eased, as hands turn one */
+static float steering(const RemasterObject *o) {
+    static struct {
+        float at, yaw, rate;
+    } Steered[4];
+    const RideParts *r = o->ride;
+    const float now = (float)((double)(platform_vblanks() % 21600000) / 60.0);
+    float yaw, by, t;
+    int i = o->player;
+
+    if (r == NULL || r->kind != KIND_RACE || i < 0 || i >= 4 || Heroes[i].hero_eng == NULL) {
+        return 0;
+    }
+    yaw = (float)(Heroes[i].hero_eng->xform.rot.vy & 0xFFF);
+    t = now - Steered[i].at;
+    if (t > 0) {
+        by = yaw - Steered[i].yaw;
+        by = by > 2048 ? by - 4096 : by < -2048 ? by + 4096 : by;
+        by = t < 0.25f ? by / t / STEER_FULL : 0;
+        Steered[i].rate += (by - Steered[i].rate) * (t < 0.25f ? 1 - expf(-t * 7) : 1);
+        Steered[i].yaw = yaw;
+        Steered[i].at = now;
+    } else if (t < 0) {
+        Steered[i].at = now;
+        Steered[i].rate = 0;
+    }
+    /* (a gentle bend is most of what they do: it shows, and a hard one's not much more) */
+    return STEER_MOST * Steered[i].rate / (fabsf(Steered[i].rate) + 0.2f);
 }
 
 /* The new model, fitted to what the game drew */
@@ -3687,6 +3748,7 @@ static void draw_new(const RemasterObject *o) {
         int slot = pose_slot(o);
         RemasterPosed posed;
 
+        remaster_pose_steer(slot, steering(o));
         remaster_pose_facing(slot, atan2f(-(float)o->view.m[0][2], (float)o->view.m[2][2]));
         if (HeroPointsOf[slot] == o->sub && NumHeroPoints[slot] > 0 &&
             bank_of(o->sub) >= 0 &&

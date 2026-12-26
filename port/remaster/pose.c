@@ -58,11 +58,13 @@ typedef struct {
         float r;          /* how thick (a handle: 0), which a palm goes on; a handle a fist goes round */
     } carry;
     int carries;
+    float wheel[3]; /* the middle of the steering wheel it holds, in the game's model as it first moves */
     float grasp[2]; /* how much each hand holds of it this frame, 0 to 1 */
     int seated;  /* and those of a cart, whose cockpit is open: its legs, which the game's has none of, are sat with its feet ahead of it */
     float cockpit; /* how high the cockpit's floor is under its hips, in its own units */
     float ground; /* the floor's height in its own units: under what it rides, or its own feet */
     int free_hands; /* though its hands hold nothing there: its arms go the game's way, as on foot */
+    int peg[2];  /* no marker of that knee: its foot's are its toes' */
     int rides;   /* it rides something: its hips, hands and feet are where the game's are, not only its limbs' ways */
     int failed[8], nfailed; /* the counts of points it couldn't be posed from */
     const RemasterMesh *mesh;
@@ -699,6 +701,35 @@ static void to_new(const Pose *p, const float g[3], float out[3]) {
 /* The hero's map read against its model in the archive and the skeleton's bones found: once for a slot's hero and model */
 static void two_bone(const float root[3], float target[3], float l1, float l2, const float hint[3], float knee[3]);
 
+/* A steering wheel's far side is raised by so much */
+#define WHEEL_LIFT (60 * 3.14159265f / 180)
+static float Steer[REMASTER_POSE_SLOTS];
+
+void remaster_pose_steer(int slot, float turn) {
+    if (slot >= 0 && slot < REMASTER_POSE_SLOTS) {
+        Steer[slot] = turn;
+    }
+}
+
+V3 remaster_steered(int slot, V3 p, int way) {
+    const Pose *q = &Poses[slot];
+    /* (its column, on from the driver and down: turned about that, it's to the right for them) */
+    const float axis[3] = { 0, cosf(WHEEL_LIFT), -sinf(WHEEL_LIFT) }, c = cosf(Steer[slot]), sn = sinf(Steer[slot]);
+    const float *mid = q->wheel;
+    float a[3] = { p.x - (way ? 0 : mid[0]), p.y - (way ? 0 : mid[1]), p.z - (way ? 0 : mid[2]) }, x[3], d = vdot(a, axis);
+    int k;
+
+    if (!q->ok || q->ride == NULL || q->ride->kind != KIND_RACE || Steer[slot] == 0) {
+        return p;
+    }
+    vcross(axis, a, x);
+    for (k = 0; k < 3; k++) {
+        a[k] = a[k] * c + x[k] * sn + axis[k] * d * (1 - c) + (way ? 0 : mid[k]);
+    }
+    p.x = a[0], p.y = a[1], p.z = a[2];
+    return p;
+}
+
 /* How a hand holds a bar. Its fist is found from its own fingers, closed as curl_fingers closes them: the hollow in the middle of them is where the bar
    goes, along the line they close about. Then the wrist's put so that the hollow's on the bar, turned about the bar until the hand's in line with
    its forearm: nothing's bent but what the bar's own way asks for. */
@@ -940,7 +971,7 @@ static void hold_setup(Pose *p, const RemasterMesh *m, int s, const float *game)
         /* a steering wheel instead, as big as its fists ask, where both arms are easy, its far side raised: a hand each side of its top, or for big fists, of its
            middle (Kong's cuffs are far wider than what he grips with, and would hide it) */
         const float *other = &m->bone_at[p->bone[B_UPPER + 1 - s] * 3];
-        const float lift = 60 * 3.14159265f / 180, size = fist_size(p, m, s) * p->k;
+        const float lift = WHEEL_LIFT, size = fist_size(p, m, s) * p->k;
         const float wide = p->hero == 6 ? 74 : fminf(fmaxf(size * 1.75f + 14, 42), 84), round = size > 24 ? 0.12f : 0.6f;
         float mid[3], up;
 
@@ -948,8 +979,9 @@ static void hold_setup(Pose *p, const RemasterMesh *m, int s, const float *game)
         up = p->foot - (root[1] - p->my) * p->k + 0.45f * reach * p->k; /* (down, as the game has it) */
         up = up > -100 ? -100 : up < -148 ? -148 : up;
         mid[1] = (p->foot - up) / p->k + p->my;
-        mid[2] = (root[2] + other[2]) / 2 + 0.58f * reach;
-        mid[2] = fminf(mid[2], 30 / p->k + p->mz); /* (no further on than the dashboard) */
+        mid[2] = (root[2] + other[2]) / 2 + (p->hero == 8 ? 0.95f : 0.58f) * reach; /* (Rilla Roo's clear of his belly) */
+        mid[2] = fminf(mid[2], (p->hero == 8 ? 54 : 30) / p->k + p->mz); /* (no further on than the dashboard) */
+        p->wheel[0] = 0, p->wheel[1] = up, p->wheel[2] = -(mid[2] - p->mz) * p->k;
         bar[0] = mid[0] + side * wide / p->k * cosf(round);
         bar[1] = mid[1] + wide / p->k * sinf(round) * sinf(lift);
         bar[2] = mid[2] + wide / p->k * sinf(round) * cosf(lift);
@@ -1415,6 +1447,12 @@ static void fish_joints(Pose *p) {
         { 179, J_HAND + 1, 8, { 84, 85, 86, 87, 88, 89, 90, 91 } },
         { 179, J_FOOT, 6, { 201, 203, 205, 207, 211, 213 } },
         { 179, J_FOOT + 1, 6, { 174, 175, 176, 177, 179, 184 } },
+        { 181, J_SHOULDER, 3, { 147, 185, 186 } },
+        { 181, J_SHOULDER + 1, 3, { 155, 180, 298 } },
+        { 181, J_ELBOW, 4, { 145, 146, 195, 196 } },
+        { 181, J_ELBOW + 1, 4, { 156, 157, 231, 258 } },
+        { 181, J_HAND, 5, { 136, 138, 139, 140, 141 } },
+        { 181, J_HAND + 1, 5, { 160, 161, 162, 163, 164 } },
         { 176, J_HIPS, 11, { 2, 4, 136, 137, 138, 139, 239, 240, 259, 261, 270 } },
         { 176, J_CHEST, 6, { 22, 23, 25, 27, 28, 109 } },
         { 176, J_ELBOW, 4, { 184, 185, 187, 189 } },
@@ -1517,6 +1555,178 @@ static void ride_joints(Pose *p, const RideParts *r, int hero, int n) {
     free(at);
 }
 
+/* The corners of some riders' joints told one by one, for models where what's nearest a marker is another limb's (a hand on a knee): found as fish_joints' were, by
+   what moves together over all the model's moves. A bear's rider has two files, the same model */
+static const struct {
+    s16 bank, other, joint, n, at[16];
+} Riders[] = {
+        { 11, 11, J_ELBOW, 8, { 149, 151, 153, 154, 384, 385, 386, 387 } },
+        { 11, 11, J_ELBOW + 1, 8, { 161, 163, 165, 166, 412, 413, 414, 416 } },
+        { 11, 11, J_HAND, 8, { 381, 382, 383, 388, 390, 391, 392, 394 } },
+        { 11, 11, J_HAND + 1, 8, { 411, 415, 417, 423, 425, 426, 427, 428 } },
+        { 12, 12, J_ELBOW, 4, { 133, 135, 137, 138 } },
+        { 12, 12, J_ELBOW + 1, 4, { 165, 175, 178, 180 } },
+        { 12, 12, J_HAND, 8, { 139, 140, 141, 142, 143, 144, 145, 146 } },
+        { 12, 12, J_HAND + 1, 8, { 166, 167, 168, 169, 170, 171, 172, 173 } },
+        { 14, 14, J_CHEST, 6, { 58, 59, 117, 118, 135, 149 } },
+        { 14, 14, J_SHOULDER, 2, { 133, 151 } },
+        { 14, 14, J_SHOULDER + 1, 2, { 137, 119 } },
+        { 14, 14, J_ELBOW, 4, { 124, 126, 128, 130 } },
+        { 14, 14, J_ELBOW + 1, 4, { 96, 98, 100, 102 } },
+        { 14, 14, J_HAND, 8, { 123, 125, 127, 234, 235, 236, 237, 238 } },
+        { 14, 14, J_HAND + 1, 8, { 95, 97, 99, 277, 279, 281, 283, 288 } },
+        { 16, 16, J_SHOULDER, 3, { 135, 174, 175 } },
+        { 16, 16, J_SHOULDER + 1, 3, { 143, 244, 286 } },
+        { 16, 16, J_ELBOW, 4, { 133, 134, 183, 184 } },
+        { 16, 16, J_ELBOW + 1, 4, { 144, 145, 219, 246 } },
+        { 16, 16, J_HAND, 5, { 124, 126, 127, 128, 129 } },
+        { 16, 16, J_HAND + 1, 5, { 148, 149, 150, 151, 152 } },
+        { 17, 153, J_ELBOW, 4, { 131, 141, 166, 333 } },
+        { 17, 153, J_ELBOW + 1, 4, { 369, 370, 372, 374 } },
+        { 17, 153, J_HAND, 8, { 132, 133, 134, 135, 136, 137, 138, 139 } },
+        { 17, 153, J_HAND + 1, 8, { 360, 361, 362, 363, 364, 365, 367, 393 } },
+        { 18, 154, J_ELBOW, 4, { 86, 96, 130, 243 } },
+        { 18, 154, J_ELBOW + 1, 4, { 164, 174, 237, 442 } },
+        { 18, 154, J_HAND, 8, { 87, 88, 89, 90, 91, 92, 93, 94 } },
+        { 18, 154, J_HAND + 1, 8, { 165, 166, 167, 168, 169, 170, 171, 172 } },
+        { 19, 155, J_SHOULDER, 3, { 65, 299, 301 } },
+        { 19, 155, J_SHOULDER + 1, 3, { 308, 311, 313 } },
+        { 19, 155, J_ELBOW, 6, { 298, 300, 302, 303, 554, 556 } },
+        { 19, 155, J_ELBOW + 1, 8, { 310, 312, 314, 315, 582, 583, 584, 586 } },
+        { 19, 155, J_HAND, 5, { 552, 553, 558, 560, 564 } },
+        { 19, 155, J_HAND + 1, 6, { 581, 585, 587, 595, 596, 598 } },
+        { 20, 156, J_ELBOW, 3, { 178, 180, 182 } },
+        { 20, 156, J_ELBOW + 1, 4, { 9, 10, 12, 14 } },
+        { 20, 156, J_HAND, 3, { 169, 175, 190 } },
+        { 20, 156, J_HAND + 1, 3, { 1, 7, 68 } },
+        { 21, 157, J_SHOULDER, 4, { 218, 219, 221, 223 } },
+        { 21, 157, J_SHOULDER + 1, 4, { 336, 346, 360, 367 } },
+        { 21, 157, J_ELBOW, 4, { 210, 212, 216, 237 } },
+        { 21, 157, J_ELBOW + 1, 4, { 337, 338, 340, 344 } },
+        { 21, 157, J_HAND, 3, { 209, 211, 213 } },
+        { 21, 157, J_HAND + 1, 4, { 339, 341, 342, 343 } },
+        { 22, 158, J_SHOULDER, 4, { 97, 274, 275, 277 } },
+        { 22, 158, J_SHOULDER + 1, 3, { 322, 324, 325 } },
+        { 22, 158, J_ELBOW, 4, { 276, 278, 280, 281 } },
+        { 22, 158, J_ELBOW + 1, 4, { 308, 318, 321, 323 } },
+        { 22, 158, J_HAND, 4, { 282, 283, 287, 289 } },
+        { 22, 158, J_HAND + 1, 5, { 309, 310, 311, 315, 316 } },
+        { 144, 160, J_ELBOW, 4, { 377, 378, 380, 404 } },
+        { 144, 160, J_ELBOW + 1, 4, { 13, 15, 17, 19 } },
+        { 144, 160, J_HAND, 3, { 369, 375, 388 } },
+        { 144, 160, J_HAND + 1, 3, { 12, 14, 16 } },
+        { 146, 159, J_SHOULDER, 3, { 284, 285, 286 } },
+        { 146, 159, J_SHOULDER + 1, 3, { 124, 125, 126 } },
+        { 146, 159, J_ELBOW, 3, { 350, 360, 365 } },
+        { 146, 159, J_ELBOW + 1, 3, { 112, 122, 398 } },
+        { 146, 159, J_HAND, 4, { 353, 354, 355, 356 } },
+        { 146, 159, J_HAND + 1, 4, { 116, 117, 118, 119 } },
+};
+
+/* A rider's joints made sure of, once it's been fitted by those its map gave: told ones, and of the rest any corner that doesn't keep with the others over the
+   model's own moves left out (it's of another limb that was near as the model first moves). mid: each joint's middle, found again */
+static void sure_joints(Pose *p, int bank, int n, float mid[JOINTS][3]) {
+    enum { FRAMES = 96, EACH = 5, SET = 160 };
+    GamePart part;
+    V3 *at = NULL;
+    const float apart = 0.22f * fminf(PackTemplateHeight[p->hero], 700);
+    const ModelFile *file;
+    int i, j, k, q, f, nframes = 0;
+
+    for (i = 0; i < (int)SDL_arraysize(Riders); i++) {
+        if (Riders[i].bank == bank || Riders[i].other == bank) {
+            short *set = malloc(sizeof(short) * (size_t)Riders[i].n);
+
+            if (set != NULL) {
+                memcpy(set, Riders[i].at, sizeof(short) * (size_t)Riders[i].n);
+                free(p->set[Riders[i].joint]);
+                p->set[Riders[i].joint] = set;
+                p->nset[Riders[i].joint] = Riders[i].n;
+            }
+        }
+    }
+    p->peg[0] = p->nset[J_KNEE] == 0, p->peg[1] = p->nset[J_KNEE + 1] == 0;
+    memset(&part, 0, sizeof(part));
+    if (hm_game_part(bank, keep_all, NULL, &part)) {
+        file = (const ModelFile *)part.mdl;
+        at = part.corners == n ? malloc(sizeof(V3) * (size_t)n * FRAMES) : NULL;
+        for (i = 0; at != NULL && i < file->nMeshAnims; i++) {
+            const FileEntry *e = (const FileEntry *)((const uint8_t *)&file->meshAnims + file->meshAnims) + i;
+
+            for (f = 0; f < EACH && nframes < FRAMES; f++) {
+                nframes += hm_model_at(&part, i, floorf((float)(e->frames - 1) * (float)f / (EACH - 1)), at + (size_t)nframes * (size_t)n);
+            }
+        }
+        hm_part_free(&part);
+    }
+    for (j = 0; j < JOINTS && nframes > 0; j++) {
+        static float off[SET][SET];
+        int best = 0, most = -1, kept = 0, with;
+
+        if (j == J_HEAD || j == J_HIPS || p->nset[j] < 3 || p->nset[j] > SET) {
+            continue;
+        }
+        for (k = 0; k < p->nset[j]; k++) {
+            for (q = 0; q < k; q++) {
+                float least = 1e9f, longest = 0;
+
+                for (f = 0; f < nframes; f++) {
+                    const V3 *a = &at[(size_t)f * (size_t)n + (size_t)p->set[j][k]], *b = &at[(size_t)f * (size_t)n + (size_t)p->set[j][q]];
+                    const float far = sqrtf((a->x - b->x) * (a->x - b->x) + (a->y - b->y) * (a->y - b->y) + (a->z - b->z) * (a->z - b->z));
+
+                    least = fminf(least, far), longest = fmaxf(longest, far);
+                }
+                off[k][q] = off[q][k] = longest - least;
+            }
+            off[k][k] = 0;
+        }
+        for (k = 0; k < p->nset[j]; k++) {
+            for (with = q = 0; q < p->nset[j]; q++) {
+                with += off[k][q] < apart;
+            }
+            if (with > most) {
+                most = with, best = k;
+            }
+        }
+        for (k = 0; k < p->nset[j]; k++) {
+            if (off[best][k] < apart) {
+                p->set[j][kept++] = p->set[j][k];
+            }
+        }
+        p->nset[j] = kept;
+    }
+    /* (a thigh that's twice as long in one move as in another isn't one: its knee bends forward, as where there's no marker) */
+    for (i = 0; i < 2 && nframes > 0; i++) {
+        float least = 1e9f, longest = 0;
+
+        for (f = 0; f < nframes && p->nset[J_KNEE + i] > 0 && p->nset[J_HIP + i] > 0; f++) {
+            float way[3] = { 0, 0, 0 };
+
+            for (j = J_KNEE; j <= J_HIP; j += J_HIP - J_KNEE) {
+                for (k = 0; k < p->nset[j + i]; k++) {
+                    const V3 *a = &at[(size_t)f * (size_t)n + (size_t)p->set[j + i][k]];
+                    const float share = (j == J_KNEE ? 1.0f : -1.0f) / (float)p->nset[j + i];
+
+                    way[0] += a->x * share, way[1] += a->y * share, way[2] += a->z * share;
+                }
+            }
+            least = fminf(least, sqrtf(vdot(way, way))), longest = fmaxf(longest, sqrtf(vdot(way, way)));
+        }
+        if (longest > 2 * least) {
+            p->nset[J_KNEE + i] = p->nset[J_HIP + i] = 0;
+        }
+    }
+    free(at);
+    for (j = 0; j < JOINTS; j++) {
+        memset(mid[j], 0, sizeof(mid[j]));
+        for (k = 0; k < p->nset[j]; k++) {
+            for (i = 0; i < 3; i++) {
+                mid[j][i] += p->ride->ref[p->set[j][k]][i] / (float)p->nset[j];
+            }
+        }
+    }
+}
+
 static int pose_setup(Pose *p, int hero, int bank, const RemasterMesh *m, int n) {
     static const char *const Sided[] = { "UpperArm", "Forearm", "Hand", "Thigh", "Calf", "Foot", "Toe0" };
     const TemplateMap *map = hero <= 8 ? pack_template_map(hero, KIND_FOOT) : NULL;
@@ -1524,7 +1734,7 @@ static int pose_setup(Pose *p, int hero, int bank, const RemasterMesh *m, int n)
     const RideParts *ride = remaster_ride(hero, bank);
     GamePart part;
     V3 *at = NULL;
-    float mid[JOINTS][3], floor = -1e9f, top = 1e9f;
+    float mid[JOINTS][3], grip[2][3], floor = -1e9f, top = 1e9f;
     const float *pelvis;
     const char *why = "no map of the hero on foot, or no skeleton";
     int anim, j, k, i, ok = 0, have = 0;
@@ -1790,8 +2000,19 @@ bones:
         p->mx = pelvis[0] - mid[J_HIPS][0] / p->k;
         p->mz = pelvis[2] + mid[J_HIPS][2] / p->k;
     }
+    memcpy(grip, mid[J_HAND], sizeof(grip));
+    if (ride != NULL) {
+        sure_joints(p, bank, n, mid);
+    }
     for (j = 0; j < JOINTS; j++) {
         to_new(p, mid[j], p->ref[j]);
+    }
+    if (bank == 181) {
+        /* (Rilla Roo's back is well forward over his fish as it first moves, where ours sits up: so much further forward in all of it) */
+        const float on = 0.65f * (p->ref[J_CHEST][2] - p->ref[J_HIPS][2]);
+
+        p->ref[J_CHEST][2] -= on;
+        p->ref[J_HEAD][2] -= on;
     }
     p->ground = p->my + (p->foot - floor) / p->k;
     /* its hips rest at their own height, whatever the game's hero's legs are for its height */
@@ -1811,11 +2032,22 @@ bones:
     p->curl = ok && ride != NULL ? curl_fingers(m) : NULL;
     if (p->curl != NULL && ride->nprop > 0 && (ride->kind == KIND_BALL || ride->kind == KIND_RACE || (ride->kind == KIND_POGO && (hero < 3 || hero > 6)))) {
         for (j = 0; j < 2; j++) {
-            hold_setup(p, m, j, mid[J_HAND + j]);
+            hold_setup(p, m, j, grip[j]);
         }
     }
     if (p->curl != NULL && (ride->kind == KIND_MALLET || ride->kind == KIND_KEGS)) {
         carry_setup(p, m);
+    }
+    if (ride != NULL && getenv("CRASHBASH_REMASTER_RIDES") != NULL) {
+        /* (each joint's corners, to be checked against its moves) */
+        for (j = 0; j < JOINTS; j++) {
+            printf("JOINT %d %d %d", hero, bank, j);
+            for (k = 0; k < p->nset[j]; k++) {
+                printf(" %d", (int)p->set[j][k]);
+            }
+            printf("\n");
+        }
+        fflush(stdout);
     }
 done:
     free(at);
@@ -2420,6 +2652,8 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
                 V3 q = { p->hold[s].at[0], p->hold[s].at[1], p->hold[s].at[2] }, w = { p->hold[s].way[0], p->hold[s].way[1], p->hold[s].way[2] };
                 float g[3], bar[3], way[3], easy[3];
 
+                q = remaster_steered(slot, q, 0);
+                w = remaster_steered(slot, w, 1);
                 q = hm_moved(&held_at, q);
                 w = hm_turned(&held_at, w);
                 g[0] = q.x, g[1] = q.y, g[2] = q.z;
@@ -2597,7 +2831,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
         if (p->rides) {
             /* (its ankle, or its shoe on a peg, where the game's is) */
             memcpy(foot, now[J_FOOT + s], sizeof(foot));
-            foot[1] += p->nset[J_KNEE + s] > 0 ? 0 : a[1] * 0.5f;
+            foot[1] += p->peg[s] ? a[1] * 0.5f : 0;
             if (springs.kind == 2) {
                 float sole_[3] = { (ankle[0] - toe[0]) * 0.5f, ankle[1] - m->min[1], (ankle[2] - toe[2]) * 0.5f };
 

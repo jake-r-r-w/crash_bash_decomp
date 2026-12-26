@@ -167,6 +167,9 @@ typedef struct {
                         from straight ahead: a bumper. TILT: its far side raised by so many degrees: a steering wheel */
     int arcs;
     float whirl;     /* "whirl=N": with along, not ride, it goes round that line N times a second: a boat's fan */
+    int steer;       /* "steer": with ride, a steering wheel: it turns as its driver steers, their hands with it (pose.h) */
+    float kick;      /* "kick=N": a tank's gun, whose box's near end is its muzzle: as the game fires it, squashed back and sprung out as the game's is, N
+                        times as far (remaster.c, Kicks) */
     int tubes;       /* "tube=R,R[,RIBS,DEEP]": with along, no piece but a round bar made here from the one place to the other, that far
                         out at each, with so many ribs that deep (a spring, a bellows), and the line's picture on it (a sheet's) */
     float tube[4];

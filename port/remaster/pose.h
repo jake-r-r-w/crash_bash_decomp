@@ -31,6 +31,10 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
 int remaster_pose_joints(int hero, int bank, float ends[][2][3]);
 /* Which way that slot's model is turned in the view, in radians, before it's posed: its eyes go ahead of a turn */
 void remaster_pose_facing(int slot, float facing);
+/* How far a driver's steering wheel is turned, in radians to the right, before they're posed: their hands go with it. remaster_steered: where a point of
+   the wheel goes for that (way: a direction), in the game's model as it first moves */
+void remaster_pose_steer(int slot, float turn);
+V3 remaster_steered(int slot, V3 p, int way);
 
 /* A hero's model of that bank where it rides or holds something, taken apart (packtemplate.h), if its new model can be posed as it: NULL
    if not (it's on foot, or can't be read), and the model stays the game's. Worked out the first time it's asked for */

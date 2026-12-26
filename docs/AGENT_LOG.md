@@ -150,13 +150,11 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
     cutscenes (2026-12-26; REMASTER.md, The cutscenes).
   - **The sludge monster's eyes and mouth**: done (2026-12-26; REMASTER.md, The sludge monster's face).
   - **The animations look good**: the heroes done (2026-12-26; REMASTER.md, Watched moving), every move of all eight beside the game's, to be looked at
-    by playing. Not looked at: the mounts' and creatures' moves (does a bear's or a T. rex's run keep up with its speed). Known: the new tanks' guns
-    don't kick, the steering wheels don't turn, and an arm or a leg takes no twist about its own length (REMASTER.md, Not yet).
+    by playing. Not looked at: the mounts' and creatures' moves (does a bear's or a T. rex's run keep up with its speed). Known: an arm or a leg takes no twist about its own length (REMASTER.md, Not yet).
   - **The eyes**: done (2026-12-22; REMASTER.md, The eyes), to be looked at by playing. The rest of a face (jaw, brows but Crash's) still doesn't move.
 - **Remaster, the arenas' wants (2026-12-22):** what the layouts of the other minigames wanted and isn't made (REMASTER.md,
   The other minigames): a piece that glows unlit, `tilt=`/`roll=` on a model with a box, and the haze going by the
-  depth of pieces behind a floor of the game's (Dante's crystal arena has no haze for it). The new tanks'
-  guns don't kick (REMASTER.md, What the heroes ride and hold).
+  depth of pieces behind a floor of the game's (Dante's crystal arena has no haze for it).
 - **Port, online: a player's 1.4.1 Adventure parted as Beach Ball began, three games running (2026-11-22, a joiner's log the user
   passed on):** `the games differ` a second or two after BEACH BALL loads, every other level fine. Not reproduced (2026-11-24) with
   two copies here online or by offline fingerprints, under the joiner's picture settings, 30/60/120 FPS, sound by the game's clock, a
@@ -732,6 +730,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (guns, wheels, riders' arms): the user's word: "Fix these". Tanks' and boats' guns kick as they fire, Crash Dash's wheels turn with the hands on them, and every
+  rider was looked at in every move: joints that had another limb's corners are put right (REMASTER.md, Riders' joints made sure of). Gotcha: the props' code
+  is in the prepared files' stamp, so the next PLAY makes them all once more. Next: the mounts' and creatures' moves, or a release.
 - 2026-12-26 (loading): the user's word: PLAY should load everything so there's no slowdown in the game, efficiently. What's made from Nitro-Fueled's files is kept
   in `remaster/prepared` (`prepared.c`), PLAY has a loading bar, a level's pictures are all on the card before its first frame, and the big shader compiles on a
   thread (REMASTER.md, Loading, with the times). Looked at: Jungle Bash, mode 14 and the Bearminator, made fresh and kept, the same as before; cut and damaged files made

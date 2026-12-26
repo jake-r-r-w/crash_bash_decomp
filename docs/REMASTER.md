@@ -337,6 +337,16 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
     - A pogo stick's spring and a drill's point stretch to where the game's are as it bounces (`Springs`, `remaster_sprung`), as do
       the springs of Tiny's and Kong's boots, each a coil between two plates with a sole on the top one.
     - Koala Kong's fists hid his boat's steering wheel: it's wider, and his and Tiny's are the round one of Crash's kart.
+  - **Riders' joints made sure of** (2026-12-26; the user's word: fix the poses that may still look off). Every hero on every ride, all their moves
+    beside the game's. A joint is the middle of the game model's corners near a marker as it first moves, and with a hand on a knee some of
+    those are the knee's, or all of them: arms that stayed half down when a rider's thrown off, lets go or cheers. Now (`sure_joints`, pose.c), once
+    the rider's been fitted by the old ones:
+    - a corner that doesn't keep with the rest of its joint over the model's own moves is left out, and a knee and hip whose thigh doubles in
+      length aren't used;
+    - twelve riders' joints are told corner by corner (`Riders`: the bears', Cortex's and Brio's jet packs, Dingodile's and Rilla Roo's pogo sticks),
+      as the fishes' riders' are (`Told`, Rilla Roo's arms now too, and his back further forward, so his hands are on the fin);
+    - the fit, the grips and so the props lines are as they were. With `CRASHBASH_REMASTER_RIDES` set each rider's joints are printed (`JOINT HERO BANK
+      JOINT CORNERS...`), to be followed over a recording (`scratch/nf/arms.py`, `rigid.py`, `along.py`).
   - **The game's effects** (`Effects`, `Kinds`, `draw_effect` in remaster.c). An explosion, a puff of smoke, a spark is a flat
     model of the game's, a picture on a card, that the game moves, sizes and fades. Each card is drawn where the game's is, in
     the plane it's flat in, as bright as the game has it that frame and in its colour (its picture's and its corners', all taken
@@ -822,14 +832,14 @@ nine kinds of game where they do.
   kart round a riveted tank, and for the turret the shell of Meteor Gorge's crab tank, eyes and all, with its boss machines' guns. A wreck is the
   same hull, burnt. The swamp's airboats are a rowing boat with that turret, a sewer's ring and a turning fan. Each is in its driver's own colour,
   the carts' (`coat=hero`: the game has one model for all eight, so whose it is goes by which hero is on it, `owner_paint`; the pictures are made
-  grey first, so the paint is even over rust; olive with nobody on it). A tank's guns don't kick when they fire.
+  grey first, so the paint is even over rust; olive with nobody on it). **A tank's or a boat's gun kicks as it fires** (`kick=N` on its lines): its muzzle goes
+  where the game's does in each of its twelve frames, squashed back, sprung out past its length and settling, the breech still (`Kicks`, `kicked`, remaster.c).
 - `scratch/nf/ride.py` writes the lines (`-b` into `BuiltIn`), from the game's things as `CRASHBASH_REMASTER_RIDES=FOLDER` writes them out
   (`ridebox.py` measures them). They're read when the game loads their bank (`remaster_rides_ready`), not at the start, which they'd have made ten seconds longer.
 - Found on the way: Rilla Roo's pogo stick map for hero packs had his hands at his ears. Put right (`packtemplates.c`), so a pack that follows
   him there holds its stick.
 
-Not done: Oxide Ride's jet, the bears' reflections in the ice, the robot bears, and the guns' kick as they fire (the game's turret slides back, the new one
-doesn't). The play tests' bosses (4) and modes (39) pass with it on, a hero pack still loads, and with the remaster off the picture is the same to the pixel (modes 0, 18, 25
+Not done: Oxide Ride's jet, the bears' reflections in the ice and the robot bears. The play tests' bosses (4) and modes (39) pass with it on, a hero pack still loads, and with the remaster off the picture is the same to the pixel (modes 0, 18, 25
 and 30). Linux compiles, not run. Not timed. Seen in shots, all eight heroes in each kind of game; none of it played by hand.
 
 **Each hero's own cart** (the user's word, 2026-12-26), in Ballistix and Crash Dash: one body for all, in the hero's colours, with their things on its back: Aku Aku and
@@ -840,7 +850,8 @@ barrel of wumpas and an anchor (Rilla Roo). **In Ballistix its front is the orig
 can be drawn (`own_carts`); if not, the one green cart stands for all. The game's flat shadow under it is hidden.
 
 In Crash Dash each has a steering wheel instead of the kart's own (`cut=`), made as big as their fists ask and put where both arms are easy (`hold_setup` prints `WHEEL`; `arc=`'s seventh
-number leans the ring). It doesn't turn with the kart.
+number leans the ring). It turns as the kart does (`steer` on its line): by how fast the kart's turning, eased, a gentle bend most of the way (`steering`, remaster.c), and the
+hands go round with it (`remaster_steered`, pose.c). Rilla Roo's is further out than the rest, clear of his belly.
 
 **The sludge barrels** of its toxic arenas (banks 167 and 182, entity 20486) are Nitro-Fueled's `OctaneToxicBarrel`, stood up (`onend`), brimming with goo.
 
