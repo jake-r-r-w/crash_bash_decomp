@@ -37,6 +37,12 @@ extern "C" {
 #include "portmap.h"
 #include "prompts.h"
 #include "settings.h"
+#if defined(BASH_REMASTER) && !defined(SDL_PLATFORM_ANDROID)
+#define NITRO_ROW /* the remaster's NITRO-FUELED FOLDER: a phone's chooser gives no path to read files by */
+#include "../remaster/nitrofolder.h"
+int remaster_models_started(void); /* ../remaster/model.h */
+void nitro_forget(void);           /* ../remaster/nitro.h */
+#endif
 
 /* game/main/videomenu.c's (bash/videomenu.h, with the game's own types) */
 int video_option_count(void);
@@ -95,6 +101,7 @@ enum {
     R_HERO_TOOL,
     R_MOD,
     R_FOLDER,
+    R_NITRO, /* the GAME page's: where the remaster's files are */
     R_IMPORT,
     R_EXPORT,
 };
@@ -141,6 +148,11 @@ void build_rows(void) {
             if (i != SET_LANGUAGE || NumLanguages > 1) {
                 Rows[n++] = { R_OPTION, i };
             }
+#ifdef NITRO_ROW
+            if (i == SET_REMASTER) {
+                Rows[n++] = { R_NITRO, 0 };
+            }
+#endif
         }
         break;
     case PAGE_VIDEO:
@@ -361,6 +373,7 @@ const char *row_label(const RowInfo &r, char *buf, size_t size) {
         return buf;
     }
     case R_FOLDER: return text(FolderNames[r.id]);
+    case R_NITRO: return text("game.nitro");
     case R_IMPORT: return text("data.import");
     case R_EXPORT: return text("data.export");
     }
@@ -440,6 +453,14 @@ void row_value(const RowInfo &r, char *out, size_t size, char *glyph, size_t gly
     case R_FOLDER:
         SDL_strlcpy(out, text(WhereIds[folders_where(r.id)]), size);
         break;
+#ifdef NITRO_ROW
+    case R_NITRO: {
+        static const char *const Ids[] = { "value.not_set", "value.part_found", "value.found" };
+
+        SDL_strlcpy(out, text(Ids[nitro_status()]), size);
+        break;
+    }
+#endif
     default:
         break;
     }
@@ -538,6 +559,20 @@ const char *row_help(const RowInfo &r, char *buf, size_t size) {
         SDL_snprintf(buf, size, "%s\n\n%s", text("data.folder.help"), path);
         return buf;
     }
+#ifdef NITRO_ROW
+    case R_NITRO: {
+        char where[1600];
+
+        nitro_where(where, sizeof(where));
+#ifdef _WIN32
+        for (char *c = where; *c != '\0'; c++) {
+            *c = *c == '/' ? '\\' : *c;
+        }
+#endif
+        SDL_snprintf(buf, size, "%s%s%s", text("game.nitro.help"), where[0] != '\0' ? "\n\n" : "", where);
+        return buf;
+    }
+#endif
     case R_IMPORT: return text("data.import.help");
     case R_EXPORT: return text("data.export.help");
     default: return "";
@@ -560,6 +595,7 @@ const char *row_tag(const RowInfo &r) {
     case R_MODS_FOLDER:
     case R_HERO_TOOL:
     case R_FOLDER:
+    case R_NITRO:
     case R_IMPORT:
     case R_EXPORT: return text("tag.pc");
     default: return "";
@@ -627,7 +663,14 @@ void change(const RowInfo &r, int dir) {
         case SET_SKIP_LOADING: s->skip_loading = !s->skip_loading; break;
         case SET_CHEAT_MENU: s->cheat_menu = !s->cheat_menu; break;
         case SET_SAVE_STATES: s->save_states = !s->save_states; break;
-        case SET_REMASTER: s->remaster = !s->remaster; break;
+        case SET_REMASTER:
+            s->remaster = !s->remaster;
+#ifdef NITRO_ROW
+            if (s->remaster && nitro_status() == NITRO_NONE) {
+                notice(text("game.nitro.needed"), 240);
+            }
+#endif
+            break;
         case SET_ONLINE_BALLISTIX_CAM: s->online_ballistix_camera = !s->online_ballistix_camera; break;
         case SET_LANGUAGE: use_language((language_at() + (dir < 0 ? NumLanguages - 1 : 1)) % NumLanguages); break;
         }
@@ -725,6 +768,12 @@ void choose(const RowInfo &r) {
         folders_choose(r.id);
         sound(LAUNCHER_SOUND_PICK);
         break;
+#ifdef NITRO_ROW
+    case R_NITRO:
+        nitro_choose(log_on() ? nullptr : host_window());
+        sound(LAUNCHER_SOUND_PICK);
+        break;
+#endif
     case R_IMPORT:
         card_import_choose(host_window());
         sound(LAUNCHER_SOUND_PICK);
@@ -2436,7 +2485,7 @@ void draw_footer(ImDrawList *d) {
             x += hint(d, x, y, CONTROL_CROSS, text("hint.on_off"), PAD_CROSS);
             x += hint(d, x, y, CONTROL_L2, text("hint.move_up"), PAD_L2);
             x += hint(d, x, y, CONTROL_R2, text("hint.move_down"), PAD_R2);
-        } else if (r.kind == R_FOLDER) {
+        } else if (r.kind == R_FOLDER || r.kind == R_NITRO) {
             x += hint(d, x, y, CONTROL_CROSS, text("hint.pick_folder"), PAD_CROSS);
         } else if (r.kind == R_MODS_FOLDER || r.kind == R_HERO_TOOL || r.kind == R_IMPORT || r.kind == R_EXPORT || r.kind == R_RESET) {
             x += hint(d, x, y, CONTROL_CROSS, text("hint.open"), PAD_CROSS);
@@ -2702,6 +2751,30 @@ void launcher_step(void) {
     if (folders_poll()) {
         sound(LAUNCHER_SOUND_PICK);
     }
+#ifdef NITRO_ROW
+    /* Nitro-Fueled's folder picked there: read from now, or from the next start if some of its files have been already */
+    if (int took = nitro_take(); took != 0) {
+        char said[sizeof(Notice)];
+
+        SDL_strlcpy(said, text(took == NITRO_EMPTY                  ? "game.nitro.empty"
+                               : took == NITRO_UNSAVED              ? "game.nitro.unsaved"
+                               : nitro_status() != NITRO_ALL        ? "game.nitro.part"
+                               : settings()->remaster               ? "game.nitro.found"
+                                                                    : "game.nitro.found_off"),
+                    sizeof(said));
+        if (took == NITRO_TAKEN && remaster_models_started()) {
+            SDL_strlcat(said, " ", sizeof(said));
+            SDL_strlcat(said, text("game.nitro.restart"), sizeof(said));
+        } else if (took == NITRO_TAKEN) {
+            nitro_forget();
+        }
+        if (log_on()) {
+            printf("nitro: took %d, status %d\n", took, nitro_status());
+        }
+        notice(said, 360);
+        sound(took == NITRO_TAKEN ? LAUNCHER_SOUND_PICK : LAUNCHER_SOUND_NO);
+    }
+#endif
     /* a memory card picked in the system's chooser: its saves into the slots, which the game reads again, and what happened said */
     {
         char said[160];

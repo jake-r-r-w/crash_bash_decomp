@@ -13,7 +13,6 @@
 
 #include <SDL3/SDL.h>
 
-#include "../platform/folders.h"
 #include "lzma.h"
 #include "nitro.h"
 
@@ -1425,35 +1424,13 @@ static SDL_EnumerationResult SDLCALL list_one(void *ud, const char *dir, const c
 /* Every archive in dir, and in the folders named in its folders.txt (a path a line: the game's own archives folder, say, to read them
    where they are) */
 static void list_sources(Sources *l, const char *dir) {
-    char note[1100];
-    size_t size = 0;
-    char *text, *line, *next;
+    char folder[NITRO_PATH];
+    char *text = nitro_folders_text(dir);
+    const char *at = text;
 
     l->n = 0;
     SDL_EnumerateDirectory(dir, list_one, l);
-    SDL_snprintf(note, sizeof(note), "%sfolders.txt", dir);
-    text = SDL_LoadFile(note, &size);
-    for (line = text; line != NULL && *line; line = next) {
-        size_t n = strcspn(line, "\r\n");
-        char folder[1024];
-
-        next = line + n;
-        next += strspn(next, "\r\n");
-        if (line == text && n >= 3 && memcmp(line, "\xEF\xBB\xBF", 3) == 0) { /* an editor's mark that the file is UTF-8 */
-            line += 3;
-            n -= 3;
-        }
-        while (n > 0 && (line[n - 1] == ' ' || line[n - 1] == '\t')) {
-            n--;
-        }
-        if (n >= 2 && line[0] == '"' && line[n - 1] == '"') { /* as Explorer's Copy as path has it */
-            line++;
-            n -= 2;
-        }
-        if (n == 0 || n + 2 >= sizeof(folder) || line[0] == '#' || line[0] == ';') {
-            continue;
-        }
-        SDL_snprintf(folder, sizeof(folder), "%.*s%s", (int)n, line, line[n - 1] == '/' || line[n - 1] == '\\' ? "" : "/");
+    while (nitro_next_folder(&at, folder)) {
         SDL_EnumerateDirectory(folder, list_one, l);
     }
     SDL_free(text);
@@ -1469,12 +1446,18 @@ static void free_sources(Sources *l) {
     l->n = 0;
 }
 
+static int Stale; /* another folder's been picked: listed again when next wanted */
+
+void nitro_forget(void) {
+    Stale = 1;
+}
+
 /* Every archive, listed once (only the models' thread reads them): opening every archive's table takes most of a second */
 static Sources *sources_in(const char *dir) {
     static Sources *list;
     static char *listed;
 
-    if (list != NULL && listed != NULL && SDL_strcmp(listed, dir) == 0) {
+    if (list != NULL && !Stale && listed != NULL && SDL_strcmp(listed, dir) == 0) {
         return list;
     }
     if (list == NULL) {
@@ -1487,6 +1470,7 @@ static Sources *sources_in(const char *dir) {
     free_sources(list);
     SDL_free(listed);
     listed = SDL_strdup(dir);
+    Stale = 0;
     list_sources(list, dir);
     return list;
 }
@@ -2097,45 +2081,6 @@ done:
     pak_close(&skins);
     pak_close(&mats);
     return ok;
-}
-
-const char *nitro_folder(void) {
-    static char path[1024];
-
-    if (path[0] == '\0') {
-        char note[1100];
-
-        SDL_snprintf(path, sizeof(path), "%sremaster/nitro/", folders_user());
-        if (!SDL_GetPathInfo(path, NULL)) {
-            SDL_CreateDirectory(path);
-        }
-        SDL_snprintf(note, sizeof(note), "%sPUT NITRO-FUELED FILES HERE.txt", path);
-        if (!SDL_GetPathInfo(note, NULL)) {
-            static const char Text[] =
-                "The remaster (a beta) draws the game with models from your own copy of Crash Team Racing\r\n"
-                "Nitro-Fueled, the PlayStation 4 game with its 1.21 update. It needs that game's archives folder,\r\n"
-                "unpacked: the one with some 400 .pak files in it (a disc or a .pkg can't be read as it is).\r\n"
-                "\r\n"
-                "1. Leave that folder where it is, and make a text file here called folders.txt with its path on\r\n"
-                "   a line of its own, like this:\r\n"
-                "\r\n"
-                "   D:\\Games\\Nitro-Fueled\\archives\r\n"
-                "\r\n"
-                "   If the update is in a folder apart, put its archives folder on a second line.\r\n"
-                "   (Or copy the whole archives folder in here. It's about 23 GB.)\r\n"
-                "2. Start the game again, and turn on REMASTER (BETA) in the launcher: SETTINGS, GAME.\r\n"
-                "3. F3 swaps between the original and the remaster as you play.\r\n"
-                "\r\n"
-                "The files are only read, never changed or copied. Whatever isn't found stays as the original.\r\n";
-            SDL_IOStream *io = SDL_IOFromFile(note, "wb");
-
-            if (io != NULL) {
-                SDL_WriteIO(io, Text, sizeof(Text) - 1);
-                SDL_CloseIO(io);
-            }
-        }
-    }
-    return path;
 }
 
 int nitro_read_move(RemasterMove *m, const char *archive, const char *file, const char *move, const char *dir) {

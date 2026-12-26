@@ -3775,7 +3775,8 @@ const uint32_t *remaster_face(int hero, int tw, int th, int *w, int *h) {
         int w, h, tried;
     } Face[REMASTER_FIGURES];
 
-    if (hero < 1 || hero > REMASTER_FIGURES || Racer[hero - 1] == 0 || tw < 1 || th < 1 || !settings()->remaster || launcher_open()) {
+    if (hero < 1 || hero > REMASTER_FIGURES || Racer[hero - 1] == 0 || tw < 1 || th < 1 || !settings()->remaster || launcher_open() ||
+        nitro_status() == NITRO_NONE) {
         return NULL;
     }
     if (!Face[hero - 1].tried) {
@@ -3867,7 +3868,7 @@ const uint32_t *remaster_menu_face(int hero, int *w, int *h) {
     static int tried[9];
     int iw = 0, ih = 0, x, y, c;
 
-    if (hero < 1 || hero > 8 || !remaster_look()) {
+    if (hero < 1 || hero > 8 || !remaster_look() || nitro_status() == NITRO_NONE) {
         return NULL;
     }
     if (!tried[hero]) {

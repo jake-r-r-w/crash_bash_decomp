@@ -35,24 +35,13 @@ PlayStation 4 game with its 1.21 update, unpacked on your PC. The part that's re
 `.pak` files in it. A disc or a `.pkg` can't be read as it is. Nitro-Fueled doesn't go beside `crashbash.exe`: it can stay wherever it is, on
 any drive, and you tell the port where.
 
-1. Run the port once and close it. It makes a folder for this. To open it, press Windows + R, paste this and press Enter:
-
-   ```
-   %APPDATA%\CrashBash\CrashBash\remaster\nitro
-   ```
-
-2. In that folder, make a text file called `folders.txt` with the path of Nitro-Fueled's `archives` folder in it, such as:
-
-   ```
-   D:\Games\Nitro-Fueled\archives
-   ```
-
-   If your update is in a folder apart, put the path of its `archives` folder on a second line.
-3. Run the port again and turn on **REMASTER (BETA)** in the launcher: SETTINGS, then the GAME page.
+1. Run the port, and in the launcher go to **SETTINGS**, then the **GAME** page.
+2. Choose **NITRO-FUELED FOLDER** and pick the `archives` folder. The row then says FOUND. If it says PART FOUND, your update is
+   probably in a folder apart: choose the row again and pick the update's `archives` folder too.
+3. Turn on **REMASTER (BETA)**, the row above it.
 4. Play. The new models come in over the first few seconds, and **F3** swaps between the original and the remaster.
 
-If everything still looks like the original, check the path in `folders.txt`, and that the file isn't really called `folders.txt.txt`
-(Windows hides endings). If only some things do, some of the `.pak` files are missing: whatever isn't found stays as the original.
+If only some things look new, some of the `.pak` files are missing: whatever isn't found stays as the original.
 
 None of Nitro-Fueled's files are included here, as none of Crash Bash's are, and yours are only read, never changed or copied. It's a
 beta: made and tried on Windows only so far, it wants a real graphics card, and some things still look rough. It comes with the release

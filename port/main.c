@@ -32,7 +32,7 @@
 #include "platform/achievements.h"
 #include "platform/paldata.h"
 #ifdef BASH_REMASTER
-#include "remaster/nitro.h"
+#include "remaster/nitrofolder.h"
 #endif
 
 int extra_hero_named(const char *id); /* game/main/extraheroes.c: --extra-hero's names */
@@ -800,6 +800,10 @@ int main(int argc, char **argv) {
             card_export_pretend(argv[++i], 1);
         } else if (strcmp(argv[i], "--pick-card") == 0 && i + 1 < argc) {
             card_import_pretend(argv[++i]);
+#ifdef BASH_REMASTER
+        } else if (strcmp(argv[i], "--pick-nitro") == 0 && i + 1 < argc) {
+            nitro_choose_pretend(argv[++i]);
+#endif
         } else if (strcmp(argv[i], "--import-card") == 0 && i + 1 < argc) {
             import_card = argv[++i];
         } else if (strcmp(argv[i], "--saves") == 0 && i + 1 < argc) {

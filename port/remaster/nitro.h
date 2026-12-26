@@ -5,10 +5,11 @@
 
 #include "havok.h"
 #include "model.h"
+#include "nitrofolder.h"
 
-/* The folder the player puts the game's archives in (remaster/nitro/ in the user's folder), made with a note in it if it isn't there:
-   the path, with a slash at the end */
-const char *nitro_folder(void);
+/* The archives are listed again when next wanted, as another folder's been picked (nitrofolder.c): the game's thread's, before the
+   models' reader has started */
+void nitro_forget(void);
 /* Hero n's model (from 1, as remaster_hero_mesh) from the archives in dir, into m (empty): 1 if there was one */
 int nitro_read_hero(RemasterMesh *m, int hero, const char *dir);
 /* Any model of that game, the file at that path (its end, no letter case) in the archive of that name: its pictures from the same

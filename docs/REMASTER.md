@@ -41,7 +41,13 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
      note, as the game starts): `driverNAME_outfit_default_skins.pak` and `driverNAME_outfit_default_materials.pak` from its
      `archives` folder, and the 1.21 update's `update2.pak`, which has the later Grand Prix drivers' archives inside it. Or a
      `folders.txt` there names the folders that have them, a path a line, to read them where they are. Nothing is written
-     anywhere: they're read when the look first shows that hero.
+     anywhere: they're read when the look first shows that hero. The launcher's NITRO-FUELED FOLDER (the GAME page, under REMASTER;
+     the user's yes to it, 2026-12-26; `nitrofolder.c`) writes that file: the system's folder chooser, the pick first, in place of the
+     one of its kind (the game's, or an update's kept apart, whose archives are all `update*.pak`), and any folder that's not there
+     now left in. It says FOUND with `permanent.pak` and `update2.pak` there, PART FOUND with only some, or NOT SET. The reader isn't
+     started while there's nothing to read, so a first pick is used at once; a later one is the next start's. Not on Android, whose
+     chooser gives no path. `--pick-nitro FOLDER` is a test run's pick, taken as the row's chosen (with `CRASHBASH_USER_FOLDER`, or
+     it's written to the player's own).
   3. Neither: the game's own model stays. A stand-in in the hero's colours (a body, a head and a dark nose on the side it faces) is
      drawn instead only with `CRASHBASH_REMASTER_STANDINS` set, to see the layer work without any art.
 

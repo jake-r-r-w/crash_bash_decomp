@@ -732,6 +732,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (Nitro-Fueled's folder picked): the launcher's GAME page has NITRO-FUELED FOLDER under REMASTER (BETA), so nobody writes
+  `folders.txt` by hand (REMASTER.md, The models). Tried with pretend picks: the real folder from an empty user folder, played on without a restart; an
+  empty one; the game and its update apart. The system's chooser itself wasn't opened by a test.
 - 2026-12-26 (the beta's steps): the README says how to turn the remaster on, step by step, and the note the port leaves in
   `remaster/nitro` asks for the whole `archives` folder (it named only the heroes' files, which left the arenas the game's own).
   `folders.txt` takes a path in quotes, as Explorer copies it, and a UTF-8 mark at its start. Tried from an empty user folder.

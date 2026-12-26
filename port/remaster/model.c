@@ -14568,7 +14568,7 @@ int remaster_arenas_wait(int ms) {
     int i, latest, bank;
 
     for (;;) {
-        int waiting = !remaster_models_ready();
+        int waiting = !remaster_models_ready() && remaster_models_started();
 
         bank = latest = 0;
         for (i = 0; !waiting && i < NumArenas; i++) {
@@ -14724,11 +14724,34 @@ static int SDLCALL load_all(void *unused) {
     return 0;
 }
 
+int remaster_models_started(void) {
+    return SDL_GetAtomicInt(&Phase) != 0;
+}
+
+/* Whether there's anything to read the models from */
+static int anything_to_read(void) {
+    static int glb = -1;
+
+    if (glb < 0) {
+        char path[1024];
+        int i;
+
+        glb = getenv("CRASHBASH_REMASTER_STANDINS") != NULL;
+        for (i = 0; i < 2 * MAX_HEROES && !glb; i++) {
+            const char *dir = i % 2 == 0 ? SDL_GetBasePath() : folders_user();
+
+            SDL_snprintf(path, sizeof(path), "%sremaster/%s.glb", dir != NULL ? dir : "", HeroFiles[i / 2]);
+            glb = SDL_GetPathInfo(path, NULL);
+        }
+    }
+    return glb || nitro_status() != NITRO_NONE;
+}
+
 /* A test's: until the models are all read, a minute at most */
 void remaster_models_wait(void) {
     Uint64 from = SDL_GetTicks();
 
-    while (!remaster_models_ready() && SDL_GetTicks() - from < 60000) {
+    while ((remaster_models_started() || anything_to_read()) && !remaster_models_ready() && SDL_GetTicks() - from < 60000) {
         SDL_Delay(5);
     }
 }
@@ -14736,7 +14759,7 @@ void remaster_models_wait(void) {
 int remaster_models_ready(void) {
     int phase = SDL_GetAtomicInt(&Phase);
 
-    if (phase == 0 && SDL_CompareAndSwapAtomicInt(&Phase, 0, 1)) {
+    if (phase == 0 && anything_to_read() && SDL_CompareAndSwapAtomicInt(&Phase, 0, 1)) {
         SDL_Thread *t;
 
         nitro_folder(); /* its path made here, before the thread reads it */

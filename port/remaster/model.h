@@ -71,6 +71,9 @@ const RemasterMesh *remaster_hero_mesh(int hero);
 void remaster_note(const char *format, ...) SDL_PRINTF_VARARG_FUNC(1);
 /* Whether the heroes' models are all read: the first call starts reading them, on a thread of their own */
 int remaster_models_ready(void);
+/* Whether they're read or being read. They aren't started on while there's nothing to read them from, so a folder picked in the launcher
+   then is read at once; after, it's the next start's */
+int remaster_models_started(void);
 /* A test's (CRASHBASH_REMASTER_WAIT): waits until they are, a minute at most */
 void remaster_models_wait(void);
 /* Round a read of Nitro-Fueled's archives by the game's own thread (a hero's icon), 1 before and 0 after: the archives' reader
