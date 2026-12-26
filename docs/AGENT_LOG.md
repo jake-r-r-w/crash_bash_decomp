@@ -732,6 +732,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (Nitro-Fueled's first): the user's word: use that game's own rockets, and its things before making new ones. What had been made of bars was looked for in all 401
+  archives again and swapped where there's one: missiles with a flame (`trail=`), guns, jet packs, the potion, boots, drills, Oxide's fighter, a crate's splinters. Its
+  materials' plain colours are read now, so many lights and glowing panels that were white have theirs (REMASTER.md, Everything else that plays; Nitro-Fueled's files).
 - 2026-12-26 (all the rest): the user's word, all the models that were missing. Pickups, shots, balls, machines and small enemies are new in every game, and Ripper
   Roo is Nitro-Fueled's driver with a hat, tie and pogo stick made for him (REMASTER.md, Everything else that plays). Pogo's TNT and locked squares show again. Put
   right on the way: the bear riders of the cave's game had been left the game's (a second file of the same models), and a hole in Splash Dash's sea.

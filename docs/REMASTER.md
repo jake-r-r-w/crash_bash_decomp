@@ -72,6 +72,7 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
   | `ground=N` | The line's file is a picture, not a model: the piece is a floor of it, N times across, with its relief (The floor, below) |
   | `rim=W` | A ground's left, right and far sides rise to the box's top over that width: a bowl's rim, one sheet with the floor |
   | `tint=R,G,B` | Its colours times these, each of 255: a picture the other game colours itself (a ground's, a fallen leaf's) |
+  | `trail=X,UP,Z,X,UP,Z,R[,R,G,B]` | A rocket's flame, from the first place in the game's model to the second, R wide, while it moves (Everything else that plays) |
   | `fire`, `fire=N` | A fire burns on its top (a torch's bowl), N times as big as the piece is wide, and lights what's round it (Fire, its light and the glow, below) |
 | `whole` | Its own shape kept: one size every way, the largest that fits the box (a plant, a fruit). A flat box, a picture that faces the eye, is fitted by its other two ways |
   | `spin` | The line's run of entities is a flat picture's frames of something turning once round: the model turns about its upright with them |
@@ -814,9 +815,20 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
 
 - **Pogo**: arrows, bolts, the red shoes, missiles, padlocks, the purple `!` crate, and Ripper Roo. **The crate games**: the countdown on a TNT,
   Aku Aku, the shield, Papu's natives. **Tank Wars**: bombs, mines, darts, comets, the parachute crate, wrecks, the generators and drones, the idols and
-  their boulder, the stone blocks. **Ballistix**: every ball, N. Gin's machine. **Polar Push**: Uka Uka, the weight, the ice, the potion, the freeze
+  their boulder, the stone blocks, the splinters of a broken crate. **Ballistix**: every ball, N. Gin's machine. **Polar Push**: Uka Uka, the weight, the ice, the potion, the freeze
   ray, the seals, the robot bears and their missiles. **Medieval**: mushrooms, kegs, the walking bomb and fire, gems. **Crash Dash**: the track's
-  arrows, Splash Dash's middle machine, the fire's boulder, the cones, the pterodactyl. Oxide Ride's jet is Oxide's kart with engines.
+  arrows, Splash Dash's middle machine, the fire's boulder, the cones, the pterodactyl. **Oxide Ride**'s jet is Oxide's fighter.
+- **Nitro-Fueled's before anything made by hand** (the user's word, the same day: "Ensure you try and use nitro assets before making new ones"). Every
+  one of its 401 archives was gone through again for what had been bars. The rockets are its own power-up missile (`BossNGin_C2Mech_Missile`) in its own
+  white, green and red, and the potion its beaker. The tanks' and boats' four guns are its boss machines' (a minigun, a spiked ray gun, a missile
+  pod with the mines' drums, a dish that's the freeze ray too), Cortex's and Brio's packs a lab assistant's jet pack and the red shoes another's
+  boots (`cut=` leaves the man out), Rilla's and Dingodile's jackhammers have Dragon Mines' drill, Tiny's and Koala Kong's hover discs are Electron
+  Avenue's, the parachute crate is Hot Air Skyway's safe on balloons, the mushrooms Coco Park's, the walking fire a lump of its lava alight, Splash
+  Dash's machine Oxide's dome. **Nothing like it is in there** for the lightning bolt, the "Z", the weight, the cone, the pogo sticks, a tank's
+  turret, the dart, the ring, the figures on the TNT and Ripper Roo's hat and tie: those stay made here.
+- **`trail=X,UP,Z,X,UP,Z,R[,R,G,B]`** is a rocket's flame, as that game's missile has: its puffs of fire on cards from the nozzle back, a glow and a
+  light (`draw_trail`). The rockets, the tanks' comet. Only while the thing moves: the game's model of a rocket in flight is the one that lies there to be
+  picked up. Two rockets of one line are told apart from frame to frame by which was nearest (`TRAILS`, 48 at once).
 - **Ripper Roo** is Nitro-Fueled's driver, posed from the game's like a boss (`REMASTER_ROO`, `Bosses[]`), his arms folded as in the straitjacket.
   That driver has no hat, bow tie or pogo stick, so those are bars that go by corners of the game's model (`remaster_worn`; `part=1` the stick, whose
   two ends are followed so it's as long as his bounce makes it, `2` the hat, `3` the tie).
@@ -827,7 +839,7 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
   `held` keeps a creature where it is whatever its move does.
 - An arrow has to point the way the game's does, and a shot to fly nose first: `CRASHBASH_REMASTER_POSED=FOLDER` writes each thing as it's drawn, and
   `scratch/nf/thingview.py` draws it beside the game's own. `trun.sh` plays levels for that, and `things.py` has the lines (`ride.py -b` builds them in).
-- **Left as the game's**: flat pictures and effects, broken pieces, the angel's wings, the Tie-Breaker's planet, Papu's falling slabs, the Komodos' fort,
+- **Left as the game's**: flat pictures and effects, the angel's wings, the Tie-Breaker's planet, Papu's falling slabs, the Komodos' fort,
   Pogo's coloured borders, Ballistix's corner rails and bumpers (the ball bounces off their shape), the cracks in the ice, the targets and barriers, and
   the warp rooms and menus.
 
@@ -869,6 +881,11 @@ Made with Vicarious Visions' Alchemy engine (`nitro.c` has the layouts, found by
 - Whether a material's picture is cut out by its alpha is its `CAlphaClipBundle`'s flag (the byte 24 in: 1 for a leaf, 0 for
   stone, wood and a crate); with the flag off and no blending (a bit, 0x20, of the material's own flags at 32) the picture is drawn
   whole. Ground pictures have a height in their alpha, and were full of holes before.
+- A material with no picture of its own names a white one (`default_c`) and has a colour: a float4 in its commands (an
+  `igMemoryCommandStream`: the word 0x1E, a word of nothing if the float4 wouldn't be on a 16-byte line without it, 3 and 0, then the four).
+  Read since 2026-12-26 (`plain_colour`): its missile, every light and glowing panel of Oxide's station, a car's paint and a robot's eyes were white before.
+  A potion's two pictures are what glows in it, so it's drawn in the colour alone. Its glass is a material of a blank picture (`blank`), and as nothing
+  here is seen through, only the glass above the liquid is drawn, the flask's neck.
 - A `gbufferdecal` material lies over the faces under it. One whose picture has sharp edges (a crate's lettering: nearly every
   texel wholly there or not) is drawn, lifted a little off them; one that fades isn't.
 
@@ -879,8 +896,8 @@ Made with Vicarious Visions' Alchemy engine (`nitro.c` has the layouts, found by
 - The new models are heroes, props and an arena's placed pieces, only what `draw_verts` draws, each in the place of one of the
   game's. Every level's arena is laid out, and its crystal arena (61 in all: The other
   minigames); the warp rooms and menus are the game's own. The new effects are a torch's
-  fire (Fire, its light and the glow) and the crate games' explosions (The game's effects); every other effect (a crate's
-  pieces, a pickup's sparkle, the shafts of light) is still the game's.
+  fire (Fire, its light and the glow) and the crate games' explosions (The game's effects); every other effect (a pickup's
+  sparkle, the shafts of light) is still the game's.
 - Nitro-Fueled's own moves aren't read (they're a kart's): Havok's, in `anims/Drivers/Driver<Name>.hka`, with the skeleton again in
   each driver's `behaviors/.../CharacterAssets/Driver<Name>.hkx` (Havok 2014 packfile). The model's own copy of the skeleton
   is what's read (`igSkeleton2`: 151 to 223 bones a driver, `Bone_Root`, `Bone_Pelvis`, `Bone_L_Thigh`...).

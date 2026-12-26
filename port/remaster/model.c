@@ -8787,56 +8787,24 @@ static const char *const BuiltIn[] = {
     "ride along=0,306,-98,-32.3,313.8,-95.9 tube=6.5,6.5 tint=205,215,235",
     "10 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=0,306,-98,33.2,313,-96.9 tube=6.5,6.5 tint=205,215,235",
-    "11 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-62,178,72,-50,290,48 tube=27,25 tint=225,45,35",
-    "11 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-64,150,80,-62,184,72 tube=30,15 tint=205,215,235",
-    "11 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-62,215,66,-61,228,63 tube=30,30 tint=205,215,235",
-    "11 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=62,178,72,50,290,48 tube=27,25 tint=225,45,35",
-    "11 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=64,150,80,62,184,72 tube=30,15 tint=205,215,235",
-    "11 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=62,215,66,61,228,63 tube=30,30 tint=205,215,235",
-    "11 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-50,235,58,50,235,58 tube=18,18 tint=205,215,235",
-    "12 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-62,309,77,-50,421,53 tube=27,25 tint=225,45,35",
-    "12 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-64,281,85,-62,315,77 tube=30,15 tint=205,215,235",
-    "12 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-62,346,71,-61,359,68 tube=30,30 tint=205,215,235",
-    "12 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=62,309,77,50,421,53 tube=27,25 tint=225,45,35",
-    "12 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=64,281,85,62,315,77 tube=30,15 tint=205,215,235",
-    "12 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=62,346,71,61,359,68 tube=30,30 tint=205,215,235",
-    "12 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-50,366,63,50,366,63 tube=18,18 tint=205,215,235",
-    "13 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-110,-2,12,-110,18,12 tube=80,72 tint=95,65,200",
-    "13 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-110,-12,12,-110,2,12 tube=52,60 tint=205,215,235",
-    "13 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=110,-2,-15,110,18,-15 tube=80,72 tint=95,65,200",
-    "13 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=110,-12,-15,110,2,-15 tube=52,60 tint=205,215,235",
-    "15 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-120,-2,-16,-120,18,-16 tube=80,72 tint=235,170,40",
-    "15 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=-120,-12,-16,-120,2,-16 tube=52,60 tint=205,215,235",
-    "15 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=120,-2,-5,120,18,-5 tube=80,72 tint=235,170,40",
-    "15 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=120,-12,-5,120,2,-5 tube=52,60 tint=205,215,235",
+    "11 * t151_ngin_labs.pak actors/Octane/Levels/T151_NGin_Labs/Props/Lab_Jetpack.igz "
+    "ride most=3200 cut=-2,2,-1,3,-0.28,2 box=-92,92,135,305,22,98",
+    "12 * t151_ngin_labs.pak actors/Octane/Levels/T151_NGin_Labs/Props/Lab_Jetpack.igz "
+    "ride most=3200 cut=-2,2,-1,3,-0.28,2 box=-92,92,266,436,27,103",
+    "13 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
+    "ride most=1200 tint=95,65,200 shade=1.3 box=-198,-22,-24,24,-76,100",
+    "13 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
+    "ride most=1200 tint=95,65,200 shade=1.3 box=22,198,-24,24,-103,73",
+    "15 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
+    "ride most=1200 tint=235,170,40 shade=1.3 box=-208,-32,-24,24,-104,72",
+    "15 * t243_electron_avenue.pak models/Levels/Octane/T243_Electron_Avenue/T243_Electron_Avenue_Buildingkit_Medium_Disc.igz "
+    "ride most=1200 tint=235,170,40 shade=1.3 box=32,208,-24,24,-93,83",
     "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=0,79,-28.7,0,255,-78 tube=46,58 tint=255,150,35",
     "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=0,155,-50,0,179,-56.7 tube=62,62 tint=205,215,235",
-    "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,0,-14,0,87,-31 tube=26,34,4,9 tint=205,215,235",
+    "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_borring_drill.igz "
+    "ride most=1500 shade=1.8 along=0,103,-35.4,0,-8,-14,54",
     "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=-118.4,326.4,-93,-48,326.4,-59.6 tube=13.8,13.8,5,1.7 tint=52,52,58",
     "14 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -8859,8 +8827,8 @@ static const char *const BuiltIn[] = {
     "ride along=0,79.8,-103.4,0,262,-165 tube=46,58 tint=150,215,60",
     "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=0,158.5,-130,0,183.3,-138.4 tube=62,62 tint=205,215,235",
-    "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride along=0,0,-87,0,88.1,-106.2 tube=26,34,4,9 tint=205,215,235",
+    "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_borring_drill.igz "
+    "ride most=1500 shade=1.8 along=0,104.7,-111.8,0,-8,-87,54",
     "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "ride along=-263.4,335.4,-176.5,-143.2,335.4,-123.3 tube=23.3,23.3,5,2.8 tint=52,52,58",
     "16 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -9136,60 +9104,40 @@ static const char *const BuiltIn[] = {
     "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
     "56 16640-16767 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
-    "56 16640-16767 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,268,-50,0,275,-110 tube=36,36 tint=220,208,190",
-    "56 16640-16767 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,275,-100,0,305,-242 tube=66,88 tint=235,100,40",
-    "56 16640-16767 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,303,-232,0,306,-247 tube=62,62 tint=40,40,46",
+    "56 16640-16767 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
+    "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,190,342,-275,-15",
     "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
     "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
     "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
-    "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,268,-50,0,275,-110 tube=36,36 tint=220,208,190",
-    "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,275,-100,0,305,-242 tube=66,88 tint=235,100,40",
-    "56 8210 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,303,-232,0,306,-247 tube=62,62 tint=40,40,46",
+    "56 8210 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
+    "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,190,342,-275,-15",
     "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
     "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
     "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
-    "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,262,-60,0,262,-172 tube=46,46,3,6 tint=220,208,190",
-    "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,262,-165,0,262,-240 tube=44,76 tint=255,150,35",
-    "56 16768-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,262,-232,0,262,-246 tube=52,52 tint=40,40,46",
+    "56 16768-16895 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech02_SideGun.igz "
+    "most=2300 shade=1.2 box=-52,52,186,338,-275,-30",
     "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
     "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
     "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
-    "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,262,-60,0,262,-172 tube=46,46,3,6 tint=220,208,190",
-    "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,262,-165,0,262,-240 tube=44,76 tint=255,150,35",
-    "56 8208 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,262,-232,0,262,-246 tube=52,52 tint=40,40,46",
+    "56 8208 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech02_SideGun.igz "
+    "most=2300 shade=1.2 box=-52,52,186,338,-275,-30",
     "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
     "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
     "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
-    "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,250,-60,0,250,-155 tube=30,30 tint=220,208,190",
-    "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,250,-145,0,250,-226 tube=52,48 tint=235,100,40",
-    "56 16896-17023 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,250,-220,0,250,-231 tube=32,32 tint=40,40,46",
+    "56 16896-17023 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech_MissilePod.igz "
+    "most=2500 shade=1.2 box=-78,78,186,318,-225,-70",
     "56 16896-17023 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "most=1200 box=-184,-84,185,287,-33,67",
     "56 16896-17023 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
@@ -9200,12 +9148,8 @@ static const char *const BuiltIn[] = {
     "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
     "56 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
-    "56 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,250,-60,0,250,-155 tube=30,30 tint=220,208,190",
-    "56 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,250,-145,0,250,-226 tube=52,48 tint=235,100,40",
-    "56 8201 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,250,-220,0,250,-231 tube=32,32 tint=40,40,46",
+    "56 8201 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech_MissilePod.igz "
+    "most=2500 shade=1.2 box=-78,78,186,318,-225,-70",
     "56 8201 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "most=1200 box=-184,-84,185,287,-33,67",
     "56 8201 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
@@ -9216,28 +9160,16 @@ static const char *const BuiltIn[] = {
     "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
     "56 17024-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
-    "56 17024-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,272,-104,0,272,-134 tube=88,80 tint=200,170,255",
-    "56 17024-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,272,-120,0,272,-225 tube=16,12 tint=220,208,190",
-    "56 17024-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,272,-166,0,272,-180 tube=70,64 tint=150,40,80",
-    "56 17024-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,272,-212,0,272,-264 tube=24,2 tint=255,130,30",
+    "56 17024-17151 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
+    "most=2500 tint=200,170,255 shade=1.2 box=-88,88,182,358,-250,-115",
     "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
     "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
     "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,180,42,0,196,42 tube=130,130 tint=220,208,190",
-    "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,272,-104,0,272,-134 tube=88,80 tint=200,170,255",
-    "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,272,-120,0,272,-225 tube=16,12 tint=220,208,190",
-    "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,272,-166,0,272,-180 tube=70,64 tint=150,40,80",
-    "56 8209 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,272,-212,0,272,-264 tube=24,2 tint=255,130,30",
+    "56 8209 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
+    "most=2500 tint=200,170,255 shade=1.2 box=-88,88,182,358,-250,-115",
     "60 16384-17407 t111_crash_cove.pak models/Levels/Crash3/JetSki/Rowboat.igz "
     "shade=1.6 box=-250,250,10,200,-300,285",
     "60 16384-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -9252,36 +9184,18 @@ static const char *const BuiltIn[] = {
     "along=0,295,120,0,295,240 tube=52,40,3,6 tint=220,208,190",
     "60 16384-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,120,165,0,295,165 tube=22,22 tint=220,208,190",
-    "60 16384-16639 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,196,-50,0,203,-110 tube=36,36 tint=220,208,190",
-    "60 16384-16639 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,203,-100,0,233,-242 tube=66,88 tint=120,170,90",
-    "60 16384-16639 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,231,-232,0,234,-247 tube=62,62 tint=40,40,46",
-    "60 16640-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,178,-60,0,178,-155 tube=30,30 tint=220,208,190",
-    "60 16640-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,178,-145,0,178,-226 tube=52,48 tint=120,170,90",
-    "60 16640-16895 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,178,-220,0,178,-231 tube=32,32 tint=40,40,46",
+    "60 16384-16639 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
+    "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,118,270,-275,-15",
+    "60 16640-16895 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech_MissilePod.igz "
+    "most=2500 shade=1.2 box=-78,78,114,246,-225,-70",
     "60 16640-16895 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "most=1200 box=-240,-140,113,215,-33,67",
     "60 16640-16895 t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
     "most=1200 box=140,240,113,215,-33,67",
-    "60 16896-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,200,-104,0,200,-134 tube=88,80 tint=200,170,255",
-    "60 16896-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,200,-120,0,200,-225 tube=16,12 tint=220,208,190",
-    "60 16896-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,200,-166,0,200,-180 tube=70,64 tint=150,40,80",
-    "60 16896-17151 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,200,-212,0,200,-264 tube=24,2 tint=255,130,30",
-    "60 17152-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,190,-60,0,190,-172 tube=46,46,3,6 tint=220,208,190",
-    "60 17152-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,190,-165,0,190,-240 tube=44,76 tint=255,150,35",
-    "60 17152-17407 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,190,-232,0,190,-246 tube=52,52 tint=40,40,46",
+    "60 16896-17151 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
+    "most=2500 tint=200,170,255 shade=1.2 box=-88,88,110,286,-250,-115",
+    "60 17152-17407 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech02_SideGun.igz "
+    "most=2300 shade=1.2 box=-52,52,114,266,-275,-30",
     "114 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride still most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.56,0.56,0.1,0.62,0.55,1.2 "
     "cut=0.55,0.8,0.24,0.47,0.36,0.72 cut=-0.8,-0.55,0.24,0.47,0.36,0.72 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=40,120,255 "
@@ -9668,6 +9582,30 @@ static const char *const BuiltIn[] = {
     "tint=255,120,95 box=-128,128,0,256,-128,128",
     "24 8208 t111_crash_cove.pak models/Levels/Octane/Global/Crates/Octane_Skin_TimeCrate_01.igz "
     "tint=255,120,95 box=-128,128,0,256,-128,128",
+    "24 8218 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_00.igz "
+    "paint=2.2 box=-130,130,-61,61,-9,9",
+    "24 8219 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_02.igz "
+    "turn=90 paint=2.2 box=-145,145,-73,73,-9,9",
+    "24 8220 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_00.igz "
+    "turn=180 paint=2.2 box=-102,102,-39,39,-7,7",
+    "24 8227 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_00.igz "
+    "paint=2.2 box=-130,130,-61,61,-9,9",
+    "24 8228 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_02.igz "
+    "turn=90 paint=2.2 box=-145,145,-73,73,-9,9",
+    "24 8229 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_00.igz "
+    "turn=180 paint=2.2 box=-102,102,-39,39,-7,7",
+    "24 8230 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_00.igz "
+    "paint=2.2 box=-130,130,-61,61,-9,9",
+    "24 8231 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_02.igz "
+    "turn=90 paint=2.2 box=-145,145,-73,73,-9,9",
+    "24 8232 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_00.igz "
+    "turn=180 paint=2.2 box=-102,102,-39,39,-7,7",
+    "24 8238 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_00.igz "
+    "paint=2.2 box=-130,130,-61,61,-9,9",
+    "24 8240 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_02.igz "
+    "turn=90 paint=2.2 box=-145,145,-73,73,-9,9",
+    "24 8241 permanent.pak models/VFX/CTR/fxm_crate_destroy/fxm_crate_piece_00.igz "
+    "paint=2.2 box=-102,102,-39,39,-7,7",
     "79 8193 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
     "onend turn=0 most=1400 tint=235,100,255 shade=1.25 box=-151,150,0,52,-246,251",
     "79 8206 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
@@ -9680,154 +9618,28 @@ static const char *const BuiltIn[] = {
     "along=34,189.1,0,-20,81,0 tube=17,3 tint=255,225,60 shade=1.4",
     "79 8203 a234_desert_storm.pak actors/Octane/Levels/Crates/SwitchCrate.igz "
     "dye=165,60,235 box=-128,128,0,256,-128,128",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-79.2,121,91,-101.2,121,-79 tube=36,46 tint=225,30,30",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-87.2,103,95,-101.2,103,-85 tube=34,48 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-81.2,131,81,-81.2,232,75 tube=30,34,5,2 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-81.2,228,75,-81.2,256,75 tube=36,36 tint=225,30,30",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-100.2,133,-63,-100.2,129,-109 tube=44,36 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-115.2,157,41,-67.2,157,41 tube=7,7 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-115.2,151,19,-67.2,151,19 tube=7,7 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-115.2,145,-3,-67.2,145,-3 tube=7,7 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=86.2,121,91,108.2,121,-79 tube=36,46 tint=225,30,30",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=94.2,103,95,108.2,103,-85 tube=34,48 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=88.2,131,81,88.2,232,75 tube=30,34,5,2 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=88.2,228,75,88.2,256,75 tube=36,36 tint=225,30,30",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=107.2,133,-63,107.2,129,-109 tube=44,36 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=74.2,157,41,122.2,157,41 tube=7,7 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=74.2,151,19,122.2,151,19 tube=7,7 tint=245,245,240",
-    "79 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=74.2,145,-3,122.2,145,-3 tube=7,7 tint=245,245,240",
+    "79 8204 t134_dingo_canyon.pak actors/Octane/Levels/T142_Dragon_Mines/Props/Lab_Hammer.igz "
+    "most=1000 cut=-2,2,0.2,3,-2,2 tint=255,95,95 shade=1.7 box=-171,178,91,262,-125,125",
     "79 8205 permanent.pak models/Characters/Bosses/BossNGin_C2Mech/BossNGin_C2Mech_Missile.igz "
-    "turn=-90 coat=60,200,70 box=-152,135,-77,78,-79,76",
+    "turn=-90 trail=131,0.5,-1.5,378.9,0.5,-1.5,46.5 box=-152,135,-77,78,-79,76",
     "79 8256 permanent.pak models/Characters/Bosses/BossNGin_C2Mech/BossNGin_C2Mech_Missile.igz "
-    "turn=-90 coat=150,80,255 box=-152,135,-77,78,-79,76",
+    "turn=-90 trail=131,0.5,-1.5,378.9,0.5,-1.5,46.5,90,45,150 box=-152,135,-77,78,-79,76",
     "79 8219 permanent.pak models/Characters/Bosses/BossNGin_C2Mech/BossNGin_C2Mech_Missile.igz "
-    "turn=-90 coat=255,60,45 box=-232,150,-105,102,-104,103",
+    "turn=-90 trail=146,-1.5,-0.5,474.7,-1.5,-0.5,62.1 box=-232,150,-105,102,-104,103",
     "79 8257 h100_hub.pak actors/Octane/Cutscene/Hub_Gates_Padlock.igz "
     "box=-162,163,33,487,-54,51",
     "79 8258 h100_hub.pak actors/Octane/Cutscene/Hub_Gates_Padlock.igz "
     "box=-97,98,-14,254,-25,24",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,0,0,0,230,0 tube=86,60 tint=235,215,175",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,196,0,0,226,0 tube=168,178 tint=225,195,150",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,214,0,0,300,0 tube=190,168 tint=220,30,25",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,280,0,0,370,0 tube=166,92 tint=220,30,25",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=23.4,284,132.9,27.9,307.5,158.4 tube=34,27.2 tint=255,250,240",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=140,276,24.7,166.8,299.5,29.4 tube=28,22.4 tint=255,250,240",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=66.6,286,-115.4,79.3,309.5,-137.4 tube=36,28.8 tint=255,250,240",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-80.5,278,-115,-95.9,301.5,-137 tube=26,20.8 tint=255,250,240",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-130.4,284,34.9,-155.3,307.5,41.6 tube=32,25.6 tint=255,250,240",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=53.5,336,53.5,60.3,363,60.3 tube=24,19.2 tint=255,250,240",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=10.9,342,-62,12.3,369,-70 tube=28,22.4 tint=255,250,240",
-    "83 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-72.7,334,26.5,-82.1,361,29.9 tube=22,17.6 tint=255,250,240",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,0,0,0,230,0 tube=86,60 tint=235,215,175",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,196,0,0,226,0 tube=168,178 tint=225,195,150",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,214,0,0,300,0 tube=190,168 tint=255,200,40",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,280,0,0,370,0 tube=166,92 tint=255,200,40",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=23.4,284,132.9,27.9,307.5,158.4 tube=34,27.2 tint=255,90,60",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=140,276,24.7,166.8,299.5,29.4 tube=28,22.4 tint=255,90,60",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=66.6,286,-115.4,79.3,309.5,-137.4 tube=36,28.8 tint=255,90,60",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-80.5,278,-115,-95.9,301.5,-137 tube=26,20.8 tint=255,90,60",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-130.4,284,34.9,-155.3,307.5,41.6 tube=32,25.6 tint=255,90,60",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=53.5,336,53.5,60.3,363,60.3 tube=24,19.2 tint=255,90,60",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=10.9,342,-62,12.3,369,-70 tube=28,22.4 tint=255,90,60",
-    "83 8213 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-72.7,334,26.5,-82.1,361,29.9 tube=22,17.6 tint=255,90,60",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,0,0,0,230,0 tube=86,60 tint=235,215,175",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,196,0,0,226,0 tube=168,178 tint=225,195,150",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,214,0,0,300,0 tube=190,168 tint=220,30,25",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,280,0,0,370,0 tube=166,92 tint=220,30,25",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=23.4,284,132.9,27.9,307.5,158.4 tube=34,27.2 tint=255,250,240",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=140,276,24.7,166.8,299.5,29.4 tube=28,22.4 tint=255,250,240",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=66.6,286,-115.4,79.3,309.5,-137.4 tube=36,28.8 tint=255,250,240",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-80.5,278,-115,-95.9,301.5,-137 tube=26,20.8 tint=255,250,240",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-130.4,284,34.9,-155.3,307.5,41.6 tube=32,25.6 tint=255,250,240",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=53.5,336,53.5,60.3,363,60.3 tube=24,19.2 tint=255,250,240",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=10.9,342,-62,12.3,369,-70 tube=28,22.4 tint=255,250,240",
-    "75 8199 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-72.7,334,26.5,-82.1,361,29.9 tube=22,17.6 tint=255,250,240",
+    "83 8194 t131_coco_park.pak models/Levels/Crash1/jungle/C1_MushroomSmall01.igz "
+    "whole box=-191,193,-1,368,-167,168",
+    "83 8213 a214_temple_turmoil.pak models/Levels/Octane/T211_Inferno_Island/T211_NewPlants/T211_MushroomSmall03_Purple.igz "
+    "whole box=-189,193,-1,368,-163,169",
+    "75 8199 t131_coco_park.pak models/Levels/Crash1/jungle/C1_MushroomSmall01.igz "
+    "whole box=-191,193,-1,368,-167,168",
     "83 8207 a115_skull_rock.pak models/Levels/Octane/Global/Crates/Octane_RandomCrate.igz "
     "dye=165,60,235 box=-128,128,0,256,-128,128",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-79.2,121,91,-101.2,121,-79 tube=36,46 tint=225,30,30",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-87.2,103,95,-101.2,103,-85 tube=34,48 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-81.2,131,81,-81.2,232,75 tube=30,34,5,2 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-81.2,228,75,-81.2,256,75 tube=36,36 tint=225,30,30",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-100.2,133,-63,-100.2,129,-109 tube=44,36 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-115.2,157,41,-67.2,157,41 tube=7,7 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-115.2,151,19,-67.2,151,19 tube=7,7 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-115.2,145,-3,-67.2,145,-3 tube=7,7 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=86.2,121,91,108.2,121,-79 tube=36,46 tint=225,30,30",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=94.2,103,95,108.2,103,-85 tube=34,48 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=88.2,131,81,88.2,232,75 tube=30,34,5,2 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=88.2,228,75,88.2,256,75 tube=36,36 tint=225,30,30",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=107.2,133,-63,107.2,129,-109 tube=44,36 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=74.2,157,41,122.2,157,41 tube=7,7 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=74.2,151,19,122.2,151,19 tube=7,7 tint=245,245,240",
-    "83 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=74.2,145,-3,122.2,145,-3 tube=7,7 tint=245,245,240",
+    "83 8211 t134_dingo_canyon.pak actors/Octane/Levels/T142_Dragon_Mines/Props/Lab_Hammer.igz "
+    "most=1000 cut=-2,2,0.2,3,-2,2 tint=255,95,95 shade=1.7 box=-171,178,91,262,-125,125",
     "97 8193 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Barrel.igz "
     "most=1900 box=-97,103,0,239,-120,106",
     "97 8214 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Barrel.igz "
@@ -9838,10 +9650,8 @@ static const char *const BuiltIn[] = {
     "whole box=-150,150,60,460,-150,150",
     "96 16512-16639 permanent.pak models/Levels/Crash3/JetSki/C3_JetSki_Bomb01.igz "
     "whole box=-150,150,60,460,-150,150",
-    "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,40,-10,0,300,-10 tube=126,96,1,60 tint=255,120,20 shade=1.7",
-    "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,270,-10,20,474,20 tube=84,4 tint=255,190,40 shade=1.8",
+    "97 16384-16511 t222_barin_ruins.pak models/Levels/Octane/T222_Barin_Ruins/T222_LavaBall.igz "
+    "most=2500 fire=1.15 shade=1.6 box=-126,126,40,240,-136,116",
     "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=-44,210,-118,-44,214,-140 tube=30,26 tint=255,255,250 shade=1.5",
     "97 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -9860,22 +9670,12 @@ static const char *const BuiltIn[] = {
     "cut=-0.4,0.4,-10,4.55,-0.4,0.4 most=3000 box=-168,168,-150,150,-168,168",
     "55 8225 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,0,-66,0,0,489 tube=38,3 tint=90,255,120 shade=1.6",
-    "55 8235 a115_skull_rock.pak models/Levels/Octane/Global/Crates/Octane_RandomCrate.igz "
-    "dye=225,45,35 box=-84,84,-310,-146,-84,84",
-    "55 8235 permanent.pak models/VFX/CTR/fxm_pwrup_warp_orb.igz "
-    "tint=255,235,190 box=-178,150,-70,150,-222,146",
-    "55 8235 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-70,-150,-70,-120,20,-158 tube=6,6 tint=240,235,220",
-    "55 8235 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-70,-150,70,-120,20,82 tube=6,6 tint=240,235,220",
-    "55 8235 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=70,-150,-70,120,20,-158 tube=6,6 tint=240,235,220",
-    "55 8235 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=70,-150,70,120,20,82 tube=6,6 tint=240,235,220",
+    "55 8235 t153_hot_air_skyway.pak models/Levels/Octane/T153_Hot_Air_Skyway/T153_FlyingCrate_01.igz "
+    "whole box=-174,145,-310,145,-222,146",
     "55 8244 permanent.pak models/Levels/Crash3/JetSki/C3_JetSki_Bomb01.igz "
     "whole box=-72.7,51.7,-60.7,85.7,-73.5,68.5",
-    "55 8239 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,0,-90,0,0,359 tube=92,6,1,20 tint=255,130,30 shade=1.8",
+    "55 8239 permanent.pak models/VFX/CTR/fxm_pwrup_warp_orb.igz "
+    "tint=255,120,30 shade=1.5 trail=0,0,20,0,0,330,95 box=-80,80,-80,80,-90,70",
     "55 8240 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "arc=0,0,0,150,-186,186,0 tube=28,28 tint=120,235,255",
     "56 8194 t221_meteor_gorge.pak models/Levels/Octane/T221_Meteor_Gorge/T221_Meteor_Gorge_CrabTank_static.igz "
@@ -9894,12 +9694,8 @@ static const char *const BuiltIn[] = {
     "along=0,172,42,0,298,42 tube=122,104 tint=235,100,40",
     "56 8200 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,288,42,0,308,42 tube=70,70 tint=220,208,190",
-    "56 8200 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,268,-50,0,275,-110 tube=36,36 tint=220,208,190",
-    "56 8200 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,275,-100,0,305,-242 tube=66,88 tint=235,100,40",
-    "56 8200 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,303,-232,0,306,-247 tube=62,62 tint=40,40,46",
+    "56 8200 t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_C3Mech01_Gun.igz "
+    "most=3000 cut=-3,3,-1,6,-6,-2.3 box=-66,66,190,342,-275,-15",
     "56 8211 t154_oxide_station.pak models/Levels/Octane/T154_Oxide_Station/T154_Oxide_Station_GooBarrel.igz "
     "most=1500 box=-58,66,0,220,-58,57",
     "56 8212 t151_ngin_labs.pak models/Levels/Crash1/factory/C1_CastleMachineryGenerator02.igz "
@@ -9986,28 +9782,10 @@ static const char *const BuiltIn[] = {
     "box=-1897,1756,-6,1425,-167,1765",
     "130 8207 permanent.pak models/effects/IceChunk.igz "
     "box=-191,422,5,581,-396,276",
-    "130 8216 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,0,15,0,170,15 tube=78,66,1,14 tint=70,215,110",
-    "130 8216 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,150,15,0,236,15 tube=30,24 tint=70,215,110",
-    "130 8216 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,228,15,0,273,15 tube=20,17 tint=190,140,85",
-    "130 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,20,40,0,20,-60 tube=118,112 tint=70,130,255",
-    "130 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,20,-50,0,-10,-190 tube=74,96 tint=215,222,235",
-    "130 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,-10,-180,0,-16,-228 tube=84,84 tint=120,240,255 shade=1.7",
-    "130 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,138,60,0,162,60 tube=58,58 tint=235,240,250",
-    "130 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,183,60,0,207,60 tube=46,46 tint=235,240,250",
-    "130 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,228,60,0,252,60 tube=34,34 tint=235,240,250",
-    "130 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,90,60,0,290,60 tube=16,14 tint=220,208,190",
-    "130 8211 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,286,60,0,322,60 tube=24,4 tint=120,240,255 shade=1.7",
+    "130 8216 permanent.pak models/VFX/CTR/fxm_pwrup_beaker.igz "
+    "whole box=-78,82,0,273,-77,108",
+    "130 8211 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
+    "tint=170,210,255 shade=1.3 box=-165,165,-120,210,-190,60",
     "133 8194 t143_polar_pass.pak actors/Octane/Levels/T143_Polar_Pass/Seal.igz "
     "whole act=idle box=-130,130,-60,110,-140,160",
     "133 16768-16895 t143_polar_pass.pak actors/Octane/Levels/T143_Polar_Pass/Seal.igz "
@@ -10015,14 +9793,14 @@ static const char *const BuiltIn[] = {
     "145 16384-16895 a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
     "act=run most=5000 tint=120,140,185 shade=1.1 box=-88,88,0,210,-241,154",
     "145 8198 permanent.pak models/Characters/Bosses/BossNGin_C2Mech/BossNGin_C2Mech_Missile.igz "
-    "box=-94,97,-95,95,-174,134",
+    "trail=1.5,0,130,1.5,0,395.8,57 box=-94,97,-95,95,-174,134",
     "170 8209 permanent.pak models/Characters/Bosses/BossNGin_C2Mech/BossNGin_C2Mech_Missile.igz "
-    "box=-94,97,-95,95,-174,134",
+    "trail=1.5,0,130,1.5,0,395.8,57 box=-94,97,-95,95,-174,134",
     "128 16384-17023 - -",
     "170 8215 t131_coco_park.pak models/Levels/Octane/T131_Coco_Park/T131_GroundStar_01.igz "
     "along=0,123,36,0,123,-33,112 tint=255,60,110 shade=1.2",
     "169 8217 t113_mystery_caves.pak actors/Crash1/Hazards/Boulder/Boulder.igz "
-    "tint=255,120,50 shade=1.5 box=-111,131,-121,128,-143,105",
+    "tint=255,120,50 shade=1.5 fire=0.8 box=-111,131,-121,128,-143,105",
     "184 20487 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,5257,0,0,5310,0 tube=146,146 tint=255,110,30",
     "184 20487 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -10035,94 +9813,18 @@ static const char *const BuiltIn[] = {
     "onend turn=325.5 most=1400 tint=255,255,255 box=-1797,-930.8,-89,-33.7,782.2,1720.9",
     "168 20484 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
     "onend turn=125.5 most=1400 tint=255,255,255 box=384.5,1322.8,-89,-33.7,-2078.8,-1206.3",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,150,0,0,300,0 tube=975,860 tint=75,150,135",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,280,0,0,430,0 tube=850,700,3,30 tint=190,135,60",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,400,0,0,560,0 tube=690,470 tint=255,220,40 shade=1.5",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=290.8,240,702.1,357.8,236,863.8 tube=92,92 tint=205,210,220",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=354,236,854.6,363.5,236,877.7 tube=70,70 tint=40,110,190",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=702.1,240,290.8,863.8,236,357.8 tube=92,92 tint=205,210,220",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=854.6,236,354,877.7,236,363.5 tube=70,70 tint=40,110,190",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=702.1,240,-290.8,863.8,236,-357.8 tube=92,92 tint=205,210,220",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=854.6,236,-354,877.7,236,-363.5 tube=70,70 tint=40,110,190",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=290.8,240,-702.1,357.8,236,-863.8 tube=92,92 tint=205,210,220",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=354,236,-854.6,363.5,236,-877.7 tube=70,70 tint=40,110,190",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-290.8,240,-702.1,-357.8,236,-863.8 tube=92,92 tint=205,210,220",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-354,236,-854.6,-363.5,236,-877.7 tube=70,70 tint=40,110,190",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-702.1,240,-290.8,-863.8,236,-357.8 tube=92,92 tint=205,210,220",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-854.6,236,-354,-877.7,236,-363.5 tube=70,70 tint=40,110,190",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-702.1,240,290.8,-863.8,236,357.8 tube=92,92 tint=205,210,220",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-854.6,236,354,-877.7,236,363.5 tube=70,70 tint=40,110,190",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-290.8,240,702.1,-357.8,236,863.8 tube=92,92 tint=205,210,220",
-    "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-354,236,854.6,-363.5,236,877.7 tube=70,70 tint=40,110,190",
-    "168 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,152,-940,0,152,-780 tube=176,176 tint=75,150,135",
-    "168 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,152,-960,0,152,-930 tube=120,120 tint=25,28,34",
+    "168 20485 h100_hub_chunk_gemstone_valley.pak models/Levels/Octane/H120_Gemstones_Valley/H120_Dome_Oxide.igz "
+    "most=9000 tint=255,200,90 shade=0.42 box=-975,975,120,700,-975,975",
+    "168 16384-16511 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
+    "most=2500 box=-180,180,-28,332,-990,-730",
     "185 20484 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
     "onend turn=325.5 most=1400 tint=255,255,255 box=-1797,-930.8,-89,-33.7,782.2,1720.9",
     "185 20484 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
     "onend turn=125.5 most=1400 tint=255,255,255 box=384.5,1322.8,-89,-33.7,-2078.8,-1206.3",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,150,0,0,300,0 tube=975,860 tint=75,150,135",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,280,0,0,430,0 tube=850,700,3,30 tint=190,135,60",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,400,0,0,560,0 tube=690,470 tint=255,220,40 shade=1.5",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=290.8,240,702.1,357.8,236,863.8 tube=92,92 tint=205,210,220",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=354,236,854.6,363.5,236,877.7 tube=70,70 tint=40,110,190",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=702.1,240,290.8,863.8,236,357.8 tube=92,92 tint=205,210,220",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=854.6,236,354,877.7,236,363.5 tube=70,70 tint=40,110,190",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=702.1,240,-290.8,863.8,236,-357.8 tube=92,92 tint=205,210,220",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=854.6,236,-354,877.7,236,-363.5 tube=70,70 tint=40,110,190",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=290.8,240,-702.1,357.8,236,-863.8 tube=92,92 tint=205,210,220",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=354,236,-854.6,363.5,236,-877.7 tube=70,70 tint=40,110,190",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-290.8,240,-702.1,-357.8,236,-863.8 tube=92,92 tint=205,210,220",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-354,236,-854.6,-363.5,236,-877.7 tube=70,70 tint=40,110,190",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-702.1,240,-290.8,-863.8,236,-357.8 tube=92,92 tint=205,210,220",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-854.6,236,-354,-877.7,236,-363.5 tube=70,70 tint=40,110,190",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-702.1,240,290.8,-863.8,236,357.8 tube=92,92 tint=205,210,220",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-854.6,236,354,-877.7,236,363.5 tube=70,70 tint=40,110,190",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-290.8,240,702.1,-357.8,236,863.8 tube=92,92 tint=205,210,220",
-    "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-354,236,854.6,-363.5,236,877.7 tube=70,70 tint=40,110,190",
-    "185 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,152,-940,0,152,-780 tube=176,176 tint=75,150,135",
-    "185 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,152,-960,0,152,-930 tube=120,120 tint=25,28,34",
+    "185 20485 h100_hub_chunk_gemstone_valley.pak models/Levels/Octane/H120_Gemstones_Valley/H120_Dome_Oxide.igz "
+    "most=9000 tint=255,200,90 shade=0.42 box=-975,975,120,700,-975,975",
+    "185 16384-16511 t151_ngin_labs.pak models/Levels/Crash2/Space/C2_Space_Laser01.igz "
+    "most=2500 box=-180,180,-28,332,-990,-730",
     "167 20485 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
     "onend turn=301.4 most=1400 tint=255,255,255 box=-1204.8,-265.6,-89,-33.7,1283.3,2128.8",
     "167 20485 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
@@ -10297,21 +9999,8 @@ static const char *const BuiltIn[] = {
     "whole act=idle box=-400,400,0,600,-400,400",
     "27 8194 t111_crash_cove.pak models/Levels/Octane/T111_Crash_Cove/T111_CrashTire.igz "
     "whole box=-330,330,170,440,-330,330",
-    "92 16384-16511 kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.41,0.73,0.1,0.41 coat=235,238,245 "
-    "box=-345,345,-85,205,-290,400",
-    "92 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-170,95,330,-170,110,650 tube=78,96,4,8 tint=205,212,225",
-    "92 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-170,110,640,-170,112,684 tube=84,70 tint=90,200,255 shade=1.8",
-    "92 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=-300,20,200,-590,0,330 tube=44,16 tint=235,238,245",
-    "92 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=170,95,330,170,110,650 tube=78,96,4,8 tint=205,212,225",
-    "92 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=170,110,640,170,112,684 tube=84,70 tint=90,200,255 shade=1.8",
-    "92 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=300,20,200,590,0,330 tube=44,16 tint=235,238,245",
+    "92 16384-16511 t154_oxide_station.pak models/Characters/Octane/Cutscene/mothership_work.igz "
+    "whole turn=90 most=9000 shade=1.2 box=-600,600,-85,300,-560,700",
     "37 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,2,0,0,26,0 tube=150,150 tint=150,155,170",
     "37 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -11383,6 +11072,16 @@ static void add_prop(const char *line) {
             p->fit.fire = 1;
         } else if (strncmp(word, "fire=", 5) == 0) {
             p->fit.fire = (float)atof(word + 5);
+        } else if (strncmp(word, "trail=", 6) == 0) {
+            float *l = p->fit.trail_at;
+            int got = sscanf(word + 6, "%f,%f,%f,%f,%f,%f,%f,%f,%f,%f", &l[0], &l[1], &l[2], &l[3], &l[4], &l[5], &l[6], &l[7], &l[8], &l[9]);
+
+            p->fit.trail = got >= 7;
+            if (got < 10) {
+                l[7] = 130;
+                l[8] = 80;
+                l[9] = 50;
+            }
         } else if (strncmp(word, "lamp=", 5) == 0) {
             float *l = p->fit.lamp_at;
 

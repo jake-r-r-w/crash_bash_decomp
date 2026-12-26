@@ -1511,12 +1511,14 @@ static void draw_mesh(const RemasterObject *o, const RemasterMesh *m, const Fit 
    that rise off it one after another, each smaller and dimmer as it goes. And its light on what's round it (gfx_light). The
    cards' corners are kept from one frame to the next, for the pictures between. */
 #define FIRE_PUFFS 3
-#define FIRE_CARDS (2 + FIRE_PUFFS)
+#define FIRE_CARDS 8
+/* (past the pieces', a place for each rocket's trail on the screen: a piece can be drawn for many rockets in one frame) */
+#define TRAILS 48
 static struct {
     float was[FIRE_CARDS][12];
     uint8_t had[FIRE_CARDS];
     unsigned frame;
-} Fires[REMASTER_MAX_PROPS];
+} Fires[REMASTER_MAX_PROPS + TRAILS];
 
 static void fire_card(int slot, int card, uint64_t name, s32 layer, const GfxTex *tex, const ViewPoint *c, float hx, float hy, int frame,
                       int flip, const float tint[3], int across) {
@@ -1643,6 +1645,119 @@ static void draw_fire(const RemasterObject *o, const RemasterFit *fit, const Fit
                       (int)((round * 23 + (unsigned)i * 17 + (unsigned)slot * 5 + tick % life) % 64), 0, tint, REMASTER_FIRE_FRAMES);
         }
         card++;
+    }
+    draw_depth(0);
+    Fires[slot].frame = FrameNo;
+    view_set_rotation(&before);
+    view_set_translation(&before);
+}
+
+/* A rocket's flame ("trail="): Nitro-Fueled's puffs of fire on cards one behind another from its nozzle, each smaller and redder
+   than the last, a glow where they start, and their light */
+#define TRAIL_PUFFS 6
+static void draw_trail(const RemasterObject *o, const RemasterFit *fit, int prop, uint64_t name) {
+    static struct {
+        int prop;
+        int32_t t[3];
+        unsigned frame;
+    } Of[TRAILS];
+    const RemasterImage *puffs = remaster_fire_image(1), *glow = remaster_burst_image(REMASTER_BURST_GLOW);
+    const float *l = fit->trail_at;
+    const GfxTex *tp, *tg;
+    float len = 0, pcx, pcy, pd, best = 0;
+    MATRIX before;
+    SVECTOR at;
+    ViewPoint c;
+    s32 otz, layer;
+    int i, k, at_k = -1, slot;
+
+    if (puffs == NULL || glow == NULL) {
+        return;
+    }
+    tp = gfx_texture_art(0x52454D4649524531ULL, puffs->rgba, puffs->w, puffs->h, puffs->w, puffs->h);
+    tg = gfx_texture_art(0x52454D4C414D5030ULL, glow->rgba, glow->w, glow->h, glow->w, glow->h);
+    if (tp == NULL || tg == NULL) {
+        return;
+    }
+    /* which rocket's it was last frame: the nearest of this piece's */
+    for (k = 0; k < TRAILS; k++) {
+        if (Of[k].prop == prop + 1 && Of[k].frame + 1 == FrameNo) {
+            float d = 0;
+
+            for (i = 0; i < 3; i++) {
+                float e = (float)(o->view.t[i] - Of[k].t[i]);
+
+                d += e * e;
+            }
+            if (at_k < 0 || d < best) {
+                best = d;
+                at_k = k;
+            }
+        }
+    }
+    for (k = 0; k < TRAILS && at_k < 0; k++) {
+        if (Of[k].prop == 0 || Of[k].frame + 1 < FrameNo) {
+            at_k = k;
+        }
+    }
+    if (at_k < 0) {
+        return;
+    }
+    slot = REMASTER_MAX_PROPS + at_k;
+    Of[at_k].prop = prop + 1;
+    Of[at_k].frame = FrameNo;
+    for (i = 0; i < 3; i++) {
+        Of[at_k].t[i] = o->view.t[i];
+    }
+    if (Fires[slot].frame + 1 != FrameNo) {
+        memset(Fires[slot].had, 0, sizeof(Fires[slot].had));
+    }
+    name += (uint64_t)at_k * 0x9E3779B1ULL;
+    for (i = 0; i < 3; i++) {
+        len = fmaxf(len, __builtin_sqrtf((float)o->view.m[i][0] * (float)o->view.m[i][0] + (float)o->view.m[i][1] * (float)o->view.m[i][1] +
+                                         (float)o->view.m[i][2] * (float)o->view.m[i][2]) / 4096.0f);
+    }
+    /* one that's lying there to be picked up isn't lit (the game's model of it is the same) */
+    if (best < l[6] * len * 0.05f * l[6] * len * 0.05f) {
+        return;
+    }
+    view_get(&before);
+    view_set_rotation(&o->view);
+    view_set_translation(&o->view);
+    view_get_projection(&pcx, &pcy, &pd);
+    at.vx = (s16)lrintf(l[0]);
+    at.vy = (s16)lrintf(-l[1]);
+    at.vz = (s16)lrintf(l[2]);
+    at.pad = 0;
+    project_point(&at, &c);
+    otz = ((s32)points_order(&c, &c, &c) + o->otz_add) >> 1;
+    if (otz >= o->ot_len) {
+        otz = o->ot_len - 1;
+    }
+    layer = o->layer + (otz < 1 ? 1 : otz);
+    draw_depth(1);
+    for (i = 0; i <= TRAIL_PUFFS; i++) {
+        /* (the first is the glow; each puff flickers in and out along its length a little) */
+        float shake = (float)((FrameNo * 7 + (unsigned)i * 5 + (unsigned)at_k * 3) % 8) / 8 - 0.5f;
+        float far = i == 0 ? 0 : SDL_clamp(((float)(i - 1) + shake * 0.6f) / (TRAIL_PUFFS - 1), 0, 1), dim = i == 0 ? 0.55f : 1 - far * 0.55f;
+        float size = l[6] * (i == 0 ? 2.2f : 1.7f - 0.8f * far), per, tint[3];
+
+        at.vx = (s16)lrintf(l[0] + (l[3] - l[0]) * far);
+        at.vy = (s16)lrintf(-(l[1] + (l[4] - l[1]) * far));
+        at.vz = (s16)lrintf(l[2] + (l[5] - l[2]) * far);
+        project_point_plain(&at, &c);
+        if (c.w <= 1) {
+            continue;
+        }
+        per = pd / c.w;
+        tint[0] = l[7] * 0.01f * dim;
+        tint[1] = l[8] * 0.01f * dim * (1 - far * 0.45f);
+        tint[2] = l[9] * 0.01f * dim * (1 - far * 0.3f);
+        fire_card(slot, i, name, layer, i == 0 ? tg : tp, &c, size * len * per, size * len * per,
+                  i == 0 ? 0 : (int)((FrameNo + (unsigned)i * 5 + (unsigned)at_k * 7) % 24), 0, tint, i == 0 ? 1 : REMASTER_FIRE_FRAMES);
+        if (i == 1) {
+            gfx_light(c.x, c.y, c.w, l[6] * 9.0f * len, l[7] * 0.018f, l[8] * 0.014f, l[9] * 0.01f);
+        }
     }
     draw_depth(0);
     Fires[slot].frame = FrameNo;
@@ -2421,6 +2536,9 @@ static void draw_placed(const RemasterObject *o) {
         /* each piece a thing of its own to the renderer, the same one from frame to frame */
         draw_mesh(o, m, &f, 16 + remaster_prop_pictures(i),
                   ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4153544552ULL, i);
+        if (fit->trail) {
+            draw_trail(o, fit, i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D5452414921ULL);
+        }
         if (fit->fire > 0) {
             draw_fire(o, fit, &f, i,
                       ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4649524521ULL);

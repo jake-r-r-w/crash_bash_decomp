@@ -853,6 +853,9 @@ typedef struct {
     int solid;           /* its pictures' alpha isn't how much of them shows: it neither clips by it nor blends, and the alpha is a
                             height for its shader */
     const char *surface; /* its "Composite3" picture, or NULL: how glossy (green) and how much a metal (blue) it is at each texel */
+    int glass;           /* clear glass round something, with nothing of its own to see (read_calls) */
+    int plain;           /* it has no picture of its own (the white one every material may name), but one colour: */
+    float colour[3];
     const char *normals[2]; /* each of maps' normal map, or NULL: the one of its "NormalMap" pictures named most like it */
 } Material;
 
@@ -867,6 +870,32 @@ static int names_alike(const char *a, const char *b) {
         n++;
     }
     return n;
+}
+
+/* The colour a material's commands give its shader (its "ig_color_value"), from its igMemoryCommandStream at x: 1 if they do. A
+   command is a word and its settings, eight bytes each: 0x1E sets a float4, by the number of the setting, 3 for this one, and a word
+   of nothing is put after it where the float4 wouldn't be on a 16-byte line */
+static int plain_colour(const Igz *g, uint32_t x, uint32_t end, float out[3]) {
+    uint32_t f, at, i;
+
+    for (f = x + 64; f + 48 <= end; f += 8) {
+        if (s1_64(g, f) != 0x1E) {
+            continue;
+        }
+        at = f + 8 + (s1_64(g, f + 8) == 0 ? 8 : 0);
+        if (s1_64(g, at) == 3 && s1_64(g, at + 8) == 0) {
+            for (i = 0; i < 3; i++) {
+                uint32_t bits = s1_32(g, at + 16 + i * 4);
+
+                memcpy(&out[i], &bits, 4);
+                if (!(out[i] >= 0 && out[i] <= 1)) {
+                    return 0;
+                }
+            }
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /* The file's material called name, read: 0 if it hasn't one. Its pictures are igGraphicsTexture objects, in the file in the order its
@@ -904,6 +933,8 @@ static int material_read(const Igz *g, const char *name, Material *mat) {
                     mat->maps[mat->nmaps++] = file;
                 }
             }
+        } else if (strcmp(type, "igMemoryCommandStream") == 0 && !mat->plain) {
+            mat->plain = plain_colour(g, x, end, mat->colour);
         } else if (strcmp(type, "CAlphaClipBundle") == 0 && x + 28 <= end) {
             clip = (s1_32(g, x + 24) & 0xFF) != 0;
         } else if (SDL_strncmp(type, "igShaderConstantValue", 21) == 0 && in_sorted(g->rofs, g->nrofs, x + 16)) {
@@ -923,6 +954,12 @@ static int material_read(const Igz *g, const char *name, Material *mat) {
         mat->maps[0] = colour_map(g, obj);
         mat->nmaps = mat->maps[0] != NULL;
     }
+    if (mat->plain && mat->nmaps > 0 && SDL_strstr(mat->maps[0], "!fxt_potion_") != NULL) {
+        /* a power-up's potion: its pictures are what glows in it, on black, and its colour the liquid's */
+        mat->nmaps = 0;
+    }
+    mat->plain &= mat->nmaps == 0 || (mat->nmaps == 1 && SDL_strstr(mat->maps[0], "!default_c`") != NULL);
+    mat->glass = mat->nmaps == 1 && SDL_strstr(mat->maps[0], "!blank`") != NULL;
     mat->solid = mat->blended || (clip == 0 && !(s1_32(g, obj + 32) & 0x20));
     for (k = 0; k < mat->nmaps; k++) {
         int best = -1;
@@ -1812,10 +1849,11 @@ seen:
 static void read_calls(Igz *g, uint32_t md, Pak *mats, Pak *also, RemasterMesh *m, const char *what, int skin) {
     uint64_t n = s1_64(g, md + 112), list_at = s1_64(g, md + 128) & 0x7FFFFFF, c;
     char *seen_names[64], open_name[512] = "";
-    int seen_index[64], nseen = 0, have_mg = 0, i, from, sw = 0, sh = 0, surface_n = 0;
+    int seen_index[64], nseen = 0, have_mg = 0, i, from, tri_from, sw = 0, sh = 0, surface_n = 0;
     char surface_name[512] = "";
     uint32_t *surface = NULL;
     uint8_t *matfile = NULL;
+    int glass_from = 0, glass_to = 0, glass_tri = 0, glass_tri_to = 0;
     Igz mg;
 
     for (c = 0; c < n && c < 256; c++) {
@@ -1852,7 +1890,7 @@ static void read_calls(Igz *g, uint32_t md, Pak *mats, Pak *also, RemasterMesh *
         if (mat != NULL && have_mg == 1) {
             material_read(&mg, mat, &is);
         }
-        if (is.nmaps > 0) {
+        if (is.nmaps > 0 && !is.glass) {
             image = add_picture(m, mats, also, is.maps[0], is.solid && !is.decal, is.decal, is.normals[0], is.surface, seen_names,
                                 seen_index, &nseen);
         }
@@ -1864,8 +1902,24 @@ static void read_calls(Igz *g, uint32_t md, Pak *mats, Pak *also, RemasterMesh *
             image2 = add_picture(m, mats, also, is.maps[1], is.solid, 0, is.normals[1], NULL, seen_names, seen_index, &nseen);
         }
         from = m->nvert;
+        tri_from = m->ntri;
         if (!read_call(g, call, m, image, image2, is.flip, is.sways, skin ? md : 0)) {
             remaster_note("remaster: %s's draw call %d isn't as expected: left out", what, (int)c);
+        }
+        if (is.glass && glass_to == 0) {
+            glass_from = from;
+            glass_to = m->nvert;
+            glass_tri = tri_from;
+            glass_tri_to = m->ntri;
+        }
+        for (i = from; is.plain && i < m->nvert; i++) {
+            uint32_t was = m->rgba[i], rgba = was & 0xFF000000u;
+            int k;
+
+            for (k = 0; k < 3; k++) {
+                rgba |= (uint32_t)((float)(was >> (k * 8) & 255) * is.colour[k] + 0.5f) << (k * 8);
+            }
+            m->rgba[i] = rgba;
         }
         /* what its surface is like, at each of its points: its material's other picture there */
         if (is.surface != NULL && m->nvert > from) {
@@ -1906,6 +1960,29 @@ static void read_calls(Igz *g, uint32_t md, Pak *mats, Pak *also, RemasterMesh *
         }
     }
     free(surface);
+    /* a flask's glass: nothing here is seen through, so it's only what's above the liquid in it, its neck, in a pale colour */
+    if (glass_to > 0 && glass_to - glass_from < m->nvert) {
+        float top = -1e9f;
+        int k;
+
+        for (i = 0; i < m->nvert; i++) {
+            if (i < glass_from || i >= glass_to) {
+                top = SDL_max(top, m->pos[i * 3 + 1]);
+            } else {
+                m->rgba[i] = 0xFFE6F0E1u;
+            }
+        }
+        for (i = glass_tri; i < glass_tri_to; i++) {
+            float up = -1e9f;
+
+            for (k = 0; k < 3; k++) {
+                up = SDL_max(up, m->pos[m->tri[i * 3 + k] * 3 + 1]);
+            }
+            if (up <= top) {
+                m->tri[i * 3 + 1] = m->tri[i * 3 + 2] = m->tri[i * 3];
+            }
+        }
+    }
     /* and none past the last that had one */
     if (m->surface != NULL && surface_n < m->nvert) {
         uint32_t *all = realloc(m->surface, sizeof(uint32_t) * (size_t)m->nvert);

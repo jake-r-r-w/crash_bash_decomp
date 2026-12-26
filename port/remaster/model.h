@@ -190,6 +190,10 @@ typedef struct {
     float lamp_at[8]; /* its colour (100 each: as bright as what it lights), how far up the piece it is (1: its top), how many of the
                         piece's heights it reaches, how far right and away of the piece's middle it is, and its glow's size, in the
                         game's units */
+    int trail;       /* "trail=X,UP,Z,X,UP,Z,R[,R,G,B]": a rocket's flame out behind it, from the first place in the game's model (as
+                        along's) to the second, R wide at the first, and its light (remaster.c, draw_trail), only while it moves. A fire's colours, or 100
+                        each as bright as its pictures' white */
+    float trail_at[10];
     float tilt, roll; /* "tilt=DEGREES": leant so its far edge rises; "roll=DEGREES": so its right does; about the middle of the
                         box's floor, after it's fitted (a bank of grass) */
     float min[3], max[3]; /* a placed piece's model's extent once turned */
