@@ -9380,60 +9380,8 @@ static const char *const BuiltIn[] = {
     "ride most=200 shade=2.3 along=0,148,2.9,0,118,-55.1,7.3 tint=220,208,190",
     "167 20486 t114_sewer_speedway.pak actors/Octane/Levels/OctaneToxicBarrel.igz "
     "onend most=3000 box=-172,172,-2,420,-170,164",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=0,398,-3,0,446,-3 tube=140,118 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=41,428,109.8,60.2,412,162.4 tube=26.4,24 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=60.2,418,162.4,61.6,268,166.1 tube=19.2,27.6 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=115.9,428,28.1,170,412,42.6 tube=33,30 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=170,418,42.6,173.9,178,43.6 tube=24,34.5 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=84.9,428,-87.9,124.5,412,-127.5 tube=22,20 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=124.5,418,-127.5,127.3,328,-130.3 tube=16,23 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-20.8,428,-121.2,-30.6,412,-176.3 tube=30.8,28 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-30.6,418,-176.3,-31.3,218,-180.3 tube=22.4,32.2 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-108.8,428,-53.7,-159.5,412,-77.4 tube=24.2,22 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-159.5,418,-77.4,-163.1,298,-79.1 tube=17.6,25.3 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-91.9,428,74.1,-134.8,412,110.1 tube=28.6,26 tint=190,255,90 shade=0.8",
-    "167 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-134.8,418,110.1,-137.9,148,112.7 tube=20.8,29.9 tint=190,255,90 shade=0.8",
     "182 20486 t114_sewer_speedway.pak actors/Octane/Levels/OctaneToxicBarrel.igz "
     "onend most=3000 box=-172,172,-2,420,-170,164",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=0,398,-3,0,446,-3 tube=140,118 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=41,428,109.8,60.2,412,162.4 tube=26.4,24 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=60.2,418,162.4,61.6,268,166.1 tube=19.2,27.6 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=115.9,428,28.1,170,412,42.6 tube=33,30 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=170,418,42.6,173.9,178,43.6 tube=24,34.5 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=84.9,428,-87.9,124.5,412,-127.5 tube=22,20 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=124.5,418,-127.5,127.3,328,-130.3 tube=16,23 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-20.8,428,-121.2,-30.6,412,-176.3 tube=30.8,28 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-30.6,418,-176.3,-31.3,218,-180.3 tube=22.4,32.2 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-108.8,428,-53.7,-159.5,412,-77.4 tube=24.2,22 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-159.5,418,-77.4,-163.1,298,-79.1 tube=17.6,25.3 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-91.9,428,74.1,-134.8,412,110.1 tube=28.6,26 tint=190,255,90 shade=0.8",
-    "182 20486 t151_ngin_labs.pak ColorMap,textures@!levels!Crash1!factory!C1_GreenGoo01_C`tga,111.igz "
-    "along=-134.8,418,110.1,-137.9,148,112.7 tube=20.8,29.9 tint=190,255,90 shade=0.8",
     "23 8201 kartcrash.pak models/VFX/CTR/fxm_ntropyclock_clock.igz "
     "whole most=2500 tint=205,150,255 box=-138.1,139.1,44.7,341.4,-45.9,44.9",
     "24 8236 h100_hub_chunk_nsanity_beach.pak models/Levels/Octane/T112_Roos_Tubes/T112_Roos_Tube_Assets/H110_Rock_02.igz "
@@ -9472,14 +9420,6 @@ static const char *const BuiltIn[] = {
     "whole held act=hologramdance_komodojoe most=6000 tint=255,255,255 box=-200,200,-130,300,-200,200",
     "57 8247-8260 t121_slide_coliseum.pak actors/Octane/Levels/T121_Slide_Coliseum/Props/KomodoJoe_Hologram.igz "
     "whole held act=hologramdance_komodojoe most=6000 tint=255,170,215 box=-200,200,-130,300,-200,200",
-    "23 8204 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=200 shade=2.3 along=22,274,0,-34,180,0,19.5 tint=255,225,60 shade=3.22",
-    "23 8204 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=200 shade=2.3 along=-38,184,0,38,193.4,0,15 tint=255,225,60 shade=3.22",
-    "23 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=34,197.4,0,-20,100,0 tube=17,3 tint=255,225,60 shade=1.4",
-    "23 8204 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "arc=0,100,0,108,-186,186,0 tube=14,14 tint=90,230,255",
     "23 8205 permanent.pak models/VFX/Crash/FXM_AkuAku_static.igz "
     "whole box=-170,179,14,415,-26,13",
     "23 8207 permanent.pak models/VFX/CTR/fxm_pwrup_warp_orb.igz "
@@ -9520,12 +9460,6 @@ static const char *const BuiltIn[] = {
     "onend turn=0 most=1400 tint=235,100,255 shade=1.25 box=-151,150,0,52,-246,251",
     "79 8206 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
     "onend turn=0 most=1400 tint=235,100,255 shade=1.25 box=-151,150,0,52,-250,251",
-    "79 8194 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=200 shade=2.3 along=22,274,0,-34,169.8,0,19.5 tint=255,225,60 shade=3.22",
-    "79 8194 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=200 shade=2.3 along=-38,173.8,0,38,185.1,0,15 tint=255,225,60 shade=3.22",
-    "79 8194 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=34,189.1,0,-20,81,0 tube=17,3 tint=255,225,60 shade=1.4",
     "79 8203 a234_desert_storm.pak actors/Octane/Levels/Crates/SwitchCrate.igz "
     "dye=165,60,235 box=-128,128,0,256,-128,128",
     "79 8204 t134_dingo_canyon.pak actors/Octane/Levels/T142_Dragon_Mines/Props/Lab_Hammer.igz "
@@ -9672,8 +9606,8 @@ static const char *const BuiltIn[] = {
     "60 8198 - -",
     "122 8201 t143_polar_pass.pak models/Levels/Octane/T143_Polar_Pass/T143_Disco_Ball.igz "
     "shade=1.5 box=-110,110,-110,110,-110,110",
-    "122 8215 permanent.pak models/VFX/CTR/fxm_pwrup_warp_orb.igz "
-    "tint=255,250,235 box=-110,110,-110,110,-110,110",
+    "122 8215 t143_polar_pass.pak models/Levels/Octane/T143_Polar_Pass/T143_Disco_Ball.igz "
+    "shade=1.4 box=-110,110,-110,110,-110,110",
     "110 8222 t143_polar_pass.pak models/Levels/Octane/T143_Polar_Pass/T143_Disco_Ball.igz "
     "tint=150,120,215 shade=0.8 box=-209,209,-211,208,-209,105",
     "110 8213 permanent.pak models/VFX/CTR/fxm_pwrup_warp_orb.igz "
@@ -9692,16 +9626,6 @@ static const char *const BuiltIn[] = {
     "box=-237,233,-174,333,-83,41",
     "151 8204 permanent.pak models/Characters/Octane/Characters/UkaUka_Static.igz "
     "box=-237,233,-174,333,-83,41",
-    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=432 shade=2.3 along=0,0,0,0,660,0,345 tint=70,72,84",
-    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=432 shade=2.3 along=0,640,0,0,700,0,263 tint=95,98,112",
-    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=200 shade=2.3 along=-105,680,0,-105,890,0,34 tint=150,155,170",
-    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=200 shade=2.3 along=105,680,0,105,890,0,34 tint=150,155,170",
-    "130 8195 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=200 shade=2.3 along=-125,890,0,125,890,0,36 tint=150,155,170",
     "130 8204 permanent.pak models/effects/IceChunk.igz "
     "box=-101,104,0,163,-115,95",
     "130 8205 permanent.pak models/effects/IceChunk.igz "
@@ -9729,12 +9653,6 @@ static const char *const BuiltIn[] = {
     "along=0,123,36,0,123,-33,112 tint=255,60,110 shade=1.2",
     "169 8217 t113_mystery_caves.pak actors/Crash1/Hazards/Boulder/Boulder.igz "
     "tint=255,120,50 shade=1.5 fire=0.8 box=-111,131,-121,128,-143,105",
-    "184 20487 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=432 shade=2.3 along=0,5257,0,0,5310,0,146 tint=255,110,30",
-    "184 20487 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,5290,0,0,5673,0 tube=104,14 tint=255,110,30",
-    "184 20487 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=432 shade=2.3 along=0,5410,0,0,5490,0,72 tint=245,245,245",
     "183 16512-16639 t113_mystery_caves.pak actors/Octane/Levels/Global/Npc/Octane_Pterodactyl.igz "
     "whole act=fly box=-420,420,-160,560,-420,420",
     "168 20484 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
@@ -9821,18 +9739,6 @@ static const char *const BuiltIn[] = {
     "most=200 shade=2.3 ride part=1 along=0,30,0,0,92,0,17 tint=235,60,45",
     "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "most=200 shade=2.3 ride part=1 along=0,-6,0,0,5,0,34 tint=40,40,46",
-    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=432 shade=2.3 ride part=2 along=0,650,-38,0,664,-40,118 tint=46,40,78",
-    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=432 shade=2.3 ride part=2 along=0,656,-38,0,768,-52,82 tint=46,40,78",
-    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=432 shade=2.3 ride part=2 along=0,660,-39,0,688,-43,78.5 tint=215,40,50",
-    "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride part=3 along=-6,452,-26,-78,452,-46 tube=10,46 tint=225,30,35",
-    "80 * t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "ride part=3 along=6,452,-26,78,452,-46 tube=10,46 tint=225,30,35",
-    "80 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=200 shade=2.3 ride part=3 along=0,452,-10,0,452,-46,17 tint=225,30,35",
     "80 8193 t121_slide_coliseum.pak actors/Octane/Levels/T121_Slide_Coliseum/Props/RipperRoo_Hologram.igz "
     "whole held act=hologramdance_ripperroo box=-330,330,0,690,-330,330",
     "27 8193 h100_hub_chunk_glacier_park.pak actors/Octane/Levels/Global/Props/Penguin.igz "
@@ -9845,12 +9751,6 @@ static const char *const BuiltIn[] = {
     "whole box=-330,330,170,440,-330,330",
     "92 16384-16511 t154_oxide_station.pak models/Characters/Octane/Cutscene/mothership_work.igz "
     "whole turn=90 most=9000 shade=1.2 box=-600,600,-85,300,-560,700",
-    "37 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,2,0,0,26,0 tube=150,150 tint=150,155,170",
-    "37 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
-    "along=0,20,0,0,130,0 tube=70,70,5,16 tint=235,70,50",
-    "37 16384-16511 t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "most=432 shade=2.3 along=0,126,0,0,158,0,150 tint=255,205,50",
     /* What the heroes ride and hold, and the vehicles: to here */
 };
 

@@ -839,15 +839,15 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
   made here goes too, theirs to choose where it isn't clear (2026-12-26): the plain bars (pogo sticks, handles, grips, steering columns, tank hulls) are Dragon
   Mines' metal cylinder and its wooden post stood `along=` the same line, the springs the coil round a tower's aerial, the "Z" N. Tropy's clock (it's the
   slow-motion pickup, `InitSlowmoPickup`), the dart Papu's spear, the figures on Pogo's TNT the time crates' lids, a locked square's bolts Dragon Mines'.
-  **Still made here, waiting for the user's choice**: the lightning bolt, the weight, the cone, the bounce pad, the striped ball's stripes, Ripper Roo's hat
-  and tie, Cortex's and Brio's hammers, the sludge monster's face and the goo on the sludge barrels (`scratch/nf/choices.py` draws them beside what
-  there is). The round bumpers of Ballistix's carts stay: the user asked for that shape.
+  What has no match there was the user's to choose: the lightning bolts, the weight,
+  the cone and the bounce pad are **the game's own models** (their picks: don't swap them), the ball of Ballistix's second level the disco ball, Ripper Roo
+  bare as in Nitro-Fueled, the sludge barrels without goo; Cortex's and Brio's bellows hammers and the sludge monster's face stay made here. The round bumpers of Ballistix's carts stay: the user asked for that shape.
 - **`trail=X,UP,Z,X,UP,Z,R[,R,G,B]`** is a rocket's flame, as that game's missile has: its puffs of fire on cards from the nozzle back, a glow and a
   light (`draw_trail`). The rockets, the tanks' comet. Only while the thing moves: the game's model of a rocket in flight is the one that lies there to be
   picked up. Two rockets of one line are told apart from frame to frame by which was nearest (`TRAILS`, 48 at once).
 - **Ripper Roo** is Nitro-Fueled's driver, posed from the game's like a boss (`REMASTER_ROO`, `Bosses[]`), his arms folded as in the straitjacket.
-  That driver has no hat, bow tie or pogo stick, so those are bars that go by corners of the game's model (`remaster_worn`; `part=1` the stick, whose
-  two ends are followed so it's as long as his bounce makes it, `2` the hat, `3` the tie).
+  That driver has no pogo stick, so it's bars that go by corners of the game's model (`remaster_worn`; `part=1` the stick, whose two ends are followed so
+  it's as long as his bounce makes it; `2` a hat and `3` a tie, which he had and the user took off).
 - **Pogo's squares** that aren't only painted had been lost under the new floor, and are played by: his TNT and its count, and the locked ones.
   **`when=RRGGBB`** draws a line only while the game's quad has the picture whose mean is that, `when=strong` while it's a strong colour. The TNT
   and the figures are the lids of its TNT crate and its time crates, the rest of the crate sunk under the floor (pressed flat, a lid's boards and its
