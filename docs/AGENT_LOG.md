@@ -147,8 +147,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 - **TODO, remaster: a QA pass (the user's word, 2026-12-22, after the riding heroes).** Every game, arena and hero looked at with it on,
   by playing as well as in shots, and these put right:
   - **Every model that's still the game's replaced**: done for all that plays (2026-12-26; REMASTER.md, Everything else that plays, with what's left on
-    purpose). The warp rooms and menus are done too (2026-12-26; REMASTER.md, The warp rooms and the menus). The cutscenes
-    (the adventure's opening, the level shots, the endings: banks 222 to 262) are the game's.
+    purpose). The warp rooms and menus are done too (2026-12-26; REMASTER.md, The warp rooms and the menus), and the
+    cutscenes (2026-12-26; REMASTER.md, The cutscenes).
   - **The sludge monster's eyes and mouth**: done (2026-12-26; REMASTER.md, The sludge monster's face).
   - **The animations look good**: the heroes done (2026-12-26; REMASTER.md, Watched moving), every move of all eight beside the game's, to be looked at
     by playing. Not looked at: the mounts' and creatures' moves (does a bear's or a T. rex's run keep up with its speed). Known: the new tanks' guns
@@ -733,6 +733,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (cutscenes): the user's word. The opening, the three endings and the masks' twelve speeches are Nitro-Fueled's: a temple laid out once for forty banks (`like` lines),
+  the meadow, Cortex's lab, the heroes posed and the masks talking with the game's own lips (REMASTER.md, The cutscenes; `--mode 100` to `115`). Gotcha: the first `like`
+  line that fits wins, so a changed one has to be built in to be seen. Next: the mounts' and creatures' moves, if they're wanted.
 - 2026-12-26 (warp rooms and menus): the user's word: all of both. The five warp rooms, the secret one included, and every menu screen are Nitro-Fueled's: the title, the
   character, level and tournament selects with 28 little scenes, the podium, the credits' sky and the loading tunnel (REMASTER.md, The warp rooms and the menus). Gotcha: the
   secret room is behind the credits in `--mode 37`; to look at it, `creditsDone` has to be set. Next: the cutscenes, if they're wanted.

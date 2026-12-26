@@ -9,7 +9,10 @@
 #include "bash/packtemplate.h"
 
 /* the figures drawn at once that can each be posed: a player's hero (0 to 3), one that's no player's, and each boss */
-#define REMASTER_POSE_SLOTS (5 + REMASTER_FIGURES - 8)
+#define REMASTER_POSE_SLOTS (5 + REMASTER_FIGURES - 8 + 8) /* (the last eight the cutscenes' heroes, who can all be there at once) */
+/* the cutscenes' models, whose heroes are finer ones of their own, a few of the same in many banks: DB_CutsceneIntroLogo to DB_CutsceneAkuUkaData */
+#define REMASTER_CUTSCENES (-1)
+#define remaster_cutscene(bank) ((bank) >= DB_CutsceneIntroLogo && (bank) <= DB_CutsceneAkuUkaData)
 
 typedef struct {
     const float *pos, *normal; /* the model's points and normals as it's posed, in its own axes: nvert * 3 each */

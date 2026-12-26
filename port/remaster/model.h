@@ -137,6 +137,9 @@ typedef struct {
     int acts, goes;
     uint32_t features[2]; /* "features=RRGGBB,RRGGBB", with - for its archive and file: an eyes' and a mouth's colours, as like='s: a face made where
                              the game's model has those painted (monster.c), its lids and lips of tint= */
+    int shot;        /* "shot=N" (1 to 31): only drawn with a model that has that part, by the last number of its "like" line, a bit for each, in hex: the
+                        cutscenes' shots leave out the walls their cameras are behind */
+    int mask;        /* "mask=1" (2, 3): a talking mask of the cutscenes', by which of the game's models it's for (remaster.c, Masks), its speech act='s */
     int motes;       /* "motes=KIND,N,R,G,B[,SIZE]", with - for its archive and file: N small lights in its box, each R,G,B (100 a part
                         full) and about SIZE of the game's units: "snow" falling, "embers" rising, "fireflies", "bubbles", "dust" */
     int mote_kind;
@@ -167,7 +170,7 @@ typedef struct {
     int tubes;       /* "tube=R,R[,RIBS,DEEP]": with along, no piece but a round bar made here from the one place to the other, that far
                         out at each, with so many ribs that deep (a spring, a bellows), and the line's picture on it (a sheet's) */
     float tube[4];
-    int dye;         /* "dye=R,G,B": what's wood in its pictures, orange or brown, that colour instead: a purple crate */
+    int dye;         /* "dye=R,G,B": what's wood in its pictures, orange or brown, that colour instead: a purple crate; ",1" after it the yellows too (2) */
     float dyed[3];
     int coat;        /* "coat=R,G,B": that paint on what's white in its pictures: a cart's body, its player's colour. "coat=hero": the
                         colour of whoever is on it, by which hero is nearest (2), all over but for its small plain pictures: the tanks, which are one model for them all */
@@ -257,6 +260,10 @@ void remaster_arena_want(int bank);
 /* Until every arena asked for is read, so many milliseconds at most: the bank of the one asked for last, or 0 if none has been since
    the last time this was called */
 int remaster_arenas_wait(int ms);
+/* A model that's another's for the lines' sake ("like BANK ENTITY[-LAST] BANK2 ENTITY2 [PARTS]": the cutscenes' forty shots each have a copy of the same
+   temple): the bank whose lines are its (its own, if there's no such line), and entity, if given, made that one's. The rest of these know it */
+int remaster_like(int bank, int *entity);
+
 /* An arena by its model bank, as the game draws it: whether its placed pieces are read and stand in for the game's. Asked of one
    that isn't read yet, it's the next to be (and under CRASHBASH_REMASTER_WAIT, a test's, this waits for it) */
 int remaster_arena(int bank);

@@ -53,10 +53,13 @@ static int bank_of(const struct subengine *sub) {
 }
 
 static int pose_slot(const RemasterObject *o) {
+    if (o->hero >= 1 && o->hero <= 8 && remaster_cutscene(bank_of(o->sub))) {
+        return REMASTER_POSE_SLOTS - 9 + o->hero;
+    }
     if (o->hero > 8) {
         return 5 + o->hero - 9;
     }
-    return o->player >= 0 && o->player < REMASTER_POSE_SLOTS - 1 ? o->player : REMASTER_POSE_SLOTS - 1;
+    return o->player >= 0 && o->player < 4 ? o->player : 4;
 }
 #define HEIGHTS 64
 static float Heights[REMASTER_FIGURES + 1][HEIGHTS]; /* each hero's model's height in its last frames: the middle one sizes the new model, so neither a */
@@ -133,7 +136,7 @@ static int look_ready(int bank) {
     /* (the level select's little scenes, two banks of them, are drawn with the menus' own: the three are one place) */
     const int menus = bank == DB_MainmenuModels || bank == DB_MainmenuArenaModels1 || bank == DB_MainmenuArenaModels2;
 
-    return Lit->bank == bank ||
+    return Lit->bank == remaster_like(bank, NULL) ||
            (menus && (Lit->bank == DB_MainmenuModels || Lit->bank == DB_MainmenuArenaModels1 || Lit->bank == DB_MainmenuArenaModels2));
 }
 
@@ -465,6 +468,27 @@ static void note_squash(void) {
 /* How far round the camera has turned in a room it turns about in (RemasterLook.turns), in degrees, by the first of its "once" pieces */
 static float RoomTurn;
 
+static void sun_of_look(void) {
+    gfx_sun_look(Lit->sun_up, Lit->sun_round + (Lit->turns ? RoomTurn : 0), Lit->sun[0], Lit->sun[1], Lit->sun[2]);
+}
+
+/* A cutscene cuts from one place to another with nothing between: the new one's light and pieces are there from its first frame, not its second
+   (the game's own lab was seen for one) */
+static void cut_to(int bank) {
+    int i;
+
+    bank = remaster_like(bank, NULL);
+    if (!remaster_cutscene(bank) || Lit->bank == bank || !settings()->remaster || !remaster_arena(bank)) {
+        return;
+    }
+    for (i = 0; i < remaster_arena_count(); i++) {
+        if (remaster_arena_look(i)->bank == bank) {
+            Lit = remaster_arena_look(i);
+            sun_of_look();
+        }
+    }
+}
+
 void remaster_frame_end(void) {
     /* the light on the game's own faces (gfx_relight; phase 2 of the plan), by the projection its models were drawn with: not under
        the launcher, whose examples are the game's own */
@@ -523,19 +547,21 @@ void remaster_frame_end(void) {
         }
     }
     {
-        int i;
+        int i, most = 1;
 
-        /* the light is the arena's whose model was drawn last frame, or every other's */
+        /* the light is the arena's whose model was drawn last frame (the latest, where a cutscene goes from one place to another), or every
+           other's */
         Lit = &Plain;
         for (i = 0; i < remaster_arena_count(); i++) {
             const RemasterLook *look = remaster_arena_look(i);
 
             /* (asked of an arena that's drawn, its pieces are read next) */
-            if (Drawn[look->bank] && settings()->remaster && remaster_arena(look->bank)) {
+            if (Drawn[look->bank] && settings()->remaster && remaster_arena(look->bank) && Drawn[look->bank] >= most) {
+                most = Drawn[look->bank];
                 Lit = look;
             }
         }
-        gfx_sun_look(Lit->sun_up, Lit->sun_round + (Lit->turns ? RoomTurn : 0), Lit->sun[0], Lit->sun[1], Lit->sun[2]);
+        sun_of_look();
         for (i = 0; i < DB_COUNT; i++) {
             Drawn[i] -= Drawn[i] > 0;
         }
@@ -651,6 +677,36 @@ static int effect_of(const struct subengine *sub) {
 /* The hero the game's object is: only its own model, not what it rides or holds, which the game still draws. A player's in a game, a
    hero model of the bank wherever it's drawn (the adventure hub's), and a picked hero on the character select's stands */
 static int RidesDumped; /* (pose.c, ride_dump: every one there is, written once) */
+/* Who a model that moves is in the cutscenes, by its mesh: how many corners it has and how many faces (Cortex and Brio both have all a mesh
+   can). 0: nobody's (a mask: "mask=") */
+static int cutscene_hero(const struct subengine *sub) {
+    static const struct {
+        short corners, faces, hero;
+    } Who[] = { { 473, 341, 1 }, { 439, 321, 1 }, { 305, 227, 1 }, { 494, 358, 2 }, { 333, 243, 2 }, { 510, 372, 3 }, { 510, 362, 4 },
+                { 498, 358, 5 }, { 417, 305, 6 }, { 374, 270, 7 }, { 382, 284, 8 } };
+    const ModelFile *f = (const ModelFile *)((const struct obj_dbase *)sub->u6C.dbase)->data;
+    const FileEntry *e;
+    const MeshHeader *h;
+    const uint8_t *r;
+    int move = (sub->entity & 0xFFF) >> 7, corners = 0, faces = 0, i;
+
+    if (f == NULL || (sub->entity & 0x7000) != 0x4000 || move >= f->nMeshAnims) {
+        return 0;
+    }
+    e = (const FileEntry *)((const uint8_t *)&f->meshAnims + f->meshAnims) + move;
+    h = (const MeshHeader *)((const uint8_t *)&e->mesh + e->mesh);
+    for (r = (const uint8_t *)&h->runs + h->runs; r[1] != 0xFF; r += 2) {
+        corners += r[1] + 2;
+        faces += r[1];
+    }
+    for (i = 0; i < (int)SDL_arraysize(Who); i++) {
+        if (Who[i].corners == corners && Who[i].faces == faces) {
+            return Who[i].hero;
+        }
+    }
+    return 0;
+}
+
 static int hero_of(const struct subengine *sub, int *player) {
     int i, bank = bank_of(sub);
 
@@ -682,6 +738,12 @@ static int hero_of(const struct subengine *sub, int *player) {
             }
         }
         return hero;
+    }
+    if (remaster_cutscene(bank)) {
+        int hero = cutscene_hero(sub);
+
+        *player = -1;
+        return hero != 0 && remaster_hero_mesh(hero) != NULL ? hero : 0;
     }
     if (bank == DB_MainmenuModels && sub->entity >= 0x4000 && sub->entity < 0x4200) {
         /* the title's Crash, a finer model than his others (its first two moves are his alone: the picked heroes' are after them) */
@@ -813,6 +875,10 @@ static int ride_face(int corner);
 static void skin_take(const DrawFace *faces, const SVECTOR *v, const uint8_t *runs);
 static void parade_take(const RemasterObject *o, const DrawFace *faces, const SVECTOR *v, const uint8_t *runs);
 
+/* The masks: the points of the one being drawn, as it draws them */
+#define MASK_POINTS 512
+static SVECTOR MaskPoints[MASK_POINTS];
+
 int remaster_take_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *runs) {
     RemasterObject *o = Taking;
     const uint8_t *r;
@@ -931,6 +997,11 @@ int remaster_take_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *
         }
         if (Skinning) {
             skin_take(faces, v, runs);
+        }
+        if (remaster_prop_fit(o->prop)->mask) {
+            for (i = 0; i < n && o->verts + i < MASK_POINTS; i++) {
+                MaskPoints[o->verts + i] = v[i];
+            }
         }
     }
     if (o->verts == 0) {
@@ -2769,13 +2840,59 @@ static void draw_creature(const RemasterObject *o, const RemasterMesh *m, const 
     draw_mesh(o, now, &f, 16 + remaster_prop_pictures(prop), name, -1);
 }
 
+/* Aku Aku and Uka Uka in the cutscenes ("mask="): that game's, whose face moves, their mouths as open and their brows as high as the game's own
+   mask's are this frame, by these of its points: the middle of its upper lip and its lower one's, how far apart they are at most, and
+   each brow's inner and outer end (the picture's left first) with how high they are taken all together. The game's masks are boards that
+   don't bend, and the lot is moved by the view: the box says where it is. */
+static void draw_mask(const RemasterObject *o, const RemasterMesh *m, const RemasterFit *fit, int prop, uint64_t name) {
+    static const struct {
+        short points, lip[2], most, brow[2][2], at[2][2];
+    } Face[3] = { { 284, { 168, 109 }, 87, { { 44, 254 }, { 46, 271 } }, { { -341, -404 }, { -314, -392 } } },
+                  { 300, { 72, 67 }, 87, { { 94, 237 }, { 52, 250 } }, { { -341, -398 }, { -313, -393 } } },
+                  { 510, { 22, 29 }, 94, { { 120, 147 }, { 53, 72 } }, { { -145, -151 }, { -145, -151 } } } };
+    const float seconds = (float)((double)(platform_vblanks() % 21600000) / 60.0);
+    const RemasterMesh *now;
+    float k = (fit->box[3] - fit->box[2]) / fmaxf(fit->max[1] - fit->min[1], 1e-6f) * fit->size, open = 0, up[2] = { 0, 0 }, turn[2] = { 0, 0 };
+    int i, which = fit->mask - 1;
+    Fit f;
+
+    if (which < 0 || which > 2) {
+        return;
+    }
+    if (o->verts >= Face[which].points) {
+        open = (float)(MaskPoints[Face[which].lip[1]].vy - MaskPoints[Face[which].lip[0]].vy) / (float)Face[which].most;
+        for (i = 0; i < 2; i++) {
+            const SVECTOR *in = &MaskPoints[Face[which].brow[i][0]], *out = &MaskPoints[Face[which].brow[i][1]];
+            float di = (float)(Face[which].at[i][0] - in->vy), du = (float)(Face[which].at[i][1] - out->vy);
+
+            up[i] = (di + du) / 2 / k;
+            turn[i] = atan2f(di - du, fabsf((float)(out->vx - in->vx)) + 1) * (i == 0 ? 1 : -1);
+        }
+    }
+    now = creature_mask(prop, m, fit, seconds, open, (float)Face[which].most / k, up, turn);
+    if (now == NULL) {
+        return;
+    }
+    memset(&f, 0, sizeof(f));
+    f.cx = (fit->box[0] + fit->box[1]) / 2;
+    f.foot = -fit->box[2];
+    f.cz = (fit->box[4] + fit->box[5]) / 2;
+    f.kx = f.ky = f.kz = k;
+    f.my = fit->min[1];
+    f.cs = f.tc = f.rc = 1;
+    f.shade = fit->shade;
+    memcpy(f.tint, fit->tint, sizeof(f.tint));
+    f.each = f.prop = 1;
+    f.leaves = fit->leaves;
+    draw_mesh(o, now, &f, 16 + remaster_prop_pictures(prop), name, -1);
+}
+
 static void draw_placed(const RemasterObject *o) {
     static RemasterMesh painted;
     const RemasterObject *const own = o;
     int bank = bank_of(o->sub), i, skies[6], num_skies = 0;
 
     prop_out(o);
-
     /* the game's own arena covers the whole picture, so the game never clears it, and each picture starts as the last: where
        these pieces leave a gap (under the stone head, between the floor's end and its steps), the last picture showed through,
        again and again as the view moved (the user's report). The picture starts dark instead. */
@@ -2869,6 +2986,10 @@ static void draw_placed(const RemasterObject *o) {
         }
         if (fit->skin > 0) {
             draw_skin(o, fit, i, name ^ 0x52454D534B494E21ULL);
+            continue;
+        }
+        if (fit->mask) {
+            draw_mask(o, m, fit, i, name ^ 0x52454D4D41534B21ULL);
             continue;
         }
         if (fit->acts > 0 || fit->goes > 0 || fit->whirl != 0) {
@@ -3762,6 +3883,8 @@ void remaster_owner(const struct subengine *sub) {
     Hiding = hidden(sub) || blob_left_out(sub) || left_out(sub);
     if (bank >= 0) {
         Drawn[bank] = 2;
+        Drawn[remaster_like(bank, NULL)] = 2;
+        cut_to(bank);
     }
     if (Taking != NULL) {
         RemasterObject *o = Taking;

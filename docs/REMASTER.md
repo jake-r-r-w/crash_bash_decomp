@@ -888,14 +888,13 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
   **`when=RRGGBB`** draws a line only while the game's quad has the picture whose mean is that, `when=strong` while it's a strong colour. The TNT
   and the figures are the lids of its TNT crate and its time crates, the rest of the crate sunk under the floor (pressed flat, a lid's boards and its
   figure fight; and `most=2400`, as with fewer triangles the figure can't be read); a locked square has a steel frame and four bolts.
-- **Other new words**: `dye=R,G,B` recolours a model's oranges and browns, on its own copy of the pictures; `onend` stands up a model that lies along x, `onend=z` one
+- **Other new words**: `dye=R,G,B` recolours a model's oranges and browns, on its own copy of the pictures (`,1` after it the yellows too: the menus' silver cup); `onend` stands up a model that lies along x, `onend=z` one
   along z; `only=BOX` keeps nothing of a model but its loose parts in that box, the other way about from `cut=` (a kart's steering wheel);
   `held` keeps a creature where it is whatever its move does.
 - An arrow has to point the way the game's does, and a shot to fly nose first: `CRASHBASH_REMASTER_POSED=FOLDER` writes each thing as it's drawn, and
   `scratch/nf/thingview.py` draws it beside the game's own. `trun.sh` plays levels for that, and `things.py` has the lines (`ride.py -b` builds them in).
 - **Left as the game's**: the HUD's flat pictures, the angel's wings, the Tie-Breaker's planet, Papu's falling slabs, the Komodos' fort,
-  Pogo's coloured borders, Ballistix's corner rails and bumpers (the ball bounces off their shape), the cracks in the ice, the targets and barriers, and
-  the cutscenes (the adventure's opening, the endings).
+  Pogo's coloured borders, Ballistix's corner rails and bumpers (the ball bounces off their shape), the cracks in the ice, the targets and barriers.
 
 Looked at in shots of all 32 levels, and of 4 of their crystal arenas; not run through the play tests, and not yet looked at by playing.
 
@@ -920,6 +919,26 @@ The user's word, 2026-12-26: "all the menus" and "the warp rooms". By the script
 - **The level select's 28 little scenes** (banks 200 and 201): each has a view from Nitro-Fueled's menus behind it (`pane`) and its own arena's pieces in
   front. They're read as soon as the menus' are (9 seconds for both, on another thread), and count as one place with the menus (`look_ready`): without
   that, whichever was drawn left the other the game's.
+
+### The cutscenes
+
+All sixteen (2026-12-26): the adventure's opening, the three endings, and what the masks say after each warp room. `--mode 100` to `115` plays one
+(PORT.md, Running it). By `cuts.py` and `cutlikes.py` in `scratch/nf` (not committed; `cut.sh SCENE NAME LIST|- STEP LAST [FIRST]` makes a sheet of shots).
+
+- **The temple.** Nearly every shot has a bank of its own (222 to 267), each with a copy of the same temple, or the part of it its camera sees. So it's
+  laid out once, in bank 222, and a **`like BANK ENTITY[-LAST] BANK2 ENTITY2 [PARTS]`** line says a model is drawn by another's lines (`remaster_like`).
+  A piece with **`shot=N`** is only drawn where bit N of PARTS (hex) is on: a shot whose camera is where the altar, the floor's middle, the door or the
+  roof would be leaves it out, as the game's own copy does. The first `like` line that fits is the one used, so a player's file can't undo a built-in one.
+- **The other places**: the meadow Crash sleeps in (bank 229) is the game's own hills with Nitro-Fueled's grass and earth on them, a pond, trees, flowers and
+  fences; Cortex's lab (230) is his castle's stone with N. Gin's machines. The speeches after the warp rooms (273 to 282) are in open space.
+- **A cut** goes from one place to the next with nothing between, so the new one's light and pieces are taken in its first frame (`cut_to`), and all
+  three places are read with the menus.
+- **The heroes** there are finer models than the games', the same few in many banks: they're known by their corners and faces (`cutscene_hero`), and have
+  joint maps of their own (`Bosses[]`, bank `REMASTER_CUTSCENES`).
+- **The masks talk** (**`mask=N`**): the lips' gap and the brows are measured on the game's mask each frame (`draw_mask`), and Nitro-Fueled's mask, in its own
+  speech's moves with its head held still, has its mouth opened as far (`creature_mask`), so it keeps the game's own timing.
+
+Looked at in shots all through; not yet by playing.
 
 ## Nitro-Fueled's files
 
@@ -969,7 +988,7 @@ Made with Vicarious Visions' Alchemy engine (`nitro.c` has the layouts, found by
   bodies in some moves (a fish's rider thrown forward, a cheer); Nitro-Fueled's keep their lengths.
 - The new models are heroes, props and an arena's placed pieces, only what `draw_verts` draws, each in the place of one of the
   game's. Every level's arena is laid out, and its crystal arena (61 in all: The other
-  minigames), and so are the warp rooms and menus; the cutscenes are the game's own. The new effects are a torch's
+  minigames), and so are the warp rooms, menus and cutscenes. The new effects are a torch's
   fire (Fire, its light and the glow) and the games' own flat ones (The game's effects); what isn't a flat model of the game's
   (the shafts of light, blob shadows) is still the game's.
 - Nitro-Fueled's own moves aren't read (they're a kart's): Havok's, in `anims/Drivers/Driver<Name>.hka`, with the skeleton again in

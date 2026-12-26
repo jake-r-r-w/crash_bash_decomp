@@ -15,5 +15,8 @@ void creature_place(CreaturePlace *p, const RemasterFit *fit, float seconds, int
 /* The creature as it is at that moment, its model posed by its moves: one kept for each line (slot), or NULL if there's none.
    act: which of its moves it does, over and over, or -1: one after another in no order */
 const RemasterMesh *creature_pose(int slot, const RemasterMesh *m, const RemasterFit *fit, float seconds, int act);
+/* A mask as it is at that moment: its mouth so far open (0 to 1, of wide, in the model's metres), its two brows (the one at the picture's left first) so far up and turned from
+   where its speech has them; NULL if it can't be */
+const RemasterMesh *creature_mask(int slot, const RemasterMesh *m, const RemasterFit *fit, float seconds, float open, float wide, const float up[2], const float turn[2]);
 
 #endif
