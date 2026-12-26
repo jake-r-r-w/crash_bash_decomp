@@ -2478,6 +2478,50 @@ static struct {
     float at, from[3], fast;
 } Went[REMASTER_POSE_SLOTS]; /* each player's: when it was last looked at, where it was, and how fast it's been going, a second */
 
+/* CRASHBASH_REMASTER_POSED=FOLDER: a rider as it's drawn, written there now and then as HERO_BANK.tri, each triangle's corners in the game's model and its
+   colour, to look at from anywhere (scratch: grips.py) */
+static FILE *posed_out(const RemasterObject *o) {
+    const char *to = getenv("CRASHBASH_REMASTER_POSED");
+    char path[600];
+
+    if (to == NULL || FrameNo % 40 != 0) {
+        return NULL;
+    }
+    snprintf(path, sizeof(path), "%s/%d_%d.tri", to, (int)o->hero, bank_of(o->sub));
+    return fopen(path, "w");
+}
+
+static void posed_write(FILE *out, const RemasterMesh *m, const Fit *f, int what) {
+    int p, t, k, j;
+
+    for (p = 0; out != NULL && p < m->nparts; p++) {
+        const RemasterImage *im = m->parts[p].image >= 0 ? &m->images[m->parts[p].image] : NULL;
+
+        for (t = m->parts[p].first; t < m->parts[p].first + m->parts[p].count; t++) {
+            float c[3] = { 0, 0, 0 };
+
+            fprintf(out, "%d", what);
+            for (k = 0; k < 3; k++) {
+                int v = (int)m->tri[t * 3 + k];
+                uint32_t q = 0xFFFFFFFFu;
+
+                if (im != NULL && im->rgba != NULL) {
+                    float u = m->uv[v * 2] - floorf(m->uv[v * 2]), w = m->uv[v * 2 + 1] - floorf(m->uv[v * 2 + 1]);
+                    int x = (int)(u * (float)im->w), y = (int)(w * (float)im->h);
+
+                    q = im->rgba[(y < im->h ? y : im->h - 1) * im->w + (x < im->w ? x : im->w - 1)];
+                }
+                for (j = 0; j < 3; j++) {
+                    c[j] += (float)(q >> (j * 8) & 255) * (float)(m->rgba[v] >> (j * 8) & 255) / 255 * f->tint[j] / 3;
+                }
+                fprintf(out, " %.1f %.1f %.1f", (double)((m->pos[v * 3] - f->mx) * f->kx + f->cx), (double)((m->pos[v * 3 + 1] - f->my) * f->ky - f->foot),
+                        (double)(-(m->pos[v * 3 + 2] - f->mz) * f->kz + f->cz));
+            }
+            fprintf(out, " %.0f %.0f %.0f\n", (double)c[0], (double)c[1], (double)c[2]);
+        }
+    }
+}
+
 /* What a hero rides or holds: each of its lines' pieces, put in its box of the game's model as that first moves and then moved as the
    game's thing has moved since (the turn that best takes its corners there), or its own shape with a surface on it */
 /* Whether Ballistix's carts are the heroes' own ("still", on their lines): only if every player's can be drawn, or the one plain cart is
@@ -2506,22 +2550,15 @@ static int own_carts(void) {
     return own;
 }
 
-static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n) {
-    enum { FITTED = 160 };
-    static V3 from[HERO_POINTS], to[HERO_POINTS];
-    static s16 ids[FITTED];
+static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *out) {
     static RemasterMesh pieces[4]; /* by the piece: each player's is drawn before the next's is made */
     const RideParts *r = o->ride;
-    int bank = bank_of(o->sub), i, k, j, c, nid = 0, piece = 0, step, going;
+    int bank = bank_of(o->sub), i, k, j, c, piece = 0, going;
     float seconds = (float)((double)(platform_vblanks() % 21600000) / 60.0);
     Moved mv;
 
     if (r == NULL || r->nprop == 0 || r->corners != n || n > HERO_POINTS) {
         return;
-    }
-    for (i = 0; i < n; i++) {
-        from[i].x = r->ref[i][0], from[i].y = r->ref[i][1], from[i].z = r->ref[i][2];
-        to[i].x = v[i].vx, to[i].y = v[i].vy, to[i].z = v[i].vz;
     }
     /* whether it's going anywhere: how far it's been moved in the last while (the cameras of the games stand still, or nearly) */
     {
@@ -2541,11 +2578,7 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n) {
         }
         going = Went[slot].fast > 120;
     }
-    step = r->nprop * 3 / FITTED + 1;
-    for (i = 0; i < r->nprop * 3 && nid < FITTED; i += step) {
-        ids[nid++] = r->prop[i / 3][i % 3];
-    }
-    hm_fit(from, to, ids, nid, &mv);
+    remaster_ride_moved(r, v, &mv);
     for (i = remaster_ride_next(bank, -1); i >= 0; i = remaster_ride_next(bank, i)) {
         const RemasterFit *fit = remaster_prop_fit(i);
         const RemasterMesh *m = remaster_prop_index(i);
@@ -2625,6 +2658,7 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n) {
         }
         f.prop = 1;
         f.leaves = fit->leaves;
+        posed_write(out, d, &f, i);
         draw_mesh(o, d, &f, 16 + remaster_prop_pictures(i), name, -1);
     }
 }
@@ -2733,7 +2767,15 @@ static void draw_new(const RemasterObject *o) {
             f.my = posed.my;
             f.foot = posed.foot;
             draw_mesh(o, &moved, &f, o->hero, (uint64_t)(uintptr_t)o->sub * 0x9E3779B97F4A7C15ULL ^ 0x52454D4153544552ULL, -1);
-            draw_ride(o, HeroPoints[slot], NumHeroPoints[slot]);
+            {
+                FILE *out = o->ride != NULL ? posed_out(o) : NULL;
+
+                posed_write(out, &moved, &f, -1);
+                draw_ride(o, HeroPoints[slot], NumHeroPoints[slot], out);
+                if (out != NULL) {
+                    fclose(out);
+                }
+            }
             return;
         }
     }

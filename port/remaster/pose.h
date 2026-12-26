@@ -4,6 +4,8 @@
 
 #include "common.h"
 #include "model.h"
+#include "bash/herodef.h"
+#include "bash/heromake.h"
 #include "bash/packtemplate.h"
 
 /* the figures drawn at once that can each be posed: a player's hero (0 to 3), one that's no player's, and each boss */
@@ -27,5 +29,7 @@ void remaster_pose_facing(int slot, float facing);
 /* A hero's model of that bank where it rides or holds something, taken apart (packtemplate.h), if its new model can be posed as it: NULL
    if not (it's on foot, or can't be read), and the model stays the game's. Worked out the first time it's asked for */
 const RideParts *remaster_ride(int hero, int bank);
+/* How far what's ridden or held has moved from where its model has it at first, by the model's points now (v, all of them) */
+void remaster_ride_moved(const RideParts *r, const SVECTOR *v, Moved *mv);
 
 #endif

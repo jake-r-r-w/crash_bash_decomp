@@ -46,7 +46,13 @@ typedef struct {
     int legless; /* (a boss's, or a hero's in a hatch or a cockpit) only its upper half is the game's, and is drawn */
     float (*curl)[4]; /* bones: a finger's joint's axis as it rests and how far it's closed on it (0: none), where it holds something */
     float side, turning, shown; /* which way its head faced when it was last drawn, how fast that's turning, and when */
-    float grip[2]; /* on a bar that lies across it (Ballistix's handles): its hands are over the bar, this far along from its middle; or 0, 0 */
+    const RideParts *ride;
+    struct {
+        int on;
+        float at[3], way[3];       /* a bar it holds: the middle of its fist on it, and the bar's way, in the game's model as it first moves */
+        float in[3], along[3], out[3]; /* its closed hand as it rests: the middle of the hollow its fingers make, the way a bar goes through that, and the way its
+                                      fingers point */
+    } hold[2];
     int seated;  /* and those of a cart, whose cockpit is open: its legs, which the game's has none of, are sat with its feet ahead of it */
     float cockpit; /* how high the cockpit's floor is under its hips, in its own units */
     int rides;   /* it rides something: its hips, hands and feet are where the game's are, not only its limbs' ways */
@@ -499,6 +505,244 @@ static void to_new(const Pose *p, const float g[3], float out[3]) {
 }
 
 /* The hero's map read against its model in the archive and the skeleton's bones found: once for a slot's hero and model */
+static void two_bone(const float root[3], float target[3], float l1, float l2, const float hint[3], float knee[3]);
+
+/* How a hand holds a bar. Its fist is found from its own fingers, closed as curl_fingers closes them: the hollow in the middle of them is where the bar
+   goes, along the line they close about. Then the wrist's put so that the hollow's on the bar, turned about the bar until the hand's in line with
+   its forearm: nothing's bent but what the bar's own way asks for. */
+static int fist(Pose *p, const RemasterMesh *m, int s) {
+    const float *hand = &m->bone_at[p->bone[B_HAND + s] * 3];
+    float in[3] = { 0, 0, 0 }, along[3] = { 0, 0, 0 }, out[3] = { 0, 0, 0 }, d;
+    int a, j, k, num = 0;
+
+    for (a = 0; a < m->nbones; a++) {
+        int chain[2];
+        float at[3], bone[3], turned[3], way[3], sum[3], angle = 0;
+
+        if (m->bone_parent[a] != p->bone[B_HAND + s] || !finger(m, a) || finger(m, a) == 5 || p->curl[a][3] == 0) {
+            continue;
+        }
+        chain[0] = finger_next(m, a);
+        chain[1] = finger_next(m, chain[0]);
+        memcpy(way, p->curl[a], sizeof(way));
+        memcpy(at, &m->bone_at[a * 3], sizeof(at));
+        memcpy(sum, at, sizeof(sum));
+        for (j = 0; j < 3; j++) {
+            float c, sn, along_, x[3];
+
+            /* (its last joint's as long as the one before) */
+            vsub(&m->bone_at[chain[j < 2 ? j : 1] * 3], j == 0 ? &m->bone_at[a * 3] : &m->bone_at[chain[0] * 3], bone);
+            angle += p->curl[j == 0 ? a : chain[j - 1]][3];
+            c = cosf(angle), sn = sinf(angle);
+            along_ = vdot(way, bone);
+            vcross(way, bone, x);
+            for (k = 0; k < 3; k++) {
+                turned[k] = bone[k] * c + x[k] * sn + way[k] * along_ * (1 - c);
+                at[k] += turned[k];
+                sum[k] += at[k];
+            }
+        }
+        for (k = 0; k < 3; k++) {
+            in[k] += sum[k] / 4;
+            along[k] += way[k];
+            out[k] += m->bone_at[a * 3 + k] - hand[k];
+        }
+        num++;
+    }
+    if (num == 0 || !vunit(along)) {
+        return 0;
+    }
+    d = vdot(out, along);
+    for (k = 0; k < 3; k++) {
+        p->hold[s].in[k] = in[k] / (float)num;
+        out[k] -= along[k] * d;
+    }
+    memcpy(p->hold[s].along, along, sizeof(along));
+    memcpy(p->hold[s].out, out, sizeof(out));
+    return vunit(p->hold[s].out);
+}
+
+/* Its thumb closed the other way, under the bar to its fingers' ends: each joint turned to a place round the hollow */
+static void thumb(Pose *p, const RemasterMesh *m, int s) {
+    const float *in = p->hold[s].in, *out = p->hold[s].out, *along = p->hold[s].along;
+    /* (back from the hollow and down from it, by the hollow's size) */
+    static const float Round[3][2] = { { -1.15f, 0.25f }, { -0.55f, 1.15f }, { 0.55f, 1.35f } };
+    float palm[3], size = 0, all[3][3], at[3], a[3], side;
+    int b, i, j, k, chain[3] = { -1, -1, -1 };
+
+    vcross(along, out, palm);
+    for (b = 0; b < m->nbones; b++) {
+        if (m->bone_parent[b] == p->bone[B_HAND + s] && finger(m, b) == 5) {
+            chain[0] = b;
+        } else if (m->bone_parent[b] == p->bone[B_HAND + s] && finger(m, b) == 2) {
+            vsub(&m->bone_at[b * 3], in, a);
+            size = sqrtf(vdot(a, a));
+        }
+    }
+    chain[1] = finger_next(m, chain[0]);
+    chain[2] = finger_next(m, chain[1]);
+    if (chain[2] < 0 || size <= 0) {
+        return;
+    }
+    vsub(&m->bone_at[chain[0] * 3], in, a);
+    side = vdot(a, along) * 0.6f;
+    midentity(all);
+    memcpy(at, &m->bone_at[chain[0] * 3], sizeof(at));
+    for (j = 0; j < 3; j++) {
+        /* (its last joint's as long as the one before) */
+        const float *from = &m->bone_at[chain[j < 2 ? j : 1] * 3], *next = &m->bone_at[chain[j < 2 ? j + 1 : 2] * 3];
+        float u[3], way[3], back[3], x[3], l, turn[3][3], was[3][3];
+
+        vsub(next, from, u);
+        l = sqrtf(vdot(u, u));
+        for (k = 0; k < 3; k++) {
+            way[k] = in[k] + out[k] * Round[j][0] * size + palm[k] * Round[j][1] * size + along[k] * side - at[k];
+        }
+        if (!vunit(u) || !vunit(way)) {
+            return;
+        }
+        for (k = 0; k < 3; k++) {
+            back[k] = all[0][k] * way[0] + all[1][k] * way[1] + all[2][k] * way[2];
+        }
+        vcross(u, back, x);
+        if (vunit(x)) {
+            float c = vdot(u, back);
+
+            memcpy(p->curl[chain[j]], x, sizeof(x));
+            p->curl[chain[j]][3] = acosf(c > 1 ? 1 : c < -1 ? -1 : c);
+        } else {
+            p->curl[chain[j]][3] = 0;
+        }
+        swing(u, back, turn);
+        memcpy(was, all, sizeof(was));
+        mmul(was, turn, all);
+        for (i = 0; i < 3; i++) {
+            at[i] += way[i] * l;
+        }
+    }
+}
+
+/* An arm from the shoulder at root to the bar at that place, going that way (or, free, whichever way suits the hand, which is told): the hand's turn, its
+   wrist's place and its elbow's */
+static void hold_solve(const Pose *p, const RemasterMesh *m, int s, const float root[3], const float bar[3], float way[3], int free_way, const float hint[3],
+                       float held[3][3], float wrist[3], float elbow[3]) {
+    const float *hand = &m->bone_at[p->bone[B_HAND + s] * 3], *el = &m->bone_at[p->bone[B_FORE + s] * 3], *sh = &m->bone_at[p->bone[B_UPPER + s] * 3];
+    float dir[3], la, lb, a[3], down[3] = { 0, -1, 0 }, palm0[3], palm1[3], f[3], d;
+    int turn, i, k;
+
+    vsub(el, sh, a);
+    la = sqrtf(vdot(a, a));
+    vsub(hand, el, a);
+    lb = sqrtf(vdot(a, a));
+    vsub(bar, root, dir);
+    vcross(p->hold[s].along, p->hold[s].out, palm0);
+    for (turn = 0; turn < 8; turn++) {
+        if (free_way) {
+            f[0] = dir[0], f[1] = 0, f[2] = dir[2];
+            if (vunit(f)) {
+                vcross(f, down, way);
+                vunit(way);
+            }
+        }
+        d = vdot(dir, way);
+        for (k = 0; k < 3; k++) {
+            f[k] = dir[k] - way[k] * d;
+        }
+        if (!vunit(f)) {
+            break;
+        }
+        vcross(way, f, palm1);
+        for (i = 0; i < 3; i++) {
+            for (k = 0; k < 3; k++) {
+                held[i][k] = f[i] * p->hold[s].out[k] + palm1[i] * palm0[k] + way[i] * p->hold[s].along[k];
+            }
+        }
+        vsub(p->hold[s].in, hand, a);
+        mapply(held, a, a);
+        vsub(bar, a, wrist);
+        two_bone(root, wrist, la, lb, hint, elbow);
+        vsub(wrist, elbow, dir);
+    }
+}
+
+/* Where a rider's elbow goes: out, and a little down and back */
+static void hold_hint(int s, float hint[3]) {
+    hint[0] = s == 0 ? -1 : 1, hint[1] = -0.75f, hint[2] = -0.35f;
+}
+
+/* The bar a hand holds, as its model first moves: across from its shoulder and out as far as is easy for that arm, at the height the game's is. The bars
+   themselves are props lines, made to go where this says (CRASHBASH_REMASTER_RIDES prints it) */
+static void hold_setup(Pose *p, const RemasterMesh *m, int s, const float *game) {
+    const float *root = &m->bone_at[p->bone[B_UPPER + s] * 3], *el = &m->bone_at[p->bone[B_FORE + s] * 3], *hand = &m->bone_at[p->bone[B_HAND + s] * 3];
+    const int cart = p->ride->kind == KIND_BALL;
+    float a[3], b[3], reach, bar[3], way[3] = { 0, 0, 0 }, hint[3], held[3][3], wrist[3], elbow[3], high, side = s == 0 ? -1.0f : 1.0f, ahead;
+
+    if (!fist(p, m, s)) {
+        return;
+    }
+    thumb(p, m, s);
+    vsub(el, root, a);
+    vsub(hand, el, b);
+    reach = sqrtf(vdot(a, a)) + sqrtf(vdot(b, b));
+    high = cart ? -208.0f : game[1];
+    if (cart) {
+        /* (lower for one whose shoulders are low, as far as its cart's rim allows: not across its mouth) */
+        float at = p->foot - (root[1] - p->my) * p->k + 0.12f * reach * p->k;
+
+        high = at > high ? fminf(at, -165) : high;
+    }
+    bar[0] = root[0] + side * reach * (cart ? 0.3f : 0.12f);
+    bar[1] = (p->foot - high) / p->k + p->my;
+    ahead = 0.6f * reach;
+    {
+        float x = bar[0] - root[0], y = bar[1] - root[1], most = 0.74f * reach * 0.74f * reach - x * x - y * y;
+
+        ahead = most < 0.09f * reach * reach ? 0.3f * reach : fminf(ahead, sqrtf(most));
+    }
+    bar[2] = cart ? root[2] + ahead : -game[2] / p->k + p->mz;
+    hold_hint(s, hint);
+    hold_solve(p, m, s, root, bar, way, 1, hint, held, wrist, elbow);
+    p->hold[s].at[0] = (bar[0] - p->mx) * p->k;
+    p->hold[s].at[1] = p->foot - (bar[1] - p->my) * p->k;
+    p->hold[s].at[2] = -(bar[2] - p->mz) * p->k;
+    p->hold[s].way[0] = way[0], p->hold[s].way[1] = -way[1], p->hold[s].way[2] = -way[2];
+    p->hold[s].on = 1;
+    if (getenv("CRASHBASH_REMASTER_RIDES") != NULL) {
+        int i;
+        float thick = 0;
+
+        for (i = 0; i < m->nbones; i++) {
+            if (m->bone_parent[i] == p->bone[B_HAND + s] && finger(m, i) == 2) {
+                vsub(&m->bone_at[i * 3], p->hold[s].in, a);
+                thick = sqrtf(vdot(a, a)) * p->k;
+            }
+        }
+        vsub(wrist, elbow, a);
+        vsub(p->hold[s].out, hand, b);
+        printf("GRIP %d %d %d %.1f %.1f %.1f %.3f %.3f %.3f %.1f reach %.0f\n", (int)p->ride->kind, p->hero, s, (double)p->hold[s].at[0], (double)-p->hold[s].at[1],
+               (double)p->hold[s].at[2], (double)p->hold[s].way[0], (double)-p->hold[s].way[1], (double)p->hold[s].way[2], (double)thick, (double)(reach * p->k));
+        fflush(stdout);
+    }
+}
+
+void remaster_ride_moved(const RideParts *r, const SVECTOR *v, Moved *mv) {
+    enum { FITTED = 160, MOST = 2048 };
+    static V3 from[MOST], to[MOST];
+    static s16 ids[FITTED];
+    int i, n = 0, step = r->nprop * 3 / FITTED + 1;
+
+    for (i = 0; i < r->nprop * 3 && n < FITTED; i += step) {
+        int q = r->prop[i / 3][i % 3];
+
+        if (q < MOST) {
+            from[q].x = r->ref[q][0], from[q].y = r->ref[q][1], from[q].z = r->ref[q][2];
+            to[q].x = v[q].vx, to[q].y = v[q].vy, to[q].z = v[q].vz;
+            ids[n++] = (s16)q;
+        }
+    }
+    hm_fit(from, to, ids, n, mv);
+}
+
 static int pose_setup(Pose *p, int hero, int bank, const RemasterMesh *m, int n) {
     static const char *const Sided[] = { "UpperArm", "Forearm", "Hand", "Thigh", "Calf", "Foot", "Toe0" };
     const TemplateMap *map = hero <= 8 ? pack_template_map(hero, KIND_FOOT) : NULL;
@@ -540,45 +784,7 @@ static int pose_setup(Pose *p, int hero, int bank, const RemasterMesh *m, int n)
             }
         }
         p->legless = ride->hidden || p->nset[J_FOOT] == 0 || p->nset[J_FOOT + 1] == 0;
-        if (ride->kind == KIND_BALL && ride->nprop > 0) {
-            /* its hands on the bars themselves: the thing's top corners, each side */
-            float high = 1e9f;
-
-            for (k = 0; k < ride->nprop * 3; k++) {
-                high = fminf(high, ride->ref[ride->prop[k / 3][k % 3]][1]);
-            }
-            for (j = 0; j < 2; j++) {
-                short on[RIDE_SET];
-                float sum[3] = { 0, 0, 0 }, want = fabsf(mid[J_HAND + j][0]);
-                int c = 0;
-
-                for (k = 0; k < ride->nprop * 3 && c < RIDE_SET; k++) {
-                    short q = ride->prop[k / 3][k % 3];
-
-                    if (ride->ref[q][1] < high + 30 && (ride->ref[q][0] > 0) == (mid[J_HAND + j][0] > 0)) {
-                        on[c++] = q;
-                        for (i = 0; i < 3; i++) {
-                            sum[i] += ride->ref[q][i];
-                        }
-                    }
-                }
-                if (c > 0) {
-                    short *set = realloc(p->set[J_HAND + j], sizeof(short) * (size_t)c);
-
-                    if (set == NULL) {
-                        goto done;
-                    }
-                    memcpy(set, on, sizeof(short) * (size_t)c);
-                    p->set[J_HAND + j] = set;
-                    p->nset[J_HAND + j] = c;
-                    want = want < 225 ? 225 : want > 300 ? 300 : want;
-                    for (i = 0; i < 3; i++) {
-                        mid[J_HAND + j][i] = sum[i] / (float)c;
-                    }
-                    p->grip[j] = (mid[J_HAND + j][0] > 0 ? want : -want) - mid[J_HAND + j][0];
-                }
-            }
-        }
+        p->ride = ride;
         p->seated = p->legless && (ride->kind == KIND_BALL || ride->kind == KIND_RACE);
         p->cockpit = mid[J_HIPS][1] - (ride->kind == KIND_BALL ? 36.0f : 0.0f);
         p->rides = ride->kind != KIND_MALLET && ride->kind != KIND_KEGS; /* (those stand) */
@@ -728,22 +934,6 @@ bones:
         p->mx = pelvis[0] - mid[J_HIPS][0] / p->k;
         p->mz = pelvis[2] + mid[J_HIPS][2] / p->k;
     }
-    /* (no further along its bar than its arm goes: those of the small ones are short for the game's) */
-    for (j = 0; j < 2 && p->grip[j] != 0; j++) {
-        const float *sh = &m->bone_at[p->bone[B_UPPER + j] * 3], *el = &m->bone_at[p->bone[B_FORE + j] * 3], *ha = &m->bone_at[p->bone[B_HAND + j] * 3];
-        float u[3], w[3], l, dy, dz, far, x = mid[J_HAND + j][0];
-
-        vsub(el, sh, u);
-        vsub(ha, el, w);
-        l = (sqrtf(vdot(u, u)) + sqrtf(vdot(w, w))) * p->k * 0.9f;
-        dy = mid[J_HAND + j][1] - (mid[J_HIPS][1] - (sh[1] - pelvis[1]) * p->k);
-        dz = mid[J_HAND + j][2] - mid[J_SHOULDER + j][2];
-        far = fabsf(sh[0] - pelvis[0]) * p->k + sqrtf(fmaxf(l * l - dy * dy - dz * dz, 0));
-        if (fabsf(x + p->grip[j]) > far) {
-            far = fmaxf(far, 130);
-            p->grip[j] = (x > 0 ? far : -far) - x;
-        }
-    }
     for (j = 0; j < JOINTS; j++) {
         to_new(p, mid[j], p->ref[j]);
     }
@@ -754,6 +944,11 @@ bones:
     p->moves = malloc(sizeof(Move) * (size_t)m->nbones);
     ok = p->pos != NULL && p->normal != NULL && p->moves != NULL;
     p->curl = ok && ride != NULL ? curl_fingers(m) : NULL;
+    if (p->curl != NULL && ride->nprop > 0 && (ride->kind == KIND_BALL || (ride->kind == KIND_POGO && (hero < 3 || hero > 6)))) {
+        for (j = 0; j < 2; j++) {
+            hold_setup(p, m, j, mid[J_HAND + j]);
+        }
+    }
 done:
     free(at);
     p->ok = ok;
@@ -1011,6 +1206,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
     int j, k, i, s;
     float seconds = (float)((double)(platform_vblanks() % 21600000) / 60.0);
     RemasterEyes eyes;
+    Moved held_at;
 
     memset(&eyes, 0, sizeof(eyes));
     if (slot < 0 || slot >= REMASTER_POSE_SLOTS || m == NULL || v == NULL || n <= 0) {
@@ -1057,6 +1253,9 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
         return 0;
     }
     mv = p->moves;
+    if (p->hold[0].on || p->hold[1].on) {
+        remaster_ride_moved(p->ride, v, &held_at);
+    }
     /* where the game's hero's joints are now */
     for (j = 0; j < JOINTS; j++) {
         float g[3] = { 0, 0, 0 };
@@ -1165,7 +1364,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
 
             float palm[3], held[3][3];
             const float *const joint = hand;
-            const int over = p->grip[s] != 0;
+            const int over = p->hold[s].on;
 
             /* (its palm's put there, not its wrist: a bone of its own, or most of the way to its middle finger) */
             for (i = 0; i < m->nbones; i++) {
@@ -1186,28 +1385,23 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
             move_point(&mv[p->bone[B_PELVIS]], shoulder, root);
             memcpy(wrist, now[J_HAND + s], sizeof(wrist));
             if (over) {
-                /* over the bar: its fingers ahead and down round it, its palm on top, and its wrist wherever that puts it */
-                float rest[3][3], to_[3][3], up_[3] = { 0, 1, 0 }, f[3], d[3] = { s == 0 ? 0.25f : -0.25f, -0.35f, 1 }, thick;
+                V3 q = { p->hold[s].at[0], p->hold[s].at[1], p->hold[s].at[2] }, w = { p->hold[s].way[0], p->hold[s].way[1], p->hold[s].way[2] };
+                float g[3], bar[3], way[3], easy[3];
 
-                vsub(hand, joint, f);
-                thick = sqrtf(vdot(f, f));
-                f[1] = 0;
-                mapply(yaw, d, d);
-                midentity(held);
-                /* (lie: a way up and a way across it, as a frame) */
-                if (lie(f, up_, rest) && lie(d, up_, to_)) {
-                    for (i = 0; i < 3; i++) {
-                        for (k = 0; k < 3; k++) {
-                            held[i][k] = to_[i][0] * rest[k][0] + to_[i][1] * rest[k][1] + to_[i][2] * rest[k][2];
-                        }
-                    }
-                }
-                vsub(hand, joint, f);
-                mapply(held, f, f);
-                wrist[0] += p->grip[s] / p->k - f[0];
-                wrist[1] += 17 / p->k + 0.22f * thick - f[1];
-                wrist[2] += -f[2];
+                q = hm_moved(&held_at, q);
+                w = hm_turned(&held_at, w);
+                g[0] = q.x, g[1] = q.y, g[2] = q.z;
+                to_new(p, g, bar);
+                way[0] = w.x, way[1] = -w.y, way[2] = -w.z;
+                hold_hint(s, easy);
+                mapply(trunk, easy, easy);
+                hold_solve(p, m, s, root, bar, way, 0, easy, held, wrist, bent);
                 hand = joint;
+                vsub(hand, elbow, b);
+                lb = sqrtf(vdot(b, b));
+                vsub(elbow, shoulder, a);
+                la = sqrtf(vdot(a, a));
+                goto placed;
             }
             vsub(elbow, shoulder, a);
             la = sqrtf(vdot(a, a));
@@ -1224,6 +1418,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
                 mapply(trunk, hint, hint);
             }
             two_bone(root, wrist, la, lb, hint, bent);
+        placed:
             memcpy(upper, trunk, sizeof(upper));
             vsub(bent, root, b);
             if (vunit(a) && vunit(b)) {
@@ -1346,7 +1541,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
             a[0] = out_, a[1] = -down, a[2] = ahead;
             mapply(yaw, a, a);
             foot[0] = at[0] + a[0], foot[1] = at[1] + a[1], foot[2] = at[2] + a[2];
-            front[0] = out_ / l1 * 1.6f, front[1] = 1, front[2] = 0.2f;
+            front[0] = out_ / l1 * 2.4f, front[1] = 0.45f, front[2] = 0.2f;
             vsub(knee, hip, a);
         }
         /* its knee bends the way the game's is from the line of its leg, or forward */

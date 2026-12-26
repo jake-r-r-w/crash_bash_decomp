@@ -734,6 +734,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (grips): the user's word: the drivers had no legs, then their grip looked off, wrists about to snap. They sit in their carts now, and hold their bars by the hollow
+  of the fist with straight wrists, the bars made to fit each (REMASTER.md, What the heroes ride and hold; `griprun.sh`, `grips.py`).
 - 2026-12-26 (carts): the user's word: Ballistix's carts have the original's round front, to be fair, and each hero has a cart of their own there and in Crash Dash
   (REMASTER.md, What the heroes ride and hold; `still`, `arc=`).
 - 2026-12-26: the sludge monster of Crash Dash's toxic arenas has its eyes and mouth again, made in code (`monster.c`, `features=`). Nitro-Fueled's

@@ -749,7 +749,13 @@ nine kinds of game where they do.
   are, and its hands too: a wrist's bent to where the game's hand is, not only pointed the same way, and the palm goes there. Its fingers are
   closed (`curl_fingers`: each finger's three joints turned the way it's bent as the model rests, or towards the palm for one that's straight). A hero in
   a tank's hatch has no legs drawn. In a cart (Ballistix, Crash Dash) the game's has none either, but the new cockpits are open, so its own are sat there, knees out
-  (`seated`). On Ballistix's bars each hand is over the bar with its fingers round it (`grip`), no further along than that hero's arm goes.
+  (`seated`).
+- **A bar in the hands** (Ballistix's carts, and the four pogo sticks with handles): worked out from the hand, not the bar. The hollow in a closed fist is found from its own
+  finger joints (`fist`), the wrist goes where that puts the hollow on the bar, and the hand's turned about the bar until it's in line with the forearm (`hold_solve`), so no wrist is bent
+  but by the bar's own way; the elbows go out and down, the thumb under the bar to the fingers (`thumb`). Where each hero's hands are easiest is worked out as the model first moves
+  (`hold_setup`), and the bars are made to go there: with `CRASHBASH_REMASTER_RIDES` set it prints them (`GRIP`), `scratch/nf/griprun.sh` keeps them in `grips.json`, and `ride.py` builds from
+  that. **A change to `hold_setup` or to a hero's model means running those two again**, or the hands and the bars part. `CRASHBASH_REMASTER_POSED=FOLDER` writes a rider out as drawn, and
+  `grips.py` draws it from any side, close up: the game's camera is too far off to judge a hand by.
 - **The thing** is one or more props lines on the hero's bank with **`ride`**: a piece in a `box=` of the game's model as it first moves, moved each frame
   as the game's thing has moved (the turn that best takes its corners there). `act=IDLE/GOING` makes it a mount: the second move while it's going
   somewhere. A mount's kept under its rider whatever its move does (a flying fish leaps).
