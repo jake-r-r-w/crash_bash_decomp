@@ -32,4 +32,12 @@ const RideParts *remaster_ride(int hero, int bank);
 /* How far what's ridden or held has moved from where its model has it at first, by the model's points now (v, all of them) */
 void remaster_ride_moved(const RideParts *r, const SVECTOR *v, Moved *mv);
 
+/* Where what Ripper Roo wears or stands on is now, by his model's points: his pogo stick (1), whose ends are told, foot first, his hat (2) and his bow tie (3) */
+typedef struct {
+    int pole;
+    float ends[2][3];
+    Moved move;
+} RemasterWorn;
+int remaster_worn(int part, const SVECTOR *v, int n, RemasterWorn *out);
+
 #endif

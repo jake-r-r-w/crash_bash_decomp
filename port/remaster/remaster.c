@@ -621,6 +621,7 @@ static int hero_of(const struct subengine *sub, int *player) {
         case DB_Papu: boss = REMASTER_PAPU; break;
         case DB_ArenaBossBearArena: boss = move >= 5 && move != 8 ? REMASTER_BEAR : 0; break; /* (the others are his machine's) */
         case DB_Oxide: boss = REMASTER_OXIDE; break;
+        case DB_Roo: boss = REMASTER_ROO; break;
         case DB_ArenaBossKomodoKomodotank: boss = move < 3 ? REMASTER_JOE : REMASTER_MOE; break;
         case DB_ArenaBossKomodoKomodo: boss = move < 3 ? REMASTER_MOE : REMASTER_JOE; break;
         default: break;
@@ -1724,6 +1725,20 @@ static void paint_tint(const RemasterObject *o, const RemasterFit *fit, float ti
     }
 }
 
+/* Whether a line with "when=" is for the picture the game has on that quad now */
+static int when_now(const RemasterObject *o, const RemasterFit *fit) {
+    int k, lo = 255, hi = 0, same = 1;
+
+    for (k = 0; k < 3; k++) {
+        int c = (int)(o->paint >> (k * 8) & 0xFF), want = (int)(fit->when >> (16 - k * 8) & 0xFF);
+
+        lo = c < lo ? c : lo;
+        hi = c > hi ? c : hi;
+        same &= abs(c - want) <= 2;
+    }
+    return o->paint != 0 && (fit->whens == 2 ? lo * 100 < hi * 42 : same);
+}
+
 /* (Jungle Bash's haze, its look's: the floor's far edge is about 7,400 from the eye, the ziggurat 8,500, the walls behind it 10,000 and
    more) */
 
@@ -2088,6 +2103,79 @@ static void draw_motes(const RemasterObject *o, const RemasterFit *fit, int prop
 }
 
 /* A creature (creature.c): where it is on its way, as it's posed now */
+/* CRASHBASH_REMASTER_POSED=FOLDER: a rider as it's drawn, written there now and then as HERO_BANK.tri, each triangle's corners in the game's model and its
+   colour, to look at from anywhere (scratch: grips.py) */
+static FILE *posed_out(const RemasterObject *o) {
+    const char *to = getenv("CRASHBASH_REMASTER_POSED");
+    char path[600];
+
+    if (to == NULL || FrameNo % 40 != 0) {
+        return NULL;
+    }
+    snprintf(path, sizeof(path), "%s/%d_%d.tri", to, (int)o->hero, bank_of(o->sub));
+    return fopen(path, "w");
+}
+
+static void posed_write(FILE *out, const RemasterMesh *m, const Fit *f, int what) {
+    int p, t, k, j;
+
+    for (p = 0; out != NULL && p < m->nparts; p++) {
+        const RemasterImage *im = m->parts[p].image >= 0 ? &m->images[m->parts[p].image] : NULL;
+
+        for (t = m->parts[p].first; t < m->parts[p].first + m->parts[p].count; t++) {
+            float c[3] = { 0, 0, 0 };
+
+            fprintf(out, "%d", what);
+            for (k = 0; k < 3; k++) {
+                int v = (int)m->tri[t * 3 + k];
+                uint32_t q = 0xFFFFFFFFu;
+
+                if (im != NULL && im->rgba != NULL) {
+                    float u = m->uv[v * 2] - floorf(m->uv[v * 2]), w = m->uv[v * 2 + 1] - floorf(m->uv[v * 2 + 1]);
+                    int x = (int)(u * (float)im->w), y = (int)(w * (float)im->h);
+
+                    q = im->rgba[(y < im->h ? y : im->h - 1) * im->w + (x < im->w ? x : im->w - 1)];
+                }
+                for (j = 0; j < 3; j++) {
+                    c[j] += (float)(q >> (j * 8) & 255) * (float)(m->rgba[v] >> (j * 8) & 255) / 255 * f->tint[j] / 3;
+                }
+                {
+                    SVECTOR at;
+
+                    place_point(m, f, v, &at);
+                    fprintf(out, " %d %d %d", at.vx, -at.vy, at.vz);
+                }
+            }
+            fprintf(out, " %.0f %.0f %.0f\n", (double)c[0], (double)c[1], (double)c[2]);
+        }
+    }
+}
+
+/* And so a thing that's no hero's: BANK_ENTITY.tri, the first time it's drawn */
+static FILE *PropOut;
+
+static void prop_out(const RemasterObject *o) {
+    static uint32_t seen[512];
+    static int num;
+    const char *to = getenv("CRASHBASH_REMASTER_POSED");
+    uint32_t key = (uint32_t)bank_of(o->sub) << 16 | (uint32_t)(o->entity & 0xFFFF);
+    char path[600];
+    int i;
+
+    PropOut = NULL;
+    if (to == NULL || remaster_arena(bank_of(o->sub)) != 0) {
+        return;
+    }
+    for (i = 0; i < num && seen[i] != key; i++) {
+    }
+    if (i < num || num == (int)SDL_arraysize(seen)) {
+        return;
+    }
+    seen[num++] = key;
+    snprintf(path, sizeof(path), "%s/%d_%d.tri", to, bank_of(o->sub), (int)o->entity);
+    PropOut = fopen(path, "w");
+}
+
 /* "whirl=": m turned about the line it stands along, as far as it's gone round by now (it's gone when the next is made) */
 static const RemasterMesh *whirled(const RemasterMesh *m, const RemasterFit *fit, float seconds) {
     static RemasterMesh out;
@@ -2184,16 +2272,32 @@ static void draw_creature(const RemasterObject *o, const RemasterMesh *m, const 
         f.mx = mx * cs + mz * sn;
         f.mz = -mx * sn + mz * cs;
     }
+    if (fit->held && fit->acts > 0) {
+        float off[3] = { 0, 0, 0 };
+        int v, i;
+
+        for (v = 0; v < m->nvert; v++) {
+            for (i = 0; i < 3; i++) {
+                off[i] += (now->pos[v * 3 + i] - m->pos[v * 3 + i]) / (float)m->nvert;
+            }
+        }
+        f.mx += off[0] * cs + off[2] * sn;
+        f.my += off[1];
+        f.mz += -off[0] * sn + off[2] * cs;
+    }
     f.shade = fit->shade;
     memcpy(f.tint, fit->tint, sizeof(f.tint));
     f.back = fit->back;
     f.each = f.prop = 1;
     f.leaves = fit->leaves;
+    posed_write(PropOut, now, &f, prop);
     draw_mesh(o, now, &f, 16 + remaster_prop_pictures(prop), name, -1);
 }
 
 static void draw_placed(const RemasterObject *o) {
     int bank = bank_of(o->sub), i, sky = -1;
+
+    prop_out(o);
 
     /* the game's own arena covers the whole picture, so the game never clears it, and each picture starts as the last: where
        these pieces leave a gap (under the stone head, between the floor's end and its steps), the last picture showed through,
@@ -2231,6 +2335,9 @@ static void draw_placed(const RemasterObject *o) {
         Fit f;
         int j;
 
+        if (fit->whens && !when_now(o, fit)) {
+            continue;
+        }
         if (fit->motes > 0) {
             draw_motes(o, fit, i, ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4D4F544553ULL);
             continue;
@@ -2310,6 +2417,7 @@ static void draw_placed(const RemasterObject *o) {
         f.prop = 1;
         f.stands = fit->tilt == 0 && fit->roll == 0 && e[1] > 150 && !fit->leaves;
         f.leaves = fit->leaves;
+        posed_write(PropOut, m, &f, i);
         /* each piece a thing of its own to the renderer, the same one from frame to frame */
         draw_mesh(o, m, &f, 16 + remaster_prop_pictures(i),
                   ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4153544552ULL, i);
@@ -2320,6 +2428,10 @@ static void draw_placed(const RemasterObject *o) {
             draw_lamp(o, fit, &f, i,
                       ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D4C414D5021ULL);
         }
+    }
+    if (PropOut != NULL) {
+        fclose(PropOut);
+        PropOut = NULL;
     }
     if (sky >= 0) {
         draw_sky(o, remaster_prop_index(sky), remaster_prop_fit(sky), sky,
@@ -2481,50 +2593,6 @@ static struct {
     float at, from[3], fast;
 } Went[REMASTER_POSE_SLOTS]; /* each player's: when it was last looked at, where it was, and how fast it's been going, a second */
 
-/* CRASHBASH_REMASTER_POSED=FOLDER: a rider as it's drawn, written there now and then as HERO_BANK.tri, each triangle's corners in the game's model and its
-   colour, to look at from anywhere (scratch: grips.py) */
-static FILE *posed_out(const RemasterObject *o) {
-    const char *to = getenv("CRASHBASH_REMASTER_POSED");
-    char path[600];
-
-    if (to == NULL || FrameNo % 40 != 0) {
-        return NULL;
-    }
-    snprintf(path, sizeof(path), "%s/%d_%d.tri", to, (int)o->hero, bank_of(o->sub));
-    return fopen(path, "w");
-}
-
-static void posed_write(FILE *out, const RemasterMesh *m, const Fit *f, int what) {
-    int p, t, k, j;
-
-    for (p = 0; out != NULL && p < m->nparts; p++) {
-        const RemasterImage *im = m->parts[p].image >= 0 ? &m->images[m->parts[p].image] : NULL;
-
-        for (t = m->parts[p].first; t < m->parts[p].first + m->parts[p].count; t++) {
-            float c[3] = { 0, 0, 0 };
-
-            fprintf(out, "%d", what);
-            for (k = 0; k < 3; k++) {
-                int v = (int)m->tri[t * 3 + k];
-                uint32_t q = 0xFFFFFFFFu;
-
-                if (im != NULL && im->rgba != NULL) {
-                    float u = m->uv[v * 2] - floorf(m->uv[v * 2]), w = m->uv[v * 2 + 1] - floorf(m->uv[v * 2 + 1]);
-                    int x = (int)(u * (float)im->w), y = (int)(w * (float)im->h);
-
-                    q = im->rgba[(y < im->h ? y : im->h - 1) * im->w + (x < im->w ? x : im->w - 1)];
-                }
-                for (j = 0; j < 3; j++) {
-                    c[j] += (float)(q >> (j * 8) & 255) * (float)(m->rgba[v] >> (j * 8) & 255) / 255 * f->tint[j] / 3;
-                }
-                fprintf(out, " %.1f %.1f %.1f", (double)((m->pos[v * 3] - f->mx) * f->kx + f->cx), (double)((m->pos[v * 3 + 1] - f->my) * f->ky - f->foot),
-                        (double)(-(m->pos[v * 3 + 2] - f->mz) * f->kz + f->cz));
-            }
-            fprintf(out, " %.0f %.0f %.0f\n", (double)c[0], (double)c[1], (double)c[2]);
-        }
-    }
-}
-
 /* What a hero rides or holds: each of its lines' pieces, put in its box of the game's model as that first moves and then moved as the
    game's thing has moved since (the turn that best takes its corners there), or its own shape with a surface on it */
 /* Whether Ballistix's carts are the heroes' own ("still", on their lines): only if every player's can be drawn, or the one plain cart is
@@ -2666,6 +2734,60 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *ou
     }
 }
 
+/* Ripper Roo's hat, his bow tie and his pogo stick: the lines of his model's bank with "part=", in the axes of the game's model in one frame of it */
+static void draw_worn(const RemasterObject *o, const SVECTOR *v, int n) {
+    static RemasterMesh d;
+    int bank = bank_of(o->sub), i, j, k;
+
+    if (o->hero != REMASTER_ROO || !remaster_rides_ready(bank)) {
+        return;
+    }
+    for (i = remaster_ride_next(bank, -1); i >= 0; i = remaster_ride_next(bank, i)) {
+        const RemasterFit *fit = remaster_prop_fit(i);
+        const RemasterMesh *m = remaster_prop_index(i);
+        RemasterWorn worn;
+        float *pos, *normal;
+        Fit f;
+
+        if (m == NULL || m->ntri == 0 || !remaster_worn(fit->part, v, n, &worn) || (pos = realloc(d.pos, sizeof(float) * 3 * (size_t)m->nvert)) == NULL) {
+            continue;
+        }
+        d.pos = pos;
+        if ((normal = realloc(d.normal, sizeof(float) * 3 * (size_t)m->nvert)) == NULL) {
+            continue;
+        }
+        d = *m;
+        d.pos = pos;
+        d.normal = normal;
+        d.nbones = 0;
+        for (j = 0; j < m->nvert; j++) {
+            /* (a bar's points are in the game's model already, y and z the other way: tube_mesh) */
+            V3 p = { m->pos[j * 3], -m->pos[j * 3 + 1], -m->pos[j * 3 + 2] }, w = { m->normal[j * 3], -m->normal[j * 3 + 1], -m->normal[j * 3 + 2] };
+
+            if (worn.pole) {
+                float t = (-6 - p.y) / 75;
+
+                p.x += worn.ends[0][0] + (worn.ends[1][0] - worn.ends[0][0]) * t;
+                p.z += worn.ends[0][2] + (worn.ends[1][2] - worn.ends[0][2]) * t - 15;
+                p.y = worn.ends[0][1] + (worn.ends[1][1] - worn.ends[0][1]) * t;
+            } else {
+                p = hm_moved(&worn.move, p);
+                w = hm_turned(&worn.move, w);
+            }
+            d.pos[j * 3] = p.x, d.pos[j * 3 + 1] = -p.y, d.pos[j * 3 + 2] = -p.z;
+            d.normal[j * 3] = w.x, d.normal[j * 3 + 1] = -w.y, d.normal[j * 3 + 2] = -w.z;
+        }
+        memset(&f, 0, sizeof(f));
+        f.kx = f.ky = f.kz = f.cs = f.tc = f.rc = 1;
+        f.shade = fit->shade;
+        for (k = 0; k < 3; k++) {
+            f.tint[k] = fit->tint[k];
+        }
+        f.prop = 1;
+        draw_mesh(o, &d, &f, 16 + remaster_prop_pictures(i), ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D574F524E21ULL, -1);
+    }
+}
+
 /* The new model, fitted to what the game drew */
 static void draw_new(const RemasterObject *o) {
     const RemasterMesh *m = mesh_of(o);
@@ -2775,6 +2897,7 @@ static void draw_new(const RemasterObject *o) {
 
                 posed_write(out, &moved, &f, -1);
                 draw_ride(o, HeroPoints[slot], NumHeroPoints[slot], out);
+                draw_worn(o, HeroPoints[slot], NumHeroPoints[slot]);
                 if (out != NULL) {
                     fclose(out);
                 }
@@ -2909,7 +3032,7 @@ static int left_out(const struct subengine *sub) {
     if (bank == DB_BallsVehicle && sub->entity == 8194 && remaster_rides_ready(bank) && remaster_prop_mesh(bank, 8196, Drawn, &prop) != NULL) {
         return 1; /* (the flat shadow under Ballistix's carts, which came up through the new ones: they cast their own) */
     }
-    return remaster_prop_mesh(bank, sub->entity, Drawn, &prop) != NULL && remaster_prop_fit(prop)->hides && look_ready(bank);
+    return remaster_prop_mesh(bank, sub->entity, Drawn, &prop) != NULL && remaster_prop_fit(prop)->hides && (look_ready(bank) || !remaster_arena(bank));
 }
 
 /* Whether the remaster's look is on in the game being drawn */

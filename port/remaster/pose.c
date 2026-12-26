@@ -339,6 +339,20 @@ typedef struct {
     } joint[J_KNEE];
 } BossMap;
 static const BossMap Bosses[] = {
+    { REMASTER_ROO, DB_Roo, 359, -774, -6, /* Ripper Roo */
+      {
+        { 6, { 206, 216, 223, 254, 255, 257 }, { -9.7f, -234.2f, -25.7f } },
+        { 9, { 2, 8, 11, 97, 98, 100, 106, 108, 166 }, { 3.6f, -435.4f, 2.7f } },
+        { 18, { 22, 23, 24, 25, 27, 29, 31, 36, 52, 54, 73, 74, 80, 81, 83, 85, 109, 111 }, { 0.0f, -597.2f, -79.6f } },
+        { 4, { 5, 8, 97, 106 }, { -27.5f, -430.5f, -3.8f } },
+        { 7, { 1, 6, 7, 9, 98, 100, 166 }, { 44.6f, -425.6f, 14.7f } },
+        { 1, { 105 }, { -112.0f, -279.0f, -20.0f } },
+        { 1, { 282 }, { 112.0f, -279.0f, -20.0f } },
+        { 1, { 102 }, { 68.0f, -342.0f, -43.0f } },
+        { 2, { 103, 104 }, { 0.0f, -340.5f, -58.0f } },
+        { 7, { 207, 208, 209, 210, 212, 213, 214 }, { -124.3f, -66.3f, -77.3f } },
+        { 10, { 287, 288, 289, 290, 300, 302, 303, 305, 306, 307 }, { 143.5f, -70.8f, -120.1f } },
+      } },
     { REMASTER_PAPU, DB_Papu, 428, -1254, 0, /* Papu */
       {
         { 15, { 0, 109, 110, 111, 112, 120, 122, 144, 148, 149, 162, 188, 314, 315, 330 }, { -44.9f, -396.3f, -8.7f } },
@@ -750,6 +764,51 @@ static void hold_setup(Pose *p, const RemasterMesh *m, int s, const float *game)
                (double)p->hold[s].at[2], (double)p->hold[s].way[0], (double)-p->hold[s].way[1], (double)p->hold[s].way[2], (double)thick, (double)(reach * p->k));
         fflush(stdout);
     }
+}
+
+/* Ripper Roo's hat and his bow tie, each by corners of the game's own and where they are in its frame 16512, which his lines are for; and his pogo
+   stick's two ends, which is as long as his bounce makes it */
+static const struct {
+    int n;
+    s16 id[11];
+    s16 at[11][3];
+} Worn[2] = {
+    { 11, { 15, 19, 20, 21, 33, 37, 42, 44, 45, 50, 131 },
+      { { 91, -644, -106 }, { 79, -751, -49 }, { -42, -731, 22 }, { -82, -751, -49 }, { 42, -731, 22 }, { 90, -662, -40 }, { 44, -670, 11 }, { -90, -662, -40 },
+        { -45, -669, 10 }, { -48, -774, -123 }, { 48, -774, -123 } } },
+    { 8, { 0, 1, 2, 3, 5, 106, 108, 166 },
+      { { 71, -495, -47 }, { 71, -408, -37 }, { 0, -457, -11 }, { -71, -495, -47 }, { -71, -408, -37 }, { -26, -418, -8 }, { 0, -461, -11 }, { 32, -414, -34 } } },
+};
+
+int remaster_worn(int part, const SVECTOR *v, int n, RemasterWorn *out) {
+    static V3 from[359], to[359];
+    int i, k = part - 2;
+
+    memset(out, 0, sizeof(*out));
+    if (n != 359) {
+        return 0;
+    }
+    if (part == 1) {
+        out->pole = 1;
+        for (i = 0; i < 3; i++) {
+            const s16 *foot[2] = { &v[322].vx, &v[325].vx }, *top[2] = { &v[321].vx, &v[327].vx };
+
+            out->ends[0][i] = (float)(foot[0][i] + foot[1][i]) / 2;
+            out->ends[1][i] = (float)(top[0][i] + top[1][i]) / 2;
+        }
+        return 1;
+    }
+    if (k < 0 || k > 1) {
+        return 0;
+    }
+    for (i = 0; i < Worn[k].n; i++) {
+        int q = Worn[k].id[i];
+
+        from[q].x = Worn[k].at[i][0], from[q].y = Worn[k].at[i][1], from[q].z = Worn[k].at[i][2];
+        to[q].x = v[q].vx, to[q].y = v[q].vy, to[q].z = v[q].vz;
+    }
+    hm_fit(from, to, Worn[k].id, Worn[k].n, &out->move);
+    return 1;
 }
 
 void remaster_ride_moved(const RideParts *r, const SVECTOR *v, Moved *mv) {

@@ -60,7 +60,7 @@ typedef struct {
 } RemasterMesh;
 
 /* The figures drawn anew: the eight heroes by the game's own numbers (hero_name), then the bosses who race in Nitro-Fueled too */
-enum { REMASTER_PAPU = 9, REMASTER_JOE, REMASTER_MOE, REMASTER_OXIDE, REMASTER_BEAR, REMASTER_FIGURES = REMASTER_BEAR };
+enum { REMASTER_PAPU = 9, REMASTER_JOE, REMASTER_MOE, REMASTER_OXIDE, REMASTER_BEAR, REMASTER_ROO, REMASTER_FIGURES = REMASTER_ROO };
 
 /* Hero n's model (1 to 8, the game's hero_name: crash, coco, cortex, brio, tiny, kong, dingodile, kanga; then the bosses), read once: remaster/NAME.glb
    beside the program or in the user's folder, or else that hero from the Nitro-Fueled archives in remaster/nitro/. With neither, a
@@ -98,6 +98,9 @@ typedef struct {
                         255 if given: the colour of a square nobody has painted, which then stays as it is): a picture that
                         is a splash of paint on sand is a weak colour taken all together */
     float paint_strength, paint_from[3];
+    uint32_t when;   /* "when=RRGGBB": on a model of one quad, only while the picture the game draws it with is that colour all together (a square of
+                        floor that's TNT now, and what it's counted down to); "when=strong": while its colour's a strong one (locked) */
+    int whens;
     float shade;     /* "shade=N": times as bright (a plant of another game's brighter level, darkened to this one's) */
     float skin;      /* "skin=N": a sheet's picture (ground=) on the game's own faces of this model, as it draws them, N of the game's
                         units to a copy, instead of a piece in a box: its box says which part of the model, by the faces wholly in it.
@@ -150,6 +153,8 @@ typedef struct {
     int alongs;      /* "along=X,UP,Z,X,UP,Z[,R]": with ride, the piece stands from the first place to the second, in the game's model as it
                         first moves, whichever way that leans, and R out from the line between: a keg on a shoulder, a hammer's head */
     float along[7];
+    int part;        /* "part=N": with ride, on Ripper Roo's lines: what he wears or stands on (pose.h, remaster_worn) */
+    int held;        /* "held": with act=, kept where it is whatever way its move carries it (a dance that's off to one side in its file) */
     int still;       /* "still": with ride, it stays where its box is in the model, and doesn't go with the thing held (Ballistix's carts, whose
                         hero's model has only their handles) */
     float arc[7];    /* "arc=X,UP,Z,R,FROM,TO[,TILT]": with tube=, the bar bent round that place, R from it, from one turn to the other in degrees
@@ -159,6 +164,8 @@ typedef struct {
     int tubes;       /* "tube=R,R[,RIBS,DEEP]": with along, no piece but a round bar made here from the one place to the other, that far
                         out at each, with so many ribs that deep (a spring, a bellows), and the line's picture on it (a sheet's) */
     float tube[4];
+    int dye;         /* "dye=R,G,B": what's wood in its pictures, orange or brown, that colour instead: a purple crate */
+    float dyed[3];
     int coat;        /* "coat=R,G,B": that paint on what's white in its pictures: a cart's body, its player's colour */
     float coated[3];
     int liquid;      /* "liquid=water", "goo", "lava", "whirl" or "pond" (still water): its faces are that, moving, worked out at each pixel (gfx_liquid;

@@ -1321,11 +1321,11 @@ static int read_call(const Igz *g, uint64_t call, RemasterMesh *m, int image, in
 static const char *const HeroKeys[REMASTER_FIGURES][4] = {
     { "crash" }, { "coco" }, { "cortex" }, { "nbo", "nbrio" },
     { "tinytiger", "tiny" }, { "kkg", "koalakong" }, { "dingodile" }, { "rra", "rrr", "rillaroo" },
-    { "papupapu" }, { "komodojoe" }, { "kme", "komodomoe" }, { "nitrosoxide" }, { NULL },
+    { "papupapu" }, { "komodojoe" }, { "kme", "komodomoe" }, { "nitrosoxide" }, { NULL }, { "ripperroo" },
 };
 /* and a word its model's name has, to know which of two codes is it */
 static const char *const HeroWords[REMASTER_FIGURES] = { "crash", "coco", "cortex", "brio", "tiny", "koala", "dingo", "rilla",
-                                                       "papu", "komodojoe", "moe", "oxide", "bear" };
+                                                       "papu", "komodojoe", "moe", "oxide", "bear", "roo" };
 
 #define MAX_SOURCES 1024
 
