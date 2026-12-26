@@ -732,6 +732,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (effects): the user's word: look through everything made by hand again for something of Nitro-Fueled's, and the effects too. Every game's explosions, smoke, sparks,
+  rings, stars, lightning and bubbles are drawn with its pictures now, not only the crate games'; steering wheels, clubs, balloons, tesla coils and the Komodo brothers are its
+  models (REMASTER.md, The game's effects; Everything else that plays; new words `only=`, `onend=z`).
 - 2026-12-26 (Nitro-Fueled's first): the user's word: use that game's own rockets, and its things before making new ones. What had been made of bars was looked for in all 401
   archives again and swapped where there's one: missiles with a flame (`trail=`), guns, jet packs, the potion, boots, drills, Oxide's fighter, a crate's splinters. Its
   materials' plain colours are read now, so many lights and glowing panels that were white have theirs (REMASTER.md, Everything else that plays; Nitro-Fueled's files).

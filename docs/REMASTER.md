@@ -295,15 +295,18 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
     rides or holds something: What the heroes ride and hold, below. A flat model in a hero's
     file (a picture) is left to the game. Seen in shots against the game's own at the same frames, all eight heroes, walking,
     carrying, thrown and knocked down; not yet by hand.
-  - **The game's effects** (`Effects`, `draw_effect` in remaster.c). A crate's explosion in the crate games is flat models of
-    the game's, a picture on a card each, that the game moves, sizes and fades: a flash, a ball of fire, a ring on the ground
-    and the smoke after (their entities were told apart by hiding each with `CRASHBASH_REMASTER_HIDE`). Each card is drawn
-    where the game's is, a little larger, as bright as the game has it that frame and in the colour of the game's picture taken
-    all together (so a Nitro's is green), with one of Nitro-Fueled's pictures from `permanent.pak` in place of it (a cloud of
-    fire, a puff of smoke, a soft glow: `remaster_burst_image`), added to what's behind it as the torches' fire is. A ball of
-    fire lights what's round it, if one of the six lights is left. `CRASHBASH_REMASTER_EFFECTS=0` leaves them the game's. Not
-    done: a crate's pieces (Nitro-Fueled's own, `fxm_crate_piece_0N`, tried as props, weren't seen), and smoke is added, so
-    it's pale, never dark.
+  - **The game's effects** (`Effects`, `Kinds`, `draw_effect` in remaster.c). An explosion, a puff of smoke, a spark is a flat
+    model of the game's, a picture on a card, that the game moves, sizes and fades. Each card is drawn where the game's is, in
+    the plane it's flat in, as bright as the game has it that frame and in its colour (its picture's and its corners', all taken
+    together, so a Nitro's is green), with one of Nitro-Fueled's pictures in place of it (`remaster_burst_image`, 14 of them),
+    added to what's behind it as the torches' fire is. In every game (the user's word, 2026-12-26: "Same goes for effects"):
+    clouds of fire, smoke, flashes with rays, sparks flying out, rings that spread, stars, lightning, beams, glows and bubbles;
+    the game's frames of one explosion, or of smoke that breaks up, are as many of Nitro-Fueled's own frames of one
+    (`effect_far`). Dark smoke, which the game takes from what's behind it, is taken still (`FX_SOOT`, the picture half
+    see-through). A burst lights what's round it, if one of the lights is left. A picture that isn't read leaves its own effects
+    the game's, and `CRASHBASH_REMASTER_EFFECTS=0` leaves them all. To find them: `CRASHBASH_REMASTER_DUMP` writes a small
+    model's pictures and where its corners are on them too (`fxsheet.py` draws them all on one sheet), and the snoop logs each
+    effect drawn and at which vblank (`fxfind.sh`), for a shot of it (`fxshot.sh`). Left: blob shadows, a boat's wake.
   With the heroes posed and the effects, the busiest 900 frames at the user's settings take about 16.0 s (15.0 is full speed):
   told to the user.
   **Windows only for now** (the user's word, 2026-12-21: this proof of concept is Windows only). The same shaders are in GLSL
@@ -824,8 +827,12 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
   pod with the mines' drums, a dish that's the freeze ray too), Cortex's and Brio's packs a lab assistant's jet pack and the red shoes another's
   boots (`cut=` leaves the man out), Rilla's and Dingodile's jackhammers have Dragon Mines' drill, Tiny's and Koala Kong's hover discs are Electron
   Avenue's, the parachute crate is Hot Air Skyway's safe on balloons, the mushrooms Coco Park's, the walking fire a lump of its lava alight, Splash
-  Dash's machine Oxide's dome. **Nothing like it is in there** for the lightning bolt, the "Z", the weight, the cone, the pogo sticks, a tank's
-  turret, the dart, the ring, the figures on the TNT and Ripper Roo's hat and tie: those stay made here.
+  Dash's machine Oxide's dome. Gone through once more with the user's next word ("check all assets and see if there is better nitro replacements rather than the ones
+  you built"): Crash Dash's steering wheels are its karts' own, a different one to each pair of heroes; Tiny's, Kong's, Dingodile's and
+  Rilla's clubs its spiked log; Cortex's cart has its tesla coils and Tiny's its castle's spikes; the balloons are Hot Air Skyway's, the
+  laser's ring its laser gate, the stone crates' pieces its rocks, the generators' tops its warp orb. The **Komodo brothers** in their fort's
+  dome, flat pictures in the game, are its dancing Komodo Joe. **Nothing like it is in there** for the lightning bolt, the "Z", the weight, the
+  cone, the pogo sticks, the dart, the figures on the TNT and Ripper Roo's hat and tie: those stay made here.
 - **`trail=X,UP,Z,X,UP,Z,R[,R,G,B]`** is a rocket's flame, as that game's missile has: its puffs of fire on cards from the nozzle back, a glow and a
   light (`draw_trail`). The rockets, the tanks' comet. Only while the thing moves: the game's model of a rocket in flight is the one that lies there to be
   picked up. Two rockets of one line are told apart from frame to frame by which was nearest (`TRAILS`, 48 at once).
@@ -835,11 +842,12 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
 - **Pogo's squares** that aren't only painted had been lost under the new floor, and are played by: his TNT and its count, and the locked ones.
   **`when=RRGGBB`** draws a line only while the game's quad has the picture whose mean is that, `when=strong` while it's a strong colour. TNT and
   the figures are the game's red and yellow, laid flat; a locked square has a steel frame and four bolts.
-- **Other new words**: `dye=R,G,B` recolours a model's oranges and browns, on its own copy of the pictures; `onend` stands up a model that lies along x;
+- **Other new words**: `dye=R,G,B` recolours a model's oranges and browns, on its own copy of the pictures; `onend` stands up a model that lies along x, `onend=z` one
+  along z; `only=BOX` keeps nothing of a model but its loose parts in that box, the other way about from `cut=` (a kart's steering wheel);
   `held` keeps a creature where it is whatever its move does.
 - An arrow has to point the way the game's does, and a shot to fly nose first: `CRASHBASH_REMASTER_POSED=FOLDER` writes each thing as it's drawn, and
   `scratch/nf/thingview.py` draws it beside the game's own. `trun.sh` plays levels for that, and `things.py` has the lines (`ride.py -b` builds them in).
-- **Left as the game's**: flat pictures and effects, the angel's wings, the Tie-Breaker's planet, Papu's falling slabs, the Komodos' fort,
+- **Left as the game's**: the HUD's flat pictures, the angel's wings, the Tie-Breaker's planet, Papu's falling slabs, the Komodos' fort,
   Pogo's coloured borders, Ballistix's corner rails and bumpers (the ball bounces off their shape), the cracks in the ice, the targets and barriers, and
   the warp rooms and menus.
 
@@ -896,8 +904,8 @@ Made with Vicarious Visions' Alchemy engine (`nitro.c` has the layouts, found by
 - The new models are heroes, props and an arena's placed pieces, only what `draw_verts` draws, each in the place of one of the
   game's. Every level's arena is laid out, and its crystal arena (61 in all: The other
   minigames); the warp rooms and menus are the game's own. The new effects are a torch's
-  fire (Fire, its light and the glow) and the crate games' explosions (The game's effects); every other effect (a pickup's
-  sparkle, the shafts of light) is still the game's.
+  fire (Fire, its light and the glow) and the games' own flat ones (The game's effects); what isn't a flat model of the game's
+  (the shafts of light, blob shadows) is still the game's.
 - Nitro-Fueled's own moves aren't read (they're a kart's): Havok's, in `anims/Drivers/Driver<Name>.hka`, with the skeleton again in
   each driver's `behaviors/.../CharacterAssets/Driver<Name>.hkx` (Havok 2014 packfile). The model's own copy of the skeleton
   is what's read (`igSkeleton2`: 151 to 223 bones a driver, `Bone_Root`, `Bone_Pelvis`, `Bone_L_Thigh`...).

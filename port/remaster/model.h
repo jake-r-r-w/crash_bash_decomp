@@ -149,7 +149,10 @@ typedef struct {
     float cut[REMASTER_CUTS][6]; /* "cut=X0,X1,UP0,UP1,Z0,Z1", once or more: the model's loose parts wholly in that box, in its own units
                                     as nfview --parts lists them, are left out (a cart's exhausts) */
     int cuts;
-    int on_end;      /* "onend": the model, which lies along its x, stood on its end first (a drum that's on its side in its file) */
+    float only[6];   /* "only=X0,X1,UP0,UP1,Z0,Z1": nothing but the loose parts wholly in that box (a kart's steering wheel) */
+    int onlys;
+    int on_end;      /* "onend": the model, which lies along its x, stood on its end first (a drum that's on its side in its file);
+                        "onend=z" one that lies along its z */
     int alongs;      /* "along=X,UP,Z,X,UP,Z[,R]": with ride, the piece stands from the first place to the second, in the game's model as it
                         first moves, whichever way that leans, and R out from the line between: a keg on a shoulder, a hammer's head */
     float along[7];
@@ -254,13 +257,18 @@ int remaster_arena(int bank);
    fire, or they aren't read */
 #define REMASTER_FIRE_FRAMES 8
 const RemasterImage *remaster_fire_image(int which);
-/* A burst's pictures, for the game's own effects (remaster.c, Effects): Nitro-Fueled's, bright on black to be added to what's
-   behind them, and with no colour of their own (the game's effect gives its). Each is square, with REMASTER_BURST_..._FRAMES
-   shapes a side: a cloud of fire, a puff of smoke, and a soft round glow. NULL if they aren't read */
-enum { REMASTER_BURST_CLOUD, REMASTER_BURST_SMOKE, REMASTER_BURST_GLOW, REMASTER_BURSTS };
-#define REMASTER_BURST_CLOUD_FRAMES 2
-#define REMASTER_BURST_SMOKE_FRAMES 4
+/* Pictures for the game's own effects (remaster.c, Effects): Nitro-Fueled's, bright on black to be added to what's behind them, and
+   with no colour of their own (the game's effect gives its) but the explosion's. In order: a cloud of fire, a puff of smoke, a soft
+   round glow, a flash with rays, sparks flying out, a ring that spreads, stars, lightning, bubbles, a beam, an explosion (its frames
+   one after another), smoke that breaks up (the same), the puff of smoke again to be taken from what's
+   behind it, and a green bubble (its own colours too). Each holds
+   some shapes across and some down. NULL if it isn't read */
+enum { REMASTER_BURST_CLOUD, REMASTER_BURST_SMOKE, REMASTER_BURST_GLOW, REMASTER_BURST_FLASH, REMASTER_BURST_SPARKS,
+       REMASTER_BURST_RING, REMASTER_BURST_STAR, REMASTER_BURST_BOLT, REMASTER_BURST_BUBBLE, REMASTER_BURST_BEAM,
+       REMASTER_BURST_BLAST, REMASTER_BURST_PUFF, REMASTER_BURST_SOOT, REMASTER_BURST_GOO,
+       REMASTER_BURSTS };
 const RemasterImage *remaster_burst_image(int which);
+void remaster_burst_shapes(int which, int *across, int *down);
 
 /* Making one (model.c, for nitro.c): room for nvert points and ntri triangles in all, 0 if there's no memory */
 int remaster_mesh_reserve(RemasterMesh *m, int nvert, int ntri);

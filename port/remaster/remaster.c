@@ -549,18 +549,83 @@ void remaster_frame_end(void) {
 
 /* The game's own effects that are drawn anew (docs/REMASTER.md, The game's effects): each a flat model of the game's, a picture on
    a card, that the game moves, sizes and fades itself. Its card is drawn where the game's is, as big and as bright, in the colour
-   of the game's picture, with one of Nitro-Fueled's pictures in place of it (model.h, a burst's), added to what's behind it.
-   The crate games' (their objects' file is one, whichever arena): a crate's explosion and its smoke. */
-enum { FX_NONE, FX_GLOW, FX_CLOUD, FX_SMOKE, FX_GROUND };
+   of the game's picture, with one of Nitro-Fueled's pictures in place of it (model.h, remaster_burst_image), added to what's behind
+   it, or taken from it where the game's is (dark smoke). */
+enum { FX_NONE, FX_GLOW, FX_CLOUD, FX_SMOKE, FX_RING, FX_FLASH, FX_SPARKS, FX_STAR, FX_BOLT, FX_BUBBLES, FX_BEAM, FX_BLAST, FX_PUFF,
+       FX_SOOT, FX_GOO, FX_KINDS };
+/* How each is drawn: its picture; how bright for the game's; how much larger its card, along and up; FX_ROUND, a square card about
+   the model's middle however lopsided the game's shape is */
+#define FX_ROUND 1
+static const struct {
+    uint8_t picture, flags;
+    float gain, wide, high;
+} Kinds[FX_KINDS] = {
+    [FX_GLOW] = { REMASTER_BURST_GLOW, 0, 0.6f, 1.3f, 1.3f },
+    [FX_CLOUD] = { REMASTER_BURST_CLOUD, 0, 1.25f, 1.25f, 1.25f },
+    [FX_SMOKE] = { REMASTER_BURST_SMOKE, 0, 0.5f, 1.5f, 1.5f },
+    [FX_RING] = { REMASTER_BURST_RING, 0, 1.1f, 1.35f, 1.35f },
+    [FX_FLASH] = { REMASTER_BURST_FLASH, FX_ROUND, 0.75f, 1.8f, 1.8f },
+    [FX_SPARKS] = { REMASTER_BURST_SPARKS, FX_ROUND, 1.3f, 1.2f, 1.2f },
+    [FX_STAR] = { REMASTER_BURST_STAR, 0, 1.0f, 1.5f, 1.5f },
+    [FX_BOLT] = { REMASTER_BURST_BOLT, 0, 1.1f, 1.0f, 3.2f },
+    [FX_BUBBLES] = { REMASTER_BURST_BUBBLE, 0, 1.0f, 1.0f, 1.0f },
+    [FX_BEAM] = { REMASTER_BURST_BEAM, 0, 0.8f, 1.6f, 1.2f },
+    [FX_BLAST] = { REMASTER_BURST_BLAST, 0, 1.2f, 1.3f, 1.3f },
+    [FX_PUFF] = { REMASTER_BURST_PUFF, 0, 1.0f, 1.3f, 1.3f },
+    [FX_GOO] = { REMASTER_BURST_GOO, 0, 1.0f, 1.2f, 1.2f },
+    [FX_SOOT] = { REMASTER_BURST_SOOT, 0, 0.7f, 1.4f, 1.4f },
+};
 static const struct {
     short bank, first, last;
     uint8_t kind;
 } Effects[] = {
-    { 24, 8214, 8214, FX_GROUND }, { 24, 8222, 8222, FX_GROUND }, /* the ring of light that spreads on the ground */
-    { 24, 8215, 8215, FX_CLOUD },  { 24, 8223, 8224, FX_CLOUD },  { 24, 8237, 8237, FX_CLOUD }, /* the ball of fire */
-    { 24, 8216, 8217, FX_GLOW },   { 24, 8225, 8226, FX_GLOW },   { 24, 8233, 8234, FX_GLOW },  /* the flash */
-    { 24, 8236, 8236, FX_SMOKE }, /* the smoke left after */
+    /* the crate games' (their objects' file is one, whichever arena) */
+    { 24, 8214, 8214, FX_RING },   { 24, 8222, 8222, FX_RING },  /* the ring of light that spreads on the ground */
+    { 24, 8215, 8215, FX_CLOUD },  { 24, 8223, 8223, FX_CLOUD }, { 24, 8237, 8237, FX_CLOUD }, /* the ball of fire */
+    { 24, 8216, 8217, FX_SMOKE },  { 24, 8225, 8226, FX_SMOKE }, { 24, 8233, 8234, FX_SMOKE }, /* and its smoke */
+    { 24, 8221, 8221, FX_SPARKS }, { 24, 8224, 8224, FX_BEAM },  { 24, 8235, 8235, FX_STAR },
+    { 23, 8230, 8245, FX_PUFF }, /* a fruit's burst */
+    { 23, 8208, 8208, FX_GLOW },   { 3, 8194, 8194, FX_GLOW }, /* round a pickup */
+    /* the balloons' popping, and the light under them */
+    { 25, 8198, 8198, FX_FLASH },  { 25, 8199, 8200, FX_SMOKE }, { 25, 8201, 8204, FX_STAR },   { 25, 8205, 8205, FX_GLOW },
+    { 25, 8206, 8206, FX_SPARKS }, { 25, 8207, 8211, FX_GLOW },
+    { 26, 8194, 8194, FX_FLASH },  { 26, 8195, 8195, FX_GLOW }, /* the angel's */
+    /* Papu's men, Crash Dash's and the dragon's lamps */
+    { 45, 8194, 8194, FX_GLOW },   { 45, 8195, 8195, FX_FLASH }, { 45, 8196, 8197, FX_GLOW },   { 167, 8242, 8242, FX_GLOW },
+    { 167, 8243, 8243, FX_FLASH }, { 167, 8244, 8245, FX_GLOW }, { 195, 8193, 8193, FX_GLOW },  { 195, 8194, 8194, FX_FLASH },
+    { 195, 8197, 8198, FX_GLOW },  { 186, 8193, 8193, FX_GLOW }, { 186, 8194, 8194, FX_FLASH }, { 186, 8197, 8198, FX_GLOW },
+    /* Tank Wars' */
+    { 55, 8216, 8216, FX_FLASH },  { 55, 8217, 8218, FX_SMOKE }, { 55, 8219, 8219, FX_SPARKS }, { 55, 8220, 8220, FX_RING },
+    { 55, 8224, 8224, FX_SPARKS }, { 55, 8226, 8226, FX_SOOT },  { 55, 8227, 8227, FX_FLASH },  { 55, 8231, 8232, FX_SMOKE },
+    { 55, 8233, 8233, FX_STAR },   { 55, 8237, 8237, FX_SOOT },  { 55, 8238, 8238, FX_GLOW },   { 55, 8241, 8243, FX_GLOW },
+    { 55, 8245, 8245, FX_GLOW },   { 55, 8246, 8246, FX_BEAM },  { 55, 8248, 8249, FX_GLOW },   { 55, 8250, 8250, FX_RING },
+    { 56, 8217, 8225, FX_BLAST },
+    /* the pogo games', with the lightning */
+    { 73, 8193, 8193, FX_RING },   { 73, 8194, 8194, FX_FLASH }, { 73, 8195, 8196, FX_SMOKE },  { 79, 8195, 8202, FX_BOLT },
+    { 79, 8207, 8207, FX_FLASH },  { 79, 8208, 8209, FX_SMOKE }, { 79, 8210, 8210, FX_SPARKS }, { 79, 8214, 8215, FX_SMOKE },
+    { 79, 8216, 8216, FX_SOOT },   { 79, 8217, 8217, FX_STAR },  { 79, 8218, 8218, FX_SOOT },   { 79, 8220, 8221, FX_SMOKE },
+    { 79, 8226, 8226, FX_FLASH },  { 79, 8228, 8228, FX_RING },  { 79, 8229, 8230, FX_GLOW },
+    /* the medieval games' */
+    { 83, 8195, 8196, FX_SMOKE },  { 83, 8198, 8198, FX_RING },  { 83, 8199, 8199, FX_FLASH },  { 83, 8200, 8200, FX_BEAM },
+    { 83, 8201, 8202, FX_SMOKE },  { 83, 8206, 8206, FX_STAR },  { 83, 8212, 8212, FX_RING },   { 83, 8214, 8214, FX_FLASH },
+    { 97, 8200, 8200, FX_RING },   { 97, 8201, 8201, FX_FLASH }, { 97, 8202, 8203, FX_SMOKE },  { 97, 8204, 8204, FX_SPARKS },
+    { 122, 8205, 8205, FX_GLOW },  { 167, 8250, 8250, FX_GOO },  { 182, 8250, 8250, FX_GOO },
+    /* the snow's puffs, the robot bear's shots, Crash Dash's rockets and the bubbles under water */
+    { 130, 8219, 8234, FX_PUFF },  { 196, 8196, 8211, FX_PUFF }, { 145, 8193, 8193, FX_SOOT },  { 145, 8194, 8194, FX_FLASH },
+    { 145, 8195, 8196, FX_SMOKE }, { 145, 8197, 8197, FX_SPARKS }, { 170, 8211, 8211, FX_FLASH }, { 170, 8212, 8213, FX_SMOKE },
+    { 170, 8214, 8214, FX_SPARKS }, { 170, 8249, 8264, FX_BUBBLES },
 };
+/* How far through its frames a FX_BLAST, FX_PUFF or FX_BUBBLES is, 0 to 1 (each frame of the game's is a model) */
+static float effect_far(const RemasterObject *o, int bank) {
+    int i;
+
+    for (i = 0; i < (int)SDL_arraysize(Effects); i++) {
+        if (Effects[i].bank == bank && o->entity >= Effects[i].first && o->entity <= Effects[i].last && Effects[i].last > Effects[i].first) {
+            return (float)(o->entity - Effects[i].first) / (float)(Effects[i].last - Effects[i].first);
+        }
+    }
+    return 0;
+}
 
 static int effect_of(const struct subengine *sub) {
     int bank = bank_of(sub), i;
@@ -570,7 +635,7 @@ static int effect_of(const struct subengine *sub) {
     }
     for (i = 0; i < (int)SDL_arraysize(Effects); i++) {
         if (Effects[i].bank == bank && sub->entity >= Effects[i].first && sub->entity <= Effects[i].last) {
-            return Effects[i].kind;
+            return remaster_burst_image(Kinds[Effects[i].kind].picture) != NULL ? Effects[i].kind : 0;
         }
     }
     return 0;
@@ -660,7 +725,8 @@ static int hero_of(const struct subengine *sub, int *player) {
 
 /* CRASHBASH_REMASTER_DUMP=FOLDER: each model the snoop logs written there as BANK_ENTITY.obj, its points in its own axes (y down)
    and its strips as triangles, each under its face's picture, palette, colour and its picture's colour taken all together (usemtl,
-   0xBBGGRR), with the view it was drawn in as notes, to see where an arena's parts are before pieces are put in their places */
+   0xBBGGRR, then a note of where on it the corners are, and how it blends), and a small model's pictures (pic_BANK_IMAGE_PALETTE.pam),
+   with the view it was drawn in as notes, to see where an arena's parts are before pieces are put in their places */
 static void dump_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *runs, int n) {
     static const char *folder;
     static int asked;
@@ -704,6 +770,14 @@ static void dump_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *r
             fprintf(f, "usemtl %d_%d_%06X_%06X\nf %d %d %d\n", (r[0] & 1) ? -1 : faces->image, (r[0] & 1) ? -1 : faces->palette,
                     (unsigned)(faces->colour[0] & 0xFFFFFF), (r[0] & 1) ? 0x808080u : (unsigned)draw_face_average(faces), at + i - n,
                     at + i + 1 - n, at + i + 2 - n);
+            if (!(r[0] & 1)) {
+                fprintf(f, "#t %d %d %d %d %d %d %d\n", faces->uv[0] & 255, faces->uv[0] >> 8, faces->uv[1] & 255, faces->uv[1] >> 8,
+                        faces->uv[2] & 255, faces->uv[2] >> 8, (faces->colour[0] & DRAW_BLENDS) ? (int)faces->blend : -1);
+                if (n <= 80) {
+                    snprintf(path, sizeof(path), "%s/pic_%d_%d_%d.pam", folder, bank, faces->image, faces->palette);
+                    draw_face_save(faces, path);
+                }
+            }
         }
         at += r[1] + 2;
     }
@@ -757,8 +831,33 @@ int remaster_take_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *
         return 0;
     }
     if (o->effect != 0 && o->verts == 0 && n > 0) {
-        o->effect_colour = faces[0].colour[0] & 0xFFFFFF;
+        /* (its colour's in its corners as well as its picture: all of them together, but as bright as the brightest is, as some are
+           bright in the middle and black round the edge) */
+        const DrawFace *f = faces;
+        uint32_t sum[3] = { 0, 0, 0 }, top = 0, most;
+
         o->effect_hue = draw_face_average(&faces[0]);
+        o->effect_blend = (faces[0].colour[0] & DRAW_BLENDS) ? (int)faces[0].blend : GFX_ADD;
+        for (r = runs; r[1] != 0xFF; r += 2) {
+            for (i = 0; i < r[1]; i++, f++) {
+                for (k = 0; k < 9; k++) {
+                    uint32_t c = f->colour[k / 3] >> (k % 3 * 8) & 0xFF;
+
+                    sum[k % 3] += c;
+                    top = c > top ? c : top;
+                }
+            }
+        }
+        most = sum[0] > sum[1] ? sum[0] : sum[1];
+        most = sum[2] > most ? sum[2] : most;
+        most = most == 0 ? 1 : most;
+        o->effect_colour = sum[0] * top / most | sum[1] * top / most << 8 | sum[2] * top / most << 16;
+        /* (some are in two pictures, a burst's red half and its yellow: the colour between them) */
+        if (f > faces + 1 && (f[-1].image != faces[0].image || f[-1].palette != faces[0].palette)) {
+            uint32_t other = draw_face_average(&f[-1]);
+
+            o->effect_hue = other == 0 ? o->effect_hue : o->effect_hue == 0 ? other : ((o->effect_hue >> 1) & 0x7F7F7F) + ((other >> 1) & 0x7F7F7F);
+        }
     }
     if (o->hero > 0 && o->verts == 0 && n > 0) {
         /* a flat model in a hero's file (a picture of it: all its points in one plane) is no hero: the game's own, as it is */
@@ -2571,21 +2670,19 @@ static struct {
 
 static void draw_effect(const RemasterObject *o) {
     static const int Tri[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } };
-    /* how bright each kind is for the game's, and how much larger its card */
-    static const float Gain[] = { 0, 0.6f, 1.25f, 0.5f, 0.8f }, Grow[] = { 0, 1.3f, 1.25f, 1.5f, 1.2f };
-    int which = o->effect == FX_CLOUD ? REMASTER_BURST_CLOUD : o->effect == FX_SMOKE ? REMASTER_BURST_SMOKE : REMASTER_BURST_GLOW;
-    int frames = o->effect == FX_CLOUD ? REMASTER_BURST_CLOUD_FRAMES : o->effect == FX_SMOKE ? REMASTER_BURST_SMOKE_FRAMES : 1;
+    const int kind = o->effect, which = Kinds[kind].picture;
     const RemasterImage *im = remaster_burst_image(which);
     const GfxTex *tex;
     uint64_t name = (uint64_t)(uintptr_t)o->sub * 0x9E3779B97F4A7C15ULL ^ 0x52454D4658000000ULL ^ (uint64_t)o->entity;
     unsigned pick = (unsigned)((uintptr_t)o->sub * 2654435761u >> 12);
-    float hue[3] = { 1, 1, 1 }, tint[3], mid[3], half[3], now[12], side, u0, v0, most = 0;
+    float hue[3] = { 1, 1, 1 }, tint[3], mid[3], half[3], now[12], across, down, u0, v0, most = 0, far, bright = Kinds[kind].gain,
+          white = kind == FX_BLAST ? 0.55f : kind == FX_BOLT ? 0.05f : 0.15f;
     MATRIX before;
     ViewPoint c[4], cc;
     SVECTOR at;
     s32 otz, layer;
     u32 rgba = 0xFF000000u;
-    int flat = o->min[1] == o->max[1] ? 1 : 2, i, t, slot = -1, had = 0;
+    int wide, high, i, t, card, cards = kind == FX_BUBBLES ? 9 : 1, slot = -1, had = 0, ax = 0, up = 1, thin = 2;
 
     if (im == NULL) {
         return;
@@ -2594,28 +2691,51 @@ static void draw_effect(const RemasterObject *o) {
     if (tex == NULL) {
         return;
     }
+    if (Snooping) {
+        fprintf(stderr, "remaster snoop: effect %d_%d at %d\n", bank_of(o->sub), o->entity, platform_vblanks());
+    }
+    remaster_burst_shapes(which, &wide, &high);
+    far = effect_far(o, bank_of(o->sub));
     /* the game's picture's colour, as bright as a colour can be: the new picture has the shape, and how bright each part is */
-    if (o->effect != FX_SMOKE && o->effect_hue != 0) {
+    if (kind != FX_SMOKE && kind != FX_SOOT && kind != FX_GOO && o->effect_hue != 0) {
         for (i = 0; i < 3; i++) {
             hue[i] = (float)(o->effect_hue >> (i * 8) & 0xFF);
             most = hue[i] > most ? hue[i] : most;
         }
         for (i = 0; i < 3; i++) {
-            /* (and a little of white in it, as a fire's middle is) */
-            hue[i] = most > 0 ? hue[i] / most * 0.85f + 0.15f : 1;
+            /* (and a little of white in it, as a fire's middle is; more in one with colours of its own already) */
+            hue[i] = most > 0 ? hue[i] / most * (1 - white) + white : 1;
         }
+    }
+    if (o->effect_blend == GFX_ADD_QUARTER) {
+        bright *= 0.25f;
     }
     for (i = 0; i < 3; i++) {
         int level;
 
-        tint[i] = hue[i] * (float)(o->effect_colour >> (i * 8) & 0xFF) / 128.0f * Gain[o->effect];
+        tint[i] = hue[i] * (float)(o->effect_colour >> (i * 8) & 0xFF) / 128.0f * bright;
         level = (int)(tint[i] * 128.0f);
         rgba |= (u32)(level < 0 ? 0 : level > 255 ? 255 : level) << (i * 8);
     }
+    /* the card is in the plane the game's is flat in: facing the eye (its x and y), on the ground (x and z) or on its side */
     for (i = 0; i < 3; i++) {
         mid[i] = (float)(o->min[i] + o->max[i]) / 2;
-        half[i] = (float)(o->max[i] - o->min[i]) / 2 * Grow[o->effect];
+        half[i] = (float)(o->max[i] - o->min[i]) / 2;
     }
+    if (half[1] < half[2] && half[1] < half[0]) {
+        up = 2;
+        thin = 1;
+    } else if (half[0] < half[2]) {
+        ax = 2;
+        thin = 0;
+    }
+    if (Kinds[kind].flags & FX_ROUND) {
+        float r = half[ax] > half[up] ? half[ax] : half[up];
+
+        half[ax] = half[up] = r;
+    }
+    half[ax] *= Kinds[kind].wide;
+    half[up] *= Kinds[kind].high;
     view_get(&before);
     view_set_rotation(&o->view);
     view_set_translation(&o->view);
@@ -2629,20 +2749,6 @@ static void draw_effect(const RemasterObject *o) {
         otz = o->ot_len - 1;
     }
     layer = o->layer + (otz < 1 ? 1 : otz);
-    for (i = 0; i < 4; i++) {
-        /* (flat on the ground: its box's x and z; else its x and y, which the game has facing the eye) */
-        float a = i & 1 ? 1.0f : -1.0f, b = i & 2 ? 1.0f : -1.0f;
-
-        at.vx = (s16)lrintf(mid[0] + a * half[0]);
-        at.vy = (s16)lrintf(flat == 1 ? mid[1] - FX_LIFT : mid[1] + b * half[1]);
-        at.vz = (s16)lrintf(flat == 1 ? mid[2] + b * half[2] : mid[2]);
-        project_point_plain(&at, &c[i]);
-        now[i * 3] = c[i].x;
-        now[i * 3 + 1] = c[i].y;
-        now[i * 3 + 2] = c[i].w;
-    }
-    view_set_rotation(&before);
-    view_set_translation(&before);
     for (i = 0; i < FX_KEPT; i++) {
         if (FxKept[i].sub == o->sub && FxKept[i].frame + 1 >= FrameNo) {
             slot = i;
@@ -2653,34 +2759,91 @@ static void draw_effect(const RemasterObject *o) {
             slot = i;
         }
     }
-    side = (float)(tex->w / frames);
-    u0 = (float)(pick % (unsigned)frames) * side;
-    v0 = (float)(pick / (unsigned)frames % (unsigned)frames) * side;
+    across = (float)tex->w / (float)wide;
+    down = (float)tex->h / (float)high;
     draw_depth(1);
-    for (t = 0; t < 2; t++) {
-        ViewPoint q[3];
-        float uv[6], was[9];
+    for (card = 0; card < cards; card++) {
+        float off[2] = { 0, 0 }, size = 1;
+        int shape = (int)(pick % (unsigned)(wide * high)), flip = 0;
 
-        for (i = 0; i < 3; i++) {
-            int k = Tri[t][i];
+        switch (kind) {
+        case FX_STAR: /* (its last row's are small ones) */
+            shape = (int)(pick % (unsigned)wide);
+            break;
+        case FX_BOLT: /* (each of the game's eight is another bolt: two of them, either way up) */
+            shape = o->entity & 1;
+            flip = o->entity >> 1 & 1;
+            break;
+        case FX_BLAST: /* (that game keeps its frames from the last row up; the first few have nothing in them yet, or next to it) */
+            shape = 9 + (int)(far * 20);
+            shape = (high - 1 - shape / wide) * wide + shape % wide;
+            break;
+        case FX_PUFF:
+            shape = (int)(far * (float)(wide * high - 1));
+            shape = (high - 1 - shape / wide) * wide + shape % wide;
+            break;
+        case FX_BUBBLES: { /* a few that rise apart from each other, and pop one by one */
+            float a = (float)card * 2.4f + (float)(pick % 6), r = 0.15f + 0.6f * __builtin_sqrtf((float)card / (float)cards) * (0.4f + 0.8f * far);
 
-            q[i] = c[k];
-            /* (a texel in from the shape's edge: the next shape is beside it) */
-            uv[i * 2] = u0 + (k & 1 ? side - 2 : 1);
-            uv[i * 2 + 1] = v0 + (k & 2 ? side - 2 : 1);
-            if (had) {
-                memcpy(&was[i * 3], &FxKept[slot].was[k * 3], sizeof(float) * 3);
+            if (far * 1.15f > 0.45f + 0.7f * (float)((card * 5 + 3) % cards) / (float)cards) {
+                continue;
             }
+            size = (0.1f + 0.1f * (float)((card * 7) % 5) / 4) * (0.6f + 0.6f * far);
+            off[0] = cosf(a) * r;
+            off[1] = sinf(a) * r - 0.2f * far;
+            shape = (int)((pick + (unsigned)card) % (unsigned)(wide * high));
+            break;
         }
-        draw_remaster_glow(layer, q, rgba, tex, uv, name, t, had ? was : NULL);
+        }
+        u0 = (float)(shape % wide) * across;
+        v0 = (float)(shape / wide) * down;
+        for (i = 0; i < 4; i++) {
+            float a = i & 1 ? 1.0f : -1.0f, b = i & 2 ? 1.0f : -1.0f, p[3];
+
+            p[0] = mid[0];
+            p[1] = mid[1];
+            p[2] = mid[2];
+            p[ax] += (off[0] + a * size) * half[ax];
+            p[up] += (off[1] + b * size) * half[up];
+            p[1] -= thin == 1 ? FX_LIFT : 0;
+            at.vx = (s16)lrintf(p[0]);
+            at.vy = (s16)lrintf(p[1]);
+            at.vz = (s16)lrintf(p[2]);
+            project_point_plain(&at, &c[i]);
+            now[i * 3] = c[i].x;
+            now[i * 3 + 1] = c[i].y;
+            now[i * 3 + 2] = c[i].w;
+        }
+        for (t = 0; t < 2; t++) {
+            ViewPoint q[3];
+            float uv[6], was[9];
+            int kept = had && cards == 1;
+
+            for (i = 0; i < 3; i++) {
+                int k = Tri[t][i], low = ((k & 2) != 0) != flip;
+
+                q[i] = c[k];
+                /* (a texel in from the shape's edge: the next shape is beside it) */
+                uv[i * 2] = u0 + (k & 1 ? across - 2 : 1);
+                uv[i * 2 + 1] = v0 + (low ? down - 2 : 1);
+                if (kept) {
+                    memcpy(&was[i * 3], &FxKept[slot].was[k * 3], sizeof(float) * 3);
+                }
+            }
+            draw_remaster_effect(layer, q, rgba, tex, uv, name, card * 2 + t, kept ? was : NULL, kind == FX_SOOT ? GFX_SUB : GFX_GLOW);
+        }
     }
     draw_depth(0);
+    view_set_rotation(&before);
+    view_set_translation(&before);
     /* a ball of fire lights what's round it, in its colour, if a light's left for it */
-    if (o->effect == FX_CLOUD && cc.w > 1) {
+    if ((kind == FX_CLOUD || kind == FX_FLASH || kind == FX_BLAST) && cc.w > 1) {
         float len = __builtin_sqrtf((float)o->view.m[0][0] * (float)o->view.m[0][0] + (float)o->view.m[0][1] * (float)o->view.m[0][1] +
                                     (float)o->view.m[0][2] * (float)o->view.m[0][2]) / 4096.0f;
+        float warm = kind == FX_BLAST ? 1.0f - far : 1.0f;
 
-        gfx_light(cc.x, cc.y, cc.w, half[0] * 6.0f * len, tint[0] * 1.6f, tint[1] * 1.6f, tint[2] * 1.6f);
+        gfx_light(cc.x, cc.y, cc.w, half[ax] * (kind == FX_CLOUD ? 6.0f : 3.0f) * len, tint[0] * 1.6f * warm,
+                  tint[1] * (kind == FX_BLAST ? 0.9f : 1.6f) * warm, tint[2] * (kind == FX_BLAST ? 0.4f : 1.6f) * warm);
     }
     if (slot >= 0) {
         FxKept[slot].sub = o->sub;

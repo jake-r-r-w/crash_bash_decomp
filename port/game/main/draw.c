@@ -931,6 +931,33 @@ uint32_t draw_face_average(const DrawFace *f) {
     return n == 0 ? 0 : (sum[0] / n) | (sum[1] / n) << 8 | (sum[2] / n) << 16;
 }
 
+/* and the picture itself, into a file (a PAM, RGBA: 0 for the palette's see-through colour), for the same dump */
+void draw_face_save(const DrawFace *f, const char *path) {
+    const ImageReg *im = &Images[f->image & (MAX_IMAGES - 1)];
+    const obj_texture *t;
+    const u16 *pal;
+    const u8 *pix;
+    FILE *out;
+    s32 i;
+
+    if (draw_face_average(f) == 0 || (out = fopen(path, "wb")) == NULL) {
+        return;
+    }
+    t = &im->set->tex[im->index];
+    pix = (const u8 *)im->set->base + t->pix;
+    pal = (const u16 *)((const u8 *)Palettes[f->palette].set->base + Palettes[f->palette].set->ent[Palettes[f->palette].index].off);
+    fprintf(out, "P7\nWIDTH %d\nHEIGHT %d\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n", (int)t->w, (int)t->h);
+    for (i = 0; i < t->w * t->h; i++) {
+        u16 c = pal[t->flag ? pix[i] : (pix[i >> 1] >> ((i & 1) * 4)) & 15];
+
+        fputc((c & 31) << 3, out);
+        fputc(((c >> 5) & 31) << 3, out);
+        fputc(((c >> 10) & 31) << 3, out);
+        fputc(c != 0 ? 255 : 0, out);
+    }
+    fclose(out);
+}
+
 int draw_face_size(const DrawFace *f, int *h) {
     const ImageReg *im = &Images[f->image & (MAX_IMAGES - 1)];
 
@@ -979,8 +1006,8 @@ void draw_remaster_tri(int32_t layer, const ViewPoint q[3], const uint32_t rgba[
     gfx_face_tri(key, v, tex, GFX_OPAQUE, 0, 0);
 }
 
-void draw_remaster_glow(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
-                        int32_t face, const float *was) {
+void draw_remaster_effect(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
+                        int32_t face, const float *was, int32_t blend) {
     s32 key = key_of(layer);
     GfxVert v[3];
     s32 i;
@@ -1001,7 +1028,12 @@ void draw_remaster_glow(int32_t layer, const ViewPoint q[3], uint32_t rgba, cons
     }
     gfx_mark(object, face);
     gfx_was(was);
-    gfx_tri(key, v, tex, GFX_GLOW);
+    gfx_tri(key, v, tex, blend);
+}
+
+void draw_remaster_glow(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
+                        int32_t face, const float *was) {
+    draw_remaster_effect(layer, q, rgba, tex, uv, object, face, was, GFX_GLOW);
 }
 #endif
 

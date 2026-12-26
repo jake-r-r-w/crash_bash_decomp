@@ -28,6 +28,7 @@ typedef struct RemasterObject {
     int32_t effect;              /* one of the game's own effects (remaster.c, Effects): which kind, or 0 */
     uint32_t effect_colour;      /* and its first face's colour this frame (0xBBGGRR, 128 a part its picture's own), and */
     uint32_t effect_hue;         /* its picture's colour taken all together (0: none) */
+    int effect_blend;            /* how the game blends it */
     int filler; /* a copy the port draws to fill a wide screen's sides (remaster_filler), not the game's own drawing */
     const void *ride;            /* a hero that rides or holds something: its model taken apart (packtemplate.h, RideParts), or NULL */
     uint32_t paint;              /* a model of one quad: its picture's colour taken all together this frame, 0xBBGGRR (0: none) */
@@ -123,6 +124,7 @@ static inline void remaster_frame_end(void) {
 
 /* draw.c: the colour of a face's picture taken all together, 0xBBGGRR (0: none), for the dump */
 uint32_t draw_face_average(const struct DrawFace *f);
+void draw_face_save(const struct DrawFace *f, const char *path);
 /* How many texels wide and high its picture is (draw.c): 0 if it has none */
 int draw_face_size(const struct DrawFace *f, int *h);
 /* draw.c: one of the remaster's triangles, named object and face for the steps between frames, with real depth among the others.
@@ -133,5 +135,7 @@ void draw_remaster_tri(int32_t layer, const ViewPoint q[3], const uint32_t rgba[
    GFX_GLOW). Between draw_depth(1) and (0), as the model it burns on */
 void draw_remaster_glow(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
                         int32_t face, const float *was);
+void draw_remaster_effect(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
+                        int32_t face, const float *was, int32_t blend); /* (the same, with another blend) */
 
 #endif
