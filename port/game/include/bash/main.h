@@ -725,6 +725,7 @@ u16 tex_image_id(struct obj_textureset *set, s32 index);
 u16 tex_palette_id(struct obj_textureset *set, s32 index);
 void tex_release_ids(struct obj_textureset *set);
 void draw_owner(const struct subengine *sub);
+void draw_engine_part(const struct subengine *sub, s32 first); /* an engine's list being drawn: this one next */
 void draw_owner_part(const void *mesh);
 /* What sub shows is a hero's or a boss's icon, for the icons setting (main/draw.c). */
 void draw_mark_icon(const struct subengine *sub);

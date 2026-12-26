@@ -771,6 +771,33 @@ void draw_line(s32 layer, DVECTOR a, DVECTOR b, u32 colour_a, u32 colour_b) {
     gfx_quad(key, v, NULL, GFX_OPAQUE);
 }
 
+/* The subengine an engine's drawing (prims.c's loop over its list, first to last), and whose hero it is, for draw_owner: a player's hero_sub, or one of the
+   few after it, what they hold or ride. It's kept here as the list goes by, not looked for back along prev: a script's subengine, or a loading screen's, is in
+   no list and has nothing there (it crashed, 2026-12-26) */
+static const struct subengine *EngineSub;
+static s32 EngineShows, EngineSince;
+
+static s32 hero_shown(const struct subengine *sub) {
+    s32 i;
+
+    for (i = 0; sub != NULL && i < 4; i++) {
+        if (Heroes[i].hero_sub == sub && (u32)(Heroes[i].hero_name - 1) < 8) {
+            return GFX_SHOWS_HERO + i;
+        }
+    }
+    return GFX_SHOWS_NOTHING;
+}
+
+void draw_engine_part(const struct subengine *sub, s32 first) {
+    s32 shows = hero_shown(sub);
+
+    if (first || shows != GFX_SHOWS_NOTHING || ++EngineSince >= 8) {
+        EngineShows = shows;
+        EngineSince = 0;
+    }
+    EngineSub = sub;
+}
+
 /* Named by what it shows too: a subengine given another model or text is a new thing, not this one moved. */
 void draw_owner(const struct subengine *sub) {
     remaster_owner(sub);
@@ -782,23 +809,7 @@ void draw_owner(const struct subengine *sub) {
     gfx_mark_owner(OwnerId);
     /* a player's hero, for the launcher's examples to look at (gfx_psx_model): the game's own word for which model is one, in
        every game, whatever it rides */
-    {
-        s32 i, hero = GFX_SHOWS_NOTHING;
-
-        const struct subengine *part = sub;
-        s32 steps;
-
-        /* or a later part of its engine's (what it holds or rides) */
-        for (steps = 0; part != NULL && steps < 8 && hero == GFX_SHOWS_NOTHING; steps++, part = part->prev) {
-            for (i = 0; i < 4; i++) {
-                if (Heroes[i].hero_sub == part && (u32)(Heroes[i].hero_name - 1) < 8) {
-                    hero = GFX_SHOWS_HERO + i;
-                    break;
-                }
-            }
-        }
-        gfx_mark_shows(hero);
-    }
+    gfx_mark_shows(sub != NULL && sub == EngineSub ? EngineShows : hero_shown(sub));
 }
 
 /* A model draws its faces as one part, named by its mesh: frames of an animation share one, and move;

@@ -2272,6 +2272,7 @@ void eng_render_subs(EXTengine *e) {
 loop_3:
             if (sub != NULL) {
                 hook = sub->hook;
+                draw_engine_part(sub, sub == e->sub);
                 if (hook != NULL) {
                     draw_owner(sub);
                     hook(sub, m, flags);
