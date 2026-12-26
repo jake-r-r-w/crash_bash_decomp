@@ -146,10 +146,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 - **TODO, remaster: a QA pass (the user's word, 2026-12-22, after the riding heroes).** Every game, arena and hero looked at with it on,
   by playing as well as in shots, and these put right:
-  - **Every model that's still the game's replaced**: Crash Dash's track arrows (its sludge barrels are done, 2026-12-26), Splash Dash's
-    middle machine and arrows, Oxide Ride's jet, the robot bears, the bears' reflections, the balls, shots, mines, pickups (the red shoes, arrows
-    and `!` crates of Pogo) and a crate's pieces. Start with a list by level: `CRASHBASH_REMASTER_SNOOP=1` names each bank and entity drawn,
-    and what has no line in `BuiltIn` is what's left. The warp rooms and menus are the game's too: ask if they're meant.
+  - **Every model that's still the game's replaced**: done for all that plays (2026-12-26; REMASTER.md, Everything else that plays, with what's left on
+    purpose). The warp rooms and menus are the game's too: ask if they're meant.
   - **The sludge monster's eyes and mouth**: done (2026-12-26; REMASTER.md, The sludge monster's face).
   - **The animations look good**: every hero in every game, on foot, riding, holding, thrown, knocked down, winning and losing, watched moving and
     not only in stills; the mounts' and creatures' moves too (does a bear's or a T. rex's run keep up with its speed). Known: the new tanks' guns don't
@@ -157,8 +155,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
   - **The eyes**: done (2026-12-22; REMASTER.md, The eyes), to be looked at by playing. The rest of a face (jaw, brows but Crash's) still doesn't move.
 - **Remaster, the arenas' wants (2026-12-22):** what the layouts of the other minigames wanted and isn't made (REMASTER.md,
   The other minigames): a piece that glows unlit, `tilt=`/`roll=` on a model with a box, and the haze going by the
-  depth of pieces behind a floor of the game's (Dante's crystal arena has no haze for it). Still the game's: Oxide Ride's jet, the bears' reflections, the
-  robot bears, the balls, shots and pickups; and the new tanks' guns don't kick (REMASTER.md, What the heroes ride and hold).
+  depth of pieces behind a floor of the game's (Dante's crystal arena has no haze for it). The new tanks'
+  guns don't kick (REMASTER.md, What the heroes ride and hold).
 - **Port, online: a player's 1.4.1 Adventure parted as Beach Ball began, three games running (2026-11-22, a joiner's log the user
   passed on):** `the games differ` a second or two after BEACH BALL loads, every other level fine. Not reproduced (2026-11-24) with
   two copies here online or by offline fingerprints, under the joiner's picture settings, 30/60/120 FPS, sound by the game's clock, a
@@ -734,6 +732,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (all the rest): the user's word, all the models that were missing. Pickups, shots, balls, machines and small enemies are new in every game, and Ripper
+  Roo is Nitro-Fueled's driver with a hat, tie and pogo stick made for him (REMASTER.md, Everything else that plays). Pogo's TNT and locked squares show again. Put
+  right on the way: the bear riders of the cave's game had been left the game's (a second file of the same models), and a hole in Splash Dash's sea.
 - 2026-12-26 (wheels and barrels): Crash Dash's drivers have their hands on steering wheels made to fit them, and its sludge barrels are new (REMASTER.md, What the heroes ride and hold).
 - 2026-12-26 (grips): the user's word: the drivers had no legs, then their grip looked off, wrists about to snap. They sit in their carts now, and hold their bars by the hollow
   of the fist with straight wrists, the bars made to fit each (REMASTER.md, What the heroes ride and hold; `griprun.sh`, `grips.py`).

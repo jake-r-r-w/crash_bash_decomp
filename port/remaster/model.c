@@ -7564,7 +7564,7 @@ static const char *const BuiltIn[] = {
     "168 20486 t142_dragon_mines.pak ColorMap,textures@!levels!Crash1!cave!C1_Lava02_C`tga,111.igz "
     "ground=1 skin=4000 liquid=whirl tint=38,92,120 shade=0.8 box=-20000,20000,-20000,20000,-20000,20000",
     "168 20486 t142_dragon_mines.pak ColorMap,textures@!levels!Crash1!cave!C1_Lava02_C`tga,111.igz "
-    "ground=2 liquid=whirl tint=38,92,120 shade=0.8 box=-5200,5200,-480,-470,-5200,5200",
+    "ground=2 liquid=whirl tint=38,92,120 shade=0.8 box=-9000,9000,-480,-470,-9000,9000",
     "185 20481 t121_slide_coliseum.pak ColorMap,textures@!levels!Octane!T122_Turbo_Track!T122_GenericCaution_01_C`tga,111.igz "
     "ground=1 skin=900 like=A07458 own=1,1,0,0.4,1 shade=0.55 box=-20000,20000,-20000,20000,-20000,20000",
     "185 20481 a115_skull_rock.pak ColorMap,textures@!levels!Crash3!Sea!C3_Sea_SandUnderwater01_D`tga,111.igz "
@@ -8654,6 +8654,22 @@ static const char *const BuiltIn[] = {
     "21 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
     "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
     "146 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
+    "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
+    "153 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
+    "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
+    "154 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
+    "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
+    "155 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
+    "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
+    "156 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
+    "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
+    "157 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
+    "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
+    "158 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
+    "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
+    "159 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
+    "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
+    "160 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
     "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
     "162 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
     "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=40,120,255 "
@@ -10016,9 +10032,9 @@ static const char *const BuiltIn[] = {
     "183 16512-16639 t113_mystery_caves.pak actors/Octane/Levels/Global/Npc/Octane_Pterodactyl.igz "
     "whole act=fly box=-420,420,-160,560,-420,420",
     "168 20484 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
-    "onend turn=145.5 most=1400 tint=255,255,255 box=-1797,-930.8,-89,-33.7,782.2,1720.9",
+    "onend turn=325.5 most=1400 tint=255,255,255 box=-1797,-930.8,-89,-33.7,782.2,1720.9",
     "168 20484 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
-    "onend turn=-54.5 most=1400 tint=255,255,255 box=384.5,1322.8,-89,-33.7,-2078.8,-1206.3",
+    "onend turn=125.5 most=1400 tint=255,255,255 box=384.5,1322.8,-89,-33.7,-2078.8,-1206.3",
     "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,150,0,0,300,0 tube=975,860 tint=75,150,135",
     "168 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -10062,9 +10078,9 @@ static const char *const BuiltIn[] = {
     "168 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,152,-960,0,152,-930 tube=120,120 tint=25,28,34",
     "185 20484 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
-    "onend turn=145.5 most=1400 tint=255,255,255 box=-1797,-930.8,-89,-33.7,782.2,1720.9",
+    "onend turn=325.5 most=1400 tint=255,255,255 box=-1797,-930.8,-89,-33.7,782.2,1720.9",
     "185 20484 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
-    "onend turn=-54.5 most=1400 tint=255,255,255 box=384.5,1322.8,-89,-33.7,-2078.8,-1206.3",
+    "onend turn=125.5 most=1400 tint=255,255,255 box=384.5,1322.8,-89,-33.7,-2078.8,-1206.3",
     "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,150,0,0,300,0 tube=975,860 tint=75,150,135",
     "185 20485 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
@@ -10108,13 +10124,13 @@ static const char *const BuiltIn[] = {
     "185 16384-16511 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "
     "along=0,152,-960,0,152,-930 tube=120,120 tint=25,28,34",
     "167 20485 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
-    "onend turn=121.4 most=1400 tint=255,255,255 box=-1204.8,-265.6,-89,-33.7,1283.3,2128.8",
+    "onend turn=301.4 most=1400 tint=255,255,255 box=-1204.8,-265.6,-89,-33.7,1283.3,2128.8",
     "167 20485 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
-    "onend turn=-58.5 most=1400 tint=255,255,255 box=267.6,1205.7,-89,-33.7,-2120.4,-1275.7",
+    "onend turn=121.5 most=1400 tint=255,255,255 box=267.6,1205.7,-89,-33.7,-2120.4,-1275.7",
     "182 20485 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
-    "onend turn=121.4 most=1400 tint=255,255,255 box=-1204.8,-265.6,-89,-33.7,1283.3,2128.8",
+    "onend turn=301.4 most=1400 tint=255,255,255 box=-1204.8,-265.6,-89,-33.7,1283.3,2128.8",
     "182 20485 t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/T152_MetalArrow.igz "
-    "onend turn=-58.5 most=1400 tint=255,255,255 box=267.6,1205.7,-89,-33.7,-2120.4,-1275.7",
+    "onend turn=121.5 most=1400 tint=255,255,255 box=267.6,1205.7,-89,-33.7,-2120.4,-1275.7",
     "73 20481-20544 permanent.pak actors/Octane/Levels/Crates/TNTCrate.igz "
     "onend turn=-90 when=A85F00 shade=1.15 box=-240,240,-2,16,-240,240",
     "73 20481-20544 t134_dingo_canyon.pak ColorMap,textures@!levels!Crash3!Desert!C3_metal_plate_rivets_C`tga,111.igz "

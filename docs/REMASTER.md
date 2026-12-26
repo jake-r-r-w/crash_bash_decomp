@@ -641,8 +641,8 @@ eight heroes, read at the start with them.
 - **The faces on the panel** are that game's icons for the four racers, and for Brio, Koala Kong and Rilla Roo, whose icons are in
   the update's `update2.pak`. The Bearminator keeps the game's.
 
-What's still the game's in these fights: Papu's small helpers, the Komodos' fort, Oxide Ride's jet, the
-robot bears, shots and mines, and the ship's ball pads. The four fights play through to a win with it on, at full speed at the
+What's still the game's in these fights: the Komodos' fort, Papu's falling slabs and the ship's ball pads (the rest came
+after: Everything else that plays, below). The four fights play through to a win with it on, at full speed at the
 user's settings (15.0, 15.1 and 15.0 s of 15; the ship 20.7 s of 20).
 
 ### The floors
@@ -744,7 +744,8 @@ nine kinds of game where they do.
 
 - **The game's model taken apart.** Hero and thing are one model of the game's, a move a frame of points. The hero packs' maps say which
   corners are a hip, a hand, a pedal, and which faces are the thing (`packfollow.c`), and `pack_ride_parts` gives that to `pose.c`
-  (`RideParts`, `remaster_ride`): 72 models, each worked out the first time it's drawn. Crash on his bear has a map of his own there.
+  (`RideParts`, `remaster_ride`): 80 models, each worked out the first time it's drawn. Crash on his bear has a map of his own there, and the bear
+  riders are in the archive twice (`polar2`, and `polar` for the cave's game alone): the same models, so one map does for both (`OtherPolar`).
 - **The hero** is posed as on foot, but sized by its trunk against the game's rider's, its hips on the game's, its feet where the game's
   are, and its hands too: a wrist's bent to where the game's hand is, not only pointed the same way, and the palm goes there. Its fingers are
   closed (`curl_fingers`: each finger's three joints turned the way it's bent as the model rests, or towards the palm for one that's straight). A hero in
@@ -805,6 +806,32 @@ The goo over Crash Dash's sludge monster (banks 167 and 182) hid the eyes and th
 file makes new ones (`monster.c`), in code, from no file: two wet eyeballs that look about, with lids of goo that blink, and a mouth with lips and teeth. The two colours are
 the game's pictures' means of its eyes and its mouth (red first: `fl.py` prints them blue first), and each part is placed by where those faces are that frame, so it goes with
 the monster as it rears up and is gone when it's sunk. Seen in both arenas in shots.
+
+### Everything else that plays
+
+Every model a game is played with and that was still the game's has a new one (the user's word, 2026-12-26: "lets do all the other ones that are
+missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made of its sheets as bars, balls and rings (`along=`, `tube=`, `arc=`).
+
+- **Pogo**: arrows, bolts, the red shoes, missiles, padlocks, the purple `!` crate, and Ripper Roo. **The crate games**: the countdown on a TNT,
+  Aku Aku, the shield, Papu's natives. **Tank Wars**: bombs, mines, darts, comets, the parachute crate, wrecks, the generators and drones, the idols and
+  their boulder, the stone blocks. **Ballistix**: every ball, N. Gin's machine. **Polar Push**: Uka Uka, the weight, the ice, the potion, the freeze
+  ray, the seals, the robot bears and their missiles. **Medieval**: mushrooms, kegs, the walking bomb and fire, gems. **Crash Dash**: the track's
+  arrows, Splash Dash's middle machine, the fire's boulder, the cones, the pterodactyl. Oxide Ride's jet is Oxide's kart with engines.
+- **Ripper Roo** is Nitro-Fueled's driver, posed from the game's like a boss (`REMASTER_ROO`, `Bosses[]`), his arms folded as in the straitjacket.
+  That driver has no hat, bow tie or pogo stick, so those are bars that go by corners of the game's model (`remaster_worn`; `part=1` the stick, whose
+  two ends are followed so it's as long as his bounce makes it, `2` the hat, `3` the tie).
+- **Pogo's squares** that aren't only painted had been lost under the new floor, and are played by: his TNT and its count, and the locked ones.
+  **`when=RRGGBB`** draws a line only while the game's quad has the picture whose mean is that, `when=strong` while it's a strong colour. TNT and
+  the figures are the game's red and yellow, laid flat; a locked square has a steel frame and four bolts.
+- **Other new words**: `dye=R,G,B` recolours a model's oranges and browns, on its own copy of the pictures; `onend` stands up a model that lies along x;
+  `held` keeps a creature where it is whatever its move does.
+- An arrow has to point the way the game's does, and a shot to fly nose first: `CRASHBASH_REMASTER_POSED=FOLDER` writes each thing as it's drawn, and
+  `scratch/nf/thingview.py` draws it beside the game's own. `trun.sh` plays levels for that, and `things.py` has the lines (`ride.py -b` builds them in).
+- **Left as the game's**: flat pictures and effects, broken pieces, the angel's wings, the Tie-Breaker's planet, Papu's falling slabs, the Komodos' fort,
+  Pogo's coloured borders, Ballistix's corner rails and bumpers (the ball bounces off their shape), the cracks in the ice, the targets and barriers, and
+  the warp rooms and menus.
+
+Looked at in shots of all 32 levels, and of 4 of their crystal arenas; not run through the play tests, and not yet looked at by playing.
 
 The props' table (`REMASTER_MAX_PROPS`) holds 8,000; the built-in lines make about 5,600, a line of a range of models one for
 each. A line past the table's end isn't read, and the log says so once.

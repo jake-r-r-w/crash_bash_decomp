@@ -2221,7 +2221,14 @@ static void ride_set(RideParts *r, s32 joint, const s16 *ids, s32 n) {
     r->nset[joint] = n;
 }
 
+/* The bear riders' second file, one of the Polar games' (its cave's): the same models as the first's, so the same maps */
+static const s16 OtherPolar[8] = {
+    DB_CharsPolarCrash, DB_CharsPolarCoco, DB_CharsPolarCortex, DB_CharsPolarBrio,
+    DB_CharsPolarTiny,  DB_CharsPolarKong, DB_CharsPolarDingo,  DB_CharsPolarRilla,
+};
+
 s32 pack_ride_parts(s32 hero, s32 bank, RideParts *out) {
+    static TemplateMap other;
     static Packed p;
     static PackModel none;
     const FollowKind *fk = NULL;
@@ -2246,6 +2253,11 @@ s32 pack_ride_parts(s32 hero, s32 bank, RideParts *out) {
     if (fk == NULL) {
         const TemplateMap *m = hero == 1 ? &CrashPolar : pack_template_map(hero, KIND_POLAR);
 
+        if (m != NULL && bank == OtherPolar[hero - 1]) {
+            other = *m;
+            other.bank = bank;
+            m = &other;
+        }
         fk = m != NULL && m->bank == bank ? map_kind_of(&PolarKind, hero, m) : NULL;
     }
     if (fk == NULL) {
