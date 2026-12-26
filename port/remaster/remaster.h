@@ -38,6 +38,9 @@ typedef struct RemasterObject {
 /* draw.c's draw_owner: what's drawn next is this object's (NULL: nothing's). It finishes the last one, drawing it anew if it's
    taken over. */
 void remaster_owner(const struct subengine *sub);
+/* CRASHBASH_REMASTER_MOVES=FOLDER: each hero drawn is shown in every frame of every move of its model in turn, whatever the game has it do, and written
+   there (remaster.c). 1 if *entity is another frame now */
+int remaster_parade(const struct subengine *sub, const uint8_t *file, int32_t *entity);
 /* prims.c's draw_verts: notes a model's points for the snapshot (and its faces, one a triangle, for the snoop's dump), and says
    whether the remaster draws it instead (1: the game's triangles are left out) */
 int remaster_take_verts(const struct DrawFace *faces, const SVECTOR *v, const uint8_t *runs);
@@ -90,6 +93,10 @@ static inline const uint32_t *remaster_face(int hero, int tw, int th, int *w, in
     (void)w;
     (void)h;
     return NULL;
+}
+static inline int remaster_parade(const struct subengine *sub, const uint8_t *file, int32_t *entity) {
+    (void)sub, (void)file, (void)entity;
+    return 0;
 }
 static inline void remaster_owner(const struct subengine *sub) {
     (void)sub;

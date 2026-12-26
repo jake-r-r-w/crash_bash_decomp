@@ -1085,6 +1085,9 @@ void draw_object_model(s32 a, u8 *set, s32 c, subengine *d) {
 
     /* PC: an extra hero's frame is its own stand-in's (extraheroes.c) */
     a = extra_hero_frame(d, a);
+    if (remaster_parade(d, set, &a)) {
+        c &= 0x7FFFFFFF; /* (PC, a check of the remaster's: a whole frame of the model's, not one between two) */
+    }
     depth = d->depth;
     {
         /* d->flags read as a plain word: as a field (in-struct) sched1 moves it past the

@@ -2227,6 +2227,13 @@ static const s16 OtherPolar[8] = {
     DB_CharsPolarTiny,  DB_CharsPolarKong, DB_CharsPolarDingo,  DB_CharsPolarRilla,
 };
 
+/* The map of a hero's bear riding model, in either file (Crash's too, whose isn't among the templates'); NULL if the bank isn't one */
+const TemplateMap *pack_polar_map(s32 hero, s32 bank) {
+    const TemplateMap *m = hero == 1 ? &CrashPolar : pack_template_map(hero, KIND_POLAR);
+
+    return hero >= 1 && hero <= 8 && m != NULL && (m->bank == bank || bank == OtherPolar[hero - 1]) ? m : NULL;
+}
+
 s32 pack_ride_parts(s32 hero, s32 bank, RideParts *out) {
     static TemplateMap other;
     static Packed p;

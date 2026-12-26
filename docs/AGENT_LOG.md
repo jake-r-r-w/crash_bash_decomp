@@ -149,9 +149,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
   - **Every model that's still the game's replaced**: done for all that plays (2026-12-26; REMASTER.md, Everything else that plays, with what's left on
     purpose). The warp rooms and menus are the game's too: ask if they're meant.
   - **The sludge monster's eyes and mouth**: done (2026-12-26; REMASTER.md, The sludge monster's face).
-  - **The animations look good**: every hero in every game, on foot, riding, holding, thrown, knocked down, winning and losing, watched moving and
-    not only in stills; the mounts' and creatures' moves too (does a bear's or a T. rex's run keep up with its speed). Known: the new tanks' guns don't
-    kick, and an arm or a leg takes no twist about its own length (REMASTER.md, Not yet).
+  - **The animations look good**: the heroes done (2026-12-26; REMASTER.md, Watched moving), every move of all eight beside the game's, to be looked at
+    by playing. Not looked at: the mounts' and creatures' moves (does a bear's or a T. rex's run keep up with its speed). Known: the new tanks' guns
+    don't kick, the steering wheels don't turn, and an arm or a leg takes no twist about its own length (REMASTER.md, Not yet).
   - **The eyes**: done (2026-12-22; REMASTER.md, The eyes), to be looked at by playing. The rest of a face (jaw, brows but Crash's) still doesn't move.
 - **Remaster, the arenas' wants (2026-12-22):** what the layouts of the other minigames wanted and isn't made (REMASTER.md,
   The other minigames): a piece that glows unlit, `tilt=`/`roll=` on a model with a box, and the haze going by the
@@ -732,6 +732,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-26 (the heroes watched moving): every move of all eight heroes in every kind of game, beside the game's own (`CRASHBASH_REMASTER_MOVES`,
+  `scratch/nf/parade.sh`, `msheet.sh`), and what was wrong put right in `pose.c`: heads and feet turn, tails trail, hands let go to wave, nobody sinks when
+  lying down, jumps are full height, riders' joints are their own, Brio's arms on foot (REMASTER.md, Watched moving). Next: the mounts' and creatures' moves.
 - 2026-12-26 (nothing made by hand): the user's word: whatever's still made here should be Nitro-Fueled's, and shown to them with choices where it isn't clear. The bars, handles,
   grips, hatches, springs, the slow-motion clock, the dart and Pogo's TNT countdown are its models now. Nine with no clear match went by the user's picks, from pictures
   (`scratch/nf/choices.py`): four are the game's own models again (REMASTER.md, Everything else that plays). Next: every hero and animal watched in motion, the last of the QA list.

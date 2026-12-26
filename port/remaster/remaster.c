@@ -799,6 +799,7 @@ static const RideParts *SkinRide; /* only the faces of what's ridden, and how ma
 static int SkinFrom;
 static int ride_face(int corner);
 static void skin_take(const DrawFace *faces, const SVECTOR *v, const uint8_t *runs);
+static void parade_take(const RemasterObject *o, const DrawFace *faces, const SVECTOR *v, const uint8_t *runs);
 
 int remaster_take_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *runs) {
     RemasterObject *o = Taking;
@@ -878,6 +879,7 @@ int remaster_take_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *
         }
     }
     if (o->prop < 0 && o->hero > 0) {
+        parade_take(o, faces, v, runs);
         /* (a model's mesh can be drawn in more than one go, its solid strips and then the others: all of them, in order) */
         int slot = pose_slot(o), had = o->verts == 0 || HeroPointsOf[slot] != o->sub ? 0 : NumHeroPoints[slot];
 
@@ -2330,8 +2332,137 @@ static FILE *posed_out(const RemasterObject *o) {
     return fopen(path, "w");
 }
 
+/* CRASHBASH_REMASTER_MOVES=FOLDER, every move of a hero's looked at (docs/REMASTER.md, The heroes move): HERO_BANK.mv, a record each frame, of int16s:
+   hero, bank, move, frame, the move's frames, how many triangles of the game's and of the remaster's (32 bits each), then each triangle's nine and
+   its colour's three with what it is (-1 the hero, else a prop) */
+static int16_t *Record;
+static int RecordAt, RecordRoom, RecordGame, RecordNew;
+
+static void record_tri(const SVECTOR *a, const SVECTOR *b, const SVECTOR *c, const float colour[3], int what) {
+    const SVECTOR *v[3] = { a, b, c };
+    int k;
+
+    if (RecordAt + 11 > RecordRoom) {
+        int16_t *more = realloc(Record, sizeof(*Record) * (size_t)(RecordRoom + 200000));
+
+        if (more == NULL) {
+            return;
+        }
+        Record = more;
+        RecordRoom += 200000;
+    }
+    for (k = 0; k < 3; k++) {
+        Record[RecordAt++] = v[k]->vx, Record[RecordAt++] = (int16_t)-v[k]->vy, Record[RecordAt++] = v[k]->vz;
+    }
+    Record[RecordAt++] = (int16_t)((int)(colour[0] / 8) | (int)(colour[1] / 8) << 5 | (int)(colour[2] / 8) << 10);
+    Record[RecordAt++] = (int16_t)what;
+}
+
+static int Parading = -1;
+static struct {
+    const struct subengine *sub;
+    int bank, move, frame, frames;
+} Parade[8];
+
+int remaster_parade(const struct subengine *sub, const uint8_t *file, int32_t *entity) {
+    const ModelFile *m = (const ModelFile *)file;
+    const FileEntry *e;
+    int i, hero = Taking != NULL && Taking->sub == sub && Taking->prop < 0 ? Taking->hero : 0, step, bank = bank_of(sub);
+
+    if (Parading < 0) {
+        Parading = getenv("CRASHBASH_REMASTER_MOVES") != NULL;
+    }
+    if (!Parading || hero < 1 || hero > 8 || (*entity & 0x7000) != 0x4000 || m->nMeshAnims < 1) {
+        return 0;
+    }
+    i = hero - 1;
+    if (Parade[i].bank != bank) {
+        Parade[i].bank = bank;
+        Parade[i].move = Parade[i].frame = 0;
+        Parade[i].frames = 0;
+    } else {
+        /* six frames of a move, its first and its last among them */
+        step = Parade[i].frames > 6 ? (Parade[i].frames + 4) / 5 : 1;
+        if (Parade[i].frame >= Parade[i].frames - 1) {
+            Parade[i].move = Parade[i].move + 1;
+            Parade[i].frame = 0;
+        } else {
+            Parade[i].frame = Parade[i].frame + step < Parade[i].frames - 1 ? Parade[i].frame + step : Parade[i].frames - 1;
+        }
+    }
+    if (Parade[i].move >= m->nMeshAnims || Parade[i].move >= 32) {
+        Parade[i].frames = 0; /* (all shown: none is written again) */
+        return 0;
+    }
+    e = (const FileEntry *)((const uint8_t *)&m->meshAnims + m->meshAnims) + Parade[i].move;
+    Parade[i].frames = e->frames > 0 ? e->frames : 1;
+    Parade[i].sub = sub;
+    *entity = 0x4000 | Parade[i].move << 7 | Parade[i].frame;
+    RecordAt = RecordGame = RecordNew = 0;
+    return 1;
+}
+
+/* the game's own model as it's drawn */
+static void parade_take(const RemasterObject *o, const DrawFace *faces, const SVECTOR *v, const uint8_t *runs) {
+    const uint8_t *r;
+    int i;
+
+    if (Parading <= 0 || o->hero < 1 || o->hero > 8 || Parade[o->hero - 1].sub != o->sub || Parade[o->hero - 1].frames == 0) {
+        return;
+    }
+    for (r = runs; r[1] != 0xFF; r += 2) {
+        for (i = 0; i < r[1]; i++, faces++) {
+            uint32_t q = (r[0] & 1) ? 0x808080u : draw_face_average(faces), c = faces->colour[0];
+            float rgb[3];
+            int k;
+
+            for (k = 0; k < 3; k++) {
+                float x = (float)(q >> (k * 8) & 255) * (float)(c >> (k * 8) & 255) / 128;
+
+                rgb[k] = x > 255 ? 255 : x;
+            }
+            record_tri(&v[i], &v[i + 1], &v[i + 2], rgb, 0);
+            RecordGame++;
+        }
+        v += r[1] + 2;
+    }
+}
+
+static int parade_on(const RemasterObject *o) {
+    return Parading > 0 && o->hero >= 1 && o->hero <= 8 && Parade[o->hero - 1].sub == o->sub && Parade[o->hero - 1].frames > 0;
+}
+
+static void parade_write(const RemasterObject *o) {
+    static uint8_t begun[9][256];
+    char path[600];
+    int16_t head[5];
+    int32_t n[2];
+    FILE *f;
+    int bank = bank_of(o->sub);
+
+    if (!parade_on(o) || bank < 0 || bank > 255) {
+        return;
+    }
+    snprintf(path, sizeof(path), "%s/%d_%d.mv", getenv("CRASHBASH_REMASTER_MOVES"), (int)o->hero, bank);
+    f = fopen(path, begun[o->hero][bank] ? "ab" : "wb");
+    if (f == NULL) {
+        return;
+    }
+    begun[o->hero][bank] = 1;
+    head[0] = (int16_t)o->hero, head[1] = (int16_t)bank, head[2] = (int16_t)Parade[o->hero - 1].move, head[3] = (int16_t)Parade[o->hero - 1].frame;
+    head[4] = (int16_t)Parade[o->hero - 1].frames;
+    n[0] = RecordGame, n[1] = RecordNew;
+    fwrite(head, sizeof(head), 1, f);
+    fwrite(n, sizeof(n), 1, f);
+    fwrite(Record, sizeof(*Record), (size_t)RecordAt, f);
+    fclose(f);
+    RecordAt = RecordGame = RecordNew = 0;
+}
+
 static void posed_write(FILE *out, const RemasterMesh *m, const Fit *f, int what) {
     int p, t, k, j;
+
+    const int record = Parading > 0 && out == stdin; /* (stdin: into the record) */
 
     for (p = 0; out != NULL && p < m->nparts; p++) {
         const RemasterImage *im = m->parts[p].image >= 0 ? &m->images[m->parts[p].image] : NULL;
@@ -2339,7 +2470,11 @@ static void posed_write(FILE *out, const RemasterMesh *m, const Fit *f, int what
         for (t = m->parts[p].first; t < m->parts[p].first + m->parts[p].count; t++) {
             float c[3] = { 0, 0, 0 };
 
-            fprintf(out, "%d", what);
+            SVECTOR corner[3];
+
+            if (!record) {
+                fprintf(out, "%d", what);
+            }
             for (k = 0; k < 3; k++) {
                 int v = (int)m->tri[t * 3 + k];
                 uint32_t q = 0xFFFFFFFFu;
@@ -2357,10 +2492,21 @@ static void posed_write(FILE *out, const RemasterMesh *m, const Fit *f, int what
                     SVECTOR at;
 
                     place_point(m, f, v, &at);
-                    fprintf(out, " %d %d %d", at.vx, -at.vy, at.vz);
+                    corner[k] = at;
+                    if (!record) {
+                        fprintf(out, " %d %d %d", at.vx, -at.vy, at.vz);
+                    }
                 }
             }
-            fprintf(out, " %.0f %.0f %.0f\n", (double)c[0], (double)c[1], (double)c[2]);
+            if (record) {
+                for (k = 0; k < 3; k++) {
+                    c[k] = c[k] > 255 ? 255 : c[k];
+                }
+                record_tri(&corner[0], &corner[1], &corner[2], c, what);
+                RecordNew++;
+            } else {
+                fprintf(out, " %.0f %.0f %.0f\n", (double)c[0], (double)c[1], (double)c[2]);
+            }
         }
     }
 }
@@ -3232,12 +3378,13 @@ static void draw_new(const RemasterObject *o) {
             f.foot = posed.foot;
             draw_mesh(o, &moved, &f, o->hero, (uint64_t)(uintptr_t)o->sub * 0x9E3779B97F4A7C15ULL ^ 0x52454D4153544552ULL, -1);
             {
-                FILE *out = o->ride != NULL ? posed_out(o) : NULL;
+                FILE *out = parade_on(o) ? stdin : o->ride != NULL ? posed_out(o) : NULL;
 
                 posed_write(out, &moved, &f, -1);
                 draw_ride(o, HeroPoints[slot], NumHeroPoints[slot], out);
                 draw_worn(o, HeroPoints[slot], NumHeroPoints[slot]);
-                if (out != NULL) {
+                parade_write(o);
+                if (out != NULL && out != stdin) {
                     fclose(out);
                 }
             }

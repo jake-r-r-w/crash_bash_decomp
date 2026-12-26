@@ -8772,21 +8772,21 @@ static const char *const BuiltIn[] = {
     "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "ride most=200 shade=2.3 along=-90,71.9,-18.8,90,71.9,-18.8,11 tint=255,95,150",
     "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-83.3,313.8,-108.5,-32.3,313.8,-95.9,10 tint=52,52,58",
+    "ride most=200 shade=2.3 along=-92.8,313.8,-110.8,-36.6,313.8,-93.6,11.2 tint=52,52,58",
     "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-80.6,313.8,-107.9,-87.8,313.8,-109.6,12.6 tint=255,95,150",
+    "ride most=200 shade=2.3 along=-89.8,313.8,-109.9,-97.8,313.8,-112.3,14.1 tint=255,95,150",
     "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-35,313.8,-96.5,-27.8,313.8,-94.8,12.6 tint=255,95,150",
+    "ride most=200 shade=2.3 along=-39.6,313.8,-94.5,-31.6,313.8,-92.1,14.1 tint=255,95,150",
     "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=33.2,313,-96.9,84.2,313,-109.3,10 tint=52,52,58",
+    "ride most=200 shade=2.3 along=37.3,313,-94.6,93.7,313,-111.6,11.2 tint=52,52,58",
     "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=35.9,313,-97.6,28.7,313,-95.8,12.6 tint=255,95,150",
+    "ride most=200 shade=2.3 along=40.3,313,-95.5,32.3,313,-93.1,14.1 tint=255,95,150",
     "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=81.5,313,-108.6,88.7,313,-110.4,12.6 tint=255,95,150",
+    "ride most=200 shade=2.3 along=90.7,313,-110.7,98.7,313,-113.1,14.1 tint=255,95,150",
     "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=0,306,-98,-32.3,313.8,-95.9,6.5 tint=205,215,235",
+    "ride most=200 shade=2.3 along=0,306,-98,-36.6,313.8,-93.6,7.3 tint=205,215,235",
     "10 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=0,306,-98,33.2,313,-96.9,6.5 tint=205,215,235",
+    "ride most=200 shade=2.3 along=0,306,-98,37.3,313,-94.6,7.3 tint=205,215,235",
     "11 * t151_ngin_labs.pak actors/Octane/Levels/T151_NGin_Labs/Props/Lab_Jetpack.igz "
     "ride most=3200 cut=-2,2,-1,3,-0.28,2 box=-92,92,135,305,22,98",
     "12 * t151_ngin_labs.pak actors/Octane/Levels/T151_NGin_Labs/Props/Lab_Jetpack.igz "
@@ -8806,21 +8806,21 @@ static const char *const BuiltIn[] = {
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_borring_drill.igz "
     "ride most=1500 shade=1.8 along=0,103,-35.4,0,-8,-14,54",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-118.4,326.4,-93,-48,326.4,-59.6,14.9 tint=52,52,58",
+    "ride most=200 shade=2.3 along=-161.9,326.4,-67.4,-61.3,326.4,-85.2,19.6 tint=52,52,58",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-114.7,326.4,-91.3,-124.7,326.4,-96,18.7 tint=255,150,35",
+    "ride most=200 shade=2.3 along=-156.6,326.4,-68.3,-170.8,326.4,-65.8,24.4 tint=255,150,35",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-51.7,326.4,-61.3,-41.7,326.4,-56.6,18.7 tint=255,150,35",
+    "ride most=200 shade=2.3 along=-66.6,326.4,-84.3,-52.4,326.4,-86.8,24.4 tint=255,150,35",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=65.4,325.4,-59.1,137,325.4,-90.1,14.9 tint=52,52,58",
+    "ride most=200 shade=2.3 along=79.4,325.4,-84.1,179.8,325.4,-65.1,19.6 tint=52,52,58",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=69.2,325.4,-60.8,59,325.4,-56.4,18.7 tint=255,150,35",
+    "ride most=200 shade=2.3 along=84.7,325.4,-83.1,70.5,325.4,-85.8,24.4 tint=255,150,35",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=133.2,325.4,-88.4,143.4,325.4,-92.8,18.7 tint=255,150,35",
+    "ride most=200 shade=2.3 along=174.5,325.4,-66.1,188.7,325.4,-63.4,24.4 tint=255,150,35",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-18,247,-78,-48,326.4,-59.6,13 tint=205,215,235",
+    "ride most=200 shade=2.3 along=-18,247,-78,-61.3,326.4,-85.2,13 tint=205,215,235",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=18,247,-78,65.4,325.4,-59.1,13 tint=205,215,235",
+    "ride most=200 shade=2.3 along=18,247,-78,79.4,325.4,-84.1,13 tint=205,215,235",
     "14 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "ride most=200 shade=2.3 along=-112,72,20,112,72,20,13 tint=205,215,235",
     "16 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "

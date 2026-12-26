@@ -286,15 +286,34 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
     keeps its points): each is the middle of the corners round a marker of the hero packs' map of that hero on foot
     (`pack_template_map`, found on the model the game draws, which needn't be the map's own: Jungle Bash's N. Brio has fewer
     corners). The trunk is put on the hips and turned as the game's has turned since its first frame (chest over hips,
-    shoulders across); the head leans as the game's does from its chest; each arm's two bones point as the game's do; each leg
-    reaches, two bones and a knee bent the way the game's is, from its hip for where the game's foot is, the foot flat and
-    facing as the trunk does; every other bone (fingers, a face, hair, a tail) goes with the one it hangs from. Only directions
+    shoulders across); the head and the feet turn as the game's own do (Watched moving, below); each arm's two bones point as the
+    game's do; each leg reaches, two bones and a knee bent the way the game's is, from its hip for where the game's foot is;
+    a tail trails as it turns; every other bone (fingers, a face, hair) goes with the one it hangs from. Only directions
     and the feet's places are taken, never a length, so the new model keeps its own shape; a hand that would go into the ground
     (N. Brio's arms are long for him) is kept over it, the elbow bending. The model is sized once, by the game's hero's height
     in its first frame, and fitted by its hips and its floor. `CRASHBASH_REMASTER_POSE=0` leaves them at rest. Where it
     rides or holds something: What the heroes ride and hold, below. A flat model in a hero's
     file (a picture) is left to the game. Seen in shots against the game's own at the same frames, all eight heroes, walking,
     carrying, thrown and knocked down; not yet by hand.
+  - **Watched moving** (2026-12-26; the user's word: make sure the animations look good). `CRASHBASH_REMASTER_MOVES=FOLDER` steps
+    each hero drawn through six frames of every move of its model, at one place, and writes the game's triangles and the new
+    ones side by side (`HERO_BANK.mv`; `remaster_parade`). In `scratch/nf`, `parade.sh MODE:CRYSTAL...` runs it for all eight
+    and `msheet.sh` draws the sheets (`movesheet.c`), the game's hero above ours. All eight were looked at so in the kinds of
+    game they have a model of their own for. What was wrong, and is put right:
+    - The head only leaned, and the feet were always flat. Both take the game's own turn now, a rigid fit of their corners from
+      the first frame's (`part_turn`: the worst quarter dropped and fitted again, as a foot's corners have some of its shin's).
+      A foot nearly flat is flat, and none goes under the ground.
+    - A big hero lying down was half in the ground, and jumps were squashed to nearly none (a jump's height was scaled as a
+      crouch's): the trunk's kept over the ground, and what's past a leg's length is taken whole.
+    - Hands stayed on their handles in carts and boats while the game's hero waved or cheered: each lets go by how far the
+      game's hand is from where it holds (`let_go`), and goes where the game's arm points.
+    - Riders' joints were the hero packs' sets, wide enough to have a bear's back or an arm in them: Crash folded up on his
+      bear, Dingodile went upside down with a keg. They're found again from the map's markers, without what's ridden or held
+      (`ride_joints`).
+    - Dingodile was half his size on a pogo and a bear, sized by a trunk that's short for him: riders are sized by the head's
+      height too.
+    - N. Brio on foot holds a syringe across him, and his map is of him with his arms down, so his hands hung through every aim
+      and throw: he has points of his own (`Syringe`). Nitro-Fueled's Brio has a flask in each hand, which stand for it.
   - **The game's effects** (`Effects`, `Kinds`, `draw_effect` in remaster.c). An explosion, a puff of smoke, a spark is a flat
     model of the game's, a picture on a card, that the game moves, sizes and fades. Each card is drawn where the game's is, in
     the plane it's flat in, as bright as the game has it that frame and in its colour (its picture's and its corners', all taken
@@ -910,7 +929,9 @@ Made with Vicarious Visions' Alchemy engine (`nitro.c` has the layouts, found by
 ## Not yet
 
 - The heroes' pose takes no twist of an arm
-  or a leg about its own length, nor the hands' and feet's own turns, and of the face only its eyes.
+  or a leg about its own length, nor the hands' own turns, and of the face only its eyes. The game stretches its heroes' arms and
+  bodies in some moves (a fish's rider thrown forward, a cheer); Nitro-Fueled's keep their lengths, so such a rider's hands don't reach
+  the fish.
 - The new models are heroes, props and an arena's placed pieces, only what `draw_verts` draws, each in the place of one of the
   game's. Every level's arena is laid out, and its crystal arena (61 in all: The other
   minigames); the warp rooms and menus are the game's own. The new effects are a torch's

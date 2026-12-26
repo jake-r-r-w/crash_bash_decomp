@@ -62,6 +62,8 @@ typedef struct {
 } RideParts;
 /* That of a hero's (1 Crash to 8 Rilla Roo) model in that bank: 0 if it's none of those, or can't be read. To free */
 s32 pack_ride_parts(s32 hero, s32 bank, RideParts *out);
+/* The map of a hero's bear riding model, in either of its files; NULL if the bank is not one */
+const TemplateMap *pack_polar_map(s32 hero, s32 bank);
 void pack_ride_free(RideParts *r);
 
 #endif
