@@ -50,8 +50,8 @@ If only some things look new, some of the `.pak` files are missing: whatever isn
 None of Nitro-Fueled's files are included here, as none of Crash Bash's are, and yours are only read, never changed. What the
 port makes from them is kept on your PC, in `remaster/prepared` in its user folder, so that it loads quickly: up to about a gigabyte once every
 level's been played, and safe to delete, as it's made again when it's needed. It's a
-beta: it wants a real graphics card, and some things still look rough. It comes with the release
-after 1.7.1, so 1.7.1 doesn't have it. [docs/REMASTER.md](docs/REMASTER.md) has how it's made.
+beta: it wants a real graphics card, and some things still look rough. It's new in
+1.8.0. [docs/REMASTER.md](docs/REMASTER.md) has how it's made.
 
 ## The port against the PlayStation
 
@@ -94,8 +94,7 @@ picture on the left and yours on the right, and Square shows that setting as the
 | ![The CONTROLS page](docs/screenshots/launcher-controls.jpg) | ![The ONLINE tab](docs/screenshots/launcher-online.jpg) |
 |---|---|
 
-Its words are a text file anyone can translate ([docs/TRANSLATING.md](docs/TRANSLATING.md)). This launcher is new: it comes with
-the release after 1.7.1, which still opens on the older menu.
+Its words are a text file anyone can translate ([docs/TRANSLATING.md](docs/TRANSLATING.md)). This launcher is new in 1.8.0.
 
 ## Get the port
 

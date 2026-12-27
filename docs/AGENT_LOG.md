@@ -39,7 +39,7 @@ leads**, add any new gotcha, and add one short entry at the top of the
   - Windows (Direct3D 12) builds on the host with CMake. Linux (Vulkan) builds and is tested in `tools/dl`'s container, on a virtual
     screen with software Vulkan: never yet on a real Linux desktop and graphics card. Android (Vulkan) builds in `tools/da`, is
     tested in the emulator, and works on the user's phone; a phone that folds has only been tried in the emulator (7.15), as has its MOBILE FOLD option. No Mac.
-  - Releases are on GitHub, each with the user's OK: v0.1.0 (2026-11-01) to v1.6.0 (2026-11-28, the European disc in five languages, memory cards, UNLIMITED; v1.5.2, 2026-11-26, the hero tool starts on any PC and has no debug information; v1.5.1, 2026-11-24, PLAY after a while on the launcher no longer starts the demo; v1.5.0, 2026-11-24, custom heroes and the hero tool in place of Ripper Roo and Pinstripe, and fuller logs; v1.4.1, 2026-11-21, mouse buttons bound to controls work in the game's menus; v1.4.0, 2026-11-20, the team games' crash fixed, logs, RecompLauncher and achievements; v1.3.0, 2026-11-18, button prompts and mouse buttons; v1.2.0, 2026-11-13, phones that fold and the DATA page;
+  - Releases are on GitHub, each with the user's OK: v0.1.0 (2026-11-01) to v1.8.0 (2026-12-27, the remaster's beta and the new launcher; v1.7.1, 2026-12-02; v1.7.0, 2026-11-30, save states; v1.6.0, 2026-11-28, the European disc in five languages, memory cards, UNLIMITED; v1.5.2, 2026-11-26, the hero tool starts on any PC and has no debug information; v1.5.1, 2026-11-24, PLAY after a while on the launcher no longer starts the demo; v1.5.0, 2026-11-24, custom heroes and the hero tool in place of Ripper Roo and Pinstripe, and fuller logs; v1.4.1, 2026-11-21, mouse buttons bound to controls work in the game's menus; v1.4.0, 2026-11-20, the team games' crash fixed, logs, RecompLauncher and achievements; v1.3.0, 2026-11-18, button prompts and mouse buttons; v1.2.0, 2026-11-13, phones that fold and the DATA page;
     v1.1.0, 2026-11-11, the sticks' deadzone and the mouse in every menu; v1.0.0, 2026-11-10, brought online play and couch play), for
     Windows, Linux and Android.
     `node port/package.mjs` makes them (PORT.md, A release).
@@ -730,6 +730,11 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-27: Release 1.8.0 (the user's go): the remaster (a beta, Windows only for now: said in the README, the launcher and the notes), the new launcher, and the fixes
+  since 1.7.1. The full tests found a crash that was in `main` since the new launcher (PR 27, 2026-12-20), never released: `draw_owner` looked for the player's hero back along
+  a subengine's `prev`, which a script's subengine or a loading screen's hasn't got, so the Adventure crashed as Papu Pummel began and an online Battle once as it
+  loaded. An engine's list is followed as it's drawn instead (`draw_engine_part`, draw.c). Gotcha: nothing smaller had shown it since 2026-12-20: `modes` starts each game with no
+  boss scene. The suites' scripts: `build/port/rel180-*.sh`. Android's emulator had a debug-signed test build, which has to be uninstalled before the release's goes on.
 - 2026-12-26 (guns, wheels, riders' arms): the user's word: "Fix these". Tanks' and boats' guns kick as they fire, Crash Dash's wheels turn with the hands on them, and every
   rider was looked at in every move: joints that had another limb's corners are put right (REMASTER.md, Riders' joints made sure of). Gotcha: the props' code
   is in the prepared files' stamp, so the next PLAY makes them all once more. Next: the mounts' and creatures' moves, or a release.
