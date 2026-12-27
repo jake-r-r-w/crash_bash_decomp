@@ -122,6 +122,31 @@ always did until you turn them on:
                 Above 30 the picture is a game frame behind, so 30 answers
                 quickest
 
+THE REMASTER (BETA)
+
+Windows only for now. If you own Crash Team Racing Nitro-Fueled, the game can be
+drawn with that game's models and textures: the heroes and bosses, the arenas,
+the warp rooms, the menus and the cutscenes. Only the picture changes: the game
+underneath plays the same. It's off at first.
+
+You need the PlayStation 4 game with its 1.21 update, unpacked on your PC, and a
+real graphics card. The part that's read is its archives folder, the one full of
+.pak files. It can stay wherever it is.
+
+1. On the Game page, under Settings in the menu the game opens with, choose
+   NITRO-FUELED FOLDER and pick the archives folder. The row then says FOUND. If
+   it says PART FOUND and your update is in a folder apart, pick that one too.
+2. Turn on REMASTER (BETA).
+3. Press PLAY. It takes longer the first time, as everything is made ready.
+
+F3 swaps between the original and the remaster as you play. None of that game's
+files come with this one, and yours are only read. What's made from them is kept
+in remaster/prepared where your saves are, about a gigabyte in the end, and is
+safe to delete.
+
+
+SAVE STATES
+
 SAVE STATES, on the Game page under Settings in the menu the game opens with,
 is a cheat and off at first. With it on, F1 saves the game where you are in a
 level and F2 puts it back. A state is for the level it was made in. A game with
