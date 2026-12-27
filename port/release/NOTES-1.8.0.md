@@ -69,9 +69,9 @@ stretch less, as the new models keep their lengths.
 ## How it's been tested
 
 On each of the three, the release build plays every game mode, and the hero packs load. On Windows and Linux it also goes through the
-launcher's menus and its CONTROLS page. On Windows a whole Adventure plays through to 200% and loads back the same, the bosses are
-beaten, save states, achievements and online play pass, and the game comes out the same step by step under every picture setting; every
-game mode and online play pass with the European disc's data too. With the remaster on, every game mode plays and the bosses are beaten,
+launcher's menus and its CONTROLS page. On Windows the bosses are beaten, save states, achievements and online play pass, and the game
+comes out the same step by step under every picture setting; every game mode and online play pass with the European disc's data too. An
+Adventure was played from the start to 68%, but not on to 200% as for earlier versions. With the remaster on, every game mode plays and the bosses are beaten,
 and the game underneath comes out the same step by step. An update over 1.7.1 was tried in Android's emulator, where all of Android's
 tests ran.
 

@@ -734,7 +734,8 @@ Newest first, a few lines each. Details are in the commits.
   since 1.7.1. The full tests found a crash that was in `main` since the new launcher (PR 27, 2026-12-20), never released: `draw_owner` looked for the player's hero back along
   a subengine's `prev`, which a script's subengine or a loading screen's hasn't got, so the Adventure crashed as Papu Pummel began and an online Battle once as it
   loaded. An engine's list is followed as it's drawn instead (`draw_engine_part`, draw.c). Gotcha: nothing smaller had shown it since 2026-12-20: `modes` starts each game with no
-  boss scene. The suites' scripts: `build/port/rel180-*.sh`. Android's emulator had a debug-signed test build, which has to be uninstalled before the release's goes on.
+  boss scene. The full Adventure was stopped at 68% (the user's word), with no
+  crash after the fix: 1.8.0 hasn't been played to 200%. The suites' scripts: `build/port/rel180-*.sh`. Android's emulator had a debug-signed test build, which has to be uninstalled before the release's goes on.
 - 2026-12-26 (guns, wheels, riders' arms): the user's word: "Fix these". Tanks' and boats' guns kick as they fire, Crash Dash's wheels turn with the hands on them, and every
   rider was looked at in every move: joints that had another limb's corners are put right (REMASTER.md, Riders' joints made sure of). Gotcha: the props' code
   is in the prepared files' stamp, so the next PLAY makes them all once more. Next: the mounts' and creatures' moves, or a release.
