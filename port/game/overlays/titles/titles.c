@@ -772,6 +772,17 @@ void TitlesInitLevel(void) {
 
 void TitlesCheckIdle(void) {
     s32 f;
+    if (settings()->test_mode >= 100) {
+        /* a cutscene: the opening, the endings (good, evil, a mixed team's), then what the masks say in each warp room (good, evil, mixed) */
+        ScriptScene *const Scenes[] = { IntroMovieMsgs, LevelExitMsgsA, LevelExitMsgsB, LevelExitMsgsC };
+        s32 which = settings()->test_mode - 100;
+        ScriptScene *scene = which < 4 ? Scenes[which] : which < 16 ? ModeVariants[(which - 4) / 3].scene[(which - 4) % 3] : IntroMovieMsgs;
+
+        settings()->test_mode = -1;
+        GameMode = 0x28;
+        GotoScriptScene(scene, &LevelLoadProcess);
+        return;
+    }
     if (settings()->test_mode >= 0) {
         GameState *g = GAME;
 

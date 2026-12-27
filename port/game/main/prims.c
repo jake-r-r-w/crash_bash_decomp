@@ -5,6 +5,7 @@
 #include "bash/engine.h"
 #include "bash/extraheroes.h"
 #include "bash/menumouse.h"
+#include "../../remaster/remaster.h"
 #include "../../platform/net.h"
 #include "../../platform/settings.h"
 #include "bash/arkenoid_ovl.h"
@@ -987,6 +988,9 @@ void draw_verts(DrawFace *poly, SVECTOR *v, u8 *runs) {
 
     gs = &RenderState;
     draw_owner_part(runs);
+    if (remaster_take_verts(poly, v, runs)) {
+        return;
+    }
     for (;;) {
         if (runs[1] == 0xFF) {
             SpinArenaVerts = 0;
@@ -1164,9 +1168,15 @@ void draw_object_model(s32 a, u8 *set, s32 c, subengine *d) {
     } else {
         SpinArenaVerts = 0;
     }
+    /* (Sky Balls' disc is round and what's about it in the remaster is hung on it, so there the remaster's is turned back as a stadium is) */
+    remaster_spin(quarters != 0 && GameMode == 17 && MapScene != NULL && RenderState.dbase == MapScene->dbase && d->entity == 0x5001 ? (4 - quarters) & 3
+                                                                                                                                   : SpinArenaVerts);
 
     /* PC: an extra hero's frame is its own stand-in's (extraheroes.c) */
     a = extra_hero_frame(d, a);
+    if (remaster_parade(d, set, &a)) {
+        c &= 0x7FFFFFFF; /* (PC, a check of the remaster's: a whole frame of the model's, not one between two) */
+    }
     depth = d->depth;
     {
         /* d->flags read as a plain word: as a field (in-struct) sched1 moves it past the
@@ -1793,6 +1803,15 @@ void draw_model_quad(ModelObj *obj, void *arg1, s32 flags) {
     colors = obj->model->data;
     t = draw_model_quad_setup(obj, arg1, flags, colors, entity_address(obj->index, colors));
     t = (u8 *)&((MeshHeader *)t)->verts + ((MeshHeader *)t)->verts;
+    {
+        /* the remaster's, as draw_verts': a model of one quad (a tile of Space Bash's floor) is its four points, with no faces */
+        static const u8 quad[] = { 0, 2, 0, 0xFF };
+
+        remaster_take_face(prim);
+        if (remaster_take_verts(NULL, &((MeshVerts *)t)->v[0], quad)) {
+            return;
+        }
+    }
     project_point(&((MeshVerts *)t)->v[0], &c[0]);
     project_point(&((MeshVerts *)t)->v[1], &c[1]);
     project_point(&((MeshVerts *)t)->v[2], &c[2]);
@@ -2253,6 +2272,7 @@ void eng_render_subs(EXTengine *e) {
 loop_3:
             if (sub != NULL) {
                 hook = sub->hook;
+                draw_engine_part(sub, sub == e->sub);
                 if (hook != NULL) {
                     draw_owner(sub);
                     hook(sub, m, flags);
@@ -2882,7 +2902,11 @@ void draw_map_scene(map_enviroment *scene) {
         }
         sub = sub->next;
     }
-    wide_scenery_draw(scene, pv);
+    if (!remaster_fills_sides()) {
+        remaster_filler(1);
+        wide_scenery_draw(scene, pv);
+        remaster_filler(0);
+    }
     GfxSetSceneBg(&RenderState, scene);
 }
 
@@ -2997,6 +3021,9 @@ void mapscene_init(map_enviroment *env, obj_dbase *db) {
     }
     env->flags = 3;
     textureset_clear(&db->textures);
+    if (db >= &HeroModelBank[0] && db < &HeroModelBank[DB_COUNT]) {
+        remaster_bank_loading((int)(db - HeroModelBank)); /* the port's: the level's arena, whose new pieces are read from here */
+    }
     load_file_cb(db->textureFile, map_loaded_textureset, env);
 }
 

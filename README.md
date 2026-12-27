@@ -13,6 +13,46 @@ You need your own copy of the game for either. None of its files are included.
 
 **[Download the latest release](https://github.com/jake-r-r-w/crash_bash_decomp/releases/latest)**, and see [Get the port](#get-the-port) for setting it up.
 
+## The remaster (beta)
+
+![Jungle Bash played once, a line wiping between the original's look and the remaster's](docs/screenshots/remaster-compare.webp)
+
+One game, two looks. If you also own *Crash Team Racing Nitro-Fueled*, the port can draw Crash Bash with that game's models and
+textures: the heroes and bosses, every arena, the warp rooms, menus and cutscenes, with real shadows, firelight and moving water.
+Only the picture changes. The game underneath plays exactly as it always has, and **F3** swaps between the two as you play.
+
+> **Windows only for now.** The rest of the port also runs on Linux and Android, but the remaster is made for Windows so far.
+
+![Space Bash, Dante's Dash, El Pogo Loco and the opening, remastered](docs/screenshots/remaster-clip.webp)
+
+| ![Snow Bash, remastered](docs/screenshots/remaster-snow-bash.jpg) | ![Drain Bash, remastered](docs/screenshots/remaster-drain-bash.jpg) |
+|---|---|
+| ![Pogo Painter, remastered](docs/screenshots/remaster-pogo-painter.jpg) | ![A warp room, remastered](docs/screenshots/remaster-warp-room.jpg) |
+| ![Aku Aku and Uka Uka in the opening, remastered](docs/screenshots/remaster-masks.jpg) | ![Crash asleep in the opening, remastered](docs/screenshots/remaster-meadow.jpg) |
+
+### Turning it on
+
+You need a Windows PC, Crash Bash set up as in [Get the port](#get-the-port), and your own copy of *Crash Team Racing Nitro-Fueled*: the
+PlayStation 4 game with its 1.21 update, unpacked on your PC. The part that's read is its `archives` folder, about 23 GB with some 400
+`.pak` files in it. A disc or a `.pkg` can't be read as it is. Nitro-Fueled doesn't go beside `crashbash.exe`: it can stay wherever it is, on
+any drive, and you tell the port where.
+
+1. Run the port, and in the launcher go to **SETTINGS**, then the **GAME** page.
+2. Choose **NITRO-FUELED FOLDER** and pick the `archives` folder. The row then says FOUND. If it says PART FOUND, your update is
+   probably in a folder apart: choose the row again and pick the update's `archives` folder too.
+3. Turn on **REMASTER (BETA)**, the row above it.
+4. Play. The first time, **PLAY** shows a loading bar while the remaster is made ready, for a quarter of a minute or more by how fast the
+   drive is, and each level takes a little longer to load the first time it's played. After that it's ready almost at once. **F3** swaps
+   between the original and the remaster.
+
+If only some things look new, some of the `.pak` files are missing: whatever isn't found stays as the original.
+
+None of Nitro-Fueled's files are included here, as none of Crash Bash's are, and yours are only read, never changed. What the
+port makes from them is kept on your PC, in `remaster/prepared` in its user folder, so that it loads quickly: up to about a gigabyte once every
+level's been played, and safe to delete, as it's made again when it's needed. It's a
+beta: it wants a real graphics card, and some things still look rough. It comes with the release
+after 1.7.1, so 1.7.1 doesn't have it. [docs/REMASTER.md](docs/REMASTER.md) has how it's made.
+
 ## The port against the PlayStation
 
 ![The PlayStation's picture and the port's, a line wiping between them](docs/screenshots/compare-playstation.webp)
@@ -83,6 +123,7 @@ It needs 64-bit Windows 10 or 11 and Direct3D 12, 64-bit Linux with glibc 2.34 o
 | **Filtering**     | Smooth textures, or the original's square texels       |
 | **Upscaling**     | Textures at 2x or 4x                                   |
 | **Icons**         | Crisp hero and boss pictures, or the original's        |
+| **Remaster**      | A beta, Windows only for now, for owners of Crash Team Racing Nitro-Fueled: its models and textures in the game's place, swapped with F3 |
 | **Launcher**      | A menu of its own over the game's demo, with every setting shown in the game as you change it; its words can be translated |
 | **Mods**          | Textures, game files and patches from zips, on the launcher's MODS page |
 | **Custom heroes** | Your own, from a 3D model, in every game, made with the hero tool; Bobby, a dachshund, comes in the tool as an example |
@@ -114,13 +155,6 @@ The port comes with a **hero tool** (`herotool.exe`, in the `herotool` folder ne
 MODS page) for making heroes of your own from a 3D model (`.glb`). A hero plays like one of the originals you pick, with your model,
 card and sounds, in every game and online. Bobby, above, is the example that comes with it. [herotool/README.md](herotool/README.md)
 shows how to use it.
-
-## Coming soon
-
-**Remastered graphics**, for players who also own *Crash Team Racing Nitro-Fueled*. The game plays exactly as it always has, and a
-second look is drawn in its place from Nitro-Fueled's models and textures: its heroes, bosses and arenas, lit with real shadows,
-swapped with the original's look at a key press as you play. It reads them from your own copy of Nitro-Fueled, and none of its
-files are included, as none of Crash Bash's are. It's a proof of concept so far, on Windows first. Pictures when it's ready.
 
 ## Build the port yourself
 

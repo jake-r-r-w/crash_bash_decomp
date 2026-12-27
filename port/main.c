@@ -31,6 +31,9 @@
 #include "platform/crashlog.h"
 #include "platform/achievements.h"
 #include "platform/paldata.h"
+#ifdef BASH_REMASTER
+#include "remaster/nitrofolder.h"
+#endif
 
 int extra_hero_named(const char *id); /* game/main/extraheroes.c: --extra-hero's names */
 void bonus_heroes_dump_to(const char *folder); /* game/main/bonusheroes.c: --dump-hero */
@@ -297,6 +300,7 @@ void platform_vblank(void) {
         if (!(Turbo && Epoch >= TurboFrom) && !net_behind()) {
             host_wait_vblank();
         }
+        gfx_hitch_step(Vblanks);
     }
     if (StopAt >= 0 && TEST_NOW >= StopAt) {
         printf("%d vblanks\n", Vblanks);
@@ -633,7 +637,7 @@ int main(int argc, char **argv) {
     const char *Image = NULL;
     const char *dump_files_to = NULL;
     const char *dump_hero = NULL, *dump_hero_to = NULL, *add_hero = NULL;
-    int antialias = 0, smooth = 0, widescreen = 0, upscale = 0, level_flags = 0, sharp_icons = 0, buttons_apart = 0;
+    int antialias = 0, smooth = 0, widescreen = 0, upscale = 0, level_flags = 0, sharp_icons = 0, buttons_apart = 0, remaster = 0;
     int i;
     int window_w = 0, window_h = 0, render_w = -1, render_h = -1, cheat_menu = 0, save_states = 0, boss_beat = 0, bot = 0, cheats = 0, aim = 0, stall = 0;
     int extra[4] = { 0 }, extra_heroes = 0, heroes[4] = { 0 };
@@ -797,6 +801,10 @@ int main(int argc, char **argv) {
             card_export_pretend(argv[++i], 1);
         } else if (strcmp(argv[i], "--pick-card") == 0 && i + 1 < argc) {
             card_import_pretend(argv[++i]);
+#ifdef BASH_REMASTER
+        } else if (strcmp(argv[i], "--pick-nitro") == 0 && i + 1 < argc) {
+            nitro_choose_pretend(argv[++i]);
+#endif
         } else if (strcmp(argv[i], "--import-card") == 0 && i + 1 < argc) {
             import_card = argv[++i];
         } else if (strcmp(argv[i], "--saves") == 0 && i + 1 < argc) {
@@ -883,6 +891,8 @@ int main(int argc, char **argv) {
             smooth = 1;
         } else if (strcmp(argv[i], "--widescreen") == 0) {
             widescreen = 1;
+        } else if (strcmp(argv[i], "--remaster") == 0) {
+            remaster = 1;
         } else if (strcmp(argv[i], "--sharp-icons") == 0) {
             sharp_icons = 1;
         } else if (strcmp(argv[i], "--buttons-apart") == 0) {
@@ -1157,6 +1167,12 @@ int main(int argc, char **argv) {
     if (smooth) {
         settings()->smooth = 1;
     }
+    if (remaster) {
+        settings()->remaster = 1;
+    }
+#ifdef BASH_REMASTER
+    nitro_folder(); /* there for the player to put their Nitro-Fueled files in, with a note saying so */
+#endif
     if (widescreen) {
         settings()->widescreen = 1;
     }

@@ -6,6 +6,7 @@
 #include "../../platform/controls.h"
 #include "../../platform/prompts.h"
 #include "bash/extraheroes.h"
+#include "../../remaster/remaster.h"
 
 /* PC: a main menu picture's USA number, from the data's (platform/paldata.c) */
 int pal_mainmenu_usa(int picture);
@@ -417,12 +418,54 @@ static const GfxTex *tex_of(u16 image, u16 palette) {
         if (face != NULL) {
             return face;
         }
+        /* PC: and with the remaster's look, the other game's own picture of that hero (remaster/remaster.c) */
+        if (DrawingSprite) {
+            s32 hero, fw, fh;
+
+            for (hero = 1; hero <= 8; hero++) {
+                if (IconImage[hero] != 0 && (IconImage[hero] & 0xFFF) == im->index) {
+                    const u32 *art = remaster_face(hero, t->w, t->h, &fw, &fh);
+
+                    if (art != NULL) {
+                        return gfx_texture_art_smooth(0x52454D4153464143ULL + (uint64_t)hero, art, fw, fh, t->w, t->h);
+                    }
+                }
+            }
+        }
     }
     if (ts == &HeroModelBank[DB_MainmenuModels].textures && DrawingSprite) {
         const GfxTex *face = extra_hero_menu_portrait(pal_mainmenu_usa(im->index), t->w, t->h);
 
         if (face != NULL) {
             return face;
+        }
+        if (remaster_look() && (OwnerSub == NULL || extra_hero_portrait(OwnerSub, t->w, t->h) == NULL)) {
+            /* PC: the remaster's too (titles.c's TeamModeHeroFrames: each hero's picture) */
+            static const u16 Pictures[9] = { 0, 0x6B, 0x67, 0x69, 0x7B, 0x73, 0x71, 0x6D, 0x6F };
+            s32 hero, fw, fh, which = pal_mainmenu_usa(im->index);
+
+            for (hero = 1; hero <= 8; hero++) {
+                const u32 *art = Pictures[hero] == which ? remaster_menu_face(hero, &fw, &fh) : NULL;
+
+                if (art != NULL) {
+                    return gfx_texture_art_smooth(0x52454D4D454E5546ULL + (uint64_t)hero, art, fw, fh, t->w, t->h);
+                }
+            }
+        }
+    }
+    if (DrawingSprite && ts != &HeroModelBank[DB_Interface].textures && remaster_look()) {
+        /* PC: a boss's, from his own file: the remaster's too */
+        s32 bank, fw, fh, who;
+
+        for (bank = 0; bank < DB_COUNT && ts != &HeroModelBank[bank].textures; bank++) {
+        }
+        who = remaster_boss_face(bank, im->index);
+        if (who != 0) {
+            const u32 *art = remaster_face(who, t->w, t->h, &fw, &fh);
+
+            if (art != NULL) {
+                return gfx_texture_art_smooth(0x52454D4153464143ULL + (uint64_t)who, art, fw, fh, t->w, t->h);
+            }
         }
     }
     if (OwnerSub != NULL && DrawingSprite) {
@@ -450,6 +493,11 @@ static const GfxTex *tex_of(u16 image, u16 palette) {
         }
     }
     if (is_text(ts, im->index)) {
+        /* PC: with the remaster's look its edges are made smooth at four times the size, then sharp: blocks of the PS1's
+           size over a picture that's sharp everywhere else are what shows most */
+        if (remaster_look()) {
+            return gfx_texture_crisp(TEX_ID(image, palette, t->pix) ^ ICON_ID, base + t->pix, t->w, t->h, t->flag ? 8 : 4, pal);
+        }
         return gfx_texture_sharp(TEX_ID(image, palette, t->pix), base + t->pix, t->w, t->h, t->flag ? 8 : 4, pal);
     }
     if (gfx_smooth()) {
@@ -635,9 +683,17 @@ void draw_viewport(s32 layer, s32 x, s32 y, s32 w, s32 h, s32 fill, u32 colour) 
     gfx_mark(0, 0);
     gfx_set_clip(x, y, w, h);
     if (fill) {
+        uint32_t own;
+
+        /* (the remaster's: where an arena has a light of its own, the picture starts as that light's colour) */
+        if (whole && remaster_back_colour(&own)) {
+            colour = own;
+        }
         BackPixels = NULL;
         fill_rect(key + 1, x - extra, y, w + extra * 2, h, colour);
-    } else if (extra > 0) {
+    } else if (extra > 0 && !remaster_fills_sides()) {
+        /* (the remaster's arenas start each picture as their light's colour, all of it. Filled with the same colour here, the sides
+           came out a shade off the middle's: a fill is lit as the game's drawing is, and an empty picture isn't) */
         /* A level that fills all of a 4:3 screen doesn't clear what's behind it, so past its sides, where it can leave gaps, old pictures would stay, and what's blended there would build up. */
         fill_rect(KEY_BACK, x - extra, y, extra, h, 0);
         fill_rect(KEY_BACK, x + w, y, extra, h, 0);
@@ -715,8 +771,36 @@ void draw_line(s32 layer, DVECTOR a, DVECTOR b, u32 colour_a, u32 colour_b) {
     gfx_quad(key, v, NULL, GFX_OPAQUE);
 }
 
+/* The subengine an engine's drawing (prims.c's loop over its list, first to last), and whose hero it is, for draw_owner: a player's hero_sub, or one of the
+   few after it, what they hold or ride. It's kept here as the list goes by, not looked for back along prev: a script's subengine, or a loading screen's, is in
+   no list and has nothing there (it crashed, 2026-12-26) */
+static const struct subengine *EngineSub;
+static s32 EngineShows, EngineSince;
+
+static s32 hero_shown(const struct subengine *sub) {
+    s32 i;
+
+    for (i = 0; sub != NULL && i < 4; i++) {
+        if (Heroes[i].hero_sub == sub && (u32)(Heroes[i].hero_name - 1) < 8) {
+            return GFX_SHOWS_HERO + i;
+        }
+    }
+    return GFX_SHOWS_NOTHING;
+}
+
+void draw_engine_part(const struct subengine *sub, s32 first) {
+    s32 shows = hero_shown(sub);
+
+    if (first || shows != GFX_SHOWS_NOTHING || ++EngineSince >= 8) {
+        EngineShows = shows;
+        EngineSince = 0;
+    }
+    EngineSub = sub;
+}
+
 /* Named by what it shows too: a subengine given another model or text is a new thing, not this one moved. */
 void draw_owner(const struct subengine *sub) {
+    remaster_owner(sub);
     OwnerSub = sub;
     OwnerId = sub != NULL ? (uint64_t)(uintptr_t)sub ^ ((uint64_t)(uintptr_t)sub->u6C.ptr * 0x9E3779B97F4A7C15ULL) : 0;
     OwnerPart = 0;
@@ -725,23 +809,7 @@ void draw_owner(const struct subengine *sub) {
     gfx_mark_owner(OwnerId);
     /* a player's hero, for the launcher's examples to look at (gfx_psx_model): the game's own word for which model is one, in
        every game, whatever it rides */
-    {
-        s32 i, hero = GFX_SHOWS_NOTHING;
-
-        const struct subengine *part = sub;
-        s32 steps;
-
-        /* or a later part of its engine's (what it holds or rides) */
-        for (steps = 0; part != NULL && steps < 8 && hero == GFX_SHOWS_NOTHING; steps++, part = part->prev) {
-            for (i = 0; i < 4; i++) {
-                if (Heroes[i].hero_sub == part && (u32)(Heroes[i].hero_name - 1) < 8) {
-                    hero = GFX_SHOWS_HERO + i;
-                    break;
-                }
-            }
-        }
-        gfx_mark_shows(hero);
-    }
+    gfx_mark_shows(sub != NULL && sub == EngineSub ? EngineShows : hero_shown(sub));
 }
 
 /* A model draws its faces as one part, named by its mesh: frames of an animation share one, and move;
@@ -869,6 +937,144 @@ void draw_mesh_tri(s32 layer, const DrawFace *f, const ViewPoint q[3], s32 face,
     gfx_face_tri(key, v, t, blend_of(f), wind, hidden);
 }
 
+#ifdef BASH_REMASTER
+/* The colour of a face's picture taken all together, 0xBBGGRR, for the remaster's dump of a model (0: it has none) */
+uint32_t draw_face_average(const DrawFace *f) {
+    const ImageReg *im = &Images[f->image & (MAX_IMAGES - 1)];
+    const obj_textureset *ts = im->set;
+    const obj_texture *t;
+    const u16 *pal;
+    const u8 *pix;
+    u32 sum[3] = { 0, 0, 0 }, n = 0;
+    s32 i, count;
+
+    if (ts == NULL || ts->tex == NULL || ts->base == NULL || f->palette == 0 || Palettes[f->palette].set == NULL ||
+        Palettes[f->palette].set->ent == NULL) {
+        return 0;
+    }
+    t = &ts->tex[im->index];
+    pix = (const u8 *)ts->base + t->pix;
+    pal = (const u16 *)((const u8 *)Palettes[f->palette].set->base + Palettes[f->palette].set->ent[Palettes[f->palette].index].off);
+    count = t->w * t->h;
+    for (i = 0; i < count; i++) {
+        u16 c = pal[t->flag ? pix[i] : (pix[i >> 1] >> ((i & 1) * 4)) & 15];
+
+        if (c != 0) {
+            sum[0] += (c & 31) << 3;
+            sum[1] += ((c >> 5) & 31) << 3;
+            sum[2] += ((c >> 10) & 31) << 3;
+            n++;
+        }
+    }
+    return n == 0 ? 0 : (sum[0] / n) | (sum[1] / n) << 8 | (sum[2] / n) << 16;
+}
+
+/* and the picture itself, into a file (a PAM, RGBA: 0 for the palette's see-through colour), for the same dump */
+void draw_face_save(const DrawFace *f, const char *path) {
+    const ImageReg *im = &Images[f->image & (MAX_IMAGES - 1)];
+    const obj_texture *t;
+    const u16 *pal;
+    const u8 *pix;
+    FILE *out;
+    s32 i;
+
+    if (draw_face_average(f) == 0 || (out = fopen(path, "wb")) == NULL) {
+        return;
+    }
+    t = &im->set->tex[im->index];
+    pix = (const u8 *)im->set->base + t->pix;
+    pal = (const u16 *)((const u8 *)Palettes[f->palette].set->base + Palettes[f->palette].set->ent[Palettes[f->palette].index].off);
+    fprintf(out, "P7\nWIDTH %d\nHEIGHT %d\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n", (int)t->w, (int)t->h);
+    for (i = 0; i < t->w * t->h; i++) {
+        u16 c = pal[t->flag ? pix[i] : (pix[i >> 1] >> ((i & 1) * 4)) & 15];
+
+        fputc((c & 31) << 3, out);
+        fputc(((c >> 5) & 31) << 3, out);
+        fputc(((c >> 10) & 31) << 3, out);
+        fputc(c != 0 ? 255 : 0, out);
+    }
+    fclose(out);
+}
+
+int draw_face_size(const DrawFace *f, int *h) {
+    const ImageReg *im = &Images[f->image & (MAX_IMAGES - 1)];
+
+    if (im->set == NULL || im->set->tex == NULL) {
+        return 0;
+    }
+    *h = im->set->tex[im->index].h;
+    return im->set->tex[im->index].w;
+}
+
+void draw_remaster_tri(int32_t layer, const ViewPoint q[3], const uint32_t rgba[3], const signed char normals[3][3], const void *tex,
+                       const float uv[6], uint64_t object, int32_t face, int32_t solid, int32_t shadow_only, const float *was) {
+    s32 key = key_of(layer);
+    GfxVert v[3];
+    s32 i;
+
+    if (key < 0 || behind_camera(q)) {
+        return;
+    }
+    for (i = 0; i < 3; i++) {
+        v[i].x = q[i].x;
+        v[i].y = q[i].y;
+        v[i].w = q[i].w;
+        v[i].u = uv[i * 2];
+        v[i].v = uv[i * 2 + 1];
+        v[i].rgba = rgba[i];
+    }
+    /* another game's models have ten times the faces: those that can't be seen aren't given to the renderer at all */
+    if (gfx_off_screen(v)) {
+        return;
+    }
+    /* (one turned from the eye that the sun reaches is given all the same, for its shadow only) */
+    if (solid && !shadow_only && q[0].w > 1 && q[1].w > 1 && q[2].w > 1 &&
+        (v[1].x - v[0].x) * (v[2].y - v[0].y) - (v[2].x - v[0].x) * (v[1].y - v[0].y) > 0) {
+        return;
+    }
+    gfx_mark(object, face);
+    gfx_normals(normals);
+    gfx_was(was);
+    if (shadow_only) {
+        gfx_own_light(2);
+        gfx_face_tri(key, v, tex, GFX_OPAQUE, 0, 0);
+        gfx_own_light(1);
+        return;
+    }
+    gfx_face_tri(key, v, tex, GFX_OPAQUE, 0, 0);
+}
+
+void draw_remaster_effect(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
+                        int32_t face, const float *was, int32_t blend) {
+    s32 key = key_of(layer);
+    GfxVert v[3];
+    s32 i;
+
+    if (key < 0 || behind_camera(q)) {
+        return;
+    }
+    for (i = 0; i < 3; i++) {
+        v[i].x = q[i].x;
+        v[i].y = q[i].y;
+        v[i].w = q[i].w;
+        v[i].u = uv[i * 2];
+        v[i].v = uv[i * 2 + 1];
+        v[i].rgba = rgba;
+    }
+    if (gfx_off_screen(v)) {
+        return;
+    }
+    gfx_mark(object, face);
+    gfx_was(was);
+    gfx_tri(key, v, tex, blend);
+}
+
+void draw_remaster_glow(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
+                        int32_t face, const float *was) {
+    draw_remaster_effect(layer, q, rgba, tex, uv, object, face, was, GFX_GLOW);
+}
+#endif
+
 void draw_mesh_tri_plain(s32 layer, const DrawFace *f, const ViewPoint q[3], s32 face, s32 wind, s32 hidden) {
     s32 key = key_of(layer);
     GfxVert v[3];
@@ -974,6 +1180,8 @@ void draw_clear(void) {
 }
 
 void draw_end_frame(void) {
+    remaster_owner(NULL);
+    remaster_frame_end();
     draw_back();
     if (ScreenRect != NULL) {
         gfx_set_screen(ScreenRect->w, ScreenRect->h);

@@ -76,6 +76,12 @@ void view_set_distance(int distance) {
     Distance = distance & 0xFFFF;
 }
 
+void view_get_projection(float *cx, float *cy, float *distance) {
+    *cx = (float)CentreX / 65536.0f;
+    *cy = (float)CentreY / 65536.0f;
+    *distance = (float)Distance;
+}
+
 void view_set_rotation(const void *matrix) {
     const MATRIX *a = matrix;
     int i, j;
@@ -93,6 +99,18 @@ void view_set_translation(const void *matrix) {
     Trans[0] = a->t[0];
     Trans[1] = a->t[1];
     Trans[2] = a->t[2];
+}
+
+void view_get(void *matrix) {
+    MATRIX *a = matrix;
+    int i, j;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            a->m[i][j] = Rot[i][j];
+        }
+        a->t[i] = Trans[i];
+    }
 }
 
 void view_set_translation_vector(const void *vector) {
@@ -123,6 +141,24 @@ void project_point(const void *point, ViewPoint *out) {
         out->sx = x < -0x400 ? -0x400 : x > 0x3FF ? 0x3FF : x;
         out->sy = y < -0x400 ? -0x400 : y > 0x3FF ? 0x3FF : y;
     }
+    out->view[0] = ir[0];
+    out->view[1] = ir[1];
+    out->view[2] = ir[2];
+    d = z < 1 ? 1.0f : (float)z;
+    out->x = (float)CentreX / 65536.0f + (float)Distance * (float)ir[0] / d;
+    out->y = (float)CentreY / 65536.0f + (float)Distance * (float)ir[1] / d;
+    out->w = d;
+}
+
+void project_point_plain(const void *point, ViewPoint *out) {
+    const SVECTOR *v = point;
+    int32_t mac[3], ir[3], z;
+    float d;
+
+    rotate(Trans, v->vx, v->vy, v->vz, 1, mac, ir);
+    z = mac[2];
+    out->sz = z < 0 ? 0 : z > 0xFFFF ? 0xFFFF : z;
+    out->sx = out->sy = 0;
     out->view[0] = ir[0];
     out->view[1] = ir[1];
     out->view[2] = ir[2];

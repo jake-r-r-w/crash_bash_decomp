@@ -37,6 +37,13 @@ extern "C" {
 #include "portmap.h"
 #include "prompts.h"
 #include "settings.h"
+#if defined(BASH_REMASTER) && !defined(SDL_PLATFORM_ANDROID)
+#define NITRO_ROW /* the remaster's NITRO-FUELED FOLDER: a phone's chooser gives no path to read files by */
+#include "../remaster/nitrofolder.h"
+int remaster_models_started(void); /* ../remaster/model.h */
+void nitro_forget(void);           /* ../remaster/nitro.h */
+int remaster_play_ready(float *done); /* ../remaster/remaster.h */
+#endif
 
 /* game/main/videomenu.c's (bash/videomenu.h, with the game's own types) */
 int video_option_count(void);
@@ -60,7 +67,7 @@ const char *const TabNames[NUM_TABS] = { "tab.play", "tab.online", "tab.settings
 const char *const TabIds[NUM_TABS] = { "play", "online", "settings", "credits", "quit" };
 
 /* a screen in place of a tab's own rows: the players' order before playing, and online's lobbies */
-enum { SUB_NONE, SUB_PLAYERS, SUB_HOST, SUB_JOIN, SUB_JOINED };
+enum { SUB_NONE, SUB_LOADING, SUB_PLAYERS, SUB_HOST, SUB_JOIN, SUB_JOINED };
 
 enum { PAGE_GAME, PAGE_VIDEO, PAGE_CONTROLS, PAGE_MODS, PAGE_DATA };
 #ifdef SDL_PLATFORM_ANDROID
@@ -95,11 +102,13 @@ enum {
     R_HERO_TOOL,
     R_MOD,
     R_FOLDER,
+    R_NITRO, /* the GAME page's: where the remaster's files are */
     R_IMPORT,
     R_EXPORT,
 };
-enum { SET_SKIP_INTRO, SET_SKIP_LOADING, SET_CHEAT_MENU, SET_SAVE_STATES, SET_ONLINE_BALLISTIX_CAM, SET_LANGUAGE };
-const char *const OptionNames[] = { "game.skip_intro", "game.skip_loading", "game.cheat_menu", "game.save_states", "game.online_ballistix_cam", "game.language" };
+enum { SET_SKIP_INTRO, SET_SKIP_LOADING, SET_CHEAT_MENU, SET_SAVE_STATES, SET_ONLINE_BALLISTIX_CAM, SET_REMASTER, SET_LANGUAGE };
+const char *const OptionNames[] = { "game.skip_intro", "game.skip_loading", "game.cheat_menu", "game.save_states", "game.online_ballistix_cam", "game.remaster",
+                                    "game.language" };
 
 struct RowInfo {
     int kind, id;
@@ -130,10 +139,21 @@ void build_rows(void) {
     switch (Page) {
     case PAGE_GAME:
         for (i = SET_SKIP_INTRO; i <= SET_LANGUAGE; i++) {
-            /* LANGUAGE only with a choice: another language's file, or the European disc's */
+            /* LANGUAGE only with a choice: another language's file, or the European disc's; REMASTER only in a build with it
+               (port/remaster/) */
+#ifndef BASH_REMASTER
+            if (i == SET_REMASTER) {
+                continue;
+            }
+#endif
             if (i != SET_LANGUAGE || NumLanguages > 1) {
                 Rows[n++] = { R_OPTION, i };
             }
+#ifdef NITRO_ROW
+            if (i == SET_REMASTER) {
+                Rows[n++] = { R_NITRO, 0 };
+            }
+#endif
         }
         break;
     case PAGE_VIDEO:
@@ -354,6 +374,7 @@ const char *row_label(const RowInfo &r, char *buf, size_t size) {
         return buf;
     }
     case R_FOLDER: return text(FolderNames[r.id]);
+    case R_NITRO: return text("game.nitro");
     case R_IMPORT: return text("data.import");
     case R_EXPORT: return text("data.export");
     }
@@ -388,7 +409,11 @@ void row_value(const RowInfo &r, char *out, size_t size, char *glyph, size_t gly
         } else if (r.id == SET_ONLINE_BALLISTIX_CAM) {
             SDL_strlcpy(out, text(s->online_ballistix_camera ? "value.behind" : "value.original"), size);
         } else {
-            int on = r.id == SET_SKIP_INTRO ? s->skip_intro : r.id == SET_SKIP_LOADING ? s->skip_loading : r.id == SET_CHEAT_MENU ? s->cheat_menu : s->save_states;
+            int on = r.id == SET_SKIP_INTRO     ? s->skip_intro
+                     : r.id == SET_SKIP_LOADING ? s->skip_loading
+                     : r.id == SET_CHEAT_MENU   ? s->cheat_menu
+                     : r.id == SET_REMASTER     ? s->remaster
+                                                : s->save_states;
 
             SDL_strlcpy(out, text(on ? "value.on" : "value.off"), size);
         }
@@ -429,6 +454,14 @@ void row_value(const RowInfo &r, char *out, size_t size, char *glyph, size_t gly
     case R_FOLDER:
         SDL_strlcpy(out, text(WhereIds[folders_where(r.id)]), size);
         break;
+#ifdef NITRO_ROW
+    case R_NITRO: {
+        static const char *const Ids[] = { "value.not_set", "value.part_found", "value.found" };
+
+        SDL_strlcpy(out, text(Ids[nitro_status()]), size);
+        break;
+    }
+#endif
     default:
         break;
     }
@@ -527,6 +560,20 @@ const char *row_help(const RowInfo &r, char *buf, size_t size) {
         SDL_snprintf(buf, size, "%s\n\n%s", text("data.folder.help"), path);
         return buf;
     }
+#ifdef NITRO_ROW
+    case R_NITRO: {
+        char where[1600];
+
+        nitro_where(where, sizeof(where));
+#ifdef _WIN32
+        for (char *c = where; *c != '\0'; c++) {
+            *c = *c == '/' ? '\\' : *c;
+        }
+#endif
+        SDL_snprintf(buf, size, "%s%s%s", text("game.nitro.help"), where[0] != '\0' ? "\n\n" : "", where);
+        return buf;
+    }
+#endif
     case R_IMPORT: return text("data.import.help");
     case R_EXPORT: return text("data.export.help");
     default: return "";
@@ -536,7 +583,10 @@ const char *row_help(const RowInfo &r, char *buf, size_t size) {
 /* How it is online: the host's, everyone's own, never... */
 const char *row_tag(const RowInfo &r) {
     switch (r.kind) {
-    case R_OPTION: return text(r.id == SET_SAVE_STATES ? "tag.never_online" : (r.id == SET_LANGUAGE || r.id == SET_ONLINE_BALLISTIX_CAM) ? "tag.own_online" : "tag.host");
+    case R_OPTION:
+        return text(r.id == SET_SAVE_STATES                                                                      ? "tag.never_online"
+                    : r.id == SET_LANGUAGE || r.id == SET_REMASTER || r.id == SET_ONLINE_BALLISTIX_CAM ? "tag.own_online"
+                                                                                                                 : "tag.host");
     case R_VIDEO:
     case R_DEADZONE:
     case R_PROMPTS:
@@ -546,6 +596,7 @@ const char *row_tag(const RowInfo &r) {
     case R_MODS_FOLDER:
     case R_HERO_TOOL:
     case R_FOLDER:
+    case R_NITRO:
     case R_IMPORT:
     case R_EXPORT: return text("tag.pc");
     default: return "";
@@ -613,6 +664,14 @@ void change(const RowInfo &r, int dir) {
         case SET_SKIP_LOADING: s->skip_loading = !s->skip_loading; break;
         case SET_CHEAT_MENU: s->cheat_menu = !s->cheat_menu; break;
         case SET_SAVE_STATES: s->save_states = !s->save_states; break;
+        case SET_REMASTER:
+            s->remaster = !s->remaster;
+#ifdef NITRO_ROW
+            if (s->remaster && nitro_status() == NITRO_NONE) {
+                notice(text("game.nitro.needed"), 240);
+            }
+#endif
+            break;
         case SET_ONLINE_BALLISTIX_CAM: s->online_ballistix_camera = !s->online_ballistix_camera; break;
         case SET_LANGUAGE: use_language((language_at() + (dir < 0 ? NumLanguages - 1 : 1)) % NumLanguages); break;
         }
@@ -710,6 +769,12 @@ void choose(const RowInfo &r) {
         folders_choose(r.id);
         sound(LAUNCHER_SOUND_PICK);
         break;
+#ifdef NITRO_ROW
+    case R_NITRO:
+        nitro_choose(log_on() ? nullptr : host_window());
+        sound(LAUNCHER_SOUND_PICK);
+        break;
+#endif
     case R_IMPORT:
         card_import_choose(host_window());
         sound(LAUNCHER_SOUND_PICK);
@@ -765,7 +830,7 @@ void update_waiting(void) {
 #define LIT_STEPS 40
 int PlayerLit[PLAYERS];
 
-void start_game(void) {
+void begin_game(void) {
     compare_end();
     if (log_on()) {
         printf("launcher: play at vblank %d\n", platform_vblanks());
@@ -776,6 +841,41 @@ void start_game(void) {
     /* the game again from its very beginning, without the demo that played behind: as the program would start with no launcher */
     fflush(stdout);
     platform_restart(0);
+}
+
+/* The remaster's models, pictures and shaders are made ready first, under a bar (docs/REMASTER.md, Loading): at once, if they are already */
+float Loaded, LoadedShown;
+
+int loading_done(void) {
+#ifdef NITRO_ROW
+    return remaster_play_ready(&Loaded);
+#else
+    return 1;
+#endif
+}
+
+void start_game(void) {
+    LoadedShown = 0;
+    if (loading_done()) {
+        begin_game();
+        return;
+    }
+    if (log_on()) {
+        printf("launcher: loading at vblank %d\n", platform_vblanks());
+    }
+    Tab = TAB_PLAY;
+    Sub = SUB_LOADING;
+    InBody = 1;
+}
+
+void step_loading(int pressed) {
+    if (pressed & PAD_TRIANGLE) {
+        sound(LAUNCHER_SOUND_PICK);
+        Sub = SUB_NONE;
+        InBody = 0;
+    } else if (loading_done()) {
+        begin_game();
+    }
 }
 
 void open_players(void) {
@@ -2270,6 +2370,15 @@ void draw_play(ImDrawList *d, float top, float bottom) {
     char line[64], one[16];
     float x = LIST_X, y = top + 50;
 
+    if (Sub == SUB_LOADING) {
+        /* (it eases to where it's got to, as that goes by whole models) */
+        LoadedShown += (Loaded - LoadedShown) * SDL_min(ImGui::GetIO().DeltaTime * 6, 1.0f);
+        say(d, Inter, 14, x, top + 7, Yellow, text("play.loading"));
+        box(d, x, y, LIST_W, 14, Panel, 7);
+        box(d, x, y, SDL_max(LIST_W * LoadedShown, 14.0f), 14, Yellow, 7);
+        right_side(d, LIST_X + LIST_W + 40, top, bottom, text("play.loading"), text("play.loading.help"), nullptr, nullptr, 0, nullptr, 0);
+        return;
+    }
     if (Sub == SUB_PLAYERS) {
         say(d, Inter, 14, x, top + 7, Yellow, text("players.title"));
         for (int i = 0; i < PLAYERS; i++) {
@@ -2421,7 +2530,7 @@ void draw_footer(ImDrawList *d) {
             x += hint(d, x, y, CONTROL_CROSS, text("hint.on_off"), PAD_CROSS);
             x += hint(d, x, y, CONTROL_L2, text("hint.move_up"), PAD_L2);
             x += hint(d, x, y, CONTROL_R2, text("hint.move_down"), PAD_R2);
-        } else if (r.kind == R_FOLDER) {
+        } else if (r.kind == R_FOLDER || r.kind == R_NITRO) {
             x += hint(d, x, y, CONTROL_CROSS, text("hint.pick_folder"), PAD_CROSS);
         } else if (r.kind == R_MODS_FOLDER || r.kind == R_HERO_TOOL || r.kind == R_IMPORT || r.kind == R_EXPORT || r.kind == R_RESET) {
             x += hint(d, x, y, CONTROL_CROSS, text("hint.open"), PAD_CROSS);
@@ -2437,7 +2546,7 @@ void draw_footer(ImDrawList *d) {
     } else if (Sub == SUB_JOIN && Typing) {
         x += hint(d, x, y, CONTROL_START, text("hint.join"), PAD_START);
         x += hint(d, x, y, CONTROL_TRIANGLE, text("hint.back"), 0);
-    } else if (Sub == SUB_PLAYERS) {
+    } else if (Sub == SUB_PLAYERS || Sub == SUB_LOADING) {
         x += hint(d, x, y, CONTROL_TRIANGLE, text("hint.back"), PAD_TRIANGLE);
     } else if (Sub == SUB_HOST || Sub == SUB_JOINED) {
         x += hint(d, x, y, CONTROL_TRIANGLE, text("hint.leave"), PAD_TRIANGLE);
@@ -2453,7 +2562,7 @@ void draw_footer(ImDrawList *d) {
     /* PLAY, or online's START */
     {
         const char *what = Sub == SUB_HOST ? text("hint.start_online") : text("hint.play");
-        int can = Sub == SUB_HOST ? net_lobby_machines() >= 2 && Lobby == LOBBY_OPEN : Sub != SUB_JOIN && Sub != SUB_JOINED;
+        int can = Sub == SUB_HOST ? net_lobby_machines() >= 2 && Lobby == LOBBY_OPEN : Sub != SUB_JOIN && Sub != SUB_JOINED && Sub != SUB_LOADING;
         float bw = measure(Lilita, 22, what).x + 64, bx = W - 40 - bw;
 
         say(d, Inter, 12, bx - measure(Inter, 12, version).x - 20, y - 7, Dim, version);
@@ -2687,6 +2796,30 @@ void launcher_step(void) {
     if (folders_poll()) {
         sound(LAUNCHER_SOUND_PICK);
     }
+#ifdef NITRO_ROW
+    /* Nitro-Fueled's folder picked there: read from now, or from the next start if some of its files have been already */
+    if (int took = nitro_take(); took != 0) {
+        char said[sizeof(Notice)];
+
+        SDL_strlcpy(said, text(took == NITRO_EMPTY                  ? "game.nitro.empty"
+                               : took == NITRO_UNSAVED              ? "game.nitro.unsaved"
+                               : nitro_status() != NITRO_ALL        ? "game.nitro.part"
+                               : settings()->remaster               ? "game.nitro.found"
+                                                                    : "game.nitro.found_off"),
+                    sizeof(said));
+        if (took == NITRO_TAKEN && remaster_models_started()) {
+            SDL_strlcat(said, " ", sizeof(said));
+            SDL_strlcat(said, text("game.nitro.restart"), sizeof(said));
+        } else if (took == NITRO_TAKEN) {
+            nitro_forget();
+        }
+        if (log_on()) {
+            printf("nitro: took %d, status %d\n", took, nitro_status());
+        }
+        notice(said, 360);
+        sound(took == NITRO_TAKEN ? LAUNCHER_SOUND_PICK : LAUNCHER_SOUND_NO);
+    }
+#endif
     /* a memory card picked in the system's chooser: its saves into the slots, which the game reads again, and what happened said */
     {
         char said[160];
@@ -2710,6 +2843,10 @@ void launcher_step(void) {
         build_rows();
     }
     /* a screen of its own takes every press */
+    if (Sub == SUB_LOADING) {
+        step_loading(pressed);
+        return;
+    }
     if (Sub == SUB_PLAYERS) {
         update_players(pressed);
         return;
