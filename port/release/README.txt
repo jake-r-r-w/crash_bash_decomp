@@ -23,8 +23,12 @@ European disc, copy SCES_028.34 from it there too: some of the menus' words are
 only in that file, and without it they stay in English.
 
 After an update that reads more of the European disc, the game makes its copy
-again by itself the first time it starts, from the image or CRASHBSH.DAT it was
-made from, or else a disc image in the same folder as @PROGRAM@.
+again by itself the first time it starts. It keeps the disc's own files for that,
+in the disc folder beside its copy (about 110 MB), so your image can go. A copy
+made by 1.8.1 or earlier is made again from the image it came from, or one in
+the same folder as @PROGRAM@ or, with Crash Bash in its name, in your downloads,
+documents or on your desktop. If there's none, the menu the game opens with says
+so, and REMAKE GAME DATA, on the Data page under Settings, asks for it once.
 
 @NEEDS@
 

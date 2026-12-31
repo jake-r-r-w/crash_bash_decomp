@@ -33,6 +33,8 @@
  *   node port/tests/playtest.mjs props
  *       A pack's own rides and props (docs/HERO_PACKS.md, Props of its own), made by port/tests/props.mjs: each in its game, none refused,
  *       the game the same at every step as without them, and shots on a contact sheet to look over.
+ *   node port/tests/playtest.mjs remake [--disc FILE]
+ *       Data an update has left behind making itself again, from the European disc's image: for a change to paldata.c, discimage.c or remake.c.
  *   node port/tests/playtest.mjs mods
  *       Mods from a mods folder: zips of textures, of archive files and of patches to them, broken ones, and which wins, by the
  *       pictures of one mode.
@@ -1875,6 +1877,64 @@ if (ANDROID && adb(['get-state']).stdout.trim() !== 'device') {
     process.exit(2);
 }
 /* A disc image's data comes out the same as the disc's, from each kind of image, and a wrong image is turned away. Needs make disc's image. */
+/* Data an update has left behind makes itself again (docs/PORT.md, Making the data again): from the disc's files the game kept, from an
+   image in a usual folder, or from one picked in the launcher; and up to date data keeps those files while its image is there. Needs the
+   European disc's image (--disc FILE). Old data is new data with its table's hash changed. */
+async function remake(args) {
+    const exe = path.resolve(ROOT, option(args, '--exe', DEFAULT_EXE));
+    const disc = path.resolve(ROOT, option(args, '--disc', 'protos/PAL_retail/Crash Bash (Europe).bin'));
+    const dir = path.join(OUT, 'remake'), usual = path.join(dir, 'usual') + path.sep;
+    const at = (d, f = 'CRASHBSH.DAT') => path.join(dir, d, f);
+    const results = [];
+
+    if (!fs.existsSync(disc)) {
+        console.log(`playtest.mjs remake needs the European disc's image: --disc FILE (not ${disc})`);
+        return 2;
+    }
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(path.join(usual, 'Crash Bash (Europe)'), { recursive: true });
+    fs.writeFileSync(path.join(usual, 'Crash notes.bin'), 'not a disc');
+    const play = async (d, name, a = [], env = {}) => {
+        fs.mkdirSync(path.join(dir, d), { recursive: true });
+        Object.assign(process.env, { CRASHBASH_USER_FOLDER: path.join(dir, d), CRASHBASH_USUAL_FOLDER: path.join(dir, 'nowhere'), ...env });
+        return run(exe, ['--data', at(d), '--skip-intro', ...(a.includes('--launcher') ? [] : ['--frames', '30', '--no-window']), ...a], path.join(dir, `${name}.txt`), { timeout: MODE_TIMEOUT });
+    };
+    const fresh = async () => fs.readFileSync(at('fresh'));
+    const age = d => {
+        const b = fs.readFileSync(at('fresh'));
+
+        b.writeUInt32LE(b.readUInt32LE(b.length - 32) ^ 1, b.length - 32);
+        fs.mkdirSync(path.join(dir, d), { recursive: true });
+        fs.writeFileSync(at(d), b);
+    };
+    const check = async (name, d, r, more = true) => {
+        const same = r.code === 0 && fs.existsSync(at(d)) && fs.readFileSync(at(d)).equals(await fresh());
+
+        results.push([name, { pass: same && more, what: same ? (more ? 'the same as made fresh' : 'the disc\'s files aren\'t kept') : `exit ${r.code}, not the same` }]);
+    };
+    const kept = d => fs.existsSync(at(d, 'disc/CRASHBSH.DAT')) && fs.existsSync(at(d, 'disc/SCES_028.34'));
+
+    await check('from an image, its files kept', 'fresh', await play('fresh', 'fresh', ['--image', disc]), kept('fresh'));
+    age('kept');
+    fs.cpSync(path.join(dir, 'fresh', 'disc'), path.join(dir, 'kept', 'disc'), { recursive: true });
+    await check('old, from the files kept', 'kept', await play('kept', 'kept'));
+    age('usual-old');
+    fs.copyFileSync(disc, path.join(usual, 'Crash Bash (Europe)', 'disc.bin'));
+    await check('old, from an image in a usual folder', 'usual-old', await play('usual-old', 'usual', [], { CRASHBASH_USUAL_FOLDER: usual }), kept('usual-old'));
+    age('note');
+    fs.writeFileSync(at('note', 'CRASHBSH.DAT.source'), disc);
+    await check('old, from the image it was made from', 'note', await play('note', 'note'), kept('note'));
+    age('picked');
+    const first = await play('picked', 'picked', ['--launcher', '--pick-disc', disc, '--frames', '1500']);
+    await check('old, picked in the launcher', 'picked', first.code === 0 ? await play('picked', 'picked2') : first, kept('picked'));
+    age('wrong');
+    const before = fs.readFileSync(at('wrong'));
+    const wrong = await play('wrong', 'wrong', ['--launcher', '--pick-disc', path.join(usual, 'Crash notes.bin'), '--frames', '200']);
+    results.push(['a wrong file picked', { pass: wrong.code === 0 && /^data: made again from .*: That doesn't look like a disc/m.test(wrong.text) && fs.readFileSync(at('wrong')).equals(before) && !fs.existsSync(at('wrong', 'CRASHBSH.DAT.new')), what: 'refused, the old data left as it was' }]);
+    fs.rmSync(dir, { recursive: true, force: true });
+    return report(results);
+}
+
 async function image(args) {
     const exe = option(args, '--exe', DEFAULT_EXE);
     const dir = path.join(OUT, 'image');
@@ -2606,9 +2666,9 @@ async function replay(args) {
     return report(results);
 }
 
-const commands = { bosses, modes, adventure, challenges, same, hero, heroes, props, menu, mouse, pads, controls, identical, online, fuzz, shots, image, packs, mods, achievements, savestates, replay, crystal };
+const commands = { bosses, modes, adventure, challenges, same, hero, heroes, props, menu, mouse, pads, controls, identical, online, fuzz, shots, image, remake, packs, mods, achievements, savestates, replay, crystal };
 if (commands[command] == null) {
-    console.log('node port/tests/playtest.mjs bosses|modes|adventure|challenges|same|hero|heroes|props|menu|mouse|pads|controls|identical|online|fuzz|shots|image|packs|mods|achievements|savestates|replay: see the top of this file');
+    console.log('node port/tests/playtest.mjs bosses|modes|adventure|challenges|same|hero|heroes|props|menu|mouse|pads|controls|identical|online|fuzz|shots|image|remake|packs|mods|achievements|savestates|replay: see the top of this file');
     process.exit(2);
 }
 process.exit(await commands[command](rest));

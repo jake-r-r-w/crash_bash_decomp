@@ -22,6 +22,7 @@
 #include "platform/net.h"
 #include "platform/portmap.h"
 #include "platform/prompts.h"
+#include "platform/remake.h"
 #include "platform/controls.h"
 #include "platform/texpack.h"
 #include "platform/settings.h"
@@ -535,6 +536,23 @@ void platform_restart(int online) {
     longjmp(Restart, 1);
 }
 
+static char **Arguments; /* main's, for platform_relaunch */
+
+void platform_relaunch(void) {
+#ifndef SDL_PLATFORM_ANDROID
+    SDL_Process *next;
+
+    settings_save();
+    fflush(stdout);
+    next = SDL_CreateProcess((const char *const *)Arguments, false);
+    if (next != NULL) {
+        SDL_DestroyProcess(next);
+        platform_finish(0);
+    }
+    printf("relaunch: %s\n", SDL_GetError());
+#endif
+}
+
 /* An online game from the launcher: every machine starts the game again from its beginning, with its sound mixed by the game's clock,
    and no launcher this time. */
 static int OnlineFromLauncher, ClockSoundAsked;
@@ -648,6 +666,7 @@ int main(int argc, char **argv) {
     int prepare = 0;
     NetOptions net = { .joiners = 1, .differ_at = -1, .vanish_at = -1, .stall_at = -1 };
 
+    Arguments = argv;
 #ifdef SDL_PLATFORM_ANDROID
     /* Android sends a program's output nowhere. A player's goes in a log of its own in logs/ in the app's folder, kept 14 days, as on a
        PC (crashlog.c), from the very start; a test run's in log.txt there, where playtest.mjs reads it (a test run is what --frames or
@@ -799,6 +818,8 @@ int main(int argc, char **argv) {
             card_export_pretend(argv[++i], 0);
         } else if (strcmp(argv[i], "--pick-export-europe") == 0 && i + 1 < argc) {
             card_export_pretend(argv[++i], 1);
+        } else if (strcmp(argv[i], "--pick-disc") == 0 && i + 1 < argc) {
+            remake_pretend(argv[++i]);
         } else if (strcmp(argv[i], "--pick-card") == 0 && i + 1 < argc) {
             card_import_pretend(argv[++i]);
 #ifdef BASH_REMASTER
@@ -1215,10 +1236,17 @@ int main(int argc, char **argv) {
     } else if (platform_data_path() == NULL || !SDL_GetPathInfo(platform_data_path(), NULL)) {
         const char *out = DataPath != NULL ? DataPath : own_data_path();
         const char *problem = NULL;
+        char *kept = disc_kept(out);
+        int again = kept != NULL && pal_convert_file(kept, out, NULL) == NULL;
 
-        if (!disc_find_beside(out, &problem) && !testing && !disc_first_run(out, problem)) {
+        SDL_free(kept);
+        if (!again && !disc_find_beside(out, &problem) && !testing && !disc_find_usual(out) && !disc_first_run(out, problem)) {
             return 0;
         }
+    }
+    /* data made again from the launcher last time (remake.c), before anything opens it */
+    if (!remake_take(platform_data_path())) {
+        remake_take(own_data_path());
     }
     /* a European CRASHBSH.DAT where the game looks for its data (beside it, say), as it is on the disc: made into the USA game's once, in
        the data folder, which is used from then on, on every start (paldata.c; docs/PORT.md, The European disc) */
@@ -1248,8 +1276,10 @@ int main(int argc, char **argv) {
            word, 2026-12-02), as an update's changes to it don't show otherwise (issue 21). From where it was made from, or else a disc
            image beside the program; with neither it plays on as it is, and tries again next time */
         const char *data = platform_data_path();
-        char *source = pal_source(data);
+        char *source = disc_kept(data); /* the disc's own files, kept (discimage.c), else where the note says */
         const char *problem = "nothing's where it was made from";
+
+        source = source != NULL ? source : pal_source(data);
 
         if (source != NULL && SDL_GetPathInfo(source, NULL)) {
             printf("data: made by another build: made again from %s\n", source);
@@ -1260,12 +1290,26 @@ int main(int argc, char **argv) {
 
             if (disc_find_beside(data, &beside)) {
                 printf("data: made by another build: made again from a disc image beside the program\n");
+            } else if ((!testing || SDL_getenv("CRASHBASH_USUAL_FOLDER") != NULL) && disc_find_usual(data)) {
+                printf("data: made by another build: made again\n");
             } else {
                 printf("data: made by another build, and can't be made again now (%s): it plays as it is, and is tried again next "
                        "time\n", beside != NULL ? beside : problem);
+                /* the launcher says so, and has REMAKE GAME DATA */
+                remake_set_old(1);
             }
         }
         SDL_free(source);
+    }
+    /* data made before the disc's own files were kept: kept now, while the image is still where it was */
+    if (pal_is_converted(platform_data_path())) {
+        char *kept = disc_kept(platform_data_path()), *source = kept == NULL ? pal_source(platform_data_path()) : NULL;
+
+        if (source != NULL && SDL_GetPathInfo(source, NULL) && !pal_is_file(source) && disc_keep(source, platform_data_path())) {
+            printf("data: the disc's own files kept, to make it again from\n");
+        }
+        SDL_free(source);
+        SDL_free(kept);
     }
     /* first, so that a converted archive's own table is the game's before anything reads or copies it (archive.c) */
     archive_open();
