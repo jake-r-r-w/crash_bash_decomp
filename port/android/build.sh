@@ -36,7 +36,9 @@ javac -nowarn -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath
 # no example mods in the APK: Bobby comes only with the PC's hero tool (the user's word, 2026-11-24), and one from an earlier build's
 # assets goes
 rm -f $OUT/apk/assets/bobby.zip
-mkdir -p $OUT/apk/assets
+mkdir -p $OUT/apk/assets/lang
+# the launcher's languages (docs/TRANSLATING.md), read from there by platform/launchertext.cpp; its English is in the program
+cp port/assets/lang/*.txt $OUT/apk/assets/lang/
 (cd $OUT/apk && zip -qr ../unsigned.apk classes.dex lib assets)
 "$ANDROID_BUILD_TOOLS/zipalign" -f -P 16 4 $OUT/unsigned.apk $OUT/aligned.apk
 

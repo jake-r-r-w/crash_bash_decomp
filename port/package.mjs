@@ -193,9 +193,11 @@ const tool_name = LINUX ? 'herotool' : 'herotool.exe';
 fs.mkdirSync(path.join(dir, 'herotool'));
 fs.copyFileSync(path.join(TOOL_BUILD, tool_name), path.join(dir, 'herotool', tool_name));
 fs.chmodSync(path.join(dir, 'herotool', tool_name), 0o755);
-/* the launcher's words in English, the file a translation's made from (docs/TRANSLATING.md); another language's file goes beside it */
+/* the launcher's words: English, the file a translation's made from, and every translation there is (docs/TRANSLATING.md) */
 fs.mkdirSync(path.join(dir, 'lang'));
-fs.writeFileSync(path.join(dir, 'lang/en.txt'), eol(fs.readFileSync(path.join(PORT, 'assets/lang/en.txt'), 'utf8')));
+for (const file of fs.readdirSync(path.join(PORT, 'assets/lang')).filter(f => f.endsWith('.txt'))) {
+    fs.writeFileSync(path.join(dir, 'lang', file), eol(fs.readFileSync(path.join(PORT, 'assets/lang', file), 'utf8')));
+}
 let readme = fs.readFileSync(path.join(PORT, 'release/README.txt'), 'utf8').replaceAll('@VERSION@', version);
 for (const [key, text] of Object.entries(SYSTEM)) {
     readme = readme.replaceAll(`@${key}@`, text);

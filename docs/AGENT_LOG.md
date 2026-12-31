@@ -730,6 +730,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: Launcher translations ship by being added to `port/assets/lang/`: CMake, `package.mjs` and the APK took `en.txt` alone or
+  nothing. Android reads them from its assets (`launchertext.cpp`). Tried with a made-up `zz.txt`, not kept, on Windows and in the emulator.
+  Gotchas: a debug APK doesn't install over a release one (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), and after an uninstall the old
+  app's `log.txt` can stay in its folder, which the new one can't write: a stale log. The emulator's `-read-only` throws it all away after.
 - 2026-12-31: issue 32, the racing games' laps (the user's word: fix it). A racer pushed over the line by another car had a lap counted for nothing, or ended one short:
   `RaceCountLaps` went by `OldXYZ`, set after the push. It goes by where the racer was at the last count now (`RaceFux.lineZ`). The PS1's own bug, fixed in the port only;
   `src/` keeps it. 24 runs of the four games, two races each: 8 had a wrong count before, none after.

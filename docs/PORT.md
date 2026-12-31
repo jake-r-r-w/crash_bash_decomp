@@ -573,7 +573,9 @@ in its own fonts, Lilita One and Inter (SIL Open Font License, fetched by CMake 
   each with how much of it is done (a click chooses it). THE PROJECT'S PAGE opens the repo in the browser (`platform_open_url`; a
   test run only says so).
 - **Its words are in files**, so a player can translate it: `assets/lang/en.txt`, built into the program (`assets/lang/embed.cmake`),
-  and copied beside it as `lang/en.txt` (CMake, `package.mjs`) to be copied and translated. A file `lang/<code>.txt` beside the
+  and copied beside it as `lang/en.txt` to be copied and translated. Every other `.txt` in `assets/lang/` goes with it, in a build
+  (CMake), a release (`package.mjs`) and the APK's assets (`android/build.sh`; one in the app's folder's `lang/` is read before
+  the APK's), so a translation ships by being added there. A file `lang/<code>.txt` beside the
   program is a language; LANGUAGE on the GAME page (shown once there's a choice) and CREDITS choose it, kept as
   `launcher_language` in `settings.ini`. A line a file hasn't got is English. How to make one is
   [docs/TRANSLATING.md](TRANSLATING.md). Only people translate it (the user's word, 2026-12-05): the repo has English alone till
