@@ -1820,6 +1820,30 @@ void InitCharSelector(s32 arg0) {
     }
 }
 
+/* PC: whether a player other than `except` has picked, and has hero number `hero`: theirs, or the one their extra hero borrows */
+static s32 hero_number_used(s32 hero, s32 except) {
+    s32 p;
+
+    for (p = 0; p < 4; p++) {
+        if (p != except && (((TitlesObj *)&CharSelectors[p])->flags & 1) && GAME->heroes[p] == hero) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* PC: the number a player's extra hero borrows: the one it would rather have, or the first nobody has (as extra_heroes_assign gives it
+ * again when a level loads). There's always one: four players, eight heroes */
+static s32 extra_borrows(s32 player, s32 extra) {
+    s32 hero = extra_hero_prefer(extra);
+
+    if (hero < 1 || hero > 8 || hero_number_used(hero, player)) {
+        for (hero = 1; hero < 8 && hero_number_used(hero, player); hero++) {
+        }
+    }
+    return hero;
+}
+
 void UpdateCharSelector(TitlesSlot *slot) {
     TitlesObj *o = (TitlesObj *)slot;
     subengine *t;
@@ -1935,26 +1959,23 @@ void UpdateCharSelector(TitlesSlot *slot) {
             s->xform.dirty = 1;
         }
         {
-            s32 hero = card[o->card].hero, extra = card_extra(o->card), b;
+            s32 hero = card[o->card].hero, extra = card_extra(o->card), p;
 
-            /* PC: an extra hero borrows the card of a hero nobody's taken, its base, the one it would rather have (its card's hero) if it
-             * can, which nobody else can have then: so the menus after, which show the heroes by number, can show it in that one's place
-             * (extraheroes.c) */
+            /* PC: an extra hero borrows the number of a hero nobody has, its base, so the menus after, which show the heroes by number,
+             * can show it in that one's place (extraheroes.c). That hero's card stays free: whoever picks it has the number, and the
+             * extra hero that had it borrows another */
             if (extra != EXTRA_NONE) {
-                for (b = 0; b < 8 && card[b].hero != hero; b++) {
-                }
-                if (b == 8 || (card[b].flags & 1)) {
-                    for (b = 0; b < 8 && (card[b].flags & 1); b++) {
-                    }
-                }
-                if (b < 8) {
-                    card[b].flags |= 1;
-                    hero = card[b].hero;
-                }
+                hero = extra_borrows(o->flags2, extra);
             }
             GAME->heroes[o->flags2] = (u8)hero;
             GAME->heroChoice[o->flags2] = (u8)hero;
             extra_hero_pick(o->flags2, extra);
+            for (p = 0; extra == EXTRA_NONE && p < 4; p++) {
+                if (p != o->flags2 && (((TitlesObj *)&CharSelectors[p])->flags & 1) && extra_hero_of(p) != EXTRA_NONE
+                    && GAME->heroes[p] == hero) {
+                    GAME->heroes[p] = GAME->heroChoice[p] = (u8)extra_borrows(p, extra_hero_of(p));
+                }
+            }
         }
         PlaySfx(CharPickSfx[o->flags2], NULL, NULL, 0x1000, 0x1E00, 0);
         o->ext = ExtTemplate400;
@@ -2074,7 +2095,7 @@ s32 CpuPickCharacter(s32 a0) {
         s32 j;
 
         /* PC: with extra heroes' cards there and nobody on one, the computer picks each as often as any one hero still free; the
-         * pick then goes as a player's does (UpdateCharSelector), its base the card of one of those */
+         * pick then goes as a player's does (UpdateCharSelector) */
         {
             s32 avail[EXTRA_CARDS_MAX], e = 0, n = extra_cards(), r;
 
