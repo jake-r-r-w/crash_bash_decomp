@@ -536,8 +536,37 @@ void ProcessHeroes(void) {
     }
 }
 
+/* PC: a crystal Battle with every person put out, and the computer's players playing on: PRESS X TO FORCE VICTORY comes up, as it does
+   in the games that have always put players out, and this says whether it's been pressed. Asked every step while the round's on. */
+static s32 CrystalFinish;
+
+/* PC: a crystal Battle's rule as it happens to a player, for the crystal play test, which checks each level's does, to everyone */
+int printf(const char *, ...);
+void crystal_note(const char *rule, s32 player) {
+    if (settings()->no_save && crystal_battle()) {
+        printf("crystal: %s, player %d%s\n", rule, player, player >= 0 && player < 4 && GAME->heroCpu[player] == 0 ? ", a person" : "");
+    }
+}
+
+static void crystal_finish(void) {
+    CrystalFinish = 1;
+}
+
+s32 crystal_people_out(s32 people, s32 people_in) {
+    if (people == 0 || people_in != 0) {
+        return 0;
+    }
+    if (HeroesAllOut == 0) {
+        HeroesAllOut = 1;
+        CrystalFinish = 0;
+        LevelSpecs.FinishQuick = crystal_finish;
+        StartPanelCountdown();
+    }
+    return CrystalFinish;
+}
+
 /* PC: the winner of a crystal Battle that's scored by points and can put a player out (in: who still is): the last player or team with
-   anyone in, or when the time's up, the most points of those who are. With no person left in, it's whoever leads, as soon as one does.
+   anyone in, or when the time's up, the most points of those who are. With no person left in, FORCE VICTORY gives it to whoever leads, as soon as one does.
    Called every step, by the games' own ChooseWinner. */
 void crystal_choose_winner(const s32 *in, s32 time_up, u16 lost) {
     GameState *g = GAME;
@@ -573,7 +602,7 @@ void crystal_choose_winner(const s32 *in, s32 time_up, u16 lost) {
             tied = 1;
         }
     }
-    if (!time_up && sides > 1 && (people == 0 || people_in != 0 || tied)) {
+    if (!time_up && sides > 1 && (!crystal_people_out(people, people_in) || tied)) {
         return;
     }
     if (g->teams != 0) {

@@ -4211,6 +4211,7 @@ loop:
             PolarInitHeroMove(i);
             SetHeroAction(i, 0x49);
             if (v->mode == 0x15 && crystal_rules_for_person(0)) {
+                crystal_note("on foot", i);
                 SetHeroAction(i, 0x54);
             }
             h->hero_eng->xform.hasScale = 1;
@@ -5253,6 +5254,7 @@ void PlotTransmuterBeam(NAS *m) {
                 }
                 Heroes[i].hero_move->x_vel = sin_cos_table[(t - 0x400) & 0xFFF].unk2 * 128 >> 12;
                 Heroes[i].hero_move->z_vel = sin_cos_table[t & 0xFFF].unk2 * 128 >> 12;
+                crystal_note("bolt", i);
                 SetHeroAction(i, 0x5A);
                 BeamTimer = 1;
             next1:;
@@ -11040,6 +11042,9 @@ void PolarPreMoveHero(s32 player) {
             m->z_max -= ((m->mass * 3) >> 3) * sin_cos_table[(PolarTiltX - 0x400) & 0xFFF].unk2 >> 12;
             if (g->mode == 0x12) {
                 if (g->levelFlags & 0x80) {
+                    if ((GameFrameCount & 0xFF) == 0) {
+                        crystal_note("storm", player);
+                    }
                     if (!crystal_rules_for_person(player)) {
                         m->x_max += ((m->mass * 3) >> 4) * sin_cos_table[(MapSceneRot.vz - 0x400) & 0xFFF].unk2 >> 12;
                         m->z_max -= ((m->mass * 3) >> 4) * sin_cos_table[(MapSceneRot.vx - 0x400) & 0xFFF].unk2 >> 12;
@@ -12013,6 +12018,7 @@ void SetPolarHeroOffice(s32 player) {
             }
             g = GAME;
             if (crystal_rules_for_person(player) && g->mode == 0x14) {
+                crystal_note("fell", player);
                 Heroes[player].hero_anim->Aindex = 0x21;
             }
             base2 = Heroes;
@@ -12114,6 +12120,7 @@ void PolarHeroOffice(s32 player) {
             do {
                 PolarHeroSlideFromCentre(player);
                 ext->flag = 0;
+                crystal_note("climbed back", player);
                 if (h->hero_eng->sfx != NULL) {
                     StopSfx(h->hero_eng->sfx);
                 }

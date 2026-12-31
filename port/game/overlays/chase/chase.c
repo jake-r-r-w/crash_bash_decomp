@@ -1737,6 +1737,7 @@ void ChaseHeroHit(s32 arg0) {
         HeroInfo *h = &base[arg0];
 
         ChaseBombed[arg0] = 0;
+        crystal_note("bomb, out", arg0);
         h->hero_immunity = 0;
         h->hero_hit += 0x28;
         SetHeroSeq(arg0, 0x61);
@@ -2570,6 +2571,7 @@ void PlotEgg(NAS *nas) {
             sub->entity = 0x4000;
             i = BarrelNearHero(eng->XYZ.x, eng->XYZ.z, 0x600);
             if (i >= 0 && crystal_rules_for_person(i)) {
+                crystal_note("bomb after", i);
                 PlaySfx(0x759, NULL, &eng->XYZ, 0x1000, 0x1E00, 0);
                 fux->angle = get_angle(Heroes[i].hero_eng->XYZ.x - eng->XYZ.x,
                                        Heroes[i].hero_eng->XYZ.z - eng->XYZ.z);

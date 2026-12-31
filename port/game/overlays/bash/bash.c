@@ -2799,6 +2799,7 @@ void PlotTumbler(NAS *nas) {
             return;
         }
     spawn:
+        crystal_note("idol", hero);
         BashTumblerAim((BashTumbler *)eng, move, hero);
         child = CreateNAS(eng->XYZ.x, eng->XYZ.y, eng->XYZ.z, 0x1108, 0x11);
         if (child != NULL) {
@@ -2853,6 +2854,8 @@ void PlotTumbler(NAS *nas) {
 void BashGivePowerup(s32 arg0, u16 arg1) {
     HeroInfo *h2;
     HeroInfo *base2;
+
+    crystal_note("power-up", arg0);
     (&Heroes[arg0])->hero_pu = arg1;
     (&Heroes[arg0])->hero_weapon_count = 1;
     (&Heroes[arg0])->hero_status |= 0x10;
@@ -3764,6 +3767,7 @@ void BashSnowInitHeroMove(void) {
             m->z_dec = 4;
             m->x_dec = 4;
             if (crystal_rules_for(i)) {
+                crystal_note("slippery", i);
                 m->z_acc = 4;
                 m->x_acc = 4;
                 m->z_dec = 1;

@@ -1458,7 +1458,8 @@ void PlotBalloon(NAS *nas) {
                                 if (SPIN_GAME->levelFlags & 0x80) {
                                     owner = fux->player;
                                     if (crystal_rules_for(owner)) {
-                                        Heroes[owner].hero_health = 0;
+                                        crystal_note("wrong balloon, out", owner);
+                                    Heroes[owner].hero_health = 0;
                                         HeroTakeHit(fux->player, NULL, -1, 1, 8);
                                     }
                                 }
@@ -1477,6 +1478,7 @@ void PlotBalloon(NAS *nas) {
                             if (SPIN_GAME->levelFlags & 0x80) {
                                 owner = fux->player;
                                 if (crystal_rules_for(owner)) {
+                                    crystal_note("wrong balloon, out", owner);
                                     Heroes[owner].hero_health = 0;
                                     HeroTakeHit(fux->player, NULL, -1, 1, 8);
                                 }

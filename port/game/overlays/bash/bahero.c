@@ -1164,6 +1164,7 @@ void SetBashHeroPickup(s32 arg0) {
     HeroInfo *base = Heroes;
     HeroInfo *h = base + arg0;
 
+    crystal_note("picked up", arg0);
     h->hero_move->velocity_enable = 0;
     SetHeroSeq(arg0, 0xF);
     h->hero_weapon_timer = 0;
@@ -1176,5 +1177,8 @@ s32 BashSpacePadHook(s32 arg0) {
         return 0;
     }
     m = Pads[arg0].dirPressed & 0x2000;
+    if (m != 0) {
+        crystal_note("no pick-up", arg0);
+    }
     return m != 0;
 }

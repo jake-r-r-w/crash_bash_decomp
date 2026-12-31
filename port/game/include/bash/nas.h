@@ -675,6 +675,8 @@ static inline s32 crystal_rules_for(s32 hero) {
            && (crystal_battle() || hero == 0 || (GameInfoState.teams != 0 && hero == 1));
 }
 
+void crystal_note(const char *rule, s32 player);
+
 /* The same for a rule the Adventure has for people and not the computer. */
 static inline s32 crystal_rules_for_person(s32 hero) {
     return (GameLevelFlags & LEVEL_CRYSTAL) && (crystal_battle() || GameInfoState.heroCpu[hero] == 0);

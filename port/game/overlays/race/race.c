@@ -1541,6 +1541,9 @@ void MaintainCentre(void) {
     }
     if (GameLevelFlags & 0x80) {
         spd = -0x20;
+        if ((GameFrameCount & 0x1FF) == 0) {
+            crystal_note("faster arms", -1);
+        }
     }
     if (RaceSpinner != NULL) {
         RaceSpinner->rot.vy -= spd;
@@ -2734,9 +2737,9 @@ void InitialiseRACE(void) {
     }
 }
 
-/* PC: a crystal Battle of Dot Dash or Dante's Dash, where a hit that ends the Adventure's try puts the player it hits out, and the others
+/* PC: a crystal Battle of Dot Dash, where a hit that ends the Adventure's try puts the player it hits out, and the others
    race on: they spin off, then they're gone, and it's won by the last player or team with anyone still in, or as any race is among those
-   who are. With no person left in it's won by whoever's ahead as soon as anyone is. */
+   who are. With no person left in, FORCE VICTORY gives it to whoever's ahead, as soon as anyone is. */
 #define RACE_OUT 0x2000
 
 static s32 race_is_out(s32 player) {
@@ -2747,6 +2750,7 @@ static void race_put_out(s32 player) {
     if (!(GameExitFlags & 0x801) && !race_is_out(player)) {
         Heroes[player].hero_status |= RACE_OUT;
         RaceOutTimer[player] = 0x2D;
+        crystal_note("missile, out", player);
     }
 }
 
@@ -2796,7 +2800,7 @@ static void race_update_out(void) {
             h->hero_shadow->sub->flags &= ~0x8000;
             /* gone (UpdateHeroes), and off the track, where nothing left on it runs into them */
             h->hero_status |= 0x8000;
-            h->hero_eng->XYZ.x = h->hero_eng->XYZ.z = 0x7000;
+            h->hero_eng->XYZ.x = h->hero_eng->XYZ.z = 0x6000;
         }
     }
     for (i = 0; i < 4; i++) {
@@ -2814,7 +2818,7 @@ static void race_update_out(void) {
             }
         }
     }
-    if (sides < 2 || (people != 0 && people_in == 0 && ahead == 1)) {
+    if (sides < 2 || (crystal_people_out(people, people_in) && ahead == 1)) {
         RaceChooseWinner(-1, (GameCheats & 0x800) ? 0x201 : 1);
     }
 }
@@ -3544,6 +3548,7 @@ void SetRaceHeroOffTrack(s32 player) {
         h->hero_eng->sub->otz = 0x200;
         h->hero_eng->sub->flags |= 0x02000000;
         if (G63->mode == 0x18 && (G63->levelFlags & 0x80)) {
+            crystal_note("sludge", player);
             f->timer4 = 150;
         }
     }
@@ -6493,6 +6498,7 @@ void PlotDac(NAS *nas) {
     switch (ext->state) {
     found:
         ext->player = p;
+        crystal_note("pterodactyl after", p);
         goto sfx;
     case 0:
         nas->Engine->XYZ.y -= (nas->Engine->XYZ.y - ext->height) >> 4;
@@ -6512,7 +6518,8 @@ void PlotDac(NAS *nas) {
             g = GameInfo;
         search:
             i++;
-            if (g[p + 0x5C] == 0) {
+            /* PC: people, and in a crystal Battle anyone */
+            if (g[p + 0x5C] == 0 || crystal_battle()) {
                 goto found;
             }
             p++;
@@ -6542,6 +6549,7 @@ void PlotDac(NAS *nas) {
         dy = nas->Engine->XYZ.y - h->hero_eng->XYZ.y;
         dd = dx * dx + dz * dz;
         if (dd + dy * dy < 0x40000) {
+            crystal_note("pterodactyl caught", ext->player);
             PlaySfx(0x6A1, NULL, NULL, 0x1000, 0x1E00, 0);
             if (base[ext->player].hero_mode != 0x5D) {
                 SetHeroAction(ext->player, 0x5D);

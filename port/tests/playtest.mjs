@@ -42,7 +42,8 @@
  *       The game's own menus by a pretend mouse alone (game/main/menumouse.c): a Battle set up from the title to its start, its rules
  *       clicked through, paused and quit by YES; a Tournament, its arrow clicked for the next; and the wheel. By the modes each starts.
  *   node port/tests/playtest.mjs crystal
- *       Battle's crystal levels (docs/PORT.md): rounds won on each of the 28 by the computer, everyone for themselves and in teams;
+ *       Battle's crystal levels (docs/PORT.md): rounds won on each of the 28 by the computer, everyone for themselves and in teams, and
+ *       each one's rule happening to its players, by the log (CRYSTAL_RULES);
  *       NORMAL and CRYSTAL on the level select by Square and the mouse, kept by CHANGE ARENA; and the same presses giving the same
  *       game, step for step, whatever the picture settings. A minute or two. Mode numbers after it play only those levels.
  *   node port/tests/playtest.mjs achievements
@@ -1271,6 +1272,10 @@ async function online(args) {
             ...(m === 1 ? [[3000, START], [3040, DOWN], [3070, DOWN], [3100, CROSS], [3140, CROSS], [3180, DOWN], [3210, '80'], [3240, '80'], [3270, '80'],
                 [3300, DOWN], [3330, '80'], [3380, '10'], [3410, '10'], [3440, '80']].flatMap(([v, b]) => press(v, b)) : []),
             '--shot', '3500', rel(`sound-machine${m + 1}.png`)] },
+        /* crystal Battles, chosen by the host on the level select: Jungle Bash, and El Pogo Loco (two arenas along and two levels down) */
+        { name: 'a crystal Battle', machines: 2, want: 'crystal', level: 'JUNGLE BASH', presses: m => [...(m === 0 ? press(760, '8000') : []), ...online_presses(m, 2)] },
+        { name: 'El Pogo Loco\'s crystal Battle, four machines, packets late and lost', machines: 4, want: 'crystal', level: 'EL POGO LOCO', all: late, host: ['--net-delay', '30'], presses: m => [
+            ...(m === 0 ? [[720, '20'], [745, '20'], [770, DOWN], [795, DOWN], [820, '8000']].flatMap(([v, b]) => press(v, b)) : []), ...online_presses(m, 4)] },
         /* the host's mouse in the game's menus (game/main/menumouse.c): BATTLE and the players screen's one row clicked, and at the end
            paused, QUIT GAME and YES clicked; its presses go to the joiner as any do, so the games stay the same and both quit */
         { name: 'the host\'s mouse in the game\'s menus', machines: 2, want: 'quit', presses: m => m !== 0 ? online_presses(m, 2) : [
@@ -1442,6 +1447,11 @@ async function online(args) {
                 : !new RegExp(`^players ${c.machines}, `, 'm').test(runs[m].text) ? `machine ${m + 1} never reached the ${c.machines}-player game`
                 : parted != null ? `machine ${m + 1}'s game differs from the host's from ${parted}`
                 : !c.real && c.presses == null && !gone && [...runs[m].text.matchAll(/^mode 40 at vblank/gm)].length !== 2 ? `machine ${m + 1} wasn't back at the title at the end` : null;
+        }
+        if (wrong == null && c.want === 'crystal') {
+            const level = runs.map(r => /^level: (.*?) \(mode \d+\).*, crystal, online$/m.exec(r.text)?.[1]);
+
+            wrong = level.some(l => l !== c.level) ? `crystal levels on the machines: ${level.map(l => l ?? 'none').join(', ')}, not ${c.level}` : null;
         }
         if (wrong == null && c.want === 'quit') {
             const back = runs.map(r => [...r.text.matchAll(/^mode 40 at vblank/gm)].length);
@@ -2286,9 +2296,31 @@ async function achievements(args) {
     return report(results);
 }
 
-/* Save states (docs/PORT.md, Save states), in a few kinds of level and two bosses, each played by the computer: F1 saves part way in, F2
-   loads it later, twice, and after each load the game has to play on step for step as it did after the save, by the whole fingerprint
-   (its step count and all, which the state has too). And F2 before any F1, and F1 and F2 in the menus, do nothing but say so. */
+/* What each crystal level's rule logs as it happens to a player ("crystal:" lines, crystal_note): seen has to happen, to at least two players,
+   and never mustn't; level only has to happen (Desert Fox's submarine is slow to come up, and its rounds short). The computer keeps off Pogo Painter's mushrooms, and doesn't try to pick Space Bash's crates up. */
+const CRYSTAL_RULES = {
+    0: { seen: ['idol'] }, 1: { never: ['picked up'] }, 2: { seen: ['slippery'] }, 3: { seen: ['power-up'] },
+    5: { seen: ['torpedo', 'torpedo hit'] }, 6: { level: ['submarine'] }, 7: { seen: ['totem'] }, 8: { seen: ['mine dropped on', 'mine hit'] },
+    10: { seen: ['banked'] }, 11: { seen: ['best go', 'lesser go'] }, 12: { seen: ['poisoned'] }, 13: { seen: ["landed on another's", 'stole all', 'banked'] },
+    14: { never: ['kick', 'special kick'] }, 15: { seen: ['shield'] }, 16: { seen: ['N.Gin'] }, 17: { seen: ['special kick', 'red ball, out'] },
+    18: { seen: ['storm'] }, 19: { seen: ['bolt'] }, 20: { seen: ['fell'], never: ['climbed back'] }, 21: { seen: ['on foot'] },
+    23: { seen: ['missile, out'] }, 24: { seen: ['sludge'] }, 25: { level: ['faster arms'] }, 26: { seen: ['pterodactyl after'] },
+    27: { seen: ['wrong balloon, out'] }, 28: { seen: ['in the zone', 'outside the zone'] }, 29: { seen: ['shock wave'] }, 30: { seen: ['bomb after', 'bomb, out'] },
+};
+
+function crystal_rules_wrong(mode, text) {
+    const { seen = [], never = [], level = [] } = CRYSTAL_RULES[mode];
+    const who = {};
+
+    for (const [, rule, player] of text.matchAll(/^crystal: (.*), player (-?\d+)/gm)) {
+        (who[rule] ??= new Set()).add(player);
+    }
+    const missing = seen.filter(r => (who[r]?.size ?? 0) < 2).concat(level.filter(r => who[r] == null));
+    const broken = never.filter(r => who[r] != null);
+
+    return missing.length !== 0 ? `its rule didn't happen, or to one player only: ${missing.join('; ')}` : broken.length !== 0 ? `happened, and mustn't: ${broken.join('; ')}` : null;
+}
+
 /* Battle's crystal levels: each played out by the computer, and the level select's NORMAL and CRYSTAL. Which levels start, and which are
    crystal, is by the log's "level:" lines. */
 async function crystal(args) {
@@ -2310,7 +2342,7 @@ async function crystal(args) {
             check: t => {
                 const rounds = [...t.matchAll(/^battle: rounds (\d+) (\d+) (\d+) (\d+), level flags [0-9A-F]*81,/gm)].at(-1)?.slice(1).map(Number);
 
-                return rounds == null ? 'nobody won a round' : how !== '' && (rounds[0] !== rounds[1] || rounds[2] !== rounds[3]) ? `teams won ${rounds.join(' ')}` : null;
+                return rounds == null ? 'nobody won a round' : how !== '' && (rounds[0] !== rounds[1] || rounds[2] !== rounds[3]) ? `teams won ${rounds.join(' ')}` : crystal_rules_wrong(m, t);
             },
         }))),
         { name: 'CRYSTAL by Square', args: [...skip, ...to_select, ...press([[760, SQUARE]]), ...into_game, '--frames', '1500'], check: starts(['0 crystal']) },
@@ -2347,6 +2379,9 @@ async function crystal(args) {
     return report(results);
 }
 
+/* Save states (docs/PORT.md, Save states), in a few kinds of level and two bosses, each played by the computer: F1 saves part way in, F2
+   loads it later, twice, and after each load the game has to play on step for step as it did after the save, by the whole fingerprint
+   (its step count and all, which the state has too). And F2 before any F1, and F1 and F2 in the menus, do nothing but say so. */
 async function savestates(args) {
     const exe = option(args, '--exe', DEFAULT_EXE);
     const dir = path.join(OUT, 'savestates');
@@ -2354,6 +2389,9 @@ async function savestates(args) {
     const levels = [
         ['Jungle Bash', 0x00], ['Swamp Fox', 0x05], ['Pogo Painter', 0x0A], ['Crashball', 0x0E], ['Tilt Panic', 0x12], ['Dot Dash', 0x17],
         ['Papu Pummel, a boss', 0x04, ['--aim']], ['Bearminator, a boss', 0x16, ['--aim']],
+        /* crystal Battles, late enough for someone to have been put out (docs/PORT.md) */
+        ...[['El Pogo Loco', 12], ['Pogo Padlock', 13], ['Dot Dash', 23], ['Ring Ding', 27], ['Keg Kaboom', 30]].map(([n, m]) =>
+            [`${n}, a crystal Battle`, m, ['--level-flags', '81', '--bot', '--press', '300', CROSS, '--press', '360', CROSS], 700]),
         /* an Adventure's challenge, from its warp room, in a wide view (its sand is the port's own, game/main/widesand.c) */
         ['Adventure: a Pogo Painter challenge, widescreen', null, ['--challenge', '10', '0', '--widescreen'], 1300],
     ];
@@ -2366,9 +2404,10 @@ async function savestates(args) {
     const one = async ([name, mode, extra = [], later = 0], slot) => {
         const SAVE = 500 + later, LOADS = [SAVE + 400, SAVE + 600], FRAMES = SAVE + 900;
         const keys = [[SAVE - 100, 'F2'], [SAVE, 'F1'], ...LOADS.map(v => [v, 'F2'])].flatMap(([v, k]) => ['--key-press', String(v), k]);
+        const file = `m${mode ?? 'adventure'}${extra.includes('--level-flags') ? '-crystal' : ''}`;
         const r = await run(exe, ['--frames', String(FRAMES), '--turbo', '--skip-intro', '--skip-loading', ...(mode != null ? ['--mode', String(mode)] : []), '--save-states',
             '--fingerprints', '1', '--game-clock-sound', '--draw-every', '30', '--tile', String(slot), String(levels.length), ...extra, ...keys,
-            '--shot', String(LOADS[1] + 4), rel(`m${mode ?? 'adventure'}-loaded.png`)], path.join(dir, `m${mode ?? 'adventure'}.txt`), { timeout: MODE_TIMEOUT });
+            '--shot', String(LOADS[1] + 4), rel(`${file}-loaded.png`)], path.join(dir, `${file}.txt`), { timeout: MODE_TIMEOUT });
         const lines = r.text.split(/\r?\n/);
         const said = lines.filter(l => l.startsWith('save state: ')).map(l => l.replace(/^save state: /, '').replace(/ at vblank \d+$/, ''));
         /* the fingerprints after the save and after each load */

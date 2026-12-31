@@ -2201,6 +2201,7 @@ void SetArkHeroKick(u32 arg0) {
     HeroInfo *base;
     HeroInfo *h;
 
+    crystal_note("kick", arg0);
     ArkHeroSetSpeed(arg0);
     base = Heroes;
     h = &base[arg0];
@@ -4119,6 +4120,7 @@ static s32 gin_goal(void) {
             }
         }
         GinGoal = n != 0 ? in[Random(n)] : -1;
+        crystal_note("N.Gin", GinGoal);
     }
     return GinGoal;
 }
@@ -4348,6 +4350,7 @@ void ArkCrateMaster(void) {
                 hero = CrateMasterSpotsX[CrateMasterTimer];
             }
             if (!(Heroes[hero].hero_status & 0xFA00)) {
+                crystal_note("shield", hero);
                 CreateNAS(hero, 0, 0, 0x1509, 0x11);
             }
             CrateMasterState = Random(6) * 0x1E + 0x5A;
@@ -5527,6 +5530,7 @@ NAS *ArkHero2ObjectCollision(u32 arg0) {
                     ArkWallFlags |= 8;
                 }
                 pad_rumble_big(arg0, 0xC, 0xFF);
+                crystal_note("red ball, out", arg0);
                 SetHeroAction(arg0, 0x25);
                 return 0;
             }
@@ -6190,6 +6194,7 @@ void SetArkHeroRedKick(u32 arg0) {
     HeroInfo *base;
     HeroInfo *h;
 
+    crystal_note("special kick", arg0);
     ArkHeroSetSpeed(arg0);
     base = Heroes;
     h = &base[arg0];

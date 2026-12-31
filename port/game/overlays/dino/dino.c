@@ -2252,6 +2252,8 @@ void DinoScoreGems(void) {
         }
         if (((GameState *)GameInfo)->levelFlags & 0x80) {
             if (crystal_rules_for_person(ext->player)) {
+                crystal_note((ext->value == 5 && (DinoTargetTimer == 2 || DinoScoreTimer == 2)) || (ext->value == 3 && (DinoTargetTimer == 1 || DinoScoreTimer == 1)) ||
+                             (ext->value == 2 && (DinoTargetTimer == 0 || DinoScoreTimer == 0)) ? "in the zone" : "outside the zone", ext->player);
                 PlaySfx(0x6B1, NULL, NULL, 0x1000, 0x1E00, 0);
                 if (ext->value == 5 && (DinoTargetTimer == 2 || DinoScoreTimer == 2)) {
                     PlaySfx(0x6BE, NULL, NULL, 0x1000, 0x1E00, 0);

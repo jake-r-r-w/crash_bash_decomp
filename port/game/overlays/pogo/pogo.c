@@ -546,6 +546,13 @@ NAS *PogoRooNas = 0;
 NAS *PogoPadlockNas = 0;
 PogoObj *PogoKerbObj = 0;
 s32 PogoLevelIndex = 0;
+static s16 PogoOutTimer[4]; /* PC: how long until a player who's poisoned in a crystal Battle is gone (pogo_update_out) */
+
+/* PC: how long a Nitro square has. It goes by the computer's skill, which in the Adventure's crystal challenge is 1: a Battle has its
+   difficulty's, whose fuses were too short to get away from (El Pogo Loco's put a player out), so its crystal one has the challenge's. */
+static s32 nitro_fuse(void) {
+    return TileLockTimes[crystal_battle() ? 1 : PogoLevelIndex][0];
+}
 s32 PogoAiQualityIndex = 0;
 s32 KerbStep = 0;
 s32 KerbDelay = 0;
@@ -841,6 +848,8 @@ void InitPogo_Tiles(void) {
     }
 }
 
+static void pogo_update_out(void);
+
 void UpdatePOGO(void) {
     PogoPlayer *slot;
     s32 i;
@@ -848,6 +857,7 @@ void UpdatePOGO(void) {
     GameState *g;
 
     PogoQuality_Update();
+    pogo_update_out(); /* PC */
     Update_Occupancy();
     Update_Tiles();
     if (GameExitFlags & 0x801) {
@@ -2346,12 +2356,26 @@ void PogoHero_ExtraEffects(s32 arg0) {
     }
 }
 
-/* PC: Pogo Padlock's crystal Battle, where nobody colours a square by landing on it, only by stealing. With that everyone's rule there'd
-   be nothing to steal, so each starts with the corner they stand in coloured, and squares that are banked go back to their corners. */
+/* PC: Pogo Padlock's crystal Battle, where the only squares anyone can colour are the others' (the user's word, 2026-12-31): landing on
+   one takes it, and a rocket takes all of whoever it hits. In the Adventure a person has only the rocket. With no square to take at the
+   start, each starts with the corner they stand in coloured, and banking scores the stolen ones, which go back to their
+   corners: with their own scoring too, nobody had to steal. A padlock keeps its player's squares from both, and a hit takes the padlock. */
 static s8 PadlockCorner[2][2];
 
 static s32 padlock_corners(void) {
     return GameMode == 13 && crystal_battle();
+}
+
+/* the squares a player has from the others' corners */
+static s32 padlock_stolen(s32 player) {
+    s32 i, j, n = 0;
+
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 8; j++) {
+            n += PogoGrid[i][j].player == player && PadlockCorner[i >= 4][j >= 4] != player;
+        }
+    }
+    return n;
 }
 
 static void padlock_corners_start(void) {
@@ -2382,18 +2406,20 @@ s32 Bank_Tiles(s32 arg0) {
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++) {
             if (PogoGrid[i][j].player == arg0) {
-                count++;
                 if (padlock_corners()) {
                     if (PadlockCorner[i >= 4][j >= 4] != arg0) {
+                        count++;
                         Tile_DelayedSet(i, j, PadlockCorner[i >= 4][j >= 4], 10);
                     }
                     continue;
                 }
+                count++;
                 Tile_FizzleOut(i, j, PogoGrid[i][j].player, 10);
             }
         }
     }
     if (count != 0) {
+        crystal_note("banked", arg0);
         eng = Heroes[arg0].hero_eng;
         Handle_Score(arg0, (eng->XYZ.x + 0x800) >> 9, (eng->XYZ.z + 0x800) >> 9, count);
     }
@@ -2422,7 +2448,10 @@ void Handle_Score(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         Heroes[arg0].hero_score -= arg3;
     } else if ((g->levelFlags & 0x80) && g->mode == 0xB) {
         if (Heroes[arg0].hero_score < arg3) {
+            crystal_note("best go", arg0);
             Heroes[arg0].hero_score = arg3;
+        } else {
+            crystal_note("lesser go", arg0);
         }
     } else {
         Heroes[arg0].hero_score += arg3;
@@ -2648,7 +2677,8 @@ void Tile_FireNitro(s32 arg0, s32 arg1) {
         }
         if (near && !(h->hero_status & 0x800)) {
             if (((GameState *)GameInfo)->mode == 0xC
-                && crystal_rules_for_person(i)) {
+                /* PC: nobody's put out by one that goes off once a Battle's round is over: it only dazes, as in any other */
+                && crystal_rules_for_person(i) && !(crystal_battle() && (GameExitFlags & 0x801))) {
                 Player_SetPoisoned(i);
                 PlaySfx(0x529, NULL, (SLONG_XYZ *)&h->hero_eng->XYZ, 0x1000, 0x1E00, 0);
             } else {
@@ -3417,6 +3447,10 @@ bool Pickup_IsClaimableByAI(s32 arg0, s32 arg1, s32 arg2) {
         lock = h->UserInfo.status;
         t = h->UserInfo.user2;
         if (action == 11) {
+            return 0;
+        }
+        /* PC: nothing stolen, nothing to bank */
+        if (action == 10 && padlock_corners() && padlock_stolen(arg0) == 0) {
             return 0;
         }
         if (t != 0) {
@@ -4560,8 +4594,9 @@ void Plot_PogoProjectile(NAS *arg0) {
                     if ((int_sqrt(dx * dx + dz * dz) >> 6) < 0xA0) {
                         hit = 1;
                         if (!(h->hero_status & 0x800)) {
-                            if (arg0->UserInfo.user2 == 3) {
+                            if (arg0->UserInfo.user2 == 3 && !(padlock_corners() && slot->status == 6)) {
                                 do {
+                                    crystal_note("stole all", me);
                                     Tiles_PlayerIsStealing(me, i);
                                     PlaySfx(0x552, NULL, &h->hero_eng->XYZ, 0x1000, 0x1E00, 0);
                                 } while (0);
@@ -5943,7 +5978,7 @@ void Plot_PogoRipperRoo(NAS *nas) {
                             cz = (e->XYZ.z + 0x800) >> 9;
                             PogoGrid[cx][cz].player = 5;
                             PogoGrid[cx][cz].mode = 6;
-                            PogoGrid[cx][cz].timer = TileLockTimes[PogoLevelIndex][0];
+                            PogoGrid[cx][cz].timer = nitro_fuse();
                             Tile_Update((e->XYZ.x + 0x800) >> 9, (e->XYZ.z + 0x800) >> 9);
                         }
                     }
@@ -6766,7 +6801,43 @@ void Fire_RocketInDir(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void Player_SetPoisoned(u32 arg0) {
+    if (!(PogoPlay[arg0].flags & 1)) {
+        PogoOutTimer[arg0] = 0x2D;
+        crystal_note("poisoned", arg0);
+    }
     PogoPlay[arg0].flags |= 1;
+}
+
+/* PC: a player poisoned in a crystal Battle, where the others play on: dazed for a moment, then gone (UpdateHeroes, by the status), and
+   off the board, so the square they were on is free. In the Adventure the try's lost there and then. */
+static void pogo_update_out(void) {
+    s32 i, j, k;
+
+    for (i = 0; i < 4; i++) {
+        HeroInfo *h = &Heroes[i];
+
+        if (!crystal_battle() || (GameExitFlags & 0x801) || !(PogoPlay[i].flags & 1) || PogoOutTimer[i] == 0 || --PogoOutTimer[i] != 0) {
+            continue;
+        }
+        Pogo_SpawnPuff(&h->hero_eng->XYZ.x, 3, &HeroModelBank[DB_PogoObjects]);
+        PlaySfx(0x514, NULL, &h->hero_eng->XYZ, 0x1000, 0x1E00, 0);
+        if (PogoPlay[i].tazer != NULL) {
+            HeroPogoTazingCancel(i);
+        }
+        Pickup_Lose(i);
+        for (j = 0; j < 8; j++) {
+            for (k = 0; k < 8; k++) {
+                if (PogoGrid[j][k].reserved == i + 1) {
+                    PogoGrid[j][k].reserved = 0;
+                }
+            }
+        }
+        h->hero_powerup->flags &= ~0x8000;
+        h->hero_shadow->flags &= ~0x8000;
+        h->hero_shadow->sub->flags &= ~0x8000;
+        h->hero_status |= 0x8000;
+        h->hero_eng->XYZ.x = h->hero_eng->XYZ.z = 0x6000;
+    }
 }
 
 void Player_SetDazed(u32 arg0) {
@@ -7024,6 +7095,20 @@ bool SetTile_PogoFour(s32 arg0, s32 arg1, s32 arg2, bool arg3) {
     if (((GameState *)g)->mode != 13) {
         return 0;
     }
+    if (padlock_corners()) {
+        p = &PogoGrid[arg1][arg2];
+        if (p->player == -1 || p->player == arg0 || (GAME->teams != 0 && p->player == Heroes[arg0].hero_teammate)) {
+            return 1;
+        }
+        if ((u16)p->mode == 10) {
+            if (arg3 != 0) {
+                PlaySquareLockedNoise(arg0);
+            }
+            return 1;
+        }
+        crystal_note("landed on another's", arg0);
+        return 0;
+    }
     if (crystal_rules_for_person(arg0)) {
         return 1;
     }
@@ -7223,7 +7308,7 @@ void Tile_SetNitro(s32 arg0, s32 arg1) {
 
     p->player = 5;
     p->mode = 6;
-    p->timer = TileLockTimes[PogoLevelIndex][0];
+    p->timer = nitro_fuse();
 }
 
 void Tile_SetTnt(s32 arg0, s32 arg1) {

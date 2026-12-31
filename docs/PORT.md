@@ -886,8 +886,8 @@ for it, where the Adventure's rule was for player 1, a teammate or people only:
 | Drain Bash | a power-up crate anyone kicks blows up: pick it up and throw it |
 | Pogo Painter | a poisonous mushroom puts whoever touches it out |
 | Pogo-a-Gogo | your best single go is your score (as in the Adventure) |
-| El Pogo Loco | Ripper Roo hunts everyone, and a Nitro square's blast puts out whoever's by it |
-| Pogo Padlock | squares are only coloured by stealing. With that everyone's there'd be none to steal, so each player starts with their corner's 16, and banked squares go back to their corners |
+| El Pogo Loco | Ripper Roo hunts everyone, and a Nitro square's blast puts out whoever's by it. The fuses are the challenge's (`nitro_fuse`), not the shorter ones of the Battle's difficulty |
+| Pogo Padlock | the only squares you can colour are the others': landing on one takes it, and a rocket takes all of whoever it hits (in the Adventure a person has only the rocket, as on the PS1). There'd be none to take at the start, so each player starts with their corner's 16; only squares from outside your corner score, and once banked they go back to their corners. A padlock keeps yours from being taken |
 | Crashball | nobody has the kick |
 | Beach Ball | the shields come and go for everyone |
 | N.Ballism | N.Gin attacks one player's goal each visit, by chance (one word of its rules is changed for it: "ONE GOAL", `ModeTextTranslate`) |
@@ -896,21 +896,23 @@ for it, where the Adventure's rule was for player 1, a teammate or people only:
 | Polar Panic | the energy bolts knock anyone |
 | Melt Panic | nobody can save themselves from falling |
 | Manic Panic | everyone starts on foot |
-| Swamp Fox | a torpedo each |
-| Desert Fox | its water (as in the Adventure) |
+| Swamp Fox | a torpedo each. The players' own mines take their usual damage: in the Adventure one is enough for a person, which the rules don't say |
+| Desert Fox | the submarine in its pool fires at anyone |
 | Jungle Fox | the totem pole attacks anyone |
-| Metal Fox | mines fall on anyone who hangs about, and one is enough. In the Adventure one mine's enough for a person in all four, which their rules don't say: not here |
-| Dot Dash, Dante's Dash | a missile, or a winged attack's egg, puts out the racer it hits, and the rest race on |
+| Metal Fox | mines fall on anyone who hangs about, and one is enough |
+| Dot Dash | a missile puts out the racer it hits, and the rest race on |
+| Dante's Dash | the pterodactyl goes for anyone |
 | Toxic Dash | sludge for everyone; the same laps when the time's up goes by who's further round |
-| Splash Dash | it speeds up (as in the Adventure) |
+| Splash Dash | the arms go round eight times as fast (as in the Adventure) |
 | Ring Ding | bursting a balloon that isn't your colour puts you out |
 | Dragon Drop | only the flashing zone scores, for everyone |
 | Mallet Mash | everyone's hammer makes shock waves |
 | Keg Kaboom | the roaming bomb goes for anyone and puts out who it hits; other hits don't |
 
 Where a player can be put out of a game that's scored by points, it's won by the last player or team with anyone still in, or by the points
-of those who are when the time's up (`crystal_choose_winner`, `heroes.c`; Crash Dash's own is `race_update_out`). With no person left in,
-it ends as soon as someone leads, rather than have them wait.
+of those who are when the time's up (`crystal_choose_winner`, `heroes.c`; Crash Dash's own is `race_update_out`). A player who's out is soon gone from
+the level. With no person left in, the computer's play on, and PRESS X TO FORCE VICTORY comes up as in the other games
+(`crystal_people_out`): ending the round there and then looked like a fault.
 
 It's Battle's level flag, 1, with a crystal challenge's, 0x80 (`crystal_battle`, `nas.h`), in the game's state, so online it's the same for
 all; it lasts between games and through CHANGE ARENA, until the main menu. What asks which kind of
@@ -919,7 +921,8 @@ is won by a person or lost, and a round nobody won takes everyone's rounds away.
 `crystal_rules_for`, and one for people and not the computer `crystal_rules_for_person`. The rules pages are the challenge's own. The
 computer's players know the rules that change how a crate's used (`bash_ai_take`, `bash_ai_open`), keep off a Nitro square's reach and off
 mushrooms, and otherwise play as they always do: they don't aim for Dragon Drop's flashing zone, or dodge a red ball. `playtest.mjs crystal`
-checks it, `--mode N --level-flags 81` starts one, and `10081` one in teams.
+checks it, each rule too: the game logs it as it happens to a player (`crystal_note`), and `--mode N --level-flags 81` starts one, and `10081` one in teams. With `--pretend-pads 4`, `60081` is
+one for four people (0x20000 for each more than one). `online` has two crystal Battles, and `savestates` five.
 
 ## RecompLauncher
 
