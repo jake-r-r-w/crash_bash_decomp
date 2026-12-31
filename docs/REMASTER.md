@@ -994,6 +994,11 @@ The user's word, 2026-12-26: PLAY loads what the game needs, with good loading t
 - **Nothing is read ahead during a level** (`Playing`). F3 for the first time in the middle of one still brings its things in as they're drawn.
 - **Finding a stutter**: `CRASHBASH_GFX_HITCH=30` prints each step over 30 ms with what was done in it: pictures placed, MB sent to the card,
   shaders, waiting for models, drawing. In real time, not `--turbo`.
+- **Finding a flash**: `node port/tests/remasterqa.mjs` plays a scene at 60 pictures a second and scores the remaster against the
+  game's own look, picture by picture ([REMASTER_QA.md](REMASTER_QA.md), which is also the list of what's wrong and the plan to
+  put it right). Shots of consecutive vblanks need `CRASHBASH_GFX_CLOCK=60`: the wind, the liquids' waves and the fires' flicker
+  go by the clock, and a shot takes a third of a second, so without it they're 18 times too fast in the pictures.
+  `CRASHBASH_REMASTER_WHERE=FILE` writes where each hero is on the picture, a line a frame (the tool's `follow`).
 
 ## Nitro-Fueled's files
 

@@ -1,0 +1,243 @@
+# The remaster: its check, and the plan to polish it
+
+2026-12-31, after the user's report: a lot of artefacts and flashing, and animations that look bad. This is what a check of the
+whole remaster found, the work it leaves in packages, and how several sessions can take a package each at the same time.
+How the remaster works is [REMASTER.md](REMASTER.md); this file is its faults.
+
+## How it was checked
+
+Every earlier check of the remaster was a still, taken with `--turbo` at 30 pictures a second. The user plays at 120 with vsync,
+where three pictures in four are drawn between two of the game's frames, and none of those had ever been looked at. Most of what
+flashes is only in them.
+
+`node port/tests/remasterqa.mjs` plays a scene at 60 pictures a second and keeps 64 pictures of consecutive vblanks, once with
+the remaster and once with the game's own look at the same vblanks, and scores both. The game's own look is the measure, as it
+has explosions and fast things too.
+
+| Score | What it is |
+|---|---|
+| flash | Blocks of the picture (8 x 8 pixels) that change for one or two pictures and come back, in 1/10000 of the picture, a picture: a thing drawn in the wrong place for a picture. |
+| strobe | The share of the picture that goes back and forth from each picture to the next. |
+| held | The share of what moves that only moves on every other picture: a thing the pictures between leave where it was. |
+
+A scene fails when the remaster flashes more than twice what the game does (and by more than 3), strobes over half a percent
+more, or holds ten points more. The numbers only say where to look: each scene has sheets of its biggest flashes, the remaster
+beside the game's, and they were looked at.
+
+- **84 scenes**: 61 arenas (33 levels, 28 of them with a crystal arena), four warp rooms, the credits, the titles, the podium
+  and 16 cutscenes (of which 106 is the same pictures as 104 and 109 as 107 over the frames kept: 82 different ones).
+- **The pictures are the same every run**, to within a block or two of the picture. The remaster's wind, water and fires' flicker went by the clock, and a shot takes a
+  third of a second, so in the first captures they ran 18 times too fast and every leafy, wet or torch-lit scene looked far worse
+  than it is. A test run now counts pictures instead (`CRASHBASH_GFX_CLOCK=N`, N a second; the tool sets it). Any shot of the
+  remaster in motion needs it.
+- **Heroes close up**: `remasterqa.mjs follow SCENE` follows each hero for four seconds, the remaster's row over the game's
+  (`CRASHBASH_REMASTER_WHERE=FILE` writes where each hero is on the picture, a line a frame).
+- **By eye**: sub agents went through every scene's sheets and stills against the game's, the recorded moves of all eight heroes
+  (`CRASHBASH_REMASTER_MOVES`), and the drawing code for what can go wrong between frames. Their findings are below by kind; the
+  five worst of each were looked at again before they went in.
+- **Not checked**: played by hand; Linux and Android (the remaster is Windows only for now); speed (Speed, below).
+
+## What was found
+
+28 of the 84 scenes failed. One cause was half of them, and it is fixed: 14 fail now.
+
+| Scene | Flash, remaster / game | With the first fix |
+|---|---|---|
+| Oxide Ride | 220.4 / 0.0 | 0.3 |
+| Ring Ding | 129.7 / 7.1 | 7.9 |
+| El Pogo Loco | 82.6 / 6.0 | 10.2 |
+| The first cutscene | 55.0 / 5.7 | 55.0 |
+| Toxic Dash | 38.6 / 3.0 | 3.0 |
+| Jungle Fox | 36.8 / 5.5 | 6.0 |
+| Ring Ding, crystal | 34.9 / 4.9 | 6.8 |
+| Melt Panic | 30.6 / 14.8 | 30.6 |
+| Pogo Padlock | 28.7 / 10.2 | 13.9 |
+| Mallet Mash, crystal | 28.1 / 4.1 | 5.3 |
+
+Every scene's numbers are in `port/tests/remasterqa-baseline.json`.
+
+### Flashing and stutter
+
+1. **Every copy of a prop had one record of where it was** (fixed, F1). A line's model the game draws for several of its objects
+   in a frame (balloons, a floor's bonus panels, asteroids, mushrooms, barrels, pickups) kept one record of last frame's places
+   for them all. The first drawn was moved from where the last had been, so it stood halfway to another copy in every picture
+   between two frames, and the others weren't moved at all. This was the jumping in 14 scenes.
+2. **Scenes whose camera moves** (F2). The first cutscene's room goes bright and dim from picture to picture (55.0 against the
+   game's 5.7; 24.1 with the sun's shadows off, so they are over half of it), and the warp rooms flash ten times what the game
+   does, though little of either (warp room 3: 3.5 against 0.1). The code has three faults that fit: the world's light goes off for any frame whose camera distance differs from the
+   last frame's, a camera cut is judged one triangle corner at a time, so some faces slide across from the old view, and the
+   sun's box changes size in steps. Which is which isn't settled.
+3. **Fires step at the game's 30 frames a second** (F3). A flame is a new picture each game frame and stands still between: the
+   warp rooms' torches are a quarter of what moves there, and Keg Kaboom's crystal arena has a fire the size of a third of the
+   picture. Snow, embers and dust are never moved between frames either. Fires are also the remaster's worst still fault: each
+   is a white-yellow blob far bigger than its bowl (Snow Bash's crystal arena), and rockets and lamps have the same blob. In
+   eight scenes the flames stand beside their bowls, pushed away from the picture's middle, more the nearer its edge: the wide
+   picture's doing, by the look of it.
+4. **Still failing, cause not found** (F4): Melt Panic (30.6 / 14.8), El Pogo Loco's crystal arena (22.9 / 10.3), Keg Kaboom's
+   (18.0 / 5.8), Sky Balls (8.9 / 4.3: every shadow on the disc goes faint and blocky at once), Manic Panic (5.4 / 1.7), and
+   three seen in the sheets: Pogo Padlock's locked tile loses its rim for a frame, Big Bad Fox's mines blink, a speed-shoes
+   pickup is drawn a third of its size for a frame.
+5. **The game's own animated models, kept and lit again, break** (F5): Toxic Dash's slime monster bursts into spikes for single
+   frames, and the pterodactyl in Dante's Dash's crystal arena has bare rods for wings.
+6. **Smaller, from the code** (F6): effects' last places are kept by the game's object alone; a sky's by its side of the cube;
+   a creature going round a path slides backwards for a picture as it starts again; a turning fruit turns in jerks; faces turned
+   away in the new frame are missing from the pictures before it; the wind's sway goes by where a plant is on the picture, so
+   plants whip as the camera pans; an arena's light is worked out again only every two degrees the view turns.
+
+### Animations
+
+The heroes follow the game's moves well on foot (walks, jumps, carrying, most knock-downs agree frame for frame). The faults:
+
+1. **Hit, thrown and knocked-down heroes stay upright in play** (A1). Dingodile in Space Bash, Cortex and N. Brio in Drain Bash,
+   Koala Kong somersaulting in El Pogo Loco's crystal arena, Dingodile lying flat in Jungle Bash: the game's is doubled over or
+   upside down and the remaster's stands. The recorded moves on their own are mostly right, so this is in play. A limb or the
+   trunk also snaps for one frame, or swings two or three times as far as the game's (N. Ballism, Tilt Panic, Polar Panic,
+   Manic Panic): the pose has hard switches where a hero turns over or lies flat.
+2. **Arms** (A2). Cheers and reaches fold at the elbow or raise one arm only: Tiny's cheer on the polar bear and in the hover
+   craft, Koala Kong clutching his head, Tiny pointing from the tank. Crash stands in the warp rooms with his arms hanging to
+   his knees where the game's has his hands on his hips.
+3. **The floor and tails** (A3). Hands, claws and feet go a few pixels under the floor or hang above it (Tiny's kick lifts him
+   20 pixels), and a tail hangs straight down like a plumb line whatever the body does, through the floor when a hero lies down.
+4. **Mounts and rides** (A4). The mount is another creature, smaller, and the rider keeps the game's seat: Crash and Coco float
+   beside a small red fish where the game's has a dolphin, the polar bear cub floats under Tiny, the hatchling drops away at the
+   top of a jump. Karts and pods are rigid where the game's squash and stretch. All four dragons in Dragon Drop are the same pale
+   egg, so the players' colours are lost. Riders sit on top of Oxide Ride's jet and the saucers, not in them; in all eight ball
+   scenes Tiny, Koala Kong and Rilla Roo sit behind their craft with its cockpit empty; in the bear levels the bear is the size
+   of a shin, or inside the rider, who squats on the ice.
+5. **What heroes hold, and their size** (A5). Cortex has no ray gun (Space Bash, Ring Ding), N. Brio's flask is a white cone, a
+   carried rocket sits through the head, and Dingodile is about 60% of the game's height in the Pogo levels.
+
+### Looks
+
+1. **Things that decide the game are hard to read or wrong** (L1): Metal Fox's raised blocks are flat squares, so shots bounce
+   off walls that aren't drawn; mines are black tanks the size of a player's; the supply helicopter is an upright green box with
+   a propeller; Space Bash's pits are flat dark panels; painted tiles in the Pogo levels are close in colour to unpainted ones;
+   Drain Bash's crystal arena has a solid red rectangle on its floor; Splash Dash's crystal arena has lost its roller bar.
+2. **Pickups and shared props** (L2): the speed shoes are flat dark red lumps in every Pogo level, the rocket doesn't read as a
+   rocket, every kind of crate is the same orange in Drain Bash, stone crates are the game's own cubes in Papu Pummel, and the
+   ball is faceted in all eight ball scenes.
+3. **Skies and the sides of the wide picture** (L3): one flat colour for a sky in a dozen scenes, an arena's ground ending in a
+   straight edge against it, black corners (Pogo Padlock, Toxic Dash, Ring Ding, Jungle Fox).
+4. **Bystanders and scenery in the way** (L4): figures as big as a hero stand at the arena's edge and read as players (El Pogo
+   Loco, Pogo Padlock), props on a track's edge hide karts, and bright or moving scenery sits right behind the HUD in nine
+   scenes.
+5. **The HUD** (L5): Koala Kong's and Rilla Roo's icons are square portraits with their background still on, in every crystal
+   arena; the enlarged icons cover the green part of a health bar (Oxide Ride, the tie breaker); small rendered heads sit over
+   the game's pixel font.
+6. **Effects** (L6): kart smoke and dust are hard-edged blocks, blasts and hit stars bloom to white and hide what's under them,
+   the game's blob shadow is drawn as well as the new cast one, and at a round's end the arena fades to near black or blood red
+   while the HUD and the banner hardly dim (Tilt Panic, Polar Panic and Melt Panic's crystal arenas).
+7. **The game's own models among the new ones** (L7): 13 scenes keep some (Oxide and his ship, the volcano, tyres and signs,
+   El Pogo Loco's road markings without the road).
+8. **Stand-ins that don't read as the game's** (L8): Polar for the Bearminator, a lump with eyes for Keg Kaboom's fire creature,
+   Papu Pummel's totems as stacks of jagged plates.
+9. **The masks and the cutscenes** (L9): Uka Uka's beard is a crumpled tuft of slivers on one edge of his mask in all ten
+   cutscenes he is in; Aku Aku's mouth is a broad grin whatever he says, through anger and sorrow, and his mask is two thirds
+   of the game's width; a palm trunk stands under Uka Uka's chin, so he reads as a mask on a pole; the temple's floor is flat
+   and untiled, and its glyph trim goes flat yellow where lit.
+10. **The space behind the warp rooms, titles, credits and podium** (L10): a straight seam down the sky, a blurred backdrop with
+    a stair-stepped planet, haze that lifts the blacks (the sky is about 75, 65, 95 where the game's is 12, 2, 18), the game's
+    stars not drawn, rocks behind the credits' words, and on the podium a brazier against Coco's leg and a rock that hides the
+    fireworks. Crash has one sleepy face for every pose (only eyes and brows move: REMASTER.md, Not yet).
+
+Each scene's own list is [REMASTER_QA_SCENES.md](REMASTER_QA_SCENES.md), 554 lines: a looks package starts from its scenes'
+lines there, and from the same look again: `remasterqa.mjs check SCENES` and the sheets it writes.
+
+### Speed
+
+Not measured this time. Known from before: Tilt Panic takes 17.8 s and Splash Dash 16.5 s for what should take 15.0, and Jungle
+Bash's night arena is over too, cause unknown (REMASTER.md, The floors). Three game runs at once is this PC's limit, so a timing has
+to run alone.
+
+## The packages
+
+One package is one pull request. "Check" is what has to pass before it goes in; every package also runs the gate (below).
+
+### Flashing and stutter
+
+| | Package | Where | Check |
+|---|---|---|---|
+| F1 | Every copy of a prop has its own record of where it was. **Done.** | `remaster.c` (`trail_for`, `instance_of`) | 28 failing scenes to 14, none worse |
+| F2 | Scenes whose camera moves: find which of the three faults is which, then fix. | `gfx.c` (shadows, `moved_far`), `remaster.c` (`note_projection`) | The first cutscene and warp room 3 pass; the podium and the other cutscenes no worse |
+| F3 | Fires, lamps and motes: moved and changed between frames, a record for each copy, no white blob, the six lights that reach the picture. | `remaster.c` (`draw_fire`, `draw_lamp`, `draw_motes`, `Fires`), `gfx.c` (lights, bloom) | Warp rooms 1, 2 and 4, Pogo Painter and Keg Kaboom's crystal arena don't fail on held; Snow Bash's crystal torches by eye |
+| F4 | The scenes that still flash: find each cause from its sheets. | as found | Melt Panic, El Pogo Loco crystal, Keg Kaboom crystal, Sky Balls, Manic Panic pass |
+| F5 | The game's animated models lit again (slime monster, pterodactyl). | `remaster.c`, `game/main/draw.c` | Toxic Dash and Dante's Dash crystal by eye, 64 pictures |
+| F6 | The smaller ones from the code. | `remaster.c`, `creature.c`, `gfx.c` | No scene worse; each by a `strip` of the thing |
+
+### Animations
+
+| | Package | Where | Check |
+|---|---|---|---|
+| A1 | Hit, thrown and knocked-down poses in play. | `pose.c`, `remaster.c` (`draw_new`) | `follow` on the four Bash levels and El Pogo Loco crystal: the remaster's row falls as the game's does |
+| A2 | Arms: cheers, reaches, Crash's stance in the warp rooms. | `pose.c` | The recorded moves of Tiny and Koala Kong on the bear and in the craft; `follow` on a warp room |
+| A3 | Hands, feet and tails against the floor. | `pose.c` | The recorded moves: nothing under the line that the game's keeps over it |
+| A4 | Mounts and rides: the rider on the mount and in the craft, mounts the game's size that move with the game's, the players' colours. | `remaster.c` (`draw_ride`), `model.c` (rides' lines) | `follow` on Splash Dash, Dragon Drop, Polar Panic, Crashball, Dot Dash crystal, Oxide Ride |
+| A5 | What heroes hold, and their size. | `remaster.c` (`draw_worn`), `model.c` | `follow` on Space Bash, Ring Ding, a Pogo level |
+
+### Looks
+
+Nearly all of these are props lines in `model.c`, a level's own block each.
+
+| | Package | Scenes |
+|---|---|---|
+| L1 | What decides the game: walls, pits, mines, hazards, tile colours. | Metal Fox, Space Bash, Desert Fox, the Pogo levels, Drain Bash crystal, Splash Dash crystal |
+| L2 | Pickups and shared props. | Every Pogo level, Drain Bash, Papu Pummel, the ball levels |
+| L3 | Skies and the sides of the wide picture. | El Pogo Loco, Pogo Padlock, Space Bash, Swamp Fox, Toxic Dash, Ring Ding, Jungle Fox, Dot Dash crystal, Dante's Dash |
+| L4 | Bystanders and scenery in the way or behind the HUD. | El Pogo Loco, Pogo Padlock, Toxic Dash crystal and the nine scenes with scenery behind the HUD |
+| L5 | The HUD's icons. | Every crystal arena, Oxide Ride, the tie breaker |
+| L6 | Effects: smoke, blasts, hit stars, the second shadow, the fade at a round's end. | Dot Dash, Dante's Dash, Mallet Mash, Keg Kaboom, the tie breaker, the Panic levels' crystal arenas |
+| L7 | The game's own models left among the new ones. | The 13 scenes |
+| L8 | Stand-ins: the Bearminator, the fire creature, the totems. | Bearminator, Keg Kaboom, Papu Pummel |
+| L9 | The masks and the temple: Uka Uka's beard, Aku Aku's mouth and size, the palm, the floor. | The 16 cutscenes |
+| L10 | The space backdrop, and scenery against the actors. | Warp rooms 1 to 4, the titles, the credits, the podium |
+
+Check for each: the scene's pair sheet beside the game's, by eye, and the gate.
+
+### What the rest needs first
+
+| | Package | Why |
+|---|---|---|
+| E1 | The models kept ready go by what each was read from, not by `model.c` as a whole. | Any change to `model.c`, a props line too, makes all 1.1 GB again, in every checkout. Until this is done, try a line in the player's own `remaster/props.txt`, which isn't kept. |
+| E2 | A timing of every scene, run alone. | Speed, above. |
+| E3 | The docs that are out of date: REMASTER_PLAN.md's table of phases. | |
+
+## Spreading it out
+
+Each package is a session of its own, in its own worktree, on its own branch, ending in a pull request (CONTRIBUTING.md).
+
+1. **A worktree and a build** (a minute):
+   ```
+   git worktree add scratch/NAME-wt -b NAME main
+   cd scratch/NAME-wt/port
+   cmake --preset windows-clang -DCMAKE_PREFIX_PATH=C:/Users/jakew/.local/share/retcomm/toolchains/cmake-clang-v1/latest/deps -DBASH_REMASTER=ON
+   cmake --build --preset windows-clang --target crashbash -- -j 6
+   ```
+   A worktree has no `build/` or `assets/` of its own; the tool finds the main checkout's `CRASHBSH.DAT`.
+2. **Look first.** `node port/tests/remasterqa.mjs check SCENES` in the worktree, then its sheets in `build/port/remasterqa/out`.
+   `strip SCENE X Y W H` is one part of the picture over consecutive vblanks, for how one thing moves; `follow SCENE` is the
+   heroes.
+3. **The gate**, before the pull request: `node port/tests/remasterqa.mjs check --all` (about 50 minutes, or 30 with `--no-game`
+   once the game's own pictures are there from a run before). It fails if any scene is
+   worse than `remasterqa-baseline.json` or newly failing. A package that makes scenes better runs `baseline` after and commits
+   the file, so the next one is held to the better numbers. A scene may only get worse in the file with the reason in the pull
+   request.
+4. **Game runs.** At most three copies of the game run on this PC at once, across every checkout: the tool queues for a slot
+   (`CRASHBASH_QA_SLOTS`) and the checkouts take turns. Check a package's own scenes while working and run `--all` once.
+5. **The models kept ready.** Each checkout has its own copy (`build/port/remasterqa/user`), taken from the player's the first
+   time, so a change to the reader's source in one doesn't throw away another's. E1 makes this cheap; until then a `model.c`
+   change costs that checkout a re-make of what its scenes use.
+6. **Who touches what.** Two sessions never edit the same function.
+
+   | File | Packages |
+   |---|---|
+   | `port/remaster/pose.c` | A1, A2, A3: one after another, or one session for the three |
+   | `port/remaster/remaster.c` | F2 (`note_projection`), F3 (fires, lamps, motes), F5, F6, A4 (`draw_ride`), A5 (`draw_worn`): different functions, so together |
+   | `port/platform/gfx.c` and the shaders | F2 (shadows, cuts), F3 (lights, bloom): together if F3 keeps to the lights |
+   | `port/remaster/model.c`, the props lines | L1 to L10, A4, A5: a level's block each; two packages with the same level go one after the other |
+   | `port/remaster/prepared.c`, `port/CMakeLists.txt` | E1 |
+
+7. **Order.** F2, F3, A1 to A3 (one session), A4 and E1 can start now, side by side. The looks packages are best after E1. F4
+   wants F2 and F3 in first, as some of what it has left may be theirs.
+
+A shader change goes in both the HLSL in `gfx.c` and the GLSL in `port/platform/shaders/`. Nothing here may change what the
+game computes: `playtest.mjs identical` after any change outside `port/remaster` and the renderer.

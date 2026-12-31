@@ -1958,6 +1958,24 @@ void gfx_sway(const unsigned char s[3]) {
     HaveSway = 1;
 }
 
+/* The time the remaster's own movement goes by (its wind, its liquids' waves, its fires' flicker): the clock's. For a test
+   (CRASHBASH_GFX_CLOCK=N) it's the pictures drawn instead, N a second: a shot takes far longer than a picture's turn, so by the
+   clock a run of shots had the wind 18 times as fast as a player sees it, and a fire's light a different way every picture.
+   So counted, a run's shots are what's seen at N pictures a second, and the same from run to run. */
+static unsigned long long PicturesDrawn;
+
+static double look_seconds(void) {
+    static int rate = -1;
+
+    if (rate < 0) {
+        const char *e = getenv("CRASHBASH_GFX_CLOCK");
+
+        rate = e != NULL ? atoi(e) : 0;
+        rate = rate < 0 ? 0 : rate;
+    }
+    return rate > 0 ? (double)(PicturesDrawn % (3600ull * (unsigned)rate)) / rate : (double)(SDL_GetTicksNS() % 3600000000000ull) * 1e-9;
+}
+
 /* The wind for the vertex shaders (VS_SRC): the time, and how far across and up a whole sway is, from the game's view back to
    the picture's own space (view_back). All 0 with no remaster's look, for the launcher's examples, and for a test
    (CRASHBASH_GFX_WIND=0), whose shots are then the same from run to run. */
@@ -1977,7 +1995,7 @@ static void wind_now(float wind[4], int psx) {
         return;
     }
     view_back(view);
-    wind[0] = (float)((double)(SDL_GetTicksNS() % 3600000000000ull) * 1.6e-9);
+    wind[0] = (float)(look_seconds() * 1.6);
     wind[1] = view[1] > 1e-9f ? WIND_REACH / view[1] : 0;
     wind[2] = view[3] > 1e-9f ? WIND_REACH * 0.25f / view[3] : 0;
 }
@@ -3692,7 +3710,7 @@ static void draw_runs(SDL_GPUCommandBuffer *cmd, SDL_GPURenderPass *pass, const 
     }
     for (i = 0; ShownRelight && !psx && i < NumShownLights; i++) {
         const Light *l = &ShownLights[i];
-        float t = (float)(SDL_GetTicks() % 100000) / 1000.0f;
+        float t = (float)SDL_fmod(look_seconds(), 100.0);
         float f = l->steady ? 1.0f : 0.84f + 0.10f * SDL_sinf(t * 9.7f + (float)i * 2.1f) + 0.06f * SDL_sinf(t * 23.3f + (float)i * 4.3f);
         float cx = ((l->x + ViewExtra) / ((float)ScreenW + ViewExtra * 2) * 2.0f - 1.0f) * l->w, cy = (1.0f - l->y / (float)ScreenH * 2.0f) * l->w;
 
@@ -4374,6 +4392,7 @@ static void draw_shown(float step) {
         return;
     }
 
+    PicturesDrawn++;
     draw_picture(step);
     gfx_hitch(GFX_HITCH_DRAW, from);
 }
