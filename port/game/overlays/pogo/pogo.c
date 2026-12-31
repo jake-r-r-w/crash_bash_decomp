@@ -2356,12 +2356,26 @@ void PogoHero_ExtraEffects(s32 arg0) {
     }
 }
 
-/* PC: Pogo Padlock's crystal Battle, where nobody colours a square by landing on it, only by stealing. With that everyone's rule there'd
-   be nothing to steal, so each starts with the corner they stand in coloured, and squares that are banked go back to their corners. */
+/* PC: Pogo Padlock's crystal Battle, where the only squares anyone can colour are the others' (the user's word, 2026-12-31): landing on
+   one takes it, and a rocket takes all of whoever it hits. In the Adventure a person has only the rocket. With no square to take at the
+   start, each starts with the corner they stand in coloured, and banking scores the stolen ones, which go back to their
+   corners: with their own scoring too, nobody had to steal. A padlock keeps its player's squares from both, and a hit takes the padlock. */
 static s8 PadlockCorner[2][2];
 
 static s32 padlock_corners(void) {
     return GameMode == 13 && crystal_battle();
+}
+
+/* the squares a player has from the others' corners */
+static s32 padlock_stolen(s32 player) {
+    s32 i, j, n = 0;
+
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 8; j++) {
+            n += PogoGrid[i][j].player == player && PadlockCorner[i >= 4][j >= 4] != player;
+        }
+    }
+    return n;
 }
 
 static void padlock_corners_start(void) {
@@ -2392,13 +2406,14 @@ s32 Bank_Tiles(s32 arg0) {
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++) {
             if (PogoGrid[i][j].player == arg0) {
-                count++;
                 if (padlock_corners()) {
                     if (PadlockCorner[i >= 4][j >= 4] != arg0) {
+                        count++;
                         Tile_DelayedSet(i, j, PadlockCorner[i >= 4][j >= 4], 10);
                     }
                     continue;
                 }
+                count++;
                 Tile_FizzleOut(i, j, PogoGrid[i][j].player, 10);
             }
         }
@@ -3427,6 +3442,10 @@ bool Pickup_IsClaimableByAI(s32 arg0, s32 arg1, s32 arg2) {
         lock = h->UserInfo.status;
         t = h->UserInfo.user2;
         if (action == 11) {
+            return 0;
+        }
+        /* PC: nothing stolen, nothing to bank */
+        if (action == 10 && padlock_corners() && padlock_stolen(arg0) == 0) {
             return 0;
         }
         if (t != 0) {
@@ -4570,7 +4589,7 @@ void Plot_PogoProjectile(NAS *arg0) {
                     if ((int_sqrt(dx * dx + dz * dz) >> 6) < 0xA0) {
                         hit = 1;
                         if (!(h->hero_status & 0x800)) {
-                            if (arg0->UserInfo.user2 == 3) {
+                            if (arg0->UserInfo.user2 == 3 && !(padlock_corners() && slot->status == 6)) {
                                 do {
                                     Tiles_PlayerIsStealing(me, i);
                                     PlaySfx(0x552, NULL, &h->hero_eng->XYZ, 0x1000, 0x1E00, 0);
@@ -7067,6 +7086,19 @@ bool SetTile_PogoFour(s32 arg0, s32 arg1, s32 arg2, bool arg3) {
     PogoSquare *p;
 
     if (((GameState *)g)->mode != 13) {
+        return 0;
+    }
+    if (padlock_corners()) {
+        p = &PogoGrid[arg1][arg2];
+        if (p->player == -1 || p->player == arg0 || (GAME->teams != 0 && p->player == Heroes[arg0].hero_teammate)) {
+            return 1;
+        }
+        if ((u16)p->mode == 10) {
+            if (arg3 != 0) {
+                PlaySquareLockedNoise(arg0);
+            }
+            return 1;
+        }
         return 0;
     }
     if (crystal_rules_for_person(arg0)) {

@@ -886,8 +886,8 @@ for it, where the Adventure's rule was for player 1, a teammate or people only:
 | Drain Bash | a power-up crate anyone kicks blows up: pick it up and throw it |
 | Pogo Painter | a poisonous mushroom puts whoever touches it out |
 | Pogo-a-Gogo | your best single go is your score (as in the Adventure) |
-| El Pogo Loco | Ripper Roo hunts everyone, and a Nitro square's blast puts out whoever's by it |
-| Pogo Padlock | squares are only coloured by stealing. With that everyone's there'd be none to steal, so each player starts with their corner's 16, and banked squares go back to their corners |
+| El Pogo Loco | Ripper Roo hunts everyone, and a Nitro square's blast puts out whoever's by it. The fuses are the challenge's (`nitro_fuse`), not the shorter ones of the Battle's difficulty |
+| Pogo Padlock | the only squares you can colour are the others': landing on one takes it, and a rocket takes all of whoever it hits (in the Adventure a person has only the rocket, as on the PS1). There'd be none to take at the start, so each player starts with their corner's 16; only squares from outside your corner score, and once banked they go back to their corners. A padlock keeps yours from being taken |
 | Crashball | nobody has the kick |
 | Beach Ball | the shields come and go for everyone |
 | N.Ballism | N.Gin attacks one player's goal each visit, by chance (one word of its rules is changed for it: "ONE GOAL", `ModeTextTranslate`) |
@@ -909,8 +909,9 @@ for it, where the Adventure's rule was for player 1, a teammate or people only:
 | Keg Kaboom | the roaming bomb goes for anyone and puts out who it hits; other hits don't |
 
 Where a player can be put out of a game that's scored by points, it's won by the last player or team with anyone still in, or by the points
-of those who are when the time's up (`crystal_choose_winner`, `heroes.c`; Crash Dash's own is `race_update_out`). With no person left in,
-it ends as soon as someone leads, rather than have them wait.
+of those who are when the time's up (`crystal_choose_winner`, `heroes.c`; Crash Dash's own is `race_update_out`). A player who's out is soon gone from
+the level. With no person left in, the computer's play on, and PRESS X TO FORCE VICTORY comes up as in the other games
+(`crystal_people_out`): ending the round there and then looked like a fault.
 
 It's Battle's level flag, 1, with a crystal challenge's, 0x80 (`crystal_battle`, `nas.h`), in the game's state, so online it's the same for
 all; it lasts between games and through CHANGE ARENA, until the main menu. What asks which kind of

@@ -733,6 +733,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: the crystal Battles after the user played El Pogo Loco and Pogo Padlock (PORT.md, Battle's crystal levels). A round ended the moment the last person was
+  out, with no word why: now the computer's play on, with FORCE VICTORY, in all six games with knock-outs. El Pogo Loco's fuses went by the Battle's difficulty; Pogo
+  Padlock had nobody needing to steal, and now landing on the others' squares takes them. The Adventure's own were checked against `src/`, function by function: the same.
 - 2026-12-31: test windows open on Windows' virtual desktop 1, without taking the keyboard, so the user can work on another
   (`CRASHBASH_DESKTOP`, `platform/desktop.c`; PORT.md, Running it). `playtest.mjs` sets it; set it for a run by hand. Gotcha: Windows
   changes to the desktop of any window that's activated, and maximising activates one, so a window there is never maximised.
