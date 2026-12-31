@@ -107,6 +107,26 @@ The heroes follow the game's moves well on foot (walks, jumps, carrying, most kn
 5. **What heroes hold, and their size** (A5). Cortex has no ray gun (Space Bash, Ring Ding), N. Brio's flask is a white cone, a
    carried rocket sits through the head, and Dingodile is about 60% of the game's height in the Pogo levels.
 
+Every recorded move of the eight heroes was read too, 509 moves in 97 banks: [REMASTER_QA_MOVES.md](REMASTER_QA_MOVES.md) has
+each bank's list. What it adds:
+
+- **Most of it is the ride, not the pose.** For Crash, Coco, Cortex and N. Brio, 84 of the 117 riding and driving moves have a
+  fault a player would see, against 29 of the 136 others. For the other four, 47 of 52 arm faults are in moves where the hero
+  rides, sits in something or is on springs, which reads as if the arms were partly held to the ride's grips (not confirmed).
+- **The red shark** under Crash and Coco lies ahead of its rider, is back to front in the idle and turns a little more each
+  recorded frame, the same in both heroes' files though the game's frames differ: its heading seems to go by time, not by the
+  game's frame. The bony fish under Cortex and N. Brio is right.
+- **Rider and mount come apart where the game stretches its one model**: empty air under the rider as a kart sinks (11 to 68
+  pixels), a fish goes under (8 to 32) and a dragon bucks while the hatchling stays a ball (20 to 29).
+- **Mounts move on their own**: the bear's stance drifts through an idle where the game's stands still, the reared bear hangs 6
+  to 18 pixels off the floor, the hatchling bobs out of step with the dragon's hop, the small mount never lands from its hops.
+- **Knock-downs**: Rilla Roo stays upright in the air in every one, where the game's is flung flat on its back; Dingodile's are
+  upright or sit too tall. Tiny's left arm folds to his face on the bear and in the tank where Koala Kong does the same
+  gestures right, so that one is Tiny's arm, not the moves.
+- **Tails** are rigid in 21 of the 36 banks of the three heroes with one: Dingodile's a level spike, Rilla Roo's a cone through
+  the floor, Tiny's a plumb line.
+- **Held things**: N. Brio's box pack isn't drawn, as Cortex's ray gun isn't; the recordings hold no triangles for either.
+
 ### Looks
 
 1. **Things that decide the game are hard to read or wrong** (L1): Metal Fox's raised blocks are flat squares, so shots bounce

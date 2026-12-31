@@ -758,7 +758,8 @@ Newest first, a few lines each. Details are in the commits.
   against the game's own look: 28 failed. Found on the way: the captures' own clock fault (`CRASHBASH_GFX_CLOCK`). Sub agents
   looked through every scene's sheets, the heroes' recorded moves and the drawing code. [REMASTER_QA.md](REMASTER_QA.md) has the
   findings and the packages. The first, every copy of a prop sharing one record of where it was, is fixed in its own pull request:
-  14 fail. Not played by hand.
+  14 fail. Not played by hand. Every recorded move of the eight heroes was read as well ([REMASTER_QA_MOVES.md](REMASTER_QA_MOVES.md)):
+  most of what is wrong is how hero and mount fit together, not the pose alone.
 - 2026-12-31: Release 1.8.2 (the user's go), the first that updates itself. Full suites on the packaged builds, but the Adventure (the user's word). Linux's found that a disc remake stopped
   as the disc's files were copied left no note of the image: fixed.
 - 2026-12-31: releases for Windows and Linux update themselves from GitHub (the user's ask; PORT.md, Updating itself), from the first release after 1.8.1. Tried for real:
