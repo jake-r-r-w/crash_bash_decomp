@@ -1,8 +1,8 @@
 /* The launcher's words (launchertext.h; docs/TRANSLATING.md). A language's file is lines of "name = words", read once when it's chosen:
  * # starts a note, and a line it hasn't got, or has with nothing after the =, is English's. English's file is built into the program
- * (launcher_en.c, made from port/assets/lang/en.txt), so it's always all there; the others are files in lang/ beside the program, each by
- * its language's code (fr.txt, pt-BR.txt), and the user's own: nothing of ours but English (the user's word, 2026-12-05: people
- * translate them, nobody's machine). */
+ * (launcher_en.c, made from port/assets/lang/en.txt), so it's always all there; the others are files in lang/ beside the program (on
+ * Android in the APK, or the app's folder), each by its language's code (fr.txt, pt-BR.txt), and the user's own: nothing of ours but
+ * English (the user's word, 2026-12-05: people translate them, nobody's machine). */
 #include "launchertext.h"
 
 #include <SDL3/SDL.h>
@@ -141,7 +141,15 @@ char *read_file(const char *code) {
     }
     folder(dir, sizeof(dir));
     SDL_snprintf(path, sizeof(path), "%s/%s.txt", dir, code);
-    return (char *)SDL_LoadFile(path, nullptr);
+    char *bytes = (char *)SDL_LoadFile(path, nullptr);
+#ifdef SDL_PLATFORM_ANDROID
+    /* the app's own, in its APK's assets (android/build.sh), which SDL reads by a path from no folder: the player's comes first */
+    if (bytes == nullptr) {
+        SDL_snprintf(path, sizeof(path), "lang/%s.txt", code);
+        bytes = (char *)SDL_LoadFile(path, nullptr);
+    }
+#endif
+    return bytes;
 }
 
 /* --- the list of languages --- */
@@ -243,6 +251,9 @@ int text_languages(void) {
     l->file = 1;
     folder(dir, sizeof(dir));
     SDL_EnumerateDirectory(dir, found, nullptr);
+#ifdef SDL_PLATFORM_ANDROID
+    SDL_EnumerateDirectory("lang", found, nullptr); /* the APK's (read_file) */
+#endif
     /* the game's own, on the European disc: its words in that language whether or not the launcher's are */
     if (archive_languages()) {
         for (int i = 1; i < 5; i++) {

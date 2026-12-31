@@ -730,6 +730,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: Launcher translations ship by being added to `port/assets/lang/`: CMake, `package.mjs` and the APK took `en.txt` alone or
+  nothing. Android reads them from its assets (`launchertext.cpp`). Tried with a made-up `zz.txt`, not kept, on Windows and in the emulator.
+  Gotchas: a debug APK doesn't install over a release one (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), and after an uninstall the old
+  app's `log.txt` can stay in its folder, which the new one can't write: a stale log. The emulator's `-read-only` throws it all away after.
 - 2026-12-31: an Adventure level's pause menu has REPLAY THIS ARENA (a player's request), by the game's own retry after a lost try, so nothing's loaded again and the
   words are the disc's in every language (PORT.md, Starting a level again). It counts what EXIT ARENA does. New `playtest.mjs replay`: bosses, two players, the
   mouse, a gem won after it and saved; `--all`, every level, passed 59 of 60, and the last alone once the test stopped pausing a round already lost. Online checked
