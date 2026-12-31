@@ -429,7 +429,14 @@ or more, PLAY opens the players screen first (the user's idea, 2026-11-10): each
 down by pressing up or down on that controller, its row lit and the controller buzzed so its player sees which it is; START plays and
 Triangle goes back (`update_players` in `launcher.cpp`, `controllers.h`). `playtest.mjs pads` checks all of it with pretend controllers.
 
-For testing, any run with `--frames N` ignores the saved settings and skips the menu, and its window opens on a second monitor if there is one:
+For testing, any run with `--frames N` ignores the saved settings and skips the menu, and its window opens on a second monitor if there is one.
+On Windows `CRASHBASH_DESKTOP=N` opens the window on virtual desktop N (1 is the first; Win+Tab shows them), without taking the
+keyboard, so tests stay out of the way of someone working on another desktop (the user's word, 2026-12-31; `platform/desktop.c`, the hero
+tool's window too). The play tests set it to 1 themselves: set it to another, or to nothing for the desktop that's up. A window on a
+chosen desktop is never maximised, as Windows would change to its desktop. RetroArch and Android's emulator are other programs, whose
+windows it can't move (the emulator has `-no-window`).
+
+The options:
 
 | Option | What it does |
 |---|---|

@@ -6,6 +6,7 @@
 #include "controllers.h"
 #include "crashlog.h"
 #include "controls.h"
+#include "desktop.h"
 #include "platform.h"
 #include "gfx.h"
 #include "launcher.h"
@@ -107,7 +108,7 @@ void *host_window(void) {
         platform_fatal("Crash Bash couldn't start its window and sound.");
         return NULL;
     }
-    Window = SDL_CreateWindow("Crash Bash", s->window_w, s->window_h, SDL_WINDOW_RESIZABLE | (want_fullscreen(s) ? SDL_WINDOW_FULLSCREEN : 0));
+    Window = desktop_create_window("Crash Bash", s->window_w, s->window_h, SDL_WINDOW_RESIZABLE | (want_fullscreen(s) ? SDL_WINDOW_FULLSCREEN : 0));
     if (Window == NULL) {
         SDL_Log("SDL_CreateWindow: %s", SDL_GetError());
     }
@@ -322,7 +323,7 @@ static void place_window(void) {
             centre_window();
         }
     }
-    if (!Fullscreen && !maximised && s->maximized && s->tiles == 0) {
+    if (!Fullscreen && !maximised && s->maximized && s->tiles == 0 && !desktop_chosen()) {
         SDL_MaximizeWindow(Window);
     }
     if (s->tiles > 0) {
