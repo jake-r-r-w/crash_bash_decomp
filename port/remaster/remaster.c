@@ -1831,26 +1831,145 @@ static void draw_mesh(const RemasterObject *o, const RemasterMesh *m, const Fit 
 
 /* A fire on a placed piece's top (model.h, "fire"; a torch's bowl), from Nitro-Fueled's own pictures of one, each on a card that
    faces the eye and is added to what's behind it (draw_remaster_glow): the flame's body standing in the bowl, and puffs of fire
-   that rise off it one after another, each smaller and dimmer as it goes. And its light on what's round it (gfx_light). The
-   cards' corners are kept from one frame to the next, for the pictures between. */
+   that rise off it one after another, each smaller and dimmer as it goes. And its light on what's round it (gfx_light).
+   For the pictures between two frames, each card's corners are kept from one frame to the next, and so is which of its
+   picture's frames it showed and how bright: a flame is another picture every frame, and held still between them it stepped
+   at the game's 30 a second in a picture drawn at 60 or 120. The last frame's picture is drawn again on the card, going out
+   as this frame's comes up (draw_remaster_was_colour), so the flame changes in every picture. A fire's record is its name's,
+   the game's object's: by the props' line, a fire the game draws for several of its objects in a frame (a rocket's, a
+   walking fire's) had one for them all, and the first slid from another's place while the rest stood still. */
 #define FIRE_PUFFS 3
 #define FIRE_CARDS 8
-/* (past the pieces', a place for each rocket's trail on the screen: a piece can be drawn for many rockets in one frame) */
-#define TRAILS 48
-static struct {
+typedef struct {
+    uint64_t name;
     float was[FIRE_CARDS][12];
+    u32 lit[FIRE_CARDS];   /* each card's colour */
+    short shown[FIRE_CARDS]; /* and which frame of its picture it showed */
     uint8_t had[FIRE_CARDS];
     unsigned frame;
-} Fires[REMASTER_MAX_PROPS + TRAILS];
+    int32_t at[3]; /* where its model's origin was in the view (a rocket's flame: whether it flies) */
+    float burn;    /* and how much of its flame is lit, 0 to 1 */
+    uint8_t flew;  /* how many frames running it's flown, to 2 */
+    /* a torch's bowl (fire_bowl), and the model fitted so that it was found in */
+    float bowl[4];
+    const float *bowl_pos;
+    int bowl_changes;
+    Fit bowl_fit;
+} Fire;
 
-static void fire_card(int slot, int card, uint64_t name, s32 layer, const GfxTex *tex, const ViewPoint *c, float hx, float hy, int frame,
-                      int flip, const float tint[3], int across) {
+static Fire Fires[1024];
+
+/* The record of the fire of that name, its cards forgotten if it wasn't drawn in the last frame: one of the sixteen places
+   from its name's own, or the one of them longest undrawn. NULL if they're all other fires' that are still burning. */
+static Fire *fire_for(uint64_t name) {
+    const unsigned from = (unsigned)(name >> 40);
+    Fire *f = NULL;
+    int i;
+
+    for (i = 0; i < 16; i++) {
+        Fire *n = &Fires[(from + (unsigned)i) % SDL_arraysize(Fires)];
+
+        if (n->name == name && n->frame != 0) {
+            f = n;
+            break;
+        }
+        if (f == NULL || n->frame < f->frame) {
+            f = n;
+        }
+    }
+    if (f->name != name || f->frame == 0) {
+        if (f->frame != 0 && f->frame + 1 >= FrameNo) {
+            return NULL;
+        }
+        memset(f, 0, sizeof(*f));
+        f->name = name;
+    }
+    if (f->frame + 1 != FrameNo) {
+        memset(f->had, 0, sizeof(f->had));
+    }
+    return f;
+}
+
+/* Where a piece's fire burns, in the game's model: the middle of its bowl (across, up and away) and how wide the bowl is. A
+   fire stood over the middle of the piece's box and was as wide as the box: right for a torch, which is a bowl on a post, but
+   a brazier is a dish on an arm out from its post, with feet wider than the dish, and its fire hung in the air beside the
+   post, three times the dish's size. The bowl is what the piece has lying flat near its top: its triangles in the top
+   quarter of its height, each counted by how much ground it covers (a dish's coals and its underside; a post's sides and a
+   rim's cover none). Their middle is the bowl's, and their spread its width (a disc's points are 0.7 of its radius from its
+   middle, taken together); then again twice with only what's within that of the middle, so an arm's beam beside the dish
+   doesn't pull the fire towards it. With none, the box's. */
+static void fire_bowl(const RemasterMesh *m, const Fit *f, float box_wide, float box_top, float bowl[4]) {
+    double sum = 0, mid[3] = { 0, 0, 0 }, wide = 0;
+    float top = 0, foot = 0;
+    SVECTOR *at = m->nvert > 0 && m->ntri > 0 ? malloc(sizeof(*at) * (size_t)m->nvert) : NULL;
+    int v, t, pass;
+
+    bowl[0] = f->cx;
+    bowl[1] = box_top;
+    bowl[2] = f->cz;
+    bowl[3] = box_wide;
+    if (at == NULL) {
+        return;
+    }
+    for (v = 0; v < m->nvert; v++) {
+        place_point(m, f, v, &at[v]);
+        /* (up is less) */
+        top = v == 0 || at[v].vy < top ? at[v].vy : top;
+        foot = v == 0 || at[v].vy > foot ? at[v].vy : foot;
+    }
+    for (pass = 0; pass < 6; pass++) {
+        /* (even: the middle of what counts; odd: its spread) */
+        const double reach = pass < 2 ? 1e30 : wide * 0.65 * wide * 0.65;
+        double now = 0, to[3] = { 0, 0, 0 }, spread = 0;
+
+        for (t = 0; t < m->ntri; t++) {
+            const SVECTOR *a = &at[m->tri[t * 3]], *b = &at[m->tri[t * 3 + 1]], *c = &at[m->tri[t * 3 + 2]];
+            const double x = (a->vx + b->vx + c->vx) / 3.0, y = (a->vy + b->vy + c->vy) / 3.0, z = (a->vz + b->vz + c->vz) / 3.0;
+            /* how much ground it covers */
+            double flat = ((double)(b->vx - a->vx) * (c->vz - a->vz) - (double)(c->vx - a->vx) * (b->vz - a->vz)) / 2;
+
+            flat = flat < 0 ? -flat : flat;
+            if (y > top + (foot - top) * 0.25f || (x - mid[0]) * (x - mid[0]) + (z - mid[2]) * (z - mid[2]) > reach) {
+                continue;
+            }
+            now += flat;
+            to[0] += x * flat;
+            to[1] += y * flat;
+            to[2] += z * flat;
+            spread += ((x - mid[0]) * (x - mid[0]) + (z - mid[2]) * (z - mid[2])) * flat;
+        }
+        if (now < 1) {
+            break;
+        }
+        if (pass % 2 == 0) {
+            mid[0] = to[0] / now;
+            mid[1] = to[1] / now;
+            mid[2] = to[2] / now;
+            sum = now;
+        } else {
+            wide = 2 * 1.4142 * sqrt(spread / now);
+        }
+    }
+    free(at);
+    if (sum >= 1 && wide > 1) {
+        bowl[0] = (float)mid[0];
+        bowl[1] = (float)mid[1];
+        bowl[2] = (float)mid[2];
+        /* (never wider than the piece) */
+        bowl[3] = (float)wide < box_wide ? (float)wide : box_wide;
+    }
+}
+
+/* (up: which way on the picture is up for the card, a unit, and how many of the screen's units across are one of them down, as
+   the game's screen isn't square; or NULL for the screen's own up) */
+static void fire_card(Fire *fire, int card, uint64_t name, s32 layer, const GfxTex *tex, const ViewPoint *c, float hx, float hy, int frame,
+                      int flip, const float tint[3], int across, const float up[3]) {
     static const float Corner[4][2] = { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } };
     static const int Tri[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } };
     /* (across: how many frames a side the picture has) */
-    float side = (float)(tex->w / across), u0 = (float)(frame % across) * side;
-    float v0 = (float)(frame / across) * side, now[12];
-    int had = Fires[slot].had[card] && Fires[slot].frame + 1 == FrameNo, i, t;
+    const float side = (float)(tex->w / across);
+    float now[12];
+    int had = fire != NULL && fire->had[card], i, t, pass;
     u32 rgba = 0xFF000000u;
 
     /* (128 is the picture's own colour, 255 twice as bright) */
@@ -1860,39 +1979,61 @@ static void fire_card(int slot, int card, uint64_t name, s32 layer, const GfxTex
         rgba |= (u32)(level < 0 ? 0 : level > 255 ? 255 : level) << (i * 8);
     }
     for (i = 0; i < 4; i++) {
-        now[i * 3] = c->x + Corner[i][0] * hx;
-        now[i * 3 + 1] = c->y + Corner[i][1] * hy;
+        /* (across the card is a quarter turn from up it; a corner's second is down the card) */
+        const float ux = up != NULL ? up[0] : 0, uy = up != NULL ? up[1] : -1, k = up != NULL ? up[2] : 1;
+
+        now[i * 3] = c->x + Corner[i][0] * hx * -uy - Corner[i][1] * hy * ux * k;
+        now[i * 3 + 1] = c->y + Corner[i][0] * hx * ux / k - Corner[i][1] * hy * uy;
         now[i * 3 + 2] = c->w;
     }
-    for (t = 0; t < 2; t++) {
-        ViewPoint q[3];
-        float uv[6], was[9];
+    /* the last frame's picture going out (if it's another), then this frame's coming up: both from where the card was */
+    for (pass = had && fire->shown[card] != frame ? 0 : 1; pass < 2; pass++) {
+        const int shows = pass == 0 ? fire->shown[card] : frame;
+        const float u0 = (float)(shows % across) * side, v0 = (float)(shows / across) * side;
 
-        for (i = 0; i < 3; i++) {
-            int k = Tri[t][i];
+        for (t = 0; t < 2; t++) {
+            ViewPoint q[3];
+            float uv[6], was[9];
 
-            q[i] = *c;
-            q[i].x = now[k * 3];
-            q[i].y = now[k * 3 + 1];
-            /* (a texel in from the frame's edge: the next frame is beside it) */
-            uv[i * 2] = u0 + (Corner[k][0] > 0 ? side - 2 : 1);
-            uv[i * 2 + 1] = v0 + ((Corner[k][1] > 0) != (flip != 0) ? side - 2 : 1);
-            memcpy(&was[i * 3], &Fires[slot].was[card][k * 3], sizeof(float) * 3);
+            for (i = 0; i < 3; i++) {
+                int k = Tri[t][i];
+
+                q[i] = *c;
+                q[i].x = now[k * 3];
+                q[i].y = now[k * 3 + 1];
+                /* (a texel in from the frame's edge: the next frame is beside it) */
+                uv[i * 2] = u0 + (Corner[k][0] > 0 ? side - 2 : 1);
+                uv[i * 2 + 1] = v0 + ((Corner[k][1] > 0) != (flip != 0) ? side - 2 : 1);
+                if (had) {
+                    memcpy(&was[i * 3], &fire->was[card][k * 3], sizeof(float) * 3);
+                }
+            }
+            if (had) {
+                /* (the same picture as the last frame's: from how bright it was) */
+                draw_remaster_was_colour(pass == 0 || fire->shown[card] == frame ? fire->lit[card] : 0);
+            }
+            draw_remaster_glow(layer, q, pass == 0 ? 0xFF000000u : rgba, tex, uv, name, card * 4 + pass * 2 + t, had ? was : NULL);
         }
-        draw_remaster_glow(layer, q, rgba, tex, uv, name, card * 2 + t, had ? was : NULL);
     }
-    memcpy(Fires[slot].was[card], now, sizeof(now));
-    Fires[slot].had[card] = 1;
+    if (fire != NULL) {
+        memcpy(fire->was[card], now, sizeof(now));
+        fire->lit[card] = rgba & 0x00FFFFFFu;
+        fire->shown[card] = (short)frame;
+        fire->had[card] = 1;
+    }
 }
 
-static void draw_fire(const RemasterObject *o, const RemasterFit *fit, const Fit *f, int slot, uint64_t name) {
-    /* (the body's picture is a pale yellow: made a fire's orange) */
-    static const float BodyTint[3] = { 1.9f, 0.82f, 0.3f };
+static void draw_fire(const RemasterObject *o, const RemasterMesh *m, const RemasterFit *fit, const Fit *f, int slot, uint64_t name) {
+    Fire *const fire = fire_for(name);
+    /* (the body's picture is a pale yellow: made a fire's orange. Two cards of it are added to what's behind and the puffs to
+       them, so each is well under the picture's own brightness: at 1.9 of it the red, the green and half the blue were all at
+       their most across the whole flame, and it was a white-yellow blob with no flame's shape in it.) */
+    static const float BodyTint[3] = { 1.35f, 0.52f, 0.14f };
     const RemasterImage *body = remaster_fire_image(0), *puffs = remaster_fire_image(1);
     const GfxTex *tb, *tp;
     /* how wide the bowl is, and where its top is (y is down) */
-    float wide = (fit->max[0] - fit->min[0]) * f->kx * fit->fire, top = f->foot - (fit->max[1] - fit->min[1]) * f->ky;
-    float len[3], pcx, pcy, pd, per;
+    float wide = (fit->max[0] - fit->min[0]) * f->kx, top = f->foot - (fit->max[1] - fit->min[1]) * f->ky;
+    float len[3], pcx, pcy, pd, per, up[3], bowl[4];
     MATRIX before;
     SVECTOR at;
     ViewPoint c;
@@ -1907,9 +2048,20 @@ static void draw_fire(const RemasterObject *o, const RemasterFit *fit, const Fit
     if (tb == NULL || tp == NULL) {
         return;
     }
-    if (Fires[slot].frame + 1 != FrameNo) {
-        memset(Fires[slot].had, 0, sizeof(Fires[slot].had));
+    /* the bowl, found once for the model as it's fitted */
+    if (fire != NULL && fire->bowl_pos == m->pos && fire->bowl_changes == m->changes && memcmp(&fire->bowl_fit, f, sizeof(*f)) == 0) {
+        memcpy(bowl, fire->bowl, sizeof(bowl));
+    } else {
+        fire_bowl(m, f, wide, top, bowl);
+        if (fire != NULL) {
+            memcpy(fire->bowl, bowl, sizeof(bowl));
+            fire->bowl_pos = m->pos;
+            fire->bowl_changes = m->changes;
+            fire->bowl_fit = *f;
+        }
     }
+    wide = bowl[3] * fit->fire;
+    top = bowl[1];
     view_get(&before);
     view_set_rotation(&o->view);
     view_set_translation(&o->view);
@@ -1920,8 +2072,8 @@ static void draw_fire(const RemasterObject *o, const RemasterFit *fit, const Fit
         len[i] = __builtin_sqrtf((float)o->view.m[i][0] * (float)o->view.m[i][0] + (float)o->view.m[i][1] * (float)o->view.m[i][1] +
                                  (float)o->view.m[i][2] * (float)o->view.m[i][2]) / 4096.0f;
     }
-    at.vx = (s16)lrintf(f->cx);
-    at.vz = (s16)lrintf(f->cz);
+    at.vx = (s16)lrintf(bowl[0]);
+    at.vz = (s16)lrintf(bowl[2]);
     at.pad = 0;
     /* its place in the frame's order, as the piece's own */
     at.vy = (s16)lrintf(top);
@@ -1931,6 +2083,28 @@ static void draw_fire(const RemasterObject *o, const RemasterFit *fit, const Fit
         otz = o->ot_len - 1;
     }
     layer = o->layer + (otz < 1 ? 1 : otz);
+    /* which way is up on the picture where the fire is: from the bowl to a point over it. The eye looks down into an arena,
+       so what stands upright leans away from the picture's middle, the more the nearer its sides (a post at a wide picture's
+       edge by 30 degrees), and a flame upright on the screen stood beside its bowl there, off its outer side. */
+    {
+        ViewPoint foot, over;
+
+        project_point_plain(&at, &foot);
+        at.vy = (s16)lrintf(top - wide * 2);
+        project_point_plain(&at, &over);
+        /* (on the picture, not the game's screen, whose units are wider than they're high) */
+        up[2] = len[1] > 1e-6f ? len[0] / len[1] : 1;
+        up[0] = (over.x - foot.x) / up[2];
+        up[1] = over.y - foot.y;
+        per = __builtin_sqrtf(up[0] * up[0] + up[1] * up[1]);
+        if (foot.w > 1 && over.w > 1 && per > 1e-3f) {
+            up[0] /= per;
+            up[1] /= per;
+        } else {
+            up[0] = 0;
+            up[1] = -1;
+        }
+    }
     draw_depth(1);
     /* the body: two of its frames at once, a step apart, so it's never the same shape twice running */
     at.vy = (s16)lrintf(top - wide * 0.62f);
@@ -1941,12 +2115,12 @@ static void draw_fire(const RemasterObject *o, const RemasterFit *fit, const Fit
             int n = (int)((FrameNo + (unsigned)slot * 13 + (unsigned)i * 29) % 64);
 
             /* (kept upside down, the last row first) */
-            fire_card(slot, card++, name, layer, tb, &c, wide * 0.95f * len[0] * per, wide * 1.2f * len[1] * per,
+            fire_card(fire, card++, name, layer, tb, &c, wide * 0.95f * len[0] * per, wide * 1.2f * len[1] * per,
                       (REMASTER_FIRE_FRAMES - 1 - n / REMASTER_FIRE_FRAMES) * REMASTER_FIRE_FRAMES + n % REMASTER_FIRE_FRAMES, 1, BodyTint,
-                      REMASTER_FIRE_FRAMES);
+                      REMASTER_FIRE_FRAMES, up);
         }
         /* its light, from the middle of the flame: warm, and as far as a few torches' lengths */
-        gfx_light(c.x, c.y, c.w, wide * 7.0f * len[2], 2.6f, 1.25f, 0.42f);
+        gfx_light(name, c.x, c.y, c.w, wide * 7.0f * len[2], 2.6f, 1.25f, 0.42f);
     }
     card = 2;
     /* the puffs: each rises from the bowl over a second or so, and the next of the picture's frames starts where it left */
@@ -1957,20 +2131,26 @@ static void draw_fire(const RemasterObject *o, const RemasterFit *fit, const Fit
         /* (which way it leans as it goes, by its number) */
         float lean = (float)((int)((round * 2654435761u + (unsigned)i * 40503u + (unsigned)slot * 9973u) >> 24 & 0xFF) - 128) / 128.0f;
 
-        at.vx = (s16)lrintf(f->cx + lean * wide * 0.16f * age);
+        at.vx = (s16)lrintf(bowl[0] + lean * wide * 0.16f * age);
         at.vy = (s16)lrintf(top - wide * (0.3f + 1.25f * age));
         project_point_plain(&at, &c);
+        /* (one that starts again from the bowl isn't the one that went out at the top) */
+        if (fire != NULL && tick % life == 0) {
+            fire->had[card] = 0;
+        }
         if (c.w > 1) {
             per = pd / c.w;
-            float tint[3] = { 1.3f * fade, 1.0f * fade, 0.8f * fade };
+            float tint[3] = { 0.95f * fade, 0.62f * fade, 0.38f * fade };
 
-            fire_card(slot, card, name, layer, tp, &c, size * len[0] * per, size * 1.25f * len[1] * per,
-                      (int)((round * 23 + (unsigned)i * 17 + (unsigned)slot * 5 + tick % life) % 64), 0, tint, REMASTER_FIRE_FRAMES);
+            fire_card(fire, card, name, layer, tp, &c, size * len[0] * per, size * 1.25f * len[1] * per,
+                      (int)((round * 23 + (unsigned)i * 17 + (unsigned)slot * 5 + tick % life) % 64), 0, tint, REMASTER_FIRE_FRAMES, up);
         }
         card++;
     }
     draw_depth(0);
-    Fires[slot].frame = FrameNo;
+    if (fire != NULL) {
+        fire->frame = FrameNo;
+    }
     view_set_rotation(&before);
     view_set_translation(&before);
 }
@@ -1978,23 +2158,22 @@ static void draw_fire(const RemasterObject *o, const RemasterFit *fit, const Fit
 /* A rocket's flame ("trail="): Nitro-Fueled's puffs of fire on cards one behind another from its nozzle, each smaller and redder
    than the last, a glow where they start, and their light */
 #define TRAIL_PUFFS 6
-static void draw_trail(const RemasterObject *o, const RemasterFit *fit, int prop, uint64_t name) {
-    static struct {
-        int prop;
-        int32_t t[3];
-        unsigned frame;
-    } Of[TRAILS];
+#define TRAIL_FAST 34.0f /* in the view's units, a frame: slower isn't flying */
+static void draw_trail(const RemasterObject *o, const RemasterFit *fit, uint64_t name) {
+    Fire *const fire = fire_for(name);
     const RemasterImage *puffs = remaster_fire_image(1), *glow = remaster_burst_image(REMASTER_BURST_GLOW);
     const float *l = fit->trail_at;
     const GfxTex *tp, *tg;
-    float len = 0, pcx, pcy, pd, best = 0;
+    float len = 0, pcx, pcy, pd, moved = 0, ahead = 0, long_ = 0;
     MATRIX before;
     SVECTOR at;
     ViewPoint c;
     s32 otz, layer;
-    int i, k, at_k = -1, slot;
+    int i, was_there;
+    /* (each rocket's flickers its own way) */
+    const unsigned own = (unsigned)(name >> 48);
 
-    if (puffs == NULL || glow == NULL) {
+    if (puffs == NULL || glow == NULL || fire == NULL) {
         return;
     }
     tp = gfx_texture_art(0x52454D4649524531ULL, puffs->rgba, puffs->w, puffs->h, puffs->w, puffs->h);
@@ -2002,46 +2181,44 @@ static void draw_trail(const RemasterObject *o, const RemasterFit *fit, int prop
     if (tp == NULL || tg == NULL) {
         return;
     }
-    /* which rocket's it was last frame: the nearest of this piece's */
-    for (k = 0; k < TRAILS; k++) {
-        if (Of[k].prop == prop + 1 && Of[k].frame + 1 == FrameNo) {
-            float d = 0;
-
-            for (i = 0; i < 3; i++) {
-                float e = (float)(o->view.t[i] - Of[k].t[i]);
-
-                d += e * e;
-            }
-            if (at_k < 0 || d < best) {
-                best = d;
-                at_k = k;
-            }
-        }
-    }
-    for (k = 0; k < TRAILS && at_k < 0; k++) {
-        if (Of[k].prop == 0 || Of[k].frame + 1 < FrameNo) {
-            at_k = k;
-        }
-    }
-    if (at_k < 0) {
-        return;
-    }
-    slot = REMASTER_MAX_PROPS + at_k;
-    Of[at_k].prop = prop + 1;
-    Of[at_k].frame = FrameNo;
+    /* how far it's come since the last frame, in the view (its name is its game object's: instance_of), and how much of that
+       was the way its nose points: from the flame's far end to its near one, through the game's matrix */
+    was_there = fire->frame != 0 && fire->frame + 1 == FrameNo;
     for (i = 0; i < 3; i++) {
-        Of[at_k].t[i] = o->view.t[i];
+        const float e = (float)(o->view.t[i] - fire->at[i]);
+        const float nose = ((float)o->view.m[i][0] * (l[0] - l[3]) - (float)o->view.m[i][1] * (l[1] - l[4]) + (float)o->view.m[i][2] * (l[2] - l[5])) / 4096.0f;
+
+        moved += e * e;
+        ahead += e * nose;
+        long_ += nose * nose;
+        fire->at[i] = o->view.t[i];
     }
-    if (Fires[slot].frame + 1 != FrameNo) {
-        memset(Fires[slot].had, 0, sizeof(Fires[slot].had));
-    }
-    name += (uint64_t)at_k * 0x9E3779B1ULL;
+    fire->frame = FrameNo;
     for (i = 0; i < 3; i++) {
         len = fmaxf(len, __builtin_sqrtf((float)o->view.m[i][0] * (float)o->view.m[i][0] + (float)o->view.m[i][1] * (float)o->view.m[i][1] +
                                          (float)o->view.m[i][2] * (float)o->view.m[i][2]) / 4096.0f);
     }
-    /* one that's lying there to be picked up isn't lit (the game's model of it is the same) */
-    if (best < l[6] * len * 0.05f * l[6] * len * 0.05f) {
+    moved = __builtin_sqrtf(moved);
+    ahead = long_ > 1e-6f ? ahead / __builtin_sqrtf(long_) : 0;
+    /* It burns while it flies, and it flies nose first: the game's model of a rocket in flight is the one that lies there to be
+       picked up and that a hero carries, and those had a flame too, which went on and off as the one lying there bobbed. So
+       not by whether it moved at all, but by whether it went straight the way it points and faster than a hero carries it,
+       two frames running. (Measured: a Pogo level's rocket in flight goes 115 units a frame and a tank's shot 43 to 64, both
+       dead ahead. One that bobs on its tile goes up to 42 and one falling in 118, but across the way they point; one a hero
+       hops with up to 79, a tenth or more off it; one a hero walks with points ahead too, at 18 to 25.) It comes up and goes
+       out over a few frames. */
+    if (was_there && ahead > len * TRAIL_FAST && ahead > moved * 0.97f) {
+        fire->flew += fire->flew < 2;
+    } else {
+        fire->flew = 0;
+    }
+    if (fire->flew >= 2) {
+        fire->burn = fminf(1, fire->burn + 0.34f);
+    } else {
+        fire->burn = was_there ? fmaxf(0, fire->burn - 0.25f) : 0;
+    }
+    if (fire->burn <= 0) {
+        memset(fire->had, 0, sizeof(fire->had));
         return;
     }
     view_get(&before);
@@ -2061,9 +2238,11 @@ static void draw_trail(const RemasterObject *o, const RemasterFit *fit, int prop
     draw_depth(1);
     for (i = 0; i <= TRAIL_PUFFS; i++) {
         /* (the first is the glow; each puff flickers in and out along its length a little) */
-        float shake = (float)((FrameNo * 7 + (unsigned)i * 5 + (unsigned)at_k * 3) % 8) / 8 - 0.5f;
-        float far = i == 0 ? 0 : SDL_clamp(((float)(i - 1) + shake * 0.6f) / (TRAIL_PUFFS - 1), 0, 1), dim = i == 0 ? 0.55f : 1 - far * 0.55f;
-        float size = l[6] * (i == 0 ? 2.2f : 1.7f - 0.8f * far), per, tint[3];
+        float shake = (float)((FrameNo * 7 + (unsigned)i * 5 + own * 3) % 8) / 8 - 0.5f;
+        float far = i == 0 ? 0 : SDL_clamp(((float)(i - 1) + shake * 0.6f) / (TRAIL_PUFFS - 1), 0, 1), dim = i == 0 ? 0.4f : 1 - far * 0.55f;
+        /* (the glow no wider than the flame's first puff: at 2.2 of its width and over half as bright, with six puffs added
+           over it, it was a white ball the size of a hero) */
+        float size = l[6] * (i == 0 ? 1.6f : 1.7f - 0.8f * far), per, tint[3];
 
         at.vx = (s16)lrintf(l[0] + (l[3] - l[0]) * far);
         at.vy = (s16)lrintf(-(l[1] + (l[4] - l[1]) * far));
@@ -2073,17 +2252,17 @@ static void draw_trail(const RemasterObject *o, const RemasterFit *fit, int prop
             continue;
         }
         per = pd / c.w;
+        dim *= fire->burn;
         tint[0] = l[7] * 0.01f * dim;
         tint[1] = l[8] * 0.01f * dim * (1 - far * 0.45f);
         tint[2] = l[9] * 0.01f * dim * (1 - far * 0.3f);
-        fire_card(slot, i, name, layer, i == 0 ? tg : tp, &c, size * len * per, size * len * per,
-                  i == 0 ? 0 : (int)((FrameNo + (unsigned)i * 5 + (unsigned)at_k * 7) % 24), 0, tint, i == 0 ? 1 : REMASTER_FIRE_FRAMES);
+        fire_card(fire, i, name, layer, i == 0 ? tg : tp, &c, size * len * per, size * len * per,
+                  i == 0 ? 0 : (int)((FrameNo + (unsigned)i * 5 + own * 7) % 24), 0, tint, i == 0 ? 1 : REMASTER_FIRE_FRAMES, NULL);
         if (i == 1) {
-            gfx_light(c.x, c.y, c.w, l[6] * 9.0f * len, l[7] * 0.018f, l[8] * 0.014f, l[9] * 0.01f);
+            gfx_light(name, c.x, c.y, c.w, l[6] * 9.0f * len, l[7] * 0.018f * fire->burn, l[8] * 0.014f * fire->burn, l[9] * 0.01f * fire->burn);
         }
     }
     draw_depth(0);
-    Fires[slot].frame = FrameNo;
     view_set_rotation(&before);
     view_set_translation(&before);
 }
@@ -2091,6 +2270,7 @@ static void draw_trail(const RemasterObject *o, const RemasterFit *fit, int prop
 /* A lamp on a placed piece (model.h, "lamp="): a steady light on what's round it (gfx_lamp) and a soft glow where it is, Nitro-
    Fueled's own picture of one on a card that faces the eye, added to what's behind it. A lamp post's, a lit window's, a sign's. */
 static void draw_lamp(const RemasterObject *o, const RemasterFit *fit, const Fit *f, int slot, uint64_t name) {
+    Fire *const fire = fire_for(name);
     const RemasterImage *glow = remaster_burst_image(REMASTER_BURST_GLOW);
     const float *l = fit->lamp_at;
     float tall = (fit->max[1] - fit->min[1]) * f->ky, len[3], pcx, pcy, pd;
@@ -2105,9 +2285,6 @@ static void draw_lamp(const RemasterObject *o, const RemasterFit *fit, const Fit
         return;
     }
     tex = glow != NULL ? gfx_texture_art(0x52454D4C414D5030ULL, glow->rgba, glow->w, glow->h, glow->w, glow->h) : NULL;
-    if (Fires[slot].frame + 1 != FrameNo) {
-        memset(Fires[slot].had, 0, sizeof(Fires[slot].had));
-    }
     view_get(&before);
     view_set_rotation(&o->view);
     view_set_translation(&o->view);
@@ -2128,16 +2305,18 @@ static void draw_lamp(const RemasterObject *o, const RemasterFit *fit, const Fit
     layer = o->layer + (otz < 1 ? 1 : otz);
     project_point_plain(&at, &c);
     if (c.w > 1) {
-        float per = pd / c.w, tint[3] = { l[0] * 0.006f, l[1] * 0.006f, l[2] * 0.006f };
+        float per = pd / c.w, tint[3] = { l[0] * 0.0042f, l[1] * 0.0042f, l[2] * 0.0042f };
 
         if (tex != NULL && l[7] > 0) {
             draw_depth(1);
-            fire_card(slot, 0, name, layer, tex, &c, l[7] * len[0] * per, l[7] * len[1] * per, 0, 0, tint, 1);
+            fire_card(fire, 0, name, layer, tex, &c, l[7] * len[0] * per, l[7] * len[1] * per, 0, 0, tint, 1, NULL);
             draw_depth(0);
         }
-        gfx_lamp(c.x, c.y, c.w, l[4] * tall * len[2], l[0] * 0.01f, l[1] * 0.01f, l[2] * 0.01f);
+        gfx_lamp(name, c.x, c.y, c.w, l[4] * tall * len[2], l[0] * 0.01f, l[1] * 0.01f, l[2] * 0.01f);
     }
-    Fires[slot].frame = FrameNo;
+    if (fire != NULL) {
+        fire->frame = FrameNo;
+    }
     view_set_rotation(&before);
     view_set_translation(&before);
 }
@@ -2480,6 +2659,60 @@ static int mote_at(int kind, int i, float t, const float size[3], float at[3], f
     return round;
 }
 
+/* Where a line's motes were on the screen in the game's last frame, for the pictures between two frames: each one's four
+   corners, how bright it was, and which time round it was on (one that's gone round starts somewhere else). By the line's
+   name, as the fires' are. Before, a mote stood still between frames: snow fell in steps of a 30th of a second. */
+typedef struct {
+    float was[12];
+    u32 lit;
+    int round;
+    unsigned frame; /* the frame those are of */
+} Mote;
+
+typedef struct {
+    uint64_t name;
+    Mote *mote;
+    int n;
+    unsigned frame;
+} MoteSet;
+
+static MoteSet MoteSets[64];
+
+static Mote *motes_for(uint64_t name, int n) {
+    const unsigned from = (unsigned)(name >> 40);
+    MoteSet *set = NULL;
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        MoteSet *m = &MoteSets[(from + (unsigned)i) % SDL_arraysize(MoteSets)];
+
+        if (m->name == name && m->mote != NULL) {
+            set = m;
+            break;
+        }
+        if (set == NULL || m->frame < set->frame) {
+            set = m;
+        }
+    }
+    if (set->name != name || set->mote == NULL || set->n != n) {
+        Mote *more;
+
+        if (set->name != name && set->frame != 0 && set->frame + 1 >= FrameNo) {
+            return NULL; /* another line's, and it's still being drawn */
+        }
+        more = realloc(set->mote, sizeof(*more) * (size_t)n);
+        if (more == NULL) {
+            return NULL;
+        }
+        memset(more, 0, sizeof(*more) * (size_t)n);
+        set->mote = more;
+        set->n = n;
+        set->name = name;
+    }
+    set->frame = FrameNo;
+    return set->mote;
+}
+
 static void draw_motes(const RemasterObject *o, const RemasterFit *fit, int prop, uint64_t name) {
     static const float Corner[4][2] = { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } };
     static const int Tri[2][3] = { { 0, 1, 2 }, { 1, 3, 2 } };
@@ -2487,12 +2720,14 @@ static void draw_motes(const RemasterObject *o, const RemasterFit *fit, int prop
     const float *b = fit->box, size[3] = { b[1] - b[0], b[3] - b[2], b[5] - b[4] };
     float t = (float)((double)(platform_vblanks() % 21600000) / 60.0) * fit->pace, pcx, pcy, pd, len[2], edge[4];
     const GfxTex *tex;
+    Mote *kept;
     MATRIX before;
     int i, k, j;
 
     if (glow == NULL || size[0] <= 0 || size[1] <= 0 || size[2] <= 0) {
         return;
     }
+    kept = motes_for(name, fit->motes);
     tex = gfx_texture_art(0x52454D4C414D5030ULL, glow->rgba, glow->w, glow->h, glow->w, glow->h);
     view_get(&before);
     view_set_rotation(&o->view);
@@ -2506,11 +2741,14 @@ static void draw_motes(const RemasterObject *o, const RemasterFit *fit, int prop
     draw_depth(1);
     for (i = 0; i < fit->motes; i++) {
         float at[3], bright, now[12], half, hx, hy;
+        Mote *const m = kept != NULL ? &kept[i] : NULL;
         ViewPoint c;
         SVECTOR p;
         u32 rgba = 0xFF000000u;
+        const int round = mote_at(fit->mote_kind, i + prop * 977, t, size, at, &bright);
+        /* (where it was, if it was drawn in the last frame on this time round) */
+        const int had = m != NULL && m->frame != 0 && m->frame + 1 == FrameNo && m->round == round;
 
-        mote_at(fit->mote_kind, i + prop * 977, t, size, at, &bright);
         if (bright <= 0.02f) {
             continue;
         }
@@ -2537,7 +2775,7 @@ static void draw_motes(const RemasterObject *o, const RemasterFit *fit, int prop
         }
         for (j = 0; j < 2; j++) {
             ViewPoint q[3];
-            float uv[6];
+            float uv[6], was[9];
 
             for (k = 0; k < 3; k++) {
                 int n = Tri[j][k];
@@ -2547,8 +2785,20 @@ static void draw_motes(const RemasterObject *o, const RemasterFit *fit, int prop
                 q[k].y = now[n * 3 + 1];
                 uv[k * 2] = Corner[n][0] > 0 ? (float)tex->w - 1 : 1;
                 uv[k * 2 + 1] = Corner[n][1] > 0 ? (float)tex->h - 1 : 1;
+                if (had) {
+                    memcpy(&was[k * 3], &m->was[n * 3], sizeof(float) * 3);
+                }
             }
-            draw_remaster_glow(o->layer + 1, q, rgba, tex, uv, name, i * 2 + j, NULL);
+            if (had) {
+                draw_remaster_was_colour(m->lit);
+            }
+            draw_remaster_glow(o->layer + 1, q, rgba, tex, uv, name, i * 2 + j, had ? was : NULL);
+        }
+        if (m != NULL) {
+            memcpy(m->was, now, sizeof(now));
+            m->lit = rgba & 0x00FFFFFFu;
+            m->round = round;
+            m->frame = FrameNo;
         }
     }
     draw_depth(0);
@@ -3320,10 +3570,10 @@ static void draw_placed(const RemasterObject *o) {
         draw_mesh(o, fit->coat == 2 ? &painted : m, &f, 16 + remaster_prop_pictures(i),
                   name ^ 0x52454D4153544552ULL, fit->coat == 2 || kick != 0 || Who != 0 ? -1 : i);
         if (fit->trail) {
-            draw_trail(o, fit, i, name ^ 0x52454D5452414921ULL);
+            draw_trail(o, fit, name ^ 0x52454D5452414921ULL);
         }
         if (fit->fire > 0) {
-            draw_fire(o, fit, &f, i,
+            draw_fire(o, m, fit, &f, i,
                       name ^ 0x52454D4649524521ULL);
         } else if (fit->lamp) {
             draw_lamp(o, fit, &f, i,
@@ -3531,7 +3781,7 @@ static void draw_effect(const RemasterObject *o) {
                                     (float)o->view.m[0][2] * (float)o->view.m[0][2]) / 4096.0f;
         float warm = kind == FX_BLAST ? 1.0f - far : 1.0f;
 
-        gfx_light(cc.x, cc.y, cc.w, half[ax] * (kind == FX_CLOUD ? 6.0f : 3.0f) * len, tint[0] * 1.6f * warm,
+        gfx_light(name, cc.x, cc.y, cc.w, half[ax] * (kind == FX_CLOUD ? 6.0f : 3.0f) * len, tint[0] * 1.6f * warm,
                   tint[1] * (kind == FX_BLAST ? 0.9f : 1.6f) * warm, tint[2] * (kind == FX_BLAST ? 0.4f : 1.6f) * warm);
     }
     if (slot >= 0) {
