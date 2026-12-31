@@ -138,6 +138,12 @@ each bank's list. What it adds:
   the floor, Tiny's a plumb line. (Since: a tail turns with the hips, or as the game's own tail does, and is lifted to lie along the
   floor; it is still one stiff piece, with no bend along it.)
 - **Held things**: N. Brio's box pack isn't drawn, as Cortex's ray gun isn't; the recordings hold no triangles for either.
+- **Checked since against these reviews, on foot** (with A1 to A3; measured with the pose log, not read from pictures): N. Brio's
+  aim (`4_4`, moves 4 to 7 and 9) is level at his own shoulders, as the game's is at its own. The new model's shoulders are a
+  tenth of his height lower than the game's, under a taller head, so his hands are 20 pixels lower with the arm at the same
+  angle: the model's shape, not the pose. **Stretch and squash isn't followed** by a hero's own body either (Dingodile drawn out
+  to twice his height in `7_7` move 2, Cortex in `3_3` move 3): the pose turns and places bones and never scales them, and it
+  is in no package yet. Tiny's kick (`5_5` move 4) has both legs tucked up for a frame as he winds up.
 
 ### Looks
 
