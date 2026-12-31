@@ -1316,6 +1316,17 @@ The game's own players menu (SELECT NUMBER OF PLAYERS) offers only the number th
 game takes (Adventure's two): an online game is for everyone in it (the user's word, 2026-11-10; `PlayersMenuUpdate`,
 `platform_online_players`). A recording says how many its game had, so playing it again does the same.
 
+**Adventure online** (the user's ask, 2026-12-31). Two play it, each on their own machine, with the host's saves: a new one, one two
+players made, or one the host made alone. That last says one player, and as loading a save is the whole game's state
+(`*GAME = state`), the joiner had nobody to play as. So one player's save loaded in an online game (`guest_for`, `gameflow.c`) goes by
+the character select first, with the host's hero already on their card, and the joiner picks theirs; the two opponents are the
+computer's pick, as in any two players' Adventure. Then the save's loaded with the joiner in it as player 2 (`guest_join`). As on the
+PlayStation, two players are a team in the levels, and in the warp rooms only player 1 walks. Saved, it's still the host's own save,
+one player's with their opponents and with what the two have won, so the host can go on with it alone or online again with anyone.
+The joiner's own files are left alone, as ever. Triangle at the pick goes back to the main menu. A new Adventure started by two is a
+two players' save, which offline asks for a second controller. `playtest.mjs online` has it, a trophy won and saved with packets late
+and lost, played by the Adventure test's player on both machines.
+
 **Steps.** A step is one read of the pads by the game (`pads_update`, 30 a second; `platform_pad_step`). At each, a machine takes
 its own pads as they are, all of what the game reads of a pad (`pad_poll`: whether it's there, its buttons, its sticks if it has
 any, whether it rumbles), and sends them for the step DELAY steps on. The host puts every machine's together into that step's

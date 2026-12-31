@@ -831,6 +831,67 @@ void ShowCardSlotStats(GameState *arg0, s32 arg1) {
     }
 }
 
+/* PC: a guest in one player's Adventure, online (online.h). The save says how many play, and one made alone left the others in the game
+   with nobody to play as. The guest is player 2, as if the Adventure had been started by two, but the save stays its player's own: it's
+   written as one player's again, with that player's opponents, so they can go on with it alone. */
+static struct {
+    s32 slot; /* the save waiting for a guest's pick, and 1 for the first: 0 is none */
+    s32 on;   /* a guest's in the game */
+    GameState alone; /* the game as its save had it: what a save by one player goes back to */
+} Guest;
+
+s32 guest_wanted(void) {
+    return Guest.slot - 1;
+}
+
+s32 guest_host_hero(void) {
+    return CardSlots[Guest.slot - 1].state.heroChoice[0];
+}
+
+void guest_forget(void) {
+    Guest.slot = 0;
+    Guest.on = 0;
+}
+
+/* Whether the slot's Adventure is one player's, and there's another here to play it */
+static s32 guest_for(const CardSlot *slot) {
+    return platform_online_players() >= 2 && slot->state.players == 1;
+}
+
+/* Who plays, and as whom: what differs between one player's Adventure and two's */
+static void guest_players(GameState *to, const GameState *from) {
+    s32 i;
+
+    to->players = from->players;
+    to->maxPlayers = from->maxPlayers;
+    to->teams = from->teams;
+    for (i = 0; i < 2; i++) {
+        to->teamSide[i] = from->teamSide[i];
+        to->teamLeader[i] = from->teamLeader[i];
+    }
+    for (i = 0; i < 4; i++) {
+        to->heroChoice[i] = from->heroChoice[i];
+        to->heroes[i] = from->heroes[i];
+        to->teammateChoice[i] = from->teammateChoice[i];
+        to->teammates[i] = from->teammates[i];
+        to->heroCpu[i] = from->heroCpu[i];
+    }
+}
+
+void guest_join(void) {
+    static GameState picked;
+
+    picked = *GAME;
+    *GAME = CardSlots[Guest.slot - 1].state;
+    Guest.alone = *GAME;
+    Guest.slot = 0;
+    Guest.on = 1;
+    guest_players(GAME, &picked);
+    achievements_loaded();
+    GameOptions = GAME->adventure.options;
+    printf("adventure: a guest plays, as hero %d with hero %d\n", GAME->heroChoice[1], GAME->heroChoice[0]);
+}
+
 void UpdateCardPrompt(void) {
     PadState *pad;
     s32 idx;
@@ -866,6 +927,14 @@ void UpdateCardPrompt(void) {
                 if (*(s32 *)(idx + p) != 0
                     && (pad->pressed & 0x4000)) {
                     PlaySfx(0x192, NULL, NULL, 0x1000, 0x1E00, 0);
+                    /* PC: one player's save, in an online game: the guest picks a hero first, in the titles' character select */
+                    if (guest_for(&CardSlots[CardSlotIndex])) {
+                        Guest.slot = CardSlotIndex + 1;
+                        GotoProcess(&RetryProcess, 0x200);
+                        GAME->exitFlags |= 0x200;
+                        CardPromptStep = 3;
+                        return;
+                    }
                     music_request(-1);
                     src = CardSlotIndex * 0x194 + p;
                     {
@@ -1102,6 +1171,12 @@ void UpdateSaveMenu(void) {
                 dst->summary[7] = q->heroCpu[3];
                 q->adventure.options = GameOptions;
                 dst->state = *q;
+                if (Guest.on) {
+                    /* PC: one player's Adventure with a guest in it is saved as that player's */
+                    guest_players(&dst->state, &Guest.alone);
+                    memcpy(dst->summary, dst->state.heroChoice, 4);
+                    memcpy(dst->summary + 4, dst->state.heroCpu, 4);
+                }
                 ShowCardSlots();
                 card_save();
                 SaveMenuState = 1;

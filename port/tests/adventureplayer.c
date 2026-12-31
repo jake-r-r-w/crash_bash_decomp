@@ -304,7 +304,7 @@ static s32 play_room(void) {
     if (door < 0) {
         NoDoorLeft = 1;
     }
-    if (door < 0 || Unsaved >= SAVE_EVERY) {
+    if (door < 0 || Unsaved >= (platform_online_players() != 0 ? 1 : SAVE_EVERY)) {
         door = save_door();
         entry = -1;
         to_save = 1;
