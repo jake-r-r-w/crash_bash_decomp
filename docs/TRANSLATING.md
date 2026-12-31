@@ -39,7 +39,8 @@ router.open = Players elsewhere join with the code {1}.\n\nOn your network, the 
 ## Sending it in
 
 Open an issue at [github.com/jake-r-r-w/crash_bash_decomp](https://github.com/jake-r-r-w/crash_bash_decomp/issues) with the file,
-or a pull request adding it as `port/assets/lang/<code>.txt`. Once it's in, every release carries it in its `lang` folder.
+or a pull request adding it as `port/assets/lang/<code>.txt`. Once it's in, every release carries it: in its `lang` folder on
+Windows and Linux, inside the app on Android.
 
 When the launcher gets new words, they're added to `en.txt`, and show in English in every other file until its translator adds them.
 

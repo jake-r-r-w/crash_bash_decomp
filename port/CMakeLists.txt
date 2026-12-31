@@ -210,12 +210,15 @@ if(WIN32)
 elseif(UNIX AND NOT ANDROID)
   target_link_options(crashbash PRIVATE -static-libstdc++)
 endif()
-# The fonts' licences beside the program, as a release has them (package.mjs)
+# The fonts' licences and the launcher's languages beside the program, as a release has them (package.mjs); Android's languages go in
+# its APK (android/build.sh)
 if(NOT ANDROID)
+  file(GLOB LAUNCHER_LANGUAGES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/lang/*.txt")
+  set_property(TARGET crashbash APPEND PROPERTY LINK_DEPENDS ${LAUNCHER_LANGUAGES})
   add_custom_command(TARGET crashbash POST_BUILD COMMAND "${CMAKE_COMMAND}" -E copy_if_different
     "${LAUNCHER_FONT_DIR}/LilitaOne-OFL.txt" "${LAUNCHER_FONT_DIR}/Inter-OFL.txt" "$<TARGET_FILE_DIR:crashbash>"
     COMMAND "${CMAKE_COMMAND}" -E make_directory "$<TARGET_FILE_DIR:crashbash>/lang"
-    COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/assets/lang/en.txt" "$<TARGET_FILE_DIR:crashbash>/lang")
+    COMMAND "${CMAKE_COMMAND}" -E copy_if_different ${LAUNCHER_LANGUAGES} "$<TARGET_FILE_DIR:crashbash>/lang")
 endif()
 # Mods are zips, which zlib unpacks (platform/zipread.c).
 find_package(ZLIB REQUIRED)

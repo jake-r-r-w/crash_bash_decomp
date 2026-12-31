@@ -737,7 +737,14 @@ Newest first, a few lines each. Details are in the commits.
 - 2026-12-31: Battle's crystal levels, the four Bash ones (the user's ask; PORT.md, Battle's crystal levels): Square on the level select, the crystal
   rules for everyone, and Battle's own scoring on them. `playtest.mjs crystal` 10 of 10, `identical`, `mouse` and the four crystals in `challenges` pass.
   Gotcha: `--level-flags` left the other three heroes as people with nobody at the pads, so a run looked like a fight nobody won; they're the computer's now.
-
+- 2026-12-31: Launcher translations ship by being added to `port/assets/lang/`: CMake, `package.mjs` and the APK took `en.txt` alone or
+  nothing. Android reads them from its assets (`launchertext.cpp`). Tried with a made-up `zz.txt`, not kept, on Windows and in the emulator.
+  Gotchas: a debug APK doesn't install over a release one (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), and after an uninstall the old
+  app's `log.txt` can stay in its folder, which the new one can't write: a stale log. The emulator's `-read-only` throws it all away after.
+- 2026-12-31: an Adventure level's pause menu has REPLAY THIS ARENA (a player's request), by the game's own retry after a lost try, so nothing's loaded again and the
+  words are the disc's in every language (PORT.md, Starting a level again). It counts what EXIT ARENA does. New `playtest.mjs replay`: bosses, two players, the
+  mouse, a gem won after it and saved; `--all`, every level, passed 59 of 60, and the last alone once the test stopped pausing a round already lost. Online checked
+  by hand, two copies on this PC. Not tried by touch, on Linux or on Android.
 - 2026-12-31: issue 32, the racing games' laps (the user's word: fix it). A racer pushed over the line by another car had a lap counted for nothing, or ended one short:
   `RaceCountLaps` went by `OldXYZ`, set after the push. It goes by where the racer was at the last count now (`RaceFux.lineZ`). The PS1's own bug, fixed in the port only;
   `src/` keeps it. 24 runs of the four games, two races each: 8 had a wrong count before, none after.

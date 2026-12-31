@@ -40,6 +40,55 @@ static void pause_go_save(void) {
     GotoProcess(&SaveScreenProcess, 0x200);
 }
 
+/* PC: an Adventure level's pause menu (a trophy, a challenge or a boss) can start it again. Not in the tie-breaker, whose loss is an
+   ending of the game's and not another go, nor once the round's decided, when it counts whatever's pressed. */
+static s32 pause_can_replay(void) {
+    return (GAME->levelFlags & 4) && ModeTypes[GAME->mode * 3] != 0x102 && GAME->mode != 0x20 && GAME->demo == 0 &&
+           CupMode == 0 && !(GAME->exitFlags & 0x8801);
+}
+
+/* What the game counts for leaving a trophy's level (EXIT ARENA) that anyone's two rounds into: a lost try, as losing it does. Its
+   challenges and bosses count nothing. */
+static void pause_count_leaving(void) {
+    s32 i;
+    s32 hi = 0;
+    u8 *g;
+
+    if (GAME->levelFlags & 0x10) {
+        for (i = 0; i < 4; i++) {
+            if (hi < GAME->adventure.roundPoints[i]) {
+                hi = GAME->adventure.roundPoints[i];
+            }
+        }
+        if (hi >= 2) {
+            g = &GameInfo[GAME->mode];  /* the mode's bytes of the per-mode tables (+0xAB, +0xE4) */
+            if (g[0xE4] == 0) {
+                g[0xAB]++;
+                g = &GameInfo[GAME->mode];
+                if (g[0xAB] >= 4) {
+                    g[0xAB] = 3;
+                }
+            }
+        }
+    }
+}
+
+/* PC: the level from its beginning, no rounds won, by the game's own way after a lost try's REPLAY THIS ARENA (Cups_Update's CupMode
+   15, then 13): RetryProcess, with nothing loaded again. The game comes to it with the music's hurry over (RecordWin). */
+static void pause_replay(void) {
+    pause_count_leaving();
+    Unpause();
+    music_set_tempo(100, 5);
+    GAME->cupLeader = -1;
+    GAME->adventure.roundPoints[0] = 0;
+    GAME->adventure.roundPoints[1] = 0;
+    GAME->adventure.roundPoints[2] = 0;
+    GAME->adventure.roundPoints[3] = 0;
+    GAME->exitFlags |= 0x8200;
+    ScreenLabelsOff();
+    music_duck_off();
+}
+
 s32 PauseChooseYesNo(s32 pad) {
     if ((((PadState *)Pads)[pad].pressed & 0x80) && PauseChoice != 0) {
         PauseChoice = 0;
@@ -140,11 +189,9 @@ s32 UpdatePause(void) {
     s32 v;
     s32 s;
     s32 r;
-    s32 hi;
     s32 on;
     s32 fl;
     PadState *p;
-    u8 *g;
 
     ret = 1;
     /* a boss test's player (--aim): the label a --mode test has, as this isn't a demo */
@@ -227,7 +274,7 @@ found:
     }
     max = 4;
     if (GAME->levelFlags & max) {
-        max = 3;
+        max = pause_can_replay() ? 4 : 3;
     }
     if (GAME->cheats < 0 && (GAME->cheats & 0x10000)) {
         max++;
@@ -242,7 +289,16 @@ found:
             if (PauseChooseUpDown(PausePad, max) != 0) {
                 GAME->pause &= 0xFFC070D3;
                 if (GAME->levelFlags & 4) {
-                    switch (PauseChoice) {
+                    s32 choice = PauseChoice;
+
+                    if (pause_can_replay() && choice >= 3) {
+                        choice--;
+                        if (choice == 2) {
+                            pause_replay();
+                            choice = -1;
+                        }
+                    }
+                    switch (choice) {
                     case 0:
                         GAME->pause &= 0x04000010;
                         PausePad = 0;
@@ -352,24 +408,7 @@ found:
             if (PauseChooseYesNo(PausePad) != 0) {
                 switch (PauseChoice) {
                 case 0:
-                    hi = 0;
-                    if (GAME->levelFlags & 0x10) {
-                        for (i = 0; i < 4; i++) {
-                            if (hi < GAME->adventure.roundPoints[i]) {
-                                hi = GAME->adventure.roundPoints[i];
-                            }
-                        }
-                        if (hi >= 2) {
-                            g = &GameInfo[GAME->mode];  /* the mode's bytes of the per-mode tables (+0xAB, +0xE4) */
-                            if (g[0xE4] == 0) {
-                                g[0xAB]++;
-                                g = &GameInfo[GAME->mode];
-                                if (g[0xAB] >= 4) {
-                                    g[0xAB] = 3;
-                                }
-                            }
-                        }
-                    }
+                    pause_count_leaving();
                     GAME->pause |= 0x10;
                     GAME->exitFlags |= 0x8002;
                     break;
@@ -971,7 +1010,7 @@ void DrawPauseMenu(void) {
             return;
         }
         if (GAME->levelFlags & 4) {
-            DrawHudEntries(PauseMenuExitArena, PauseMenuY);
+            DrawHudEntries(pause_can_replay() ? PauseMenuReplay : PauseMenuExitArena, PauseMenuY);
         } else {
             DrawHudEntries(PauseMenuChangeArena, PauseMenuY);
         }
