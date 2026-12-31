@@ -1,4 +1,4 @@
-# Launcher de Crash Bash Decomp en español. BORRADOR para repasar: corrige lo que haga falta antes de enviarlo.
+# Launcher de Crash Bash Decomp en español.
 # Hecho a partir de en.txt (docs/TRANSLATING.md). Solo se cambia lo que va después de cada "=".
 # {1} y {2} los rellena el juego; \n es un salto de línea; una línea vacía sale en inglés.
 
