@@ -435,7 +435,7 @@ For testing, any run with `--frames N` ignores the saved settings and skips the 
 |---|---|
 | `--image FILE` | copy the game's data from this disc image first, to `--data`'s path if it's given, and otherwise the user's folder |
 | `--antialias N`, `--smooth`, `--widescreen`, `--upscale N`, `--sharp-icons`, `--buttons-apart` | those settings, for this run (`--sharp-icons` is ICONS: CRISP, `--buttons-apart` Android's MOBILE FOLD) |
-| `--level-flags HEX` | with `--mode`, a challenge's flags as a door would set them, as a one-player game: `80` is a crystal's, on the level's other map. It opens on the rules, so press through them; `--bot` plays it |
+| `--level-flags HEX` | with `--mode`, a challenge's flags as a door would set them, as a one-player game: `80` is a crystal's, on the level's other map, and `81` a crystal Battle's. The other three are the computer's. It opens on the rules, so press through them; `--bot` plays it |
 | `--mods-dir DIR`, `--mod NAME` | look for mods only in DIR, and turn one on (its zip's or folder's name), for this run |
 | `--texture-pack DIR` | a folder of PNGs as a mod that's on, a path or a name under `packs/`, for this run |
 | `--dump-textures DIR` | save each texture as it's first drawn, named as a mod needs it |
@@ -865,6 +865,25 @@ level select with those of the save that has the most of them already unlocked (
 2026-12-02, from GitHub issue 20). Circle still adds any the other saves have. Online every machine has the host's saves, so each
 unlocks the same (`online` passes). The same report found `UnlockCardLevels` stepping through the levels by the PS1's 16-byte records,
 where the port's are 24, so Circle unlocked every other level (Tank Wars' first and third); it reads them by their fields now.
+
+**Battle's crystal levels.** Square on Battle's level select changes NORMAL to CRYSTAL (the user's ask, 2026-12-31): the level's crystal
+map with its crystal challenge's rules, for up to four players and in teams, the same rules for everyone in it, the computer's players too
+(the user's word). So far the four Bash levels have it (`level_has_crystal`, `titles.c`), and the choice isn't shown for the others:
+
+| Level | Its crystal rule | In the Adventure | In a Battle |
+|---|---|---|---|
+| Jungle Bash | the idol throws boulders | at player 1, or a teammate | at anyone still in, by chance |
+| Space Bash | no picking crates up, and more TNT and Nitro | people only | everyone |
+| Snow Bash | slippery shoes | player 1 and a teammate | everyone |
+| Drain Bash | a power-up crate that's kicked blows up: pick it up and throw it | player 1 and a teammate | everyone |
+
+It's Battle's level flag, 1, with a crystal challenge's, 0x80 (`crystal_battle`, `nas.h`), in the game's state, so online it's the same for
+all; it lasts between games and through CHANGE ARENA, until the main menu or a level without one is played. What asks which kind of
+challenge a level is, how it's won or what comes after it asks `challenge_flags`, which says a crystal Battle is a Battle: a challenge
+is won by a person or lost, and a round nobody won takes everyone's rounds away. A rule for player 1 and a teammate asks
+`crystal_rules_for`. The rules pages are the challenge's own. The computer's players know the two rules that change how a crate's used
+(`bash_ai_take`, `bash_ai_open`). For the other games, each rule has to be made everyone's the same way, and a `ChooseWinner` of the
+overlay's own has to go by `challenge_flags`. `playtest.mjs crystal` checks it, and `--mode N --level-flags 81` starts one.
 
 ## RecompLauncher
 

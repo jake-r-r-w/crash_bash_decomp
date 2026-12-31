@@ -41,6 +41,10 @@
  *   node port/tests/playtest.mjs mouse
  *       The game's own menus by a pretend mouse alone (game/main/menumouse.c): a Battle set up from the title to its start, its rules
  *       clicked through, paused and quit by YES; a Tournament, its arrow clicked for the next; and the wheel. By the modes each starts.
+ *   node port/tests/playtest.mjs crystal
+ *       Battle's crystal levels (docs/PORT.md): a match on each, played by the computer, to three rounds won; NORMAL and CRYSTAL on the
+ *       level select by Square and the mouse, kept by CHANGE ARENA and dropped for a level without one; and the same presses giving
+ *       the same game, step for step, whatever the picture settings. Under half a minute.
  *   node port/tests/playtest.mjs achievements
  *       Recomp Achievements (docs/PORT.md, Achievements), with this as RecompLauncher's side of the channel: every event from an Adventure
  *       with everything won, and its "now playing" line; Casual with the cheat menu on; and the same game, by its fingerprint, with the
@@ -2283,6 +2287,59 @@ async function achievements(args) {
 /* Save states (docs/PORT.md, Save states), in a few kinds of level and two bosses, each played by the computer: F1 saves part way in, F2
    loads it later, twice, and after each load the game has to play on step for step as it did after the save, by the whole fingerprint
    (its step count and all, which the state has too). And F2 before any F1, and F1 and F2 in the menus, do nothing but say so. */
+/* Battle's crystal levels: each played out by the computer, and the level select's NORMAL and CRYSTAL. Which levels start, and which are
+   crystal, is by the log's "level:" lines. */
+async function crystal(args) {
+    const exe = option(args, '--exe', DEFAULT_EXE);
+    const dir = path.join(OUT, 'crystal');
+    const rel = p => path.relative(ROOT, path.join(dir, p)).replaceAll('\\', '/');
+    const SQUARE = '8000', RIGHT = '20';
+    const press = list => list.flatMap(([v, b]) => ['--press', String(v), b]);
+    const skip = ['--skip-intro', '--skip-loading', '--turbo'];
+    /* the title to the level select, and from it into the game */
+    const to_select = press([[170, DOWN], [230, CROSS], [350, CROSS], [470, CROSS], [590, CROSS]]);
+    const into_game = press([[910, CROSS], [1100, CROSS], [1300, CROSS]]);
+    const levels = t => [...t.matchAll(/^level: .*\(mode (\d+)\).*$/gm)].filter(m => Number(m[1]) < 33).map(m => m[1] + (m[0].endsWith(', crystal') ? ' crystal' : ''));
+    const starts = want => t => (levels(t).join(', ') === want.join(', ') ? null : `started ${levels(t).join(', ') || 'nothing'}, not ${want.join(', ')}`);
+    const cases = [
+        ...[0, 1, 2, 3].map(m => ({
+            name: `mode ${m}, a match`,
+            args: [...skip, '--draw-every', '60', '--mode', String(m), '--level-flags', '81', '--bot', ...press([[300, CROSS], [360, CROSS]]), '--frames', '60000'],
+            check: t => (/^battle: rounds .*\b3\b.*, level flags 81/m.test(t) ? null : 'nobody won three rounds'),
+        })),
+        { name: 'CRYSTAL by Square', args: [...skip, ...to_select, ...press([[760, SQUARE]]), ...into_game, '--frames', '1500'], check: starts(['0 crystal']) },
+        { name: 'CRYSTAL by the mouse', args: [...skip, ...to_select, '--mouse', '760', '-95', '212', 'click', ...into_game, '--frames', '1500'], check: starts(['0 crystal']) },
+        { name: 'Square twice: NORMAL', args: [...skip, ...to_select, ...press([[760, SQUARE], [800, SQUARE]]), ...into_game, '--frames', '1500'], check: starts(['0']) },
+        { name: 'a level without one', args: [...skip, ...to_select, ...press([[760, SQUARE], [800, RIGHT]]), ...into_game, '--frames', '1500'], check: starts(['19']) },
+        {
+            /* the rules, START, CHANGE ARENA (the fourth row), YES, and the next level down */
+            name: 'CHANGE ARENA keeps it',
+            args: [...skip, ...to_select, ...press([[760, SQUARE]]), ...into_game, ...press([[1820, CROSS], [2300, START], [2360, DOWN], [2400, DOWN], [2440, DOWN], [2500, CROSS], [2560, '80'], [2620, CROSS],
+                   [3100, DOWN], [3200, CROSS], [3400, CROSS], [3600, CROSS]]), '--shot', '2540', rel('sure.png'), '--shot', '3060', rel('select.png'), '--frames', '3900'],
+            check: starts(['0 crystal', '1 crystal']),
+        },
+    ];
+    const presses = ['--saves', rel('none'), '--pretend-pads', '2', '--fingerprints', '1', '--game-clock-sound', '--skip-intro', '--frames', String(IDENTICAL_VBLANKS), '--press', '780', SQUARE, ...identical_presses()];
+    const same = [['plain', ['--turbo', '--draw-every', '60']], ['pictures', ['--turbo', '--widescreen', '--upscale', '2', '--smooth', '--fps', '120']]];
+
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    const tiles = cases.length + same.length;
+    const [results, runs] = await Promise.all([
+        Promise.all(cases.map(async (c, i) => {
+            const r = await run(exe, [...c.args, '--tile', String(i), String(tiles), '--saves', rel(`saves${i}`)], path.join(dir, `${i}.txt`), { timeout: MODE_TIMEOUT });
+            const wrong = crash_where(exe, r.text) ?? (r.code !== 0 ? `exit ${r.code}` : c.check(r.text));
+
+            return [c.name, { pass: wrong == null, what: wrong ?? 'right' }];
+        })),
+        Promise.all(same.map(([name, extra], i) => run(exe, [...presses, ...extra, '--tile', String(cases.length + i), String(tiles)], path.join(dir, `${name}.txt`), { timeout: MODE_TIMEOUT }))),
+    ]);
+    const parted = levels(runs[0].text)[0] !== '0 crystal' ? `started ${levels(runs[0].text)[0]}` : fingerprints_part(fingerprints(runs[0].text), fingerprints(runs[1].text));
+
+    results.push(['the same presses, the same game', { pass: parted == null, what: parted ?? 'the same on every step' }]);
+    return report(results);
+}
+
 async function savestates(args) {
     const exe = option(args, '--exe', DEFAULT_EXE);
     const dir = path.join(OUT, 'savestates');
@@ -2431,7 +2488,7 @@ async function replay(args) {
     return report(results);
 }
 
-const commands = { bosses, modes, adventure, challenges, same, hero, heroes, menu, mouse, pads, controls, identical, online, fuzz, shots, image, packs, mods, achievements, savestates, replay };
+const commands = { bosses, modes, adventure, challenges, same, hero, heroes, menu, mouse, pads, controls, identical, online, fuzz, shots, image, packs, mods, achievements, savestates, replay, crystal };
 if (commands[command] == null) {
     console.log('node port/tests/playtest.mjs bosses|modes|adventure|challenges|same|hero|heroes|menu|mouse|pads|controls|identical|online|fuzz|shots|image|packs|mods|achievements|savestates|replay: see the top of this file');
     process.exit(2);

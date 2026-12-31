@@ -63,6 +63,10 @@ leads**, add any new gotcha, and add one short entry at the top of the
 
 ## Next
 
+**Battle's crystal levels** (PORT.md): the four Bash levels are done, for the user to play. Then the other six games, one at a time, each its
+own PR: its rules made everyone's (`crystal_rules_for`), its `ChooseWinner` by `challenge_flags`, its rules page's words checked for
+several players, and its levels added to `level_has_crystal`.
+
 The remaster layer (docs/REMASTER.md, REMASTER_PLAN.md; draft PR 34, branch `claude/project-thread-rmn27e`): the Jungle Bash slice
 has Nitro-Fueled's heroes, posed every frame from the game's own moves (pose.c; on foot only), crates, stone blocks, fruit and
 plants, its whole arena of placed Nitro-Fueled pieces (a first layout, by eye; a ziggurat at its back and palms on its banks
@@ -730,6 +734,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: Battle's crystal levels, the four Bash ones (the user's ask; PORT.md, Battle's crystal levels): Square on the level select, the crystal
+  rules for everyone, and Battle's own scoring on them. `playtest.mjs crystal` 10 of 10, `identical`, `mouse` and the four crystals in `challenges` pass.
+  Gotcha: `--level-flags` left the other three heroes as people with nobody at the pads, so a run looked like a fight nobody won; they're the computer's now.
 - 2026-12-31: Launcher translations ship by being added to `port/assets/lang/`: CMake, `package.mjs` and the APK took `en.txt` alone or
   nothing. Android reads them from its assets (`launchertext.cpp`). Tried with a made-up `zz.txt`, not kept, on Windows and in the emulator.
   Gotchas: a debug APK doesn't install over a release one (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), and after an uninstall the old

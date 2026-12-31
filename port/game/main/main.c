@@ -168,6 +168,20 @@ static void test_run_update(void) {
                GAME->heroCpu[3], GAME->heroes[0], GAME->heroes[1], GAME->heroes[2], GAME->heroes[3]);
         lastMode = GameMode;
     }
+    /* a Battle's rounds, as each is won (the crystal play test) */
+    if (GAME->levelFlags & 1) {
+        static u8 last[4];
+        const u8 *won = GAME->adventure.roundPoints;
+
+        if (won[0] != last[0] || won[1] != last[1] || won[2] != last[2] || won[3] != last[3]) {
+            s32 i;
+
+            for (i = 0; i < 4; i++) {
+                last[i] = won[i];
+            }
+            printf("battle: rounds %d %d %d %d, level flags %X, at vblank %d\n", won[0], won[1], won[2], won[3], GAME->levelFlags, platform_vblanks());
+        }
+    }
     /* the guard: a fight that's got no further in this long stops the run, and says where it stuck */
     if (settings()->test_stall != 0 && (GAME->levelFlags & 0x100)) {
         s32 now = GameMode * 0x1000000 + CheatFightProgress();
@@ -241,7 +255,7 @@ static void log_level(void) {
     crashlog_time(when, sizeof(when));
     printf("level: %s (mode %d) at %s: %d players%s, computer %d %d %d %d, heroes %d %d %d %d%s%s\n", mode_name(GameMode), GameMode, when,
            GAME->players, GAME->teams ? " in teams" : "", GAME->heroCpu[0], GAME->heroCpu[1], GAME->heroCpu[2], GAME->heroCpu[3], GAME->heroes[0],
-           GAME->heroes[1], GAME->heroes[2], GAME->heroes[3], (GAME->levelFlags & 4) ? ", Adventure" : "",
+           GAME->heroes[1], GAME->heroes[2], GAME->heroes[3], (GAME->levelFlags & 4) ? ", Adventure" : GameMode < 0x21 && crystal_battle() ? ", crystal" : "",
            platform_online_players() != 0 ? ", online" : "");
 }
 

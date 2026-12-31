@@ -240,7 +240,8 @@ s32 UpdatePause(void) {
             j++;
             tbl++;
         } while (j < 7);
-        kind = 0;
+        /* PC: a crystal Battle's rules are its crystal challenge's */
+        kind = crystal_battle() ? 6 : 0;
     } else {
         kind = 7;
     }
@@ -1647,7 +1648,7 @@ void RecordWin(void) {
         }
     }
     q = GameInfo;
-    if (((GameState *)q)->levelFlags & 0x1E0) {
+    if (challenge_flags() & 0x1E0) {
         i = 3;
         r = q + i;
         for (; i >= 0; i--) {

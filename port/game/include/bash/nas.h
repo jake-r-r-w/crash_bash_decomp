@@ -656,6 +656,24 @@ extern void (*GameBoot)(void *);
 #define GameArena (GameInfoState.arena)
 #define GameArenaLevel (GameInfoState.arenaLevel)
 #define GameAiLevel (GameInfoState.aiLevel)
+
+/* PC: a Battle on a level's crystal map, with its crystal challenge's rules for everyone in it (docs/PORT.md, Battle's crystal
+ * levels): Battle's level flag, 1, with a crystal challenge's, 0x80. The level select sets it (LevelSelectInput). */
+#define LEVEL_CRYSTAL 0x80
+static inline s32 crystal_battle(void) {
+    return (GameLevelFlags & (LEVEL_CRYSTAL | 1)) == (LEVEL_CRYSTAL | 1);
+}
+
+/* The level's flags for what asks which kind of challenge it is, how it's won and what follows it: a crystal Battle is a Battle. */
+static inline u16 challenge_flags(void) {
+    return crystal_battle() ? GameLevelFlags & ~LEVEL_CRYSTAL : GameLevelFlags;
+}
+
+/* Whether the level's crystal rules are for this player: in the Adventure player 1 and a teammate, and in a Battle everyone. */
+static inline s32 crystal_rules_for(s32 hero) {
+    return (GameLevelFlags & LEVEL_CRYSTAL)
+           && (crystal_battle() || hero == 0 || (GameInfoState.teams != 0 && hero == 1));
+}
 #define LevelLoadModel (GameInfoState.levelLoadModel)
 #define GameCupLeader (GameInfoState.cupLeader)
 #define GameTeamSide (GameInfoState.teamSide)
