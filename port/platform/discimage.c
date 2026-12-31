@@ -320,7 +320,11 @@ const char *disc_extract_progress(const char *image, const char *out, void (*pro
             /* and what it's from kept, so that an update whose tables differ makes it again from there by itself (main.c): the image if
                there's no room for a copy */
             if (problem == NULL) {
-                char *kept = keep_disc(&dd, program, program != NULL ? exe.size : 0, out) ? disc_kept(out) : NULL;
+                char *kept;
+
+                /* (the image first: stopped while the copy's made, the next start makes it from there) */
+                pal_remember_source(out, image);
+                kept = keep_disc(&dd, program, program != NULL ? exe.size : 0, out) ? disc_kept(out) : NULL;
 
                 pal_remember_source(out, kept != NULL ? kept : image);
                 SDL_free(kept);

@@ -2007,9 +2007,17 @@ async function remake(args) {
     age('note');
     fs.writeFileSync(at('note', 'CRASHBSH.DAT.source'), disc);
     await check('old, from the image it was made from', 'note', await play('note', 'note'), kept('note'));
+    /* (the Linux container reads a Windows folder slowly: over half a minute for this) */
     age('picked');
-    const first = await play('picked', 'picked', ['--launcher', '--pick-disc', disc, '--frames', '1500']);
+    const first = await play('picked', 'picked', ['--launcher', '--pick-disc', disc, '--frames', WINDOWS ? '1500' : '5000']);
     await check('old, picked in the launcher', 'picked', first.code === 0 ? await play('picked', 'picked2') : first, kept('picked'));
+    /* stopped as the disc's files were being copied, the data made: they're copied at the next start */
+    fs.mkdirSync(path.join(dir, 'stopped', 'disc'), { recursive: true });
+    fs.copyFileSync(at('fresh'), at('stopped', 'CRASHBSH.DAT.new'));
+    fs.writeFileSync(at('stopped', 'CRASHBSH.DAT.new.source'), disc);
+    fs.writeFileSync(at('stopped', 'disc/CRASHBSH.DAT.part'), 'half');
+    fs.copyFileSync(at('fresh'), at('stopped'));
+    await check('stopped while the disc\'s files were copied', 'stopped', await play('stopped', 'stopped'), kept('stopped'));
     age('wrong');
     const before = fs.readFileSync(at('wrong'));
     const wrong = await play('wrong', 'wrong', ['--launcher', '--pick-disc', path.join(usual, 'Crash notes.bin'), '--frames', '200']);
