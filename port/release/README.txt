@@ -54,7 +54,10 @@ ONLINE
 
 ONLINE, in the menu the game opens with, plays the game with others on their own
 machines, up to four players in all. Everyone needs the same version of this
-program and their own copy of the game.
+program and their own copy of the same disc, all USA or all European.
+
+In the Adventure, the save is the host's. One made alone can be played online by
+two: the host loads it, the other player picks a hero, and it stays the host's.
 
   HOST GAME     Opens a game, and shows who's joined. Press START when they're
                 all there. The first time, Windows asks whether to let the game

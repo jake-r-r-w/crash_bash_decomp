@@ -39,7 +39,7 @@ leads**, add any new gotcha, and add one short entry at the top of the
   - Windows (Direct3D 12) builds on the host with CMake. Linux (Vulkan) builds and is tested in `tools/dl`'s container, on a virtual
     screen with software Vulkan: never yet on a real Linux desktop and graphics card. Android (Vulkan) builds in `tools/da`, is
     tested in the emulator, and works on the user's phone; a phone that folds has only been tried in the emulator (7.15), as has its MOBILE FOLD option. No Mac.
-  - Releases are on GitHub, each with the user's OK: v0.1.0 (2026-11-01) to v1.8.0 (2026-12-27, the remaster's beta and the new launcher; v1.7.1, 2026-12-02; v1.7.0, 2026-11-30, save states; v1.6.0, 2026-11-28, the European disc in five languages, memory cards, UNLIMITED; v1.5.2, 2026-11-26, the hero tool starts on any PC and has no debug information; v1.5.1, 2026-11-24, PLAY after a while on the launcher no longer starts the demo; v1.5.0, 2026-11-24, custom heroes and the hero tool in place of Ripper Roo and Pinstripe, and fuller logs; v1.4.1, 2026-11-21, mouse buttons bound to controls work in the game's menus; v1.4.0, 2026-11-20, the team games' crash fixed, logs, RecompLauncher and achievements; v1.3.0, 2026-11-18, button prompts and mouse buttons; v1.2.0, 2026-11-13, phones that fold and the DATA page;
+  - Releases are on GitHub, each with the user's OK: v0.1.0 (2026-11-01) to v1.8.1 (2026-12-31, crystal levels in Battle, the Adventure online from a save made alone, REPLAY THIS ARENA, heroes' own props; v1.8.0, 2026-12-27, the remaster's beta and the new launcher; v1.7.1, 2026-12-02; v1.7.0, 2026-11-30, save states; v1.6.0, 2026-11-28, the European disc in five languages, memory cards, UNLIMITED; v1.5.2, 2026-11-26, the hero tool starts on any PC and has no debug information; v1.5.1, 2026-11-24, PLAY after a while on the launcher no longer starts the demo; v1.5.0, 2026-11-24, custom heroes and the hero tool in place of Ripper Roo and Pinstripe, and fuller logs; v1.4.1, 2026-11-21, mouse buttons bound to controls work in the game's menus; v1.4.0, 2026-11-20, the team games' crash fixed, logs, RecompLauncher and achievements; v1.3.0, 2026-11-18, button prompts and mouse buttons; v1.2.0, 2026-11-13, phones that fold and the DATA page;
     v1.1.0, 2026-11-11, the sticks' deadzone and the mouse in every menu; v1.0.0, 2026-11-10, brought online play and couch play), for
     Windows, Linux and Android.
     `node port/package.mjs` makes them (PORT.md, A release).
@@ -733,6 +733,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: Release 1.8.1 (the user's go). Full suites on the packaged builds, all passed: Windows (USA, European, remaster), Linux, Android and an update over 1.8.0. The Adventure was stopped at 31% (the user's word), no crash.
+  Gotcha: the three packages built at once made the Linux one fail; alone it builds.
 - 2026-12-31: a hero pack can have rides and props of its own, `prop_KIND.glb` (issue 26; HERO_PACKS.md, Props of its own): pogo, Ballistix car, cart, fish, mallet,
   dino and keg, fitted by the game, placed in the hero tool; not the tank or the bear. Pack heroes' mallets now hit at the mallet's head. New `playtest.mjs props`.
   Gotcha: a build stamped before your edit still takes made heroes from the cache: `CRASHBASH_HERO_CACHE=0`.
