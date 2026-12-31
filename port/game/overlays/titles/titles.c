@@ -815,6 +815,17 @@ void TitlesCheckIdle(void) {
             if (g->levelFlags & 1) {
                 g->levelFlags &= ~0x16;
             }
+            /* 0x10000, which isn't one of the game's: in two teams, players 1 and 2 against 3 and 4 */
+            if (settings()->test_level_flags & 0x10000) {
+                s32 i;
+
+                g->teams = 1;
+                g->teamLeader[0] = 0;
+                g->teamLeader[1] = 2;
+                for (i = 0; i < 4; i++) {
+                    g->teammateChoice[i] = g->teammates[i] = (s8)(i ^ 1);
+                }
+            }
             g->demo = 0;
             g->players = 1;
             g->heroCpu[0] = 0;
@@ -2381,7 +2392,9 @@ void LevelSelectInit(void) {
 
 /* PC: whether the level chosen has a crystal Battle: those whose crystal rules have been made everyone's so far */
 static s32 level_has_crystal(void) {
-    return BattleArenas[(s8)GAME->arena].levels[(s8)GAME->arenaLevel].idx < 4;
+    s32 mode = BattleArenas[(s8)GAME->arena].levels[(s8)GAME->arenaLevel].idx;
+
+    return mode < 4 || (mode >= 10 && mode <= 13);
 }
 
 /* PC: NORMAL or CRYSTAL, changed by Square, for a level that has both. The choice is the level flag itself, kept while other
