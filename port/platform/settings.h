@@ -22,6 +22,7 @@ typedef struct Settings {
     int render_w, render_h; /* 0 x 0: as sharp as the window can show. Else what the game draws at, whatever the window's size */
     int vsync;
     int cheat_menu;    /* the original's hidden cheat menu, in the pause menu */
+    int auto_update;   /* the program keeps itself up to date (platform/update.c) */
     int save_states;   /* a cheat: F1 saves the game's state in a level, F2 loads it (platform/savestate.c). Never online, and no achievements */
     int fps;           /* 30 is the game's own rate; 60 and 120 draw between its frames; 0 is UNLIMITED (the user's ask, 2026-11-28) */
     int antialias;     /* samples a pixel: 1 is off, or 2, 4 or 8 */

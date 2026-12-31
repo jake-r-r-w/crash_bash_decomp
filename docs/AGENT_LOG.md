@@ -733,6 +733,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: releases for Windows and Linux update themselves from GitHub (the user's ask; PORT.md, Updating itself), from the first release after 1.8.1. Tried for real:
+  a copy taken for 1.8.0 became the published 1.8.1. **Publishing a release now sends it to every player.** `playtest.mjs update`.
 - 2026-12-31: old game data makes itself again with nothing asked (the user's word: a player should only have to play; PORT.md, Making the data again): the European
   disc's files are kept (110 MB), an image is looked for in usual folders, and REMAKE GAME DATA in the launcher is the last resort. `playtest.mjs remake`.
 - 2026-12-31: Release 1.8.1 (the user's go). Full suites on the packaged builds, all passed: Windows (USA, European, remaster), Linux, Android and an update over 1.8.0. The Adventure was stopped at 31% (the user's word), no crash.

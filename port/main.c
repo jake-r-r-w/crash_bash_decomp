@@ -23,6 +23,7 @@
 #include "platform/portmap.h"
 #include "platform/prompts.h"
 #include "platform/remake.h"
+#include "platform/update.h"
 #include "platform/controls.h"
 #include "platform/texpack.h"
 #include "platform/settings.h"
@@ -542,7 +543,20 @@ void platform_relaunch(void) {
 #ifndef SDL_PLATFORM_ANDROID
     SDL_Process *next;
 
-    settings_save();
+    int i, n;
+
+    /* (a test's --update-as and its version, and a disc picked, are for one start) */
+    for (i = n = 0; Arguments[i] != NULL; i++) {
+        if (strcmp(Arguments[i], "--update-as") == 0 || strcmp(Arguments[i], "--pick-disc") == 0) {
+            i += Arguments[i + 1] != NULL;
+        } else {
+            Arguments[n++] = Arguments[i];
+        }
+    }
+    Arguments[n] = NULL;
+    if (!settings()->no_save) {
+        settings_save();
+    }
     fflush(stdout);
     next = SDL_CreateProcess((const char *const *)Arguments, false);
     if (next != NULL) {
@@ -663,6 +677,7 @@ int main(int argc, char **argv) {
     int draw_every = 0, test_sound = 0, test_adventure = 0, test_challenge = -1, no_launcher = 0, launcher = 0, skip_intro = 0, skip_loading = 0, testing = 0, fps = 0, vsync = -1, test_mode = -1, tile = 0, tiles = 0;
     int fingerprints = 0, game_clock_sound = 0, online, no_sound = 0, stick_deadzone = -1, prompts = -1, check_crash = 0, language = -1;
     const char *import_card = NULL;
+    int updating = 0; /* --update-as: a test of it */
     int prepare = 0;
     NetOptions net = { .joiners = 1, .differ_at = -1, .vanish_at = -1, .stall_at = -1 };
 
@@ -818,6 +833,11 @@ int main(int argc, char **argv) {
             card_export_pretend(argv[++i], 0);
         } else if (strcmp(argv[i], "--pick-export-europe") == 0 && i + 1 < argc) {
             card_export_pretend(argv[++i], 1);
+        } else if (strcmp(argv[i], "--update-as") == 0 && i + 1 < argc) {
+            update_test_as(argv[++i]);
+            updating = 1;
+        } else if (strcmp(argv[i], "--update-from") == 0 && i + 1 < argc) {
+            update_test_from(argv[++i]);
         } else if (strcmp(argv[i], "--pick-disc") == 0 && i + 1 < argc) {
             remake_pretend(argv[++i]);
         } else if (strcmp(argv[i], "--pick-card") == 0 && i + 1 < argc) {
@@ -1060,6 +1080,19 @@ int main(int argc, char **argv) {
         }
         printf("add-hero: %s on\n", add_hero);
         return 0;
+    }
+    /* RecompLauncher keeps what it runs up to date itself: it starts the game with --portable, and its mode in the environment */
+    for (i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--portable") == 0) {
+            update_managed();
+        }
+    }
+    if (SDL_getenv("RECOMPLAUNCHER_MODE") != NULL) {
+        update_managed();
+    }
+    /* a new version of the program, fetched last time, put in place, or looked for (platform/update.c). A test's only if it asks */
+    if (!prepare && (!testing || updating) && update_start()) {
+        platform_relaunch();
     }
     /* --prepare, RecompLauncher's setup step (docs/PORT.md, RecompLauncher): the game's data from --game's disc image, where the game's
        own first run puts it, with how far it's got in "progress" lines, and no window. 0 when it's done. */

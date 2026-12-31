@@ -131,6 +131,7 @@ It needs 64-bit Windows 10 or 11 and Direct3D 12, 64-bit Linux with glibc 2.34 o
 | **Touch**         | On Android, faint buttons over the picture, or a controller |
 | **Saves**         | Kept in a file, with no memory card to set up; brought over from an emulator's PS1 memory card, or taken to one (USA or European) |
 | **Languages**     | With the European disc: English, French, German, Italian or Spanish, its speech too; the launcher's own words in any language someone has translated |
+| **Updates**       | On Windows and Linux the game keeps itself up to date, and its data too; it can be turned off |
 | **Quick start**   | Skip the logos and the loading screens                 |
 | **Quick retry**   | REPLAY THIS ARENA in the pause menu starts an Adventure level again at once |
 | **Cheat menu**    | The original's hidden cheats, in the pause menu        |

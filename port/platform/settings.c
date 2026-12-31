@@ -51,6 +51,7 @@ void settings_defaults(void) {
     Current.upscale = 1;
     Current.icons = 0;
     Current.remaster = 0;
+    Current.auto_update = 1;
     Current.extra_heroes = 0;
     /* as the game starts with */
     Current.online_music = 70;
@@ -143,6 +144,8 @@ void settings_load(void) {
             Current.render_h = b;
         } else if (sscanf(line, "cheat_menu=%d", &a) == 1) {
             Current.cheat_menu = a != 0;
+        } else if (sscanf(line, "auto_update=%d", &a) == 1) {
+            Current.auto_update = a != 0;
         } else if (sscanf(line, "save_states=%d", &a) == 1) {
             Current.save_states = a != 0;
         } else if (sscanf(line, "vsync=%d", &a) == 1) {
@@ -264,7 +267,9 @@ static void save_settings(void) {
     fprintf(f, "; Load each level in one go, without the loading screen\nskip_loading=%d\n", Current.skip_loading);
     fprintf(f, "; The original's hidden cheat menu, in the pause menu\ncheat_menu=%d\n", Current.cheat_menu);
     fprintf(f, "; Save states, a cheat: F1 saves the game in a level and F2 loads it. Never online, and no achievements once it's been on\n"
-               "save_states=%d\n\n", Current.save_states);
+               "save_states=%d\n", Current.save_states);
+    fprintf(f, "; Look for a new version as the game starts, and put it in place (not when RecompLauncher runs it, which does that)\nauto_update=%d\n\n",
+            Current.auto_update);
     fprintf(f, "; Full screen, or a window\nfullscreen=%d\n", Current.fullscreen);
     fprintf(f, "; The window's size, width x height, when it's neither full screen nor maximised\nwindow=%dx%d\n", Current.window_w,
             Current.window_h);
