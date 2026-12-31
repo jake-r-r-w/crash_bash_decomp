@@ -1324,8 +1324,7 @@ computer's pick, as in any two players' Adventure. Then the save's loaded with t
 PlayStation, two players are a team in the levels, and in the warp rooms only player 1 walks. Saved, it's still the host's own save,
 one player's with their opponents and with what the two have won, so the host can go on with it alone or online again with anyone.
 The joiner's own files are left alone, as ever. Triangle at the pick goes back to the main menu. A new Adventure started by two is a
-two players' save, which offline asks for a second controller. `playtest.mjs online` has it, a trophy won and saved with packets late
-and lost, played by the Adventure test's player on both machines.
+two players' save, which offline asks for a second controller. `playtest.mjs online` has it, a trophy won and saved, played by the Adventure test's player on both machines.
 
 **Steps.** A step is one read of the pads by the game (`pads_update`, 30 a second; `platform_pad_step`). At each, a machine takes
 its own pads as they are, all of what the game reads of a pad (`pad_poll`: whether it's there, its buttons, its sticks if it has
