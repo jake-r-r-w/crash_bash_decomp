@@ -1273,9 +1273,9 @@ async function online(args) {
                 [3300, DOWN], [3330, '80'], [3380, '10'], [3410, '10'], [3440, '80']].flatMap(([v, b]) => press(v, b)) : []),
             '--shot', '3500', rel(`sound-machine${m + 1}.png`)] },
         /* crystal Battles, chosen by the host on the level select: Jungle Bash, and El Pogo Loco (two arenas along and two levels down) */
-        { name: 'a crystal Battle', machines: 2, want: 'crystal', presses: m => [...(m === 0 ? press(760, '8000') : []), ...online_presses(m, 2)] },
-        { name: 'El Pogo Loco\'s crystal Battle, four machines, packets late and lost', machines: 4, want: 'crystal', all: late, host: ['--net-delay', '30'], presses: m => [
-            ...(m === 0 ? [[690, '20'], [715, '20'], [740, DOWN], [765, DOWN], [800, '8000']].flatMap(([v, b]) => press(v, b)) : []), ...online_presses(m, 4)] },
+        { name: 'a crystal Battle', machines: 2, want: 'crystal', level: 'JUNGLE BASH', presses: m => [...(m === 0 ? press(760, '8000') : []), ...online_presses(m, 2)] },
+        { name: 'El Pogo Loco\'s crystal Battle, four machines, packets late and lost', machines: 4, want: 'crystal', level: 'EL POGO LOCO', all: late, host: ['--net-delay', '30'], presses: m => [
+            ...(m === 0 ? [[720, '20'], [745, '20'], [770, DOWN], [795, DOWN], [820, '8000']].flatMap(([v, b]) => press(v, b)) : []), ...online_presses(m, 4)] },
         /* the host's mouse in the game's menus (game/main/menumouse.c): BATTLE and the players screen's one row clicked, and at the end
            paused, QUIT GAME and YES clicked; its presses go to the joiner as any do, so the games stay the same and both quit */
         { name: 'the host\'s mouse in the game\'s menus', machines: 2, want: 'quit', presses: m => m !== 0 ? online_presses(m, 2) : [
@@ -1449,9 +1449,9 @@ async function online(args) {
                 : !c.real && c.presses == null && !gone && [...runs[m].text.matchAll(/^mode 40 at vblank/gm)].length !== 2 ? `machine ${m + 1} wasn't back at the title at the end` : null;
         }
         if (wrong == null && c.want === 'crystal') {
-            const level = runs.map(r => /^level: (.*?) \(mode \d+\).*, crystal$/m.exec(r.text)?.[1]);
+            const level = runs.map(r => /^level: (.*?) \(mode \d+\).*, crystal, online$/m.exec(r.text)?.[1]);
 
-            wrong = level.some(l => l == null) ? `no crystal level on machine ${level.findIndex(l => l == null) + 1}` : null;
+            wrong = level.some(l => l !== c.level) ? `crystal levels on the machines: ${level.map(l => l ?? 'none').join(', ')}, not ${c.level}` : null;
         }
         if (wrong == null && c.want === 'quit') {
             const back = runs.map(r => [...r.text.matchAll(/^mode 40 at vblank/gm)].length);
