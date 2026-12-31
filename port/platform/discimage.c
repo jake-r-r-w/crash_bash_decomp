@@ -164,6 +164,117 @@ static char *image_file(const char *image) {
     return dup;
 }
 
+/* --- the game's own copy of the European disc's files --- */
+
+/* Where it is for data at out (or its PATH.new, remake.c): disc/ beside it, to SDL_free */
+static char *kept_path(const char *out, const char *name) {
+    const char *end = SDL_strrchr(out, '/') > SDL_strrchr(out, '\\') ? SDL_strrchr(out, '/') : SDL_strrchr(out, '\\');
+    char *path = NULL;
+
+    return SDL_asprintf(&path, "%.*sdisc/%s", (int)(end != NULL ? end - out + 1 : 0), out, name) >= 0 ? path : NULL;
+}
+
+char *disc_kept(const char *out) {
+    char *path = kept_path(out, "CRASHBSH.DAT");
+
+    if (path != NULL && !SDL_GetPathInfo(path, NULL)) {
+        SDL_free(path);
+        path = NULL;
+    }
+    return path;
+}
+
+static int write_whole(const char *path, const void *bytes, size_t size) {
+    return SDL_SaveFile(path, bytes, size);
+}
+
+/* The European disc's archive and program file as they are, kept beside the data made from them, so that an update that reads more of them
+   makes the data again by itself, with the disc's image long gone (the user's word, 2026-12-31: a player should only have to play). The
+   archive last, and under another name till it's whole, so if it's there, all of it is. 1 if it's there */
+static int keep_disc(DiscDat *dd, const uint8_t *program, size_t program_size, const char *out) {
+    enum { CHUNK = 1024 * 1024 };
+    char *exe = kept_path(out, "SCES_028.34"), *dat = kept_path(out, "CRASHBSH.DAT"), *part = kept_path(out, "CRASHBSH.DAT.part"), *folder = kept_path(out, "");
+    uint8_t *buf = malloc(CHUNK);
+    SDL_IOStream *to = NULL;
+    SDL_PathInfo info;
+    uint64_t at;
+    int ok = 0;
+
+    if (exe == NULL || dat == NULL || part == NULL || folder == NULL || buf == NULL) {
+        goto done;
+    }
+    if (SDL_GetPathInfo(dat, &info) && info.size == dd->file.size) {
+        ok = 1;
+        goto done;
+    }
+    folder[SDL_strlen(folder) - 1] = 0;
+    if (!SDL_CreateDirectory(folder) || (program != NULL && !write_whole(exe, program, program_size)) || (to = SDL_IOFromFile(part, "wb")) == NULL) {
+        goto done;
+    }
+    for (at = 0, ok = 1; ok && at < dd->file.size; at += CHUNK) {
+        size_t n = dd->file.size - at < CHUNK ? (size_t)(dd->file.size - at) : CHUNK;
+
+        ok = read_dat_bytes(dd, at, buf, n) && SDL_WriteIO(to, buf, n) == n;
+    }
+    ok = SDL_CloseIO(to) && ok;
+    ok = ok && SDL_RenamePath(part, dat);
+    if (!ok) {
+        SDL_RemovePath(part);
+    }
+done:
+    if (!ok) {
+        printf("data: no copy of the disc's files is kept (%s)\n", SDL_GetError());
+    }
+    free(buf);
+    SDL_free(exe);
+    SDL_free(dat);
+    SDL_free(part);
+    SDL_free(folder);
+    return ok;
+}
+
+/* The European disc in an opened image: its archive's file and its program's bytes, to free (NULL if it can't be read) */
+static uint8_t *read_program(Disc *d, const DiscFile *exe) {
+    uint8_t *program = malloc(exe->size), sector[SECTOR_BYTES];
+    uint32_t at;
+
+    for (at = 0; program != NULL && at < exe->size; at += SECTOR_BYTES) {
+        if (!read_sector(d, exe->sector + at / SECTOR_BYTES, sector)) {
+            free(program);
+            return NULL;
+        }
+        memcpy(program + at, sector, exe->size - at < SECTOR_BYTES ? exe->size - at : SECTOR_BYTES);
+    }
+    return program;
+}
+
+int disc_keep(const char *image, const char *out) {
+    uint8_t volume[SECTOR_BYTES], *program;
+    char *file = image_file(image);
+    DiscFile root, folder, exe;
+    DiscDat dd;
+    Disc d;
+    int ok = 0;
+
+    d.io = file != NULL ? SDL_IOFromFile(file, "rb") : NULL;
+    SDL_free(file);
+    if (d.io == NULL) {
+        return 0;
+    }
+    dd.disc = &d;
+    if (open_disc(&d) && read_sector(&d, VOLUME_SECTOR, volume)) {
+        root.sector = le32(volume + 156 + 2);
+        root.size = le32(volume + 156 + 10);
+        if (find_in(&d, &root, "SCES_028.34", &exe) && find_in(&d, &root, "CRASHBSH", &folder) && find_in(&d, &folder, "CRASHBSH.DAT", &dd.file)
+            && pal_is_size(dd.file.size) && (program = read_program(&d, &exe)) != NULL) {
+            ok = keep_disc(&dd, program, exe.size, out);
+            free(program);
+        }
+    }
+    SDL_CloseIO(d.io);
+    return ok;
+}
+
 const char *disc_extract(const char *image, const char *out) {
     return disc_extract_progress(image, out, NULL);
 }
@@ -203,23 +314,18 @@ const char *disc_extract_progress(const char *image, const char *out, void (*pro
             /* the European disc: its files, in the USA's order */
             printf("data: the European disc (SCES-02834), made into the USA game's\n");
             /* its program file too, for the words only it has */
-            uint8_t *program = malloc(exe.size), sector[SECTOR_BYTES];
-            uint32_t at;
+            uint8_t *program = read_program(&d, &exe);
 
-            for (at = 0; program != NULL && at < exe.size; at += SECTOR_BYTES) {
-                if (!read_sector(&d, exe.sector + at / SECTOR_BYTES, sector)) {
-                    free(program);
-                    program = NULL;
-                    break;
-                }
-                memcpy(program + at, sector, exe.size - at < SECTOR_BYTES ? exe.size - at : SECTOR_BYTES);
-            }
             problem = pal_convert(read_dat_bytes, &dd, program, program != NULL ? exe.size : 0, out, progress);
-            free(program);
-            /* the image it's from, so that an update whose tables differ makes it again from there by itself (main.c) */
+            /* and what it's from kept, so that an update whose tables differ makes it again from there by itself (main.c): the image if
+               there's no room for a copy */
             if (problem == NULL) {
-                pal_remember_source(out, image);
+                char *kept = keep_disc(&dd, program, program != NULL ? exe.size : 0, out) ? disc_kept(out) : NULL;
+
+                pal_remember_source(out, kept != NULL ? kept : image);
+                SDL_free(kept);
             }
+            free(program);
             goto done;
         }
         problem = "That's another version of Crash Bash. Only the USA (SCUS-94570) and European (SCES-02834) versions are supported.";
@@ -338,11 +444,102 @@ static int try_folder(const char *folder, const char *out, const char **problem)
     return 0;
 }
 
+/* --- an image the player has somewhere usual --- */
+
+#define FOUND_MOST 32
+typedef struct {
+    char *path[FOUND_MOST];
+    int n, deeper; /* whether a folder's looked in too, and then for any image */
+} Found;
+
+static int ends_with(const char *name, const char *end) {
+    size_t n = SDL_strlen(name), e = SDL_strlen(end);
+
+    return n >= e && SDL_strcasecmp(name + n - e, end) == 0;
+}
+
+static SDL_EnumerationResult SDLCALL found_one(void *userdata, const char *folder, const char *name) {
+    static const char *const Ends[] = { ".cue", ".iso", ".bin", ".img" };
+    Found *f = userdata;
+    const char *crash = SDL_strcasestr(name, "crash");
+    int named = crash != NULL && SDL_strcasestr(crash, "bash") != NULL, i;
+    SDL_PathInfo info;
+    char *path;
+
+    /* (only what's named for the game is looked at: these are the player's own folders) */
+    if (f->n >= FOUND_MOST || (f->deeper && !named) || SDL_asprintf(&path, "%s%s", folder, name) < 0) {
+        return SDL_ENUM_CONTINUE;
+    }
+    if (!SDL_GetPathInfo(path, &info)) {
+        SDL_free(path);
+        return SDL_ENUM_CONTINUE;
+    }
+    if (info.type == SDL_PATHTYPE_DIRECTORY && f->deeper) {
+        f->deeper = 0;
+        SDL_EnumerateDirectory(path, found_one, f);
+        f->deeper = 1;
+    }
+    for (i = 0; info.type == SDL_PATHTYPE_FILE && i < (int)SDL_arraysize(Ends); i++) {
+        if (ends_with(name, Ends[i])) {
+            f->path[f->n++] = path;
+            return SDL_ENUM_CONTINUE;
+        }
+    }
+    SDL_free(path);
+    return SDL_ENUM_CONTINUE;
+}
+
+int disc_find_usual(const char *out) {
+#ifdef SDL_PLATFORM_ANDROID
+    (void)out;
+    return 0;
+#else
+    static const SDL_Folder Usual[] = { SDL_FOLDER_DOWNLOADS, SDL_FOLDER_DESKTOP, SDL_FOLDER_DOCUMENTS };
+    Found f = { { NULL }, 0, 1 };
+    const char *test = SDL_getenv("CRASHBASH_USUAL_FOLDER"); /* a test's in place of the player's */
+    int i, cue, got = 0;
+
+    for (i = 0; i < (test != NULL ? 1 : (int)SDL_arraysize(Usual)); i++) {
+        const char *folder = test != NULL ? test : SDL_GetUserFolder(Usual[i]);
+
+        if (folder != NULL) {
+            SDL_EnumerateDirectory(folder, found_one, &f);
+        }
+    }
+    /* a .cue before the .bin it names */
+    for (cue = 1; cue >= 0; cue--) {
+        for (i = 0; i < f.n && !got; i++) {
+            if (ends_with(f.path[i], ".cue") == cue && disc_extract(f.path[i], out) == NULL) {
+                printf("data: from %s, found where images usually are\n", f.path[i]);
+                got = 1;
+            }
+        }
+    }
+    for (i = 0; i < f.n; i++) {
+        SDL_free(f.path[i]);
+    }
+    return got;
+#endif
+}
+
 int disc_find_beside(const char *out, const char **problem) {
     const char *base = platform_base_path();
 
     *problem = NULL;
-    return (base != NULL && try_folder(base, out, problem)) || try_folder("./", out, problem);
+    if ((base != NULL && try_folder(base, out, problem)) || try_folder("./", out, problem)) {
+        return 1;
+    }
+    /* or where the data's kept, which may be neither */
+    {
+        const char *end = SDL_strrchr(out, '/') != NULL ? SDL_strrchr(out, '/') : SDL_strrchr(out, '\\');
+        char folder[4096];
+
+        if (end == NULL || (size_t)(end - out) + 2 > sizeof(folder)) {
+            return 0;
+        }
+        SDL_strlcpy(folder, out, (size_t)(end - out) + 2);
+        return try_folder(folder, out, problem);
+    }
 }
 
 /* Returns 1 with the data in place, or 0 if the player's chosen to leave. first says what's wrong already, if it's not NULL. */

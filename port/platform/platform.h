@@ -69,6 +69,15 @@ const char *disc_extract_progress(const char *image, const char *out, void (*pro
 /* Looks for a disc image next to the program and in the current folder. 1: the data's in place. Otherwise problem says what was wrong, if
    anything was found. */
 int disc_find_beside(const char *out, const char **problem);
+/* An image named for the game in the player's downloads, on their desktop or in their documents, or in a folder there named so. 1: the
+   data's in place */
+int disc_find_usual(const char *out);
+/* The European disc's own files kept beside data at out (disc/), its archive's path to SDL_free, or NULL; and an image's put there, 1 if
+   they are */
+char *disc_kept(const char *out);
+int disc_keep(const char *image, const char *out);
+/* The program started again with the arguments it had, and this one ended. Returns if it couldn't be */
+void platform_relaunch(void);
 /* Asks the player for their disc image, with first as what's wrong, if it's not NULL. 0: they'd rather not. */
 int disc_first_run(const char *out, const char *first);
 /* A pad, as the game's libpad reads it: its buttons, or -1 when there's none. */

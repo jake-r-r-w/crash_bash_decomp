@@ -733,6 +733,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: old game data makes itself again with nothing asked (the user's word: a player should only have to play; PORT.md, Making the data again): the European
+  disc's files are kept (110 MB), an image is looked for in usual folders, and REMAKE GAME DATA in the launcher is the last resort. `playtest.mjs remake`.
 - 2026-12-31: Release 1.8.1 (the user's go). Full suites on the packaged builds, all passed: Windows (USA, European, remaster), Linux, Android and an update over 1.8.0. The Adventure was stopped at 31% (the user's word), no crash.
   Gotcha: the three packages built at once made the Linux one fail; alone it builds.
 - 2026-12-31: a hero pack can have rides and props of its own, `prop_KIND.glb` (issue 26; HERO_PACKS.md, Props of its own): pogo, Ballistix car, cart, fish, mallet,

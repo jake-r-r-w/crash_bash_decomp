@@ -263,6 +263,27 @@ check builds it for arm64 with them on (`tools/da sh port/android/check-fnptrs.s
 go through wrappers of the right type now (the grab hooks, which returned a pointer read as an s32, and two of Polar's AI tests, a bool
 read as an s32), and what's left differs only in arguments of the same size, or results nobody reads.
 
+## Making the data again
+
+An update can read more of the European disc, or put its files elsewhere (`pal_table_hash`): data made before it is old, and online its
+player is refused. A player should only have to play (the user's word, 2026-12-31), so it's made again as the game starts, with nothing
+asked, from the first of these there is (`port/main.c`):
+
+1. The disc's own files, kept beside the data in `disc/` as it's made from an image (`keep_disc`, `discimage.c`): its `CRASHBSH.DAT` and
+   `SCES_028.34`, 110 MB. Data made before they were kept has them copied as the game starts, while its image is still where it was. They
+   make the data again if it's deleted, too.
+2. Where its `.source` note says it was made from.
+3. An image beside the program, in the current folder or where the data is.
+4. An image in the player's downloads, desktop or documents, or a folder there, with "crash" then "bash" in its name (`disc_find_usual`;
+   nothing else there is looked at). Not on Android. It's looked for before the first start's question as well.
+
+With none, it plays on as it is, the launcher says so, and an online join that's refused for it says why. **REMAKE GAME DATA** (the DATA
+page, on Android the GAME page; `remake.c`) then asks for the image, reads it in the background into `CRASHBSH.DAT.new`, as the game has
+its data open, and starts the game again, which puts it in place. The USA disc's data never goes old, but can be made again there too.
+
+`playtest.mjs remake --disc IMAGE` checks all of it. `--pick-disc FILE` picks a file as the chooser would, and
+`CRASHBASH_USUAL_FOLDER` stands in for the player's folders. A test run never starts itself again.
+
 ## A release
 
 `node port/package.mjs`, with `TC` set to the toolchain, builds `build/port/release/crash-bash-port-VERSION-windows-x64.zip` (up to

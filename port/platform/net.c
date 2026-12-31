@@ -53,6 +53,7 @@ typedef int SOCKET;
 #include "controllers.h"
 #include "mods.h"
 #include "net.h"
+#include "remake.h"
 #include "platform.h"
 #include "portmap.h"
 #include "saves.h"
@@ -2046,6 +2047,7 @@ int net_lobby_poll(void) {
         }
     } else if (Refused != 0) {
         lobby_fail(Refused == BYE_VERSION ? "The host has another version of the game: everyone needs the same one"
+                   : Refused == BYE_DATA && remake_is_old() ? "Your game data was made by an older version. Make it again with REMAKE GAME DATA, in SETTINGS"
                    : Refused == BYE_DATA ? "The host's game data isn't the same as this machine's" : "That game is full, or has started");
     } else if (Lobby == LOBBY_ASKING) {
         if (Welcomed) {

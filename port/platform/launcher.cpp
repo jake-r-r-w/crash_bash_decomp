@@ -36,6 +36,7 @@ extern "C" {
 #include "platform.h"
 #include "portmap.h"
 #include "prompts.h"
+#include "remake.h"
 #include "settings.h"
 #if defined(BASH_REMASTER) && !defined(SDL_PLATFORM_ANDROID)
 #define NITRO_ROW /* the remaster's NITRO-FUELED FOLDER: a phone's chooser gives no path to read files by */
@@ -103,6 +104,7 @@ enum {
     R_MOD,
     R_FOLDER,
     R_NITRO, /* the GAME page's: where the remaster's files are */
+    R_REMAKE, /* the game's data, from the disc again (remake.c): on DATA, or on Android, which hasn't that page, GAME */
     R_IMPORT,
     R_EXPORT,
 };
@@ -155,6 +157,9 @@ void build_rows(void) {
             }
 #endif
         }
+#ifdef SDL_PLATFORM_ANDROID
+        Rows[n++] = { R_REMAKE, 0 };
+#endif
         break;
     case PAGE_VIDEO:
         for (i = 0; i < video_option_count(); i++) {
@@ -184,6 +189,7 @@ void build_rows(void) {
         for (i = 0; i < NUM_FOLDERS; i++) {
             Rows[n++] = { R_FOLDER, i };
         }
+        Rows[n++] = { R_REMAKE, 0 };
         Rows[n++] = { R_LINE, 2 };
         Rows[n++] = { R_IMPORT, 0 };
         Rows[n++] = { R_EXPORT, 0 };
@@ -375,6 +381,7 @@ const char *row_label(const RowInfo &r, char *buf, size_t size) {
     }
     case R_FOLDER: return text(FolderNames[r.id]);
     case R_NITRO: return text("game.nitro");
+    case R_REMAKE: return text("data.remake");
     case R_IMPORT: return text("data.import");
     case R_EXPORT: return text("data.export");
     }
@@ -574,6 +581,7 @@ const char *row_help(const RowInfo &r, char *buf, size_t size) {
         return buf;
     }
 #endif
+    case R_REMAKE: return text(remake_is_old() ? "data.old" : "data.remake.help");
     case R_IMPORT: return text("data.import.help");
     case R_EXPORT: return text("data.export.help");
     default: return "";
@@ -597,6 +605,7 @@ const char *row_tag(const RowInfo &r) {
     case R_HERO_TOOL:
     case R_FOLDER:
     case R_NITRO:
+    case R_REMAKE:
     case R_IMPORT:
     case R_EXPORT: return text("tag.pc");
     default: return "";
@@ -775,6 +784,10 @@ void choose(const RowInfo &r) {
         sound(LAUNCHER_SOUND_PICK);
         break;
 #endif
+    case R_REMAKE:
+        remake_choose(host_window());
+        sound(LAUNCHER_SOUND_PICK);
+        break;
     case R_IMPORT:
         card_import_choose(host_window());
         sound(LAUNCHER_SOUND_PICK);
@@ -2532,7 +2545,7 @@ void draw_footer(ImDrawList *d) {
             x += hint(d, x, y, CONTROL_R2, text("hint.move_down"), PAD_R2);
         } else if (r.kind == R_FOLDER || r.kind == R_NITRO) {
             x += hint(d, x, y, CONTROL_CROSS, text("hint.pick_folder"), PAD_CROSS);
-        } else if (r.kind == R_MODS_FOLDER || r.kind == R_HERO_TOOL || r.kind == R_IMPORT || r.kind == R_EXPORT || r.kind == R_RESET) {
+        } else if (r.kind == R_MODS_FOLDER || r.kind == R_HERO_TOOL || r.kind == R_REMAKE || r.kind == R_IMPORT || r.kind == R_EXPORT || r.kind == R_RESET) {
             x += hint(d, x, y, CONTROL_CROSS, text("hint.open"), PAD_CROSS);
         } else {
             x += hint(d, x, y, CONTROL_CROSS, text("hint.change"), PAD_CROSS);
@@ -2722,6 +2735,9 @@ void launcher_show(const char *message) {
         if (log_on()) {
             printf("launcher: open\n");
         }
+        if (remake_is_old() && message == nullptr) {
+            notice(text("data.old"), -1);
+        }
     }
     /* an Esc from the game before isn't for this */
     host_esc_pressed();
@@ -2820,6 +2836,25 @@ void launcher_step(void) {
         sound(took == NITRO_TAKEN ? LAUNCHER_SOUND_PICK : LAUNCHER_SOUND_NO);
     }
 #endif
+    /* a disc image picked there: read in the background, how far it's got said, and how it went */
+    {
+        const char *problem;
+        int done = remake_poll(&problem), at = remake_progress();
+
+        if (done != 0) {
+            notice(done > 0 ? text("data.remake.done") : problem, done > 0 ? -1 : 360);
+            sound(done > 0 ? LAUNCHER_SOUND_PICK : LAUNCHER_SOUND_NO);
+            /* and the game started again with it, but not a test's */
+            if (done > 0 && !log_on()) {
+                platform_relaunch();
+            }
+        } else if (at >= 0) {
+            char said[sizeof(Notice)], percent[8];
+
+            SDL_snprintf(percent, sizeof(percent), "%d", at);
+            notice(text_fill(said, sizeof(said), "data.remake.working", percent, nullptr), 60);
+        }
+    }
     /* a memory card picked in the system's chooser: its saves into the slots, which the game reads again, and what happened said */
     {
         char said[160];

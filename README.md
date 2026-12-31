@@ -139,7 +139,7 @@ It needs 64-bit Windows 10 or 11 and Direct3D 12, 64-bit Linux with glibc 2.34 o
 
 ## Playing online
 
-ONLINE, in the launcher, has HOST GAME and JOIN GAME. Everyone needs the same version and their own copy of the same disc, all USA or all European. If JOIN GAME says the host's game data isn't the same, and the discs are, one of you has data an older version made from the European disc: have the game take it from the disc image again (`--image`, or the image beside the program). Battle and Tournament are for up to four, and Adventure for two, with the host's saves: load one you made alone and the other player picks a hero and joins you in it.
+ONLINE, in the launcher, has HOST GAME and JOIN GAME. Everyone needs the same version and their own copy of the same disc, all USA or all European. If JOIN GAME says the host's game data isn't the same, and the discs are, one of you has data an older version made from the European disc: start that one with its disc image beside the program, or use REMAKE GAME DATA on the launcher's DATA page. Battle and Tournament are for up to four, and Adventure for two, with the host's saves: load one you made alone and the other player picks a hero and joins you in it.
 
 - **On the same network**, a hosted game shows up in JOIN GAME by itself.
 - **Anywhere else**, the game asks the host's router to open a port (UPnP or NAT-PMP), and the host's screen shows an eight-character join code for the others to type in.
