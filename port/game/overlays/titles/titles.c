@@ -829,8 +829,16 @@ void TitlesCheckIdle(void) {
             g->demo = 0;
             g->players = 1;
             g->heroCpu[0] = 0;
+            /* (--level-flags 0x20000 times how many more people than one, each with a controller) */
             /* the other three are the computer's, as the players menu has them: left as people, they'd stand still */
-            g->heroCpu[1] = g->heroCpu[2] = g->heroCpu[3] = 1;
+            {
+                s32 i, more = (settings()->test_level_flags >> 17) & 3;
+
+                for (i = 1; i < 4; i++) {
+                    g->heroCpu[i] = i > more;
+                }
+                g->players = (u8)(1 + more);
+            }
         }
         /* the tournament's podium (0x2B), as at a tournament's end, with nobody chosen it had no heroes: Crash, Coco, Cortex and Brio
          * (or extra heroes in their places), tallied by place, player 1 first */

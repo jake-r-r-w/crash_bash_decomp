@@ -2677,7 +2677,8 @@ void Tile_FireNitro(s32 arg0, s32 arg1) {
         }
         if (near && !(h->hero_status & 0x800)) {
             if (((GameState *)GameInfo)->mode == 0xC
-                && crystal_rules_for_person(i)) {
+                /* PC: nobody's put out by one that goes off once a Battle's round is over: it only dazes, as in any other */
+                && crystal_rules_for_person(i) && !(crystal_battle() && (GameExitFlags & 0x801))) {
                 Player_SetPoisoned(i);
                 PlaySfx(0x529, NULL, (SLONG_XYZ *)&h->hero_eng->XYZ, 0x1000, 0x1E00, 0);
             } else {

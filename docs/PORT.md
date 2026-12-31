@@ -921,7 +921,8 @@ is won by a person or lost, and a round nobody won takes everyone's rounds away.
 `crystal_rules_for`, and one for people and not the computer `crystal_rules_for_person`. The rules pages are the challenge's own. The
 computer's players know the rules that change how a crate's used (`bash_ai_take`, `bash_ai_open`), keep off a Nitro square's reach and off
 mushrooms, and otherwise play as they always do: they don't aim for Dragon Drop's flashing zone, or dodge a red ball. `playtest.mjs crystal`
-checks it, each rule too: the game logs it as it happens to a player (`crystal_note`), and `--mode N --level-flags 81` starts one, and `10081` one in teams.
+checks it, each rule too: the game logs it as it happens to a player (`crystal_note`), and `--mode N --level-flags 81` starts one, and `10081` one in teams. With `--pretend-pads 4`, `60081` is
+one for four people (0x20000 for each more than one). `online` has two crystal Battles, and `savestates` five.
 
 ## RecompLauncher
 

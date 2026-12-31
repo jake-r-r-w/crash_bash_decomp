@@ -1272,6 +1272,10 @@ async function online(args) {
             ...(m === 1 ? [[3000, START], [3040, DOWN], [3070, DOWN], [3100, CROSS], [3140, CROSS], [3180, DOWN], [3210, '80'], [3240, '80'], [3270, '80'],
                 [3300, DOWN], [3330, '80'], [3380, '10'], [3410, '10'], [3440, '80']].flatMap(([v, b]) => press(v, b)) : []),
             '--shot', '3500', rel(`sound-machine${m + 1}.png`)] },
+        /* crystal Battles, chosen by the host on the level select: Jungle Bash, and El Pogo Loco (two arenas along and two levels down) */
+        { name: 'a crystal Battle', machines: 2, want: 'crystal', presses: m => [...(m === 0 ? press(760, '8000') : []), ...online_presses(m, 2)] },
+        { name: 'El Pogo Loco\'s crystal Battle, four machines, packets late and lost', machines: 4, want: 'crystal', all: late, host: ['--net-delay', '30'], presses: m => [
+            ...(m === 0 ? [[690, '20'], [715, '20'], [740, DOWN], [765, DOWN], [800, '8000']].flatMap(([v, b]) => press(v, b)) : []), ...online_presses(m, 4)] },
         /* the host's mouse in the game's menus (game/main/menumouse.c): BATTLE and the players screen's one row clicked, and at the end
            paused, QUIT GAME and YES clicked; its presses go to the joiner as any do, so the games stay the same and both quit */
         { name: 'the host\'s mouse in the game\'s menus', machines: 2, want: 'quit', presses: m => m !== 0 ? online_presses(m, 2) : [
@@ -1443,6 +1447,11 @@ async function online(args) {
                 : !new RegExp(`^players ${c.machines}, `, 'm').test(runs[m].text) ? `machine ${m + 1} never reached the ${c.machines}-player game`
                 : parted != null ? `machine ${m + 1}'s game differs from the host's from ${parted}`
                 : !c.real && c.presses == null && !gone && [...runs[m].text.matchAll(/^mode 40 at vblank/gm)].length !== 2 ? `machine ${m + 1} wasn't back at the title at the end` : null;
+        }
+        if (wrong == null && c.want === 'crystal') {
+            const level = runs.map(r => /^level: (.*?) \(mode \d+\).*, crystal$/m.exec(r.text)?.[1]);
+
+            wrong = level.some(l => l == null) ? `no crystal level on machine ${level.findIndex(l => l == null) + 1}` : null;
         }
         if (wrong == null && c.want === 'quit') {
             const back = runs.map(r => [...r.text.matchAll(/^mode 40 at vblank/gm)].length);
@@ -2380,6 +2389,9 @@ async function savestates(args) {
     const levels = [
         ['Jungle Bash', 0x00], ['Swamp Fox', 0x05], ['Pogo Painter', 0x0A], ['Crashball', 0x0E], ['Tilt Panic', 0x12], ['Dot Dash', 0x17],
         ['Papu Pummel, a boss', 0x04, ['--aim']], ['Bearminator, a boss', 0x16, ['--aim']],
+        /* crystal Battles, late enough for someone to have been put out (docs/PORT.md) */
+        ...[['El Pogo Loco', 12], ['Pogo Padlock', 13], ['Dot Dash', 23], ['Ring Ding', 27], ['Keg Kaboom', 30]].map(([n, m]) =>
+            [`${n}, a crystal Battle`, m, ['--level-flags', '81', '--bot', '--press', '300', CROSS, '--press', '360', CROSS], 700]),
         /* an Adventure's challenge, from its warp room, in a wide view (its sand is the port's own, game/main/widesand.c) */
         ['Adventure: a Pogo Painter challenge, widescreen', null, ['--challenge', '10', '0', '--widescreen'], 1300],
     ];
@@ -2392,9 +2404,10 @@ async function savestates(args) {
     const one = async ([name, mode, extra = [], later = 0], slot) => {
         const SAVE = 500 + later, LOADS = [SAVE + 400, SAVE + 600], FRAMES = SAVE + 900;
         const keys = [[SAVE - 100, 'F2'], [SAVE, 'F1'], ...LOADS.map(v => [v, 'F2'])].flatMap(([v, k]) => ['--key-press', String(v), k]);
+        const file = `m${mode ?? 'adventure'}${extra.includes('--level-flags') ? '-crystal' : ''}`;
         const r = await run(exe, ['--frames', String(FRAMES), '--turbo', '--skip-intro', '--skip-loading', ...(mode != null ? ['--mode', String(mode)] : []), '--save-states',
             '--fingerprints', '1', '--game-clock-sound', '--draw-every', '30', '--tile', String(slot), String(levels.length), ...extra, ...keys,
-            '--shot', String(LOADS[1] + 4), rel(`m${mode ?? 'adventure'}-loaded.png`)], path.join(dir, `m${mode ?? 'adventure'}.txt`), { timeout: MODE_TIMEOUT });
+            '--shot', String(LOADS[1] + 4), rel(`${file}-loaded.png`)], path.join(dir, `${file}.txt`), { timeout: MODE_TIMEOUT });
         const lines = r.text.split(/\r?\n/);
         const said = lines.filter(l => l.startsWith('save state: ')).map(l => l.replace(/^save state: /, '').replace(/ at vblank \d+$/, ''));
         /* the fingerprints after the save and after each load */
