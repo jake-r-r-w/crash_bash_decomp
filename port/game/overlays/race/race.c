@@ -2736,7 +2736,7 @@ void InitialiseRACE(void) {
 
 /* PC: a crystal Battle of Dot Dash or Dante's Dash, where a hit that ends the Adventure's try puts the player it hits out, and the others
    race on: they spin off, then they're gone, and it's won by the last player or team with anyone still in, or as any race is among those
-   who are. With no person left in it's won by whoever's ahead as soon as anyone is. */
+   who are. With no person left in, FORCE VICTORY gives it to whoever's ahead, as soon as anyone is. */
 #define RACE_OUT 0x2000
 
 static s32 race_is_out(s32 player) {
@@ -2796,7 +2796,7 @@ static void race_update_out(void) {
             h->hero_shadow->sub->flags &= ~0x8000;
             /* gone (UpdateHeroes), and off the track, where nothing left on it runs into them */
             h->hero_status |= 0x8000;
-            h->hero_eng->XYZ.x = h->hero_eng->XYZ.z = 0x7000;
+            h->hero_eng->XYZ.x = h->hero_eng->XYZ.z = 0x6000;
         }
     }
     for (i = 0; i < 4; i++) {
@@ -2814,7 +2814,7 @@ static void race_update_out(void) {
             }
         }
     }
-    if (sides < 2 || (people != 0 && people_in == 0 && ahead == 1)) {
+    if (sides < 2 || (crystal_people_out(people, people_in) && ahead == 1)) {
         RaceChooseWinner(-1, (GameCheats & 0x800) ? 0x201 : 1);
     }
 }

@@ -546,6 +546,13 @@ NAS *PogoRooNas = 0;
 NAS *PogoPadlockNas = 0;
 PogoObj *PogoKerbObj = 0;
 s32 PogoLevelIndex = 0;
+static s16 PogoOutTimer[4]; /* PC: how long until a player who's poisoned in a crystal Battle is gone (pogo_update_out) */
+
+/* PC: how long a Nitro square has. It goes by the computer's skill, which in the Adventure's crystal challenge is 1: a Battle has its
+   difficulty's, whose fuses were too short to get away from (El Pogo Loco's put a player out), so its crystal one has the challenge's. */
+static s32 nitro_fuse(void) {
+    return TileLockTimes[crystal_battle() ? 1 : PogoLevelIndex][0];
+}
 s32 PogoAiQualityIndex = 0;
 s32 KerbStep = 0;
 s32 KerbDelay = 0;
@@ -841,6 +848,8 @@ void InitPogo_Tiles(void) {
     }
 }
 
+static void pogo_update_out(void);
+
 void UpdatePOGO(void) {
     PogoPlayer *slot;
     s32 i;
@@ -848,6 +857,7 @@ void UpdatePOGO(void) {
     GameState *g;
 
     PogoQuality_Update();
+    pogo_update_out(); /* PC */
     Update_Occupancy();
     Update_Tiles();
     if (GameExitFlags & 0x801) {
@@ -5943,7 +5953,7 @@ void Plot_PogoRipperRoo(NAS *nas) {
                             cz = (e->XYZ.z + 0x800) >> 9;
                             PogoGrid[cx][cz].player = 5;
                             PogoGrid[cx][cz].mode = 6;
-                            PogoGrid[cx][cz].timer = TileLockTimes[PogoLevelIndex][0];
+                            PogoGrid[cx][cz].timer = nitro_fuse();
                             Tile_Update((e->XYZ.x + 0x800) >> 9, (e->XYZ.z + 0x800) >> 9);
                         }
                     }
@@ -6766,7 +6776,42 @@ void Fire_RocketInDir(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 void Player_SetPoisoned(u32 arg0) {
+    if (!(PogoPlay[arg0].flags & 1)) {
+        PogoOutTimer[arg0] = 0x2D;
+    }
     PogoPlay[arg0].flags |= 1;
+}
+
+/* PC: a player poisoned in a crystal Battle, where the others play on: dazed for a moment, then gone (UpdateHeroes, by the status), and
+   off the board, so the square they were on is free. In the Adventure the try's lost there and then. */
+static void pogo_update_out(void) {
+    s32 i, j, k;
+
+    for (i = 0; i < 4; i++) {
+        HeroInfo *h = &Heroes[i];
+
+        if (!crystal_battle() || (GameExitFlags & 0x801) || !(PogoPlay[i].flags & 1) || PogoOutTimer[i] == 0 || --PogoOutTimer[i] != 0) {
+            continue;
+        }
+        Pogo_SpawnPuff(&h->hero_eng->XYZ.x, 3, &HeroModelBank[DB_PogoObjects]);
+        PlaySfx(0x514, NULL, &h->hero_eng->XYZ, 0x1000, 0x1E00, 0);
+        if (PogoPlay[i].tazer != NULL) {
+            HeroPogoTazingCancel(i);
+        }
+        Pickup_Lose(i);
+        for (j = 0; j < 8; j++) {
+            for (k = 0; k < 8; k++) {
+                if (PogoGrid[j][k].reserved == i + 1) {
+                    PogoGrid[j][k].reserved = 0;
+                }
+            }
+        }
+        h->hero_powerup->flags &= ~0x8000;
+        h->hero_shadow->flags &= ~0x8000;
+        h->hero_shadow->sub->flags &= ~0x8000;
+        h->hero_status |= 0x8000;
+        h->hero_eng->XYZ.x = h->hero_eng->XYZ.z = 0x6000;
+    }
 }
 
 void Player_SetDazed(u32 arg0) {
@@ -7223,7 +7268,7 @@ void Tile_SetNitro(s32 arg0, s32 arg1) {
 
     p->player = 5;
     p->mode = 6;
-    p->timer = TileLockTimes[PogoLevelIndex][0];
+    p->timer = nitro_fuse();
 }
 
 void Tile_SetTnt(s32 arg0, s32 arg1) {

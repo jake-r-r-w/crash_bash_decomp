@@ -52,6 +52,7 @@ s32 HeroIsActive(s32 arg0);
 void SetLevelCameraMode(void);
 s32 HeroNoJump(s32 arg0);
 void DefChooseWinner(s32 idx, u16 arg1);
+s32 crystal_people_out(s32 people, s32 people_in); /* PC */
 void crystal_choose_winner(const s32 *in, s32 time_up, u16 lost); /* PC */
 void DefPreMoveHero(s32 arg0);
 void DefHeroFacing(s32 arg0);
