@@ -970,6 +970,26 @@ menus' game is the same as without. `identical` has the option on and unused giv
 and F2 in the round with nothing done, and `achievements` has no events with it on. All passed on Windows (2026-11-29); a state made
 in a warp room was refused once the challenge had loaded (by hand). Not yet tried on Linux or Android.
 
+## Starting a level again
+
+An Adventure level's pause menu has REPLAY THIS ARENA, between OPTIONS and EXIT ARENA (a player's request, 2026-12-31: while grinding for
+crystals and relics you often know a try's lost before it ends). It's in every trophy, gem, crystal and relic level and the boss fights,
+starts at once with no question, and takes about two seconds, as nothing's loaded again.
+
+- **The game's own retry** (`pause_replay`, `pause.c`). After a lost challenge the game offers REPLAY THIS ARENA itself, which clears the
+  rounds won and sets `exitFlags` 0x8200: `QuitGame`, then `RetryProcess` in place of a load, as between any two rounds. The row does the
+  same from a pause. Oxide's second phase starts again at that phase, by the same rule (`N2OBallPhase` is kept through a retry).
+- **The game's own words**: the row is that menu's text (`PauseTexts` 0xB), so the European disc has it in its five languages.
+- **What it counts** (`pause_count_leaving`) is what EXIT ARENA counts: in a trophy level where anyone has two rounds, and the trophy's not
+  won, one lost try (`modeSkill`, which sets the computer players, as losing it does); nothing in a challenge or a boss fight. The rounds
+  won so far go, and nothing's won or saved by it.
+- **Not there** in the warp rooms, once a round's decided, in the tie-breaker (mode 0x20: losing it is one of the game's endings, with no
+  second go), nor in Battle and Tournament, whose menu has CHANGE ARENA in that place.
+- **Online** it's there, for whoever paused: it's only presses and the game's state, so every machine does it alike. Two copies' Adventure
+  with a level started again had the same fingerprints all 2981 steps (2026-12-31, by hand).
+
+`playtest.mjs replay` checks it, with `--all` for every level (each one's trophy and a challenge). Not tried by touch, on Linux or on Android.
+
 ## Online play
 
 Roadmap 7.9, begun 2026-11-10. The user's choices: one player hosts and the others join with a join code, with no servers of our own,
