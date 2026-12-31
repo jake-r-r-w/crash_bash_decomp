@@ -31,7 +31,8 @@ beside the game's, and they were looked at.
   than it is. A test run now counts pictures instead (`CRASHBASH_GFX_CLOCK=N`, N a second; the tool sets it). Any shot of the
   remaster in motion needs it.
 - **Heroes close up**: `remasterqa.mjs follow SCENE` follows each hero for four seconds, the remaster's row over the game's
-  (`CRASHBASH_REMASTER_WHERE=FILE` writes where each hero is on the picture, a line a frame).
+  (`CRASHBASH_REMASTER_WHERE=FILE` writes where each hero is on the picture, a line a frame, and
+  `CRASHBASH_REMASTER_POSELOG=FILE` how each was posed: `cap/SCENE_follow_r/pose-N.txt`, REMASTER.md, Falls, fists and tails).
 - **By eye**: sub agents went through every scene's sheets and stills against the game's, the recorded moves of all eight heroes
   (`CRASHBASH_REMASTER_MOVES`), and the drawing code for what can go wrong between frames. Their findings are below by kind; the
   five worst of each were looked at again before they went in.
@@ -93,11 +94,18 @@ The heroes follow the game's moves well on foot (walks, jumps, carrying, most kn
    upside down and the remaster's stands. The recorded moves on their own are mostly right, so this is in play. A limb or the
    trunk also snaps for one frame, or swings two or three times as far as the game's (N. Ballism, Tilt Panic, Polar Panic,
    Manic Panic): the pose has hard switches where a hero turns over or lies flat.
+   **Done on foot and on the pogo sticks** (2026-12-31; REMASTER.md, Falls, fists and tails): the trunk bends between its
+   hips and its chest, the hard switches are gone, Crash's spin and Dingodile's tail swipe (another mesh each, which drew a
+   stiff giant) are dealt with. A rider's trunk is still one piece.
 2. **Arms** (A2). Cheers and reaches fold at the elbow or raise one arm only: Tiny's cheer on the polar bear and in the hover
    craft, Koala Kong clutching his head, Tiny pointing from the tank. Crash stands in the warp rooms with his arms hanging to
-   his knees where the game's has his hands on his hips.
+   his knees where the game's has his hands on his hips. **Done**: the palm is put where the game's fist is, not the wrist,
+   and hands on foot are loose fists; a straight arm stays straight. Tiny's cheer on the bear and in the craft raises both
+   arms, a little bent at the elbow where his shoulders are far wider than the game's.
 3. **The floor and tails** (A3). Hands, claws and feet go a few pixels under the floor or hang above it (Tiny's kick lifts him
    20 pixels), and a tail hangs straight down like a plumb line whatever the body does, through the floor when a hero lies down.
+   **Done**: a foot's height is its lowest corner's, a tail turns with the hips (or as the game's own does) and lies along the
+   floor. Left: a tail's tip or a big hero's toes up to 9% of its height under the floor for a frame or two of a landing.
 4. **Mounts and rides** (A4). The mount is another creature, smaller, and the rider keeps the game's seat: Crash and Coco float
    beside a small red fish where the game's has a dolphin, the polar bear cub floats under Tiny, the hatchling drops away at the
    top of a jump. Karts and pods are rigid where the game's squash and stretch. All four dragons in Dragon Drop are the same pale
@@ -123,8 +131,12 @@ each bank's list. What it adds:
 - **Knock-downs**: Rilla Roo stays upright in the air in every one, where the game's is flung flat on its back; Dingodile's are
   upright or sit too tall. Tiny's left arm folds to his face on the bear and in the tank where Koala Kong does the same
   gestures right, so that one is Tiny's arm, not the moves.
+  (Since, with A1 to A3: on foot Rilla Roo and Dingodile fall and lie as the game's do. Tiny's fists on the bear were measured:
+  in that move the game's own hands are in front of his head, a tenth of his height ahead of it, as the remaster's are; seen
+  from the recording's side the game's low-poly arms read as raised.)
 - **Tails** are rigid in 21 of the 36 banks of the three heroes with one: Dingodile's a level spike, Rilla Roo's a cone through
-  the floor, Tiny's a plumb line.
+  the floor, Tiny's a plumb line. (Since: a tail turns with the hips, or as the game's own tail does, and is lifted to lie along the
+  floor; it is still one stiff piece, with no bend along it.)
 - **Held things**: N. Brio's box pack isn't drawn, as Cortex's ray gun isn't; the recordings hold no triangles for either.
 
 ### Looks
@@ -188,9 +200,9 @@ One package is one pull request. "Check" is what has to pass before it goes in; 
 
 | | Package | Where | Check |
 |---|---|---|---|
-| A1 | Hit, thrown and knocked-down poses in play. | `pose.c`, `remaster.c` (`draw_new`) | `follow` on the four Bash levels and El Pogo Loco crystal: the remaster's row falls as the game's does |
-| A2 | Arms: cheers, reaches, Crash's stance in the warp rooms. | `pose.c` | The recorded moves of Tiny and Koala Kong on the bear and in the craft; `follow` on a warp room |
-| A3 | Hands, feet and tails against the floor. | `pose.c` | The recorded moves: nothing under the line that the game's keeps over it |
+| A1 | Hit, thrown and knocked-down poses in play. **Done** (riders' trunks apart). | `pose.c`, `remaster.c` (`draw_new`) | `follow` on the four Bash levels and El Pogo Loco crystal: the remaster's row falls as the game's does |
+| A2 | Arms: cheers, reaches, Crash's stance in the warp rooms. **Done.** | `pose.c` | The recorded moves of Tiny and Koala Kong on the bear and in the craft; `follow` on a warp room |
+| A3 | Hands, feet and tails against the floor. **Done.** | `pose.c` | The recorded moves: nothing under the line that the game's keeps over it |
 | A4 | Mounts and rides: the rider on the mount and in the craft, mounts the game's size that move with the game's, the players' colours. | `remaster.c` (`draw_ride`), `model.c` (rides' lines) | `follow` on Splash Dash, Dragon Drop, Polar Panic, Crashball, Dot Dash crystal, Oxide Ride |
 | A5 | What heroes hold, and their size. | `remaster.c` (`draw_worn`), `model.c` | `follow` on Space Bash, Ring Ding, a Pogo level |
 

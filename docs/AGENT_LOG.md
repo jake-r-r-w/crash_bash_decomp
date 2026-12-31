@@ -68,8 +68,9 @@ rules want tuning. Rounds that may be too quick: El Pogo Loco and Sky Balls.
 
 **The remaster's polish** (2026-12-31; [REMASTER_QA.md](REMASTER_QA.md)): the check of all 84 scenes in motion is done, and what it
 found is in packages there (flashing F1 to F6, animations A1 to A5, looks L1 to L10, and E1 to E3), each a session and a pull request
-of its own, with the gate `node port/tests/remasterqa.mjs check --all` against `port/tests/remasterqa-baseline.json`. F1 is done.
-Start with F2 (scenes whose camera moves), F3 (fires), A1 to A3 (poses), A4 (mounts) and E1 (the kept models' stamp), side by side.
+of its own, with the gate `node port/tests/remasterqa.mjs check --all` against `port/tests/remasterqa-baseline.json`. F1 is done, and A1 to A3 (the heroes' poses: REMASTER.md, Falls, fists and tails),
+but for riders' trunks, which are still one piece.
+Start with F2 (scenes whose camera moves), F3 (fires), A4 (mounts) and E1 (the kept models' stamp), side by side.
 The paragraph below is from before the release and out of date: REMASTER.md is the state.
 
 The remaster layer (docs/REMASTER.md, REMASTER_PLAN.md; draft PR 34, branch `claude/project-thread-rmn27e`): the Jungle Bash slice
@@ -152,6 +153,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 ## Open leads
 
+- **Remaster, a rider's trunk in two parts (2026-12-31).** On foot the trunk bends between its hips and its chest, each turned by a rigid
+  fit of its own corners (`trunk_parts`, pose.c). On a rider's model the same test took Koala Kong's head for his chest and his bear for his
+  hips, so riders keep the one-piece trunk. To do it for them the corners want telling as their joints are (`Riders`, `sure_joints`), a
+  bank at a time, checked with `CRASHBASH_REMASTER_POSELOG_POINTS` (which logs each part's corners).
 - **Remaster: the QA pass's findings (2026-12-31)** are REMASTER_QA.md's packages. Not settled there: which of three faults makes
   the first cutscene flash (the sun's shadows are over half: 55.0 to 24.1 with them off; moving the lights between frames changed
   nothing), and why Melt Panic, Sky Balls, Manic Panic and two crystal arenas still flash more than the game's.
@@ -753,6 +758,16 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: the remaster's hero poses, packages A1 to A3 (REMASTER.md, Falls, fists and tails). A hero hit doubles over as the
+  game's does: on foot the trunk is two parts fitted to their own corners with the spine bent between, legs no longer turn half round
+  as it goes head over heels, feet go by their lowest corner. Crash's fists are on his hips: the palm goes where the game's fist is,
+  not the wrist. Tails turn with the hips or the game's own tail and lie along the floor. Crash's spin and Dingodile's tail swipe are
+  another mesh each, which drew a stiff giant: a stand-in spin, and the swipe left to the game. Gate: 0 of 84 fail, 13 as the
+  baseline has them, none worse; the baseline is left as it is (two other sessions change it). Not played by hand. Gotchas: the
+  `follow` sheets are too small to judge a pose by, crop the captures (`cap/SCENE_follow_r`); a low-poly move seen from one side
+  misleads (Tiny's fists "on his face" on the bear are in front of his head in the game's too), so plot the game's points from the
+  side and the front before changing anything; three sessions running the gate at once share the three run slots, and it took 80
+  minutes, not 50.
 - 2026-12-31: the remaster's check (the user's word: a lot of artefacts and flashing, animations that look bad; a plan, and a way to
   spread the fixes out). `port/tests/remasterqa.mjs` plays all 84 scenes at 60 pictures a second and scores flash, strobe and held
   against the game's own look: 28 failed. Found on the way: the captures' own clock fault (`CRASHBASH_GFX_CLOCK`). Sub agents

@@ -298,11 +298,13 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
     keeps its points): each is the middle of the corners round a marker of the hero packs' map of that hero on foot
     (`pack_template_map`, found on the model the game draws, which needn't be the map's own: Jungle Bash's N. Brio has fewer
     corners). The trunk is put on the hips and turned as the game's has turned since its first frame (chest over hips,
-    shoulders across); the head and the feet turn as the game's own do (Watched moving, below); each arm's two bones point as the
-    game's do; each leg reaches, two bones and a knee bent the way the game's is, from its hip for where the game's foot is;
-    a tail trails as it turns; every other bone (fingers, a face, hair) goes with the one it hangs from. Only directions
-    and the feet's places are taken, never a length, so the new model keeps its own shape; a hand that would go into the ground
-    (N. Brio's arms are long for him) is kept over it, the elbow bending. The model is sized once, by the game's hero's height
+    shoulders across; on foot its hips and its chest each by their own corners, with the spine bent between them: Falls, fists
+    and tails, below); the head and the feet turn as the game's own do (Watched moving, below); each arm reaches, two bones
+    and an elbow bent the game's way, for where the game's hand is; each leg reaches, two bones and a knee bent the way the
+    game's is, from its hip for where the game's foot is; a tail goes as the game's does, or with its hips; every other bone
+    (a face, hair) goes with the one it hangs from. Directions and the hands' and feet's places are taken, never a length, so
+    the new model keeps its own shape; a hand that would go into the ground (N. Brio's arms are long for him) is kept over
+    it, the elbow bending. The model is sized once, by the game's hero's height
     in its first frame, and fitted by its hips and its floor. `CRASHBASH_REMASTER_POSE=0` leaves them at rest. Where it
     rides or holds something: What the heroes ride and hold, below. A flat model in a hero's
     file (a picture) is left to the game. Seen in shots against the game's own at the same frames, all eight heroes, walking,
@@ -349,6 +351,54 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
       as the fishes' riders' are (`Told`, Rilla Roo's arms now too, and his back further forward, so his hands are on the fin);
     - the fit, the grips and so the props lines are as they were. With `CRASHBASH_REMASTER_RIDES` set each rider's joints are printed (`JOINT HERO BANK
       JOINT CORNERS...`), to be followed over a recording (`scratch/nf/arms.py`, `rigid.py`, `along.py`).
+  - **Falls, fists and tails** (2026-12-31; packages A1 to A3 of [REMASTER_QA.md](REMASTER_QA.md): the user's word, the
+    animations look bad). Looked at in play, not move by move: `remasterqa.mjs follow` on the four Bash levels, El Pogo Loco's
+    crystal arena, N. Ballism, Tilt Panic and warp room 1, each hero's pictures over the game's, and the pose itself in numbers
+    (`CRASHBASH_REMASTER_POSELOG=FILE` writes a line a hero a frame: vblank, slot, hero, model, its corners and the corners the
+    pose was set up for, 1 if it was posed, and its joints; with `CRASHBASH_REMASTER_POSELOG_POINTS` the game's points, the
+    corners of each part of its trunk and every fourth point of the new model, in the game's model's space. `follow` sets the
+    first, `cap/SCENE_follow_r/pose-N.txt`). What was wrong, and is put right in `pose.c`:
+    - **A hero hit stood upright where the game's doubles over** (Dingodile in Drain and Space Bash, bent at the waist with
+      his head at his feet). The trunk was one piece, turned by the middles of the corners at three markers, and those middles
+      wander as the skin stretches (his hips' went a quarter of his width sideways); every spine bone had the hips' move; the
+      head could lean 63 degrees from the trunk and no more. On foot and on a pogo stick the trunk is two parts now, the
+      corners that go with the hips and those that go with the chest (`trunk_parts`: by how far up the line from the hips to
+      between the shoulders each is as the model first moves, less those nearer an arm, a leg or the head), each part's turn
+      the rigid fit of all its corners (`part_fit`, sure only if most of them agree), the hips put where their fit has them,
+      and the spine's bones step from the one turn to the other. The shoulders and the neck hang from the last of them. The
+      head may lean 80 degrees.
+    - **Riders keep the one-piece trunk.** A rider's model has its mount in it and its joints are other sets (Riders' joints
+      made sure of): what `trunk_parts` took for Koala Kong's chest on his bear was his head, and for his hips the bear. A
+      rider that's doubled over is as stiff in the middle as before.
+    - **Legs turned half round as a hero went head over heels.** Feet and knees went by a turn about the up axis taken from
+      where the trunk's front pointed, which swings through half a turn as that passes straight up or down. It's the nearest
+      turn about that axis to the hips' own now, which has no such jump, and as the hips tip past lying down the legs go with
+      them whole (`legs`). A thigh and a calf, an upper arm and a forearm are turned by where the limb bends as well as where
+      it points (`limb_turn`), not by the least swing alone, whose axis was anyone's guess at a half turn; a knee's bend goes
+      from the game's knee to straight ahead by how far that knee is off the leg's line, where it was one or the other at a
+      threshold.
+    - **Feet.** A foot's height was its marker's middle over where that rests, which a foot turned on its toes changes: it's
+      how far the foot's lowest corner is over the floor (`foot_lift`), and the hips are lifted by the lower foot's.
+    - **Crash stood with his arms hanging to his knees** where the game's has his fists on his hips. His arms pointed as the
+      game's do: the wrist was put where the game's hand is, and the game's hand is the middle of a fist, which Nitro-Fueled's
+      open hand hangs a hand's length under. The palm goes there now, and on foot the fingers close to a loose fist. Where the
+      game's arm is bent and its hand by its body (on a hip, at a chin, on its head) the hand is put as far from that part as
+      the game's is, by a body as much bigger as the new model's shoulders are wider, and the elbow bends as an arm of its
+      own length must; a straight arm, raised or held out, is as straight as the game's.
+    - **A tail hung straight down whatever the body did.** It turned only about the up axis. It's turned with the hips now, or
+      where the game's hero has a tail of its own (Dingodile's, Rilla Roo's) by that tail's corners; a bone of it whose end
+      would be in the ground is lifted to lie along it.
+    - **Another mesh of the same hero.** A move can name another mesh (`FileEntry.mesh`). Crash's spin is a whirl of 376
+      corners where he has 305, with no pose to be read from it: the new model was drawn stiff, arms out, half as big again,
+      for the 43 frames of each spin in Drain Bash. It stands in for it now, spinning with its arms out. Dingodile's tail and
+      its green rings as he swipes it from his bear are a second mesh of 54 corners drawn in the same frames as his body: a
+      second, giant, stiff Dingodile stood over the first. `remaster_take_verts` leaves a mesh to the game when that hero
+      has been posed from another in the frame (the same mesh again is the hero again, a reflection), and any other mesh
+      with no pose is drawn as the hero last was (`remaster_pose` gives 2).
+    - **Left as it is**: the faces (Crash's grin in the warp rooms is a glum mouth and half-closed eyes: the new model's face
+      isn't posed at all); a long tail's tip and a big hero's toes are still up to 9% of its height under the floor for a
+      frame or two as it lands (measured against the game's lowest point: Tiny in 39 of 443 frames of Jungle Bash, Dingodile
+      in 18 of 429, Crash in 8 of 457); what a hero rides and holds (packages A4 and A5).
   - **The game's effects** (`Effects`, `Kinds`, `draw_effect` in remaster.c). An explosion, a puff of smoke, a spark is a flat
     model of the game's, a picture on a card, that the game moves, sizes and fades. Each card is drawn where the game's is, in
     the plane it's flat in, as bright as the game has it that frame and in its colour (its picture's and its corners', all taken
@@ -998,7 +1048,8 @@ The user's word, 2026-12-26: PLAY loads what the game needs, with good loading t
   game's own look, picture by picture ([REMASTER_QA.md](REMASTER_QA.md), which is also the list of what's wrong and the plan to
   put it right). Shots of consecutive vblanks need `CRASHBASH_GFX_CLOCK=60`: the wind, the liquids' waves and the fires' flicker
   go by the clock, and a shot takes a third of a second, so without it they're 18 times too fast in the pictures.
-  `CRASHBASH_REMASTER_WHERE=FILE` writes where each hero is on the picture, a line a frame (the tool's `follow`).
+  `CRASHBASH_REMASTER_WHERE=FILE` writes where each hero is on the picture, a line a frame (the tool's `follow`), and
+  `CRASHBASH_REMASTER_POSELOG=FILE` how each was posed (Falls, fists and tails).
 
 ## Nitro-Fueled's files
 

@@ -40,6 +40,12 @@ static int Effecting = 1;
 static SVECTOR HeroPoints[REMASTER_POSE_SLOTS][HERO_POINTS];
 static int NumHeroPoints[REMASTER_POSE_SLOTS];
 static const struct subengine *HeroPointsOf[REMASTER_POSE_SLOTS];
+/* The mesh each was last posed from (by its strips, where the game has them), and in which frame; and the mesh it's being given now. A hero posed in a
+   frame may be drawn again in it from another mesh, a piece of it or a thing of its move (Dingodile's tail and its rings as he swipes it from his bear):
+   that's left to the game (remaster_take_verts). The same mesh again is the hero again (a reflection) */
+static const uint8_t *HeroPosedFrom[REMASTER_POSE_SLOTS], *HeroGiven[REMASTER_POSE_SLOTS];
+static unsigned HeroPosedIn[REMASTER_POSE_SLOTS];
+static int HeroPosedIs[REMASTER_POSE_SLOTS];
 
 /* Which model bank an object of the game's is drawn from, or -1 for none. The game keeps other things in the same place for some
    objects, and in Oxide Ride's fight one that points into the middle of a bank's entry: the subtraction of the two pointers is then
@@ -1073,6 +1079,17 @@ int remaster_take_verts(const DrawFace *faces, const SVECTOR *v, const uint8_t *
             Count -= o == &Objects[Count - 1];
             return 0;
         }
+    }
+    if (o->prop < 0 && o->hero > 0 && o->verts == 0) {
+        const int slot = pose_slot(o);
+
+        if (HeroPosedIn[slot] == FrameNo && HeroPosedIs[slot] == o->hero && HeroPosedFrom[slot] != runs) {
+            /* another mesh of a hero that's there already: the game's own, as it is */
+            Taking = NULL;
+            Count -= o == &Objects[Count - 1];
+            return 0;
+        }
+        HeroGiven[slot] = runs;
     }
     if (o->prop < 0 && o->hero > 0) {
         parade_take(o, faces, v, runs);
@@ -3866,16 +3883,21 @@ static void draw_new(const RemasterObject *o) {
     /* a hero whose new model has a skeleton moves as the game's does (pose.c): its points are where the pose puts them, and it's
        fitted by its hips and its floor, not by the box round it */
     if (o->prop < 0 && m->nbones > 0 && Posing) {
-        int slot = pose_slot(o);
+        int slot = pose_slot(o), how;
         RemasterPosed posed;
 
         remaster_pose_steer(slot, steering(o));
         remaster_pose_facing(slot, atan2f(-(float)o->view.m[0][2], (float)o->view.m[2][2]));
         if (HeroPointsOf[slot] == o->sub && NumHeroPoints[slot] > 0 &&
             bank_of(o->sub) >= 0 &&
-            remaster_pose(slot, o->hero, bank_of(o->sub), m, HeroPoints[slot], NumHeroPoints[slot], &posed)) {
+            (how = remaster_pose(slot, o->hero, bank_of(o->sub), m, HeroPoints[slot], NumHeroPoints[slot], &posed)) != 0) {
             RemasterMesh moved = *m;
 
+            if (how == 1) {
+                HeroPosedFrom[slot] = HeroGiven[slot];
+                HeroPosedIn[slot] = FrameNo;
+                HeroPosedIs[slot] = o->hero;
+            }
             moved.pos = (float *)posed.pos;
             moved.normal = (float *)posed.normal;
             f.kx = f.ky = f.kz = posed.k;

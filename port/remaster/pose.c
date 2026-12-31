@@ -75,6 +75,12 @@ typedef struct {
     int nskull;
     short *trunk;       /* the new model's points that go with its trunk, which are kept over the ground when it's down on it */
     int ntrunk;
+    short *part[3];     /* the corners of the game's model that go with its hips, with its chest and with its tail, as it first moves: each turns as one */
+    int npart[3];
+    float hips_at[3];   /* the middle of its hips' joint in the game's model as it first moves */
+    int spine[6], nspine; /* the new model's spine, from over its hips up to the bone its arms and neck hang from */
+    int tail;           /* the first bone of its tail, or -1 */
+    int posed;          /* it's been posed, so its points are there to be drawn again */
     float seen[JOINTS][3]; /* where each joint is this frame, in the game's model */
     float ref[JOINTS][3]; /* where each joint is as the game's model first moves, in the new model's axes */
     int bone[BONES];
@@ -338,6 +344,9 @@ static void pose_free(Pose *p) {
     free(p->rest);
     free(p->skull);
     free(p->trunk);
+    free(p->part[0]);
+    free(p->part[1]);
+    free(p->part[2]);
     memset(p, 0, sizeof(*p));
 }
 
@@ -1315,14 +1324,15 @@ static int ride_prop_has(const RideParts *r, int corner) {
 }
 
 /* How part of the game's hero has turned since it first moved, by the turn that best takes these of its corners to where they are, but those
-   that go another way (a shin's, by a foot): how sure of it, 0 (they've moved about too much for it to be one, or are too few) to 1 */
-static float part_turn(const Pose *p, const short *ids, int count, const SVECTOR *v, float out[3][3]) {
+   that go another way (a shin's, by a foot): how sure of it, 0 (they've moved about too much for it to be one, or are too few) to 1. whole: most of
+   them have to go that way, not only those kept (a part of its trunk, which is no surer than a few corners at one end of it are) */
+static float part_fit(const Pose *p, const short *ids, int count, const SVECTOR *v, float out[3][3], Moved *fit, int whole) {
     enum { MOST = 1024, SET = 256 };
     static V3 to[MOST];
     short kept[SET];
-    float far[SET], off, size;
+    float far[SET], off, size, most = 1;
     Moved mv;
-    int k, j, n = 0, go;
+    int k, j, n = 0, go, all;
 
     if (p->rest == NULL || count < 4) {
         return 0;
@@ -1333,6 +1343,7 @@ static float part_turn(const Pose *p, const short *ids, int count, const SVECTOR
             kept[n++] = ids[k];
         }
     }
+    all = n;
     for (go = 0;; go++) {
         off = size = 0;
         hm_fit(p->rest, to, kept, n, &mv);
@@ -1367,7 +1378,28 @@ static float part_turn(const Pose *p, const short *ids, int count, const SVECTOR
             out[k][j] = mv.m[k][j] * ((k == 0) == (j == 0) ? 1.0f : -1.0f);
         }
     }
-    return 1 - eased(sqrtf(off / size), 0.25f, 0.5f);
+    if (fit != NULL) {
+        *fit = mv;
+    }
+    if (whole && all > n) {
+        /* (how many of them all are where that turn has them, to a third of the part's size) */
+        const float near_ = 0.11f * size / (float)n;
+        int with = 0;
+
+        for (k = 0, j = 0; k < count && j < all; k++) {
+            if (ids[k] < MOST) {
+                V3 q = hm_moved(&mv, p->rest[ids[k]]), b = to[ids[k]];
+
+                with += (q.x - b.x) * (q.x - b.x) + (q.y - b.y) * (q.y - b.y) + (q.z - b.z) * (q.z - b.z) < near_;
+                j++;
+            }
+        }
+        most = eased((float)with / (float)all, 0.45f, 0.75f);
+    }
+    return most * (1 - eased(sqrtf(off / size), 0.25f, 0.5f));
+}
+static float part_turn(const Pose *p, const short *ids, int count, const SVECTOR *v, float out[3][3]) {
+    return part_fit(p, ids, count, v, out, NULL, 0);
 }
 
 /* Between two turns, w of the way to b */
@@ -1727,6 +1759,129 @@ static void sure_joints(Pose *p, int bank, int n, float mid[JOINTS][3]) {
     }
 }
 
+/* How far a point is from the line between two others, and how far along it (0 at the first, 1 at the second) the nearest of it is */
+static float line_far(const float q[3], const float a[3], const float b[3], float *along) {
+    float ab[3], aq[3], t, l;
+    int i;
+
+    vsub(b, a, ab);
+    vsub(q, a, aq);
+    l = vdot(ab, ab);
+    t = l > 1e-6f ? vdot(aq, ab) / l : 0;
+    if (along != NULL) {
+        *along = t;
+    }
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    for (i = 0; i < 3; i++) {
+        aq[i] -= ab[i] * t;
+    }
+    return sqrtf(vdot(aq, aq));
+}
+
+/* The game's model's corners that turn with its hips, with its chest and with its tail, as it first moves. Its trunk bends between its hips and its chest (a
+   hero that's hit doubles over) and its hips can lean one way and its shoulders another, which the middles of the few corners by two markers can't tell, and
+   those middles wander as the model's skin stretches: each part's turn is the turn that best takes all its corners to where they are (part_fit). A corner
+   is its hips' or its chest's by how far up the line from its hips to between its shoulders it is, if it's nearer that line than an arm, a leg or its head,
+   each by its own thickness; its tail's if it's well behind that line and none of those. mid: the joints' middles in the game's model */
+static void trunk_parts(Pose *p, float mid[JOINTS][3], int n, const RideParts *ride) {
+    float top[3], a[3], back[3] = { 0, 0, 1 }, wide, long_;
+    uint8_t *head;
+    int k, s, i;
+
+    for (i = 0; i < 3; i++) {
+        top[i] = (mid[J_SHOULDER][i] + mid[J_SHOULDER + 1][i]) / 2;
+        p->hips_at[i] = mid[J_HIPS][i];
+    }
+    vsub(mid[J_SHOULDER + 1], mid[J_SHOULDER], a);
+    wide = sqrtf(vdot(a, a)) / 2;
+    vsub(top, mid[J_HIPS], a);
+    long_ = sqrtf(vdot(a, a));
+    head = calloc((size_t)n + 1, 1);
+    for (i = 0; i < 3; i++) {
+        p->part[i] = malloc(sizeof(short) * (size_t)n);
+    }
+    if (p->rest == NULL || wide < 1 || long_ < 1 || head == NULL || p->part[0] == NULL || p->part[1] == NULL || p->part[2] == NULL) {
+        free(head);
+        return;
+    }
+    /* (as thick as half its shoulders, or a third of its length for one whose shoulders are narrow for its barrel) */
+    wide = fmaxf(wide, 0.33f * long_);
+    for (k = 0; k < p->nskull; k++) {
+        head[p->skull[k]] = 1;
+    }
+    for (k = 0; k < n; k++) {
+        const float q[3] = { p->rest[k].x, p->rest[k].y, p->rest[k].z };
+        float t, far, other = 1e9f, behind;
+
+        if (head[k] || (ride != NULL && ride_prop_has(ride, k))) {
+            continue;
+        }
+        far = line_far(q, mid[J_HIPS], top, &t) / wide;
+        for (s = 0; s < 2; s++) {
+            /* (a limb from a quarter of the way down it: what's round its joint with the trunk is the trunk's) */
+            float from[3];
+            const int knee = p->nset[J_KNEE + s] > 0 && p->nset[J_HIP + s] > 0;
+            const float *thigh = knee ? mid[J_HIP + s] : mid[J_HIPS], *shin = knee ? mid[J_KNEE + s] : mid[J_FOOT + s];
+
+            if (p->nset[J_ELBOW + s] > 0 && p->nset[J_HAND + s] > 0) {
+                for (i = 0; i < 3; i++) {
+                    from[i] = mid[J_SHOULDER + s][i] + (mid[J_ELBOW + s][i] - mid[J_SHOULDER + s][i]) * 0.25f;
+                }
+                other = fminf(other, line_far(q, from, mid[J_ELBOW + s], NULL) / (0.45f * wide));
+                other = fminf(other, line_far(q, mid[J_ELBOW + s], mid[J_HAND + s], NULL) / (0.45f * wide));
+            }
+            if (p->nset[J_FOOT + s] > 0) {
+                for (i = 0; i < 3; i++) {
+                    from[i] = thigh[i] + (shin[i] - thigh[i]) * (knee ? 0.25f : 0.4f);
+                }
+                other = fminf(other, line_far(q, from, shin, NULL) / (0.6f * wide));
+                if (knee) {
+                    other = fminf(other, line_far(q, shin, mid[J_FOOT + s], NULL) / (0.6f * wide));
+                }
+            }
+        }
+        vsub(q, mid[J_HIPS], a);
+        behind = vdot(a, back) / wide;
+        if (other < far) {
+            continue;
+        }
+        if (far < 2.2f && t < 0.36f) {
+            p->part[0][p->npart[0]++] = (short)k;
+        } else if (far < 2.2f && t > 0.56f) {
+            p->part[1][p->npart[1]++] = (short)k;
+        } else if (behind > 1.3f && t < 0.6f && other > 1.5f) {
+            p->part[2][p->npart[2]++] = (short)k;
+        }
+    }
+    free(head);
+    for (i = 0; i < 3; i++) {
+        /* (too few to tell a turn by) */
+        p->npart[i] = p->npart[i] < 6 ? 0 : p->npart[i];
+    }
+    if (getenv("CRASHBASH_REMASTER_POSELOG") != NULL) {
+        fprintf(stderr, "remaster: hero %d model %d: %d corners with its hips, %d with its chest, %d with its tail\n", p->hero, p->bank, p->npart[0], p->npart[1],
+                p->npart[2]);
+    }
+}
+
+/* The new model's spine: its bones in a row from over its hips up, the last the one its arms and its neck hang from; and its tail's first bone */
+static void spine_of(Pose *p, const RemasterMesh *m) {
+    int i, at = -1;
+
+    p->nspine = 0;
+    p->tail = -1;
+    for (i = 0; i < m->nbones; i++) {
+        const int spine = SDL_strncasecmp(m->bone_name[i], "Bone_Spine", 10) == 0;
+
+        if (spine && p->nspine < (int)SDL_arraysize(p->spine) && (at < 0 ? p->nspine == 0 : m->bone_parent[i] == at)) {
+            p->spine[p->nspine++] = at = i;
+        }
+        if (p->tail < 0 && SDL_strncasecmp(m->bone_name[i], "Bone_Tail", 9) == 0) {
+            p->tail = i;
+        }
+    }
+}
+
 static int pose_setup(Pose *p, int hero, int bank, const RemasterMesh *m, int n) {
     static const char *const Sided[] = { "UpperArm", "Forearm", "Hand", "Thigh", "Calf", "Foot", "Toe0" };
     const TemplateMap *map = hero <= 8 ? pack_template_map(hero, KIND_FOOT) : NULL;
@@ -2004,6 +2159,12 @@ bones:
     if (ride != NULL) {
         sure_joints(p, bank, n, mid);
     }
+    spine_of(p, m);
+    /* (on foot, or stood on a pogo stick. A rider's model has its mount in it, and its joints are other sets, made sure of one by one (sure_joints): the
+       corners this takes for its chest were Koala Kong's head on his bear, and its hips' the bear's. Its trunk stays one piece, turned by its joints) */
+    if (p->rest != NULL && (ride == NULL || ride->kind == KIND_POGO)) {
+        trunk_parts(p, mid, n, ride);
+    }
     for (j = 0; j < JOINTS; j++) {
         to_new(p, mid[j], p->ref[j]);
     }
@@ -2029,13 +2190,14 @@ bones:
             p->trunk[p->ntrunk++] = (short)k;
         }
     }
-    p->curl = ok && ride != NULL ? curl_fingers(m) : NULL;
-    if (p->curl != NULL && ride->nprop > 0 && (ride->kind == KIND_BALL || ride->kind == KIND_RACE || (ride->kind == KIND_POGO && (hero < 3 || hero > 6)))) {
+    /* (a rider's fingers close on what it holds; one of the eight heroes on foot has fists, as the game's has. A boss's hands are as its model rests) */
+    p->curl = ok && (ride != NULL || hero <= 8) ? curl_fingers(m) : NULL;
+    if (p->curl != NULL && ride != NULL && ride->nprop > 0 && (ride->kind == KIND_BALL || ride->kind == KIND_RACE || (ride->kind == KIND_POGO && (hero < 3 || hero > 6)))) {
         for (j = 0; j < 2; j++) {
             hold_setup(p, m, j, grip[j]);
         }
     }
-    if (p->curl != NULL && (ride->kind == KIND_MALLET || ride->kind == KIND_KEGS)) {
+    if (p->curl != NULL && ride != NULL && (ride->kind == KIND_MALLET || ride->kind == KIND_KEGS)) {
         carry_setup(p, m);
     }
     if (ride != NULL && getenv("CRASHBASH_REMASTER_RIDES") != NULL) {
@@ -2322,6 +2484,68 @@ void remaster_pose_facing(int slot, float facing) {
     }
 }
 
+/* A limb's two bones turned. The first goes from where `base` has it to the way a1, turned about its own length so that the way the limb bends as it rests
+   (its own second bone's way off its line, or where it rests straight the way told: forward for an elbow, back for a knee) is the way its second bone
+   goes off from it now: an elbow's point and a kneecap face as the limb is bent, whichever way it's swung to get there. A limb that's straight now doesn't
+   say, and is turned the least that takes it there; between the two by how bent it is, so nothing jumps as it straightens. The second bone then goes the
+   least from the first to the way b1. rest_a, rest_b, a1, b1: units */
+static void limb_turn(const float base[3][3], const float rest_a[3], const float rest_b[3], const float bends[3], const float a1[3], const float b1[3],
+                      float first[3][3], float second[3][3]) {
+    float a0[3], least[3][3], turn[3][3], bend0[3], bend1[3], h0[3], h1[3], hinge[3][3], d, bent;
+    int i, k;
+
+    mapply(base, rest_a, a0);
+    swing(a0, a1, turn);
+    mmul(turn, base, least);
+    memcpy(first, least, sizeof(least));
+    d = vdot(rest_b, rest_a);
+    for (i = 0; i < 3; i++) {
+        bend0[i] = rest_b[i] - rest_a[i] * d;
+    }
+    if (sqrtf(vdot(bend0, bend0)) < 0.2f) {
+        d = vdot(bends, rest_a);
+        for (i = 0; i < 3; i++) {
+            bend0[i] = bends[i] - rest_a[i] * d;
+        }
+    }
+    d = vdot(b1, a1);
+    for (i = 0; i < 3; i++) {
+        bend1[i] = b1[i] - a1[i] * d;
+    }
+    bent = sqrtf(vdot(bend1, bend1));
+    if (vunit(bend0) && vunit(bend1)) {
+        vcross(rest_a, bend0, h0);
+        vcross(a1, bend1, h1);
+        for (i = 0; i < 3; i++) {
+            for (k = 0; k < 3; k++) {
+                hinge[i][k] = a1[i] * rest_a[k] + bend1[i] * bend0[k] + h1[i] * h0[k];
+            }
+        }
+        turn_between(least, hinge, eased(bent, 0.12f, 0.4f), first);
+    }
+    mapply(first, rest_b, a0);
+    swing(a0, b1, turn);
+    mmul(turn, first, second);
+}
+
+/* How far the lowest corner of a foot of the game's is over where it is as the model first moves, in the new model's units: what a foot is off the floor,
+   whichever way it's tipped (its corners' middle rises as it tips, and as its skin stretches) */
+static float foot_lift(const Pose *p, int s, const SVECTOR *v) {
+    float low = -1e9f, was = -1e9f;
+    int k;
+
+    if (p->rest == NULL || p->nset[J_FOOT + s] == 0) {
+        return 0;
+    }
+    for (k = 0; k < p->nset[J_FOOT + s]; k++) {
+        const int c = p->set[J_FOOT + s][k];
+
+        low = fmaxf(low, (float)v[c].vy);
+        was = fmaxf(was, p->rest[c].y);
+    }
+    return (was - low) / p->k;
+}
+
 /* An arm of its put: from the shoulder at root by the elbow at bent to the wrist, and the hand turned so (or, loose, in line with its forearm) */
 static void arm_put(const Pose *p, const RemasterMesh *m, Move *mv, int s, const float trunk[3][3], const float root[3], const float bent[3], const float wrist[3],
                     float held[3][3], float loose) {
@@ -2351,13 +2575,16 @@ static void arm_put(const Pose *p, const RemasterMesh *m, Move *mv, int s, const
     move_set(&mv[p->bone[B_HAND + s]], held, hand, at);
 }
 
-int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVECTOR *v, int n, RemasterPosed *out) {
+static int pose_hero(int slot, int hero, int bank, const RemasterMesh *m, const SVECTOR *v, int n, RemasterPosed *out) {
     Pose *p;
-    float now[JOINTS][3], trunk[3][3], was[3][3], is[3][3], yaw[3][3], head[3][3], a[3], b[3], up[3], across[3], to[3], l;
+    float now[JOINTS][3], trunk[3][3], hips[3][3], legs[3][3], was[3][3], is[3][3], yaw[3][3], head[3][3], a[3], b[3], up[3], across[3], to[3], l;
+    float hips_at[3], head_at[3], lift[2] = { 0, 0 };
     const float *pelvis;
+    const Move *chest;
     uint8_t *driven;
     Move *mv;
-    int j, k, i, s, tailed = 0;
+    float tailed[3][3];
+    int j, k, i, s, standin = 0;
     float seconds = (float)((double)(platform_vblanks() % 21600000) / 60.0);
     RemasterEyes eyes;
     Moved held_at;
@@ -2384,18 +2611,32 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
     } else if (p->corners != n) {
         /* another model of the same hero's (one it rides, a piece of it): its pose is kept for the one it's for, and a model
            it can't be posed from is tried once */
-        if (p->ok) {
+        if (p->ok && hero == 1 && n == 376 && p->ride == NULL && p->rest != NULL) {
+            /* Crash's spin: the game draws a whirl of him, the same from every side. He stands in for it, his arms out, turning (below) */
+            standin = 1;
+        } else if (p->ok && p->posed) {
+            /* (a model there's no telling a pose from: as it last was) */
+            out->pos = p->pos;
+            out->normal = p->normal;
+            out->k = p->k;
+            out->mx = p->mx;
+            out->mz = p->mz;
+            out->my = p->my;
+            out->foot = p->foot;
+            return 2;
+        }
+        if (p->ok && !standin) {
             return 0;
         }
-        for (k = 0; k < p->nfailed; k++) {
+        for (k = 0; !standin && k < p->nfailed; k++) {
             if (p->failed[k] == n) {
                 return 0;
             }
         }
-        if (p->nfailed >= (int)SDL_arraysize(p->failed)) {
+        if (!standin && p->nfailed >= (int)SDL_arraysize(p->failed)) {
             return 0;
         }
-        {
+        if (!standin) {
             int failed[8], nfailed = p->nfailed;
 
             memcpy(failed, p->failed, sizeof(failed));
@@ -2410,7 +2651,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
     }
     mv = p->moves;
     memset(&springs, 0, sizeof(springs));
-    if (p->hold[0].on || p->hold[1].on || p->carries || (p->ride != NULL && p->ride->kind == KIND_POGO && p->ride->nprop > 0)) {
+    if (!standin && (p->hold[0].on || p->hold[1].on || p->carries || (p->ride != NULL && p->ride->kind == KIND_POGO && p->ride->nprop > 0))) {
         remaster_ride_moved(p->ride, v, &held_at);
         remaster_ride_springs(p->ride, v, &held_at, &springs);
     }
@@ -2418,7 +2659,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
     for (j = 0; j < JOINTS; j++) {
         float g[3] = { 0, 0, 0 };
 
-        if (p->nset[j] == 0) {
+        if (p->nset[j] == 0 || standin) {
             continue;
         }
         for (k = 0; k < p->nset[j]; k++) {
@@ -2429,6 +2670,30 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
         g[0] /= (float)p->nset[j], g[1] /= (float)p->nset[j], g[2] /= (float)p->nset[j];
         memcpy(p->seen[j], g, sizeof(g));
         to_new(p, g, now[j]);
+    }
+    if (standin) {
+        /* (as it stands, its arms straight out, turned round and round) */
+        const float turn = seconds * 6.2831853f * 2.5f, cs = cosf(turn), sn = sinf(turn);
+
+        memcpy(now, p->ref, sizeof(now));
+        for (s = 0; s < 2; s++) {
+            float upper[3], fore[3];
+
+            vsub(p->ref[J_ELBOW + s], p->ref[J_SHOULDER + s], upper);
+            vsub(p->ref[J_HAND + s], p->ref[J_ELBOW + s], fore);
+            now[J_ELBOW + s][0] = now[J_SHOULDER + s][0] + (s == 0 ? -1.0f : 1.0f) * sqrtf(vdot(upper, upper));
+            now[J_ELBOW + s][1] = now[J_SHOULDER + s][1];
+            now[J_ELBOW + s][2] = now[J_SHOULDER + s][2];
+            now[J_HAND + s][0] = now[J_ELBOW + s][0] + (s == 0 ? -1.0f : 1.0f) * sqrtf(vdot(fore, fore));
+            now[J_HAND + s][1] = now[J_ELBOW + s][1];
+            now[J_HAND + s][2] = now[J_ELBOW + s][2];
+        }
+        for (j = 0; j < JOINTS; j++) {
+            const float x = now[j][0] - p->ref[J_HIPS][0], z = now[j][2] - p->ref[J_HIPS][2];
+
+            now[j][0] = p->ref[J_HIPS][0] + x * cs + z * sn;
+            now[j][2] = p->ref[J_HIPS][2] - x * sn + z * cs;
+        }
     }
     /* the trunk: turned as the game's has since it first moved, its hips on the game's (as high as its own legs make them) */
     vsub(p->ref[J_CHEST], p->ref[J_HIPS], up);
@@ -2448,12 +2713,42 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
             mmul(is, back, trunk);
         }
     }
+    memcpy(hips, trunk, sizeof(hips));
+    if (!standin && p->nspine > 0) {
+        /* in two parts, where the game's corners tell each one's turn (trunk_parts): its chest's, and its hips', which are put where those corners have
+           them. Its spine bends from the one to the other */
+        float fitted[3][3], whole[3][3], sure;
+        Moved fit;
+
+        memcpy(whole, trunk, sizeof(whole));
+        sure = p->npart[1] > 0 ? part_fit(p, p->part[1], p->npart[1], v, fitted, NULL, 1) : 0;
+        if (sure > 0) {
+            turn_between(whole, fitted, sure, trunk);
+        }
+        sure = p->npart[0] > 0 ? part_fit(p, p->part[0], p->npart[0], v, fitted, &fit, 1) : 0;
+        if (sure > 0) {
+            const V3 rest = { p->hips_at[0], p->hips_at[1], p->hips_at[2] }, at = hm_moved(&fit, rest);
+            const float g[3] = { at.x, at.y, at.z };
+            float there[3];
+
+            turn_between(whole, fitted, sure, hips);
+            to_new(p, g, there);
+            for (i = 0; i < 3; i++) {
+                now[J_HIPS][i] += sure * (there[i] - now[J_HIPS][i]);
+            }
+        } else {
+            memcpy(hips, trunk, sizeof(hips));
+        }
+    }
     if (p->ride != NULL && p->ride->kind == KIND_SPLASH) {
         /* (flat out behind a fish, a back that's hunched as it stands would have its head down in it: a little up from it) */
-        float upright[3][3];
+        float upright[3][3], flat[3][3];
 
         midentity(upright);
-        turn_between(upright, trunk, 1 - 0.22f * (1 - eased(turn_angle(upright, trunk), 1.9f, 2.7f)), trunk);
+        memcpy(flat, trunk, sizeof(flat));
+        turn_between(upright, flat, 1 - 0.22f * (1 - eased(turn_angle(upright, flat), 1.9f, 2.7f)), trunk);
+        memcpy(flat, hips, sizeof(flat));
+        turn_between(upright, flat, 1 - 0.22f * (1 - eased(turn_angle(upright, flat), 1.9f, 2.7f)), hips);
     }
     pelvis = &m->bone_at[p->bone[B_PELVIS] * 3];
     to[0] = now[J_HIPS][0];
@@ -2461,27 +2756,18 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
     to[2] = now[J_HIPS][2];
     if (!p->rides && !p->legless) {
         /* (off the ground by as much as its lower foot is: only what's over that is by its legs) */
-        float up_ = fminf(now[J_FOOT][1] - p->ref[J_FOOT][1], now[J_FOOT + 1][1] - p->ref[J_FOOT + 1][1]);
+        float up_;
 
-        up_ = up_ < 0 || up_ > now[J_HIPS][1] - p->my ? 0 : up_;
+        for (s = 0; s < 2 && !standin; s++) {
+            lift[s] = fmaxf(foot_lift(p, s, v), 0);
+        }
+        up_ = fminf(lift[0], lift[1]);
+        up_ = up_ > now[J_HIPS][1] - p->my ? 0 : up_;
         {
             /* (and no more than a leg of it: past that it's in the air) */
-            const float legs = p->ref[J_HIPS][1] - p->my, over_ = now[J_HIPS][1] - p->my - up_;
+            const float reach = p->ref[J_HIPS][1] - p->my, over_ = now[J_HIPS][1] - p->my - up_;
 
-            to[1] = p->my + up_ + p->rise * fminf(over_, legs) + fmaxf(over_ - legs, 0);
-        }
-        /* down on the ground: a body bigger than the game's is over it, not in it */
-        {
-            float low = 1e9f, turned[3], rel[3];
-
-            for (i = 0; i < p->ntrunk; i++) {
-                vsub(&m->pos[p->trunk[i] * 3], pelvis, rel);
-                mapply(trunk, rel, turned);
-                low = fminf(low, turned[1]);
-            }
-            if (p->ntrunk > 0 && to[1] + low < p->my) {
-                to[1] = p->my - low;
-            }
+            to[1] = p->my + up_ + p->rise * fminf(over_, reach) + fmaxf(over_ - reach, 0);
         }
     } else if (springs.kind == 2) {
         /* (on its boots' springs: no higher than its own legs reach from there) */
@@ -2496,7 +2782,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
             vsub(ankle, knee, b);
             reach = 0.97f * (sqrtf(vdot(a, a)) + sqrtf(vdot(b, b)));
             vsub(hip, pelvis, at);
-            mapply(trunk, at, at);
+            mapply(hips, at, at);
             at[0] += to[0] - plate[s][0], at[1] += to[1] - plate[s][1] - (ankle[1] - m->min[1]), at[2] += to[2] - plate[s][2];
             reach = reach * reach - at[0] * at[0] - at[2] * at[2];
             down = fmaxf(down, at[1] - (reach > 0 ? sqrtf(reach) : 0));
@@ -2514,31 +2800,64 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
             to[i] += w * (is_[i] - was_[i]);
         }
     }
-    /* which way it faces, on the floor: its feet's way, and its knees' */
-    {
-        float front[3] = { 0, 0, 1 }, f[3];
-
-        mapply(trunk, front, f);
-        l = sqrtf(f[0] * f[0] + f[2] * f[2]);
-        midentity(yaw);
-        if (l > 1e-4f) {
-            yaw[0][0] = f[2] / l, yaw[0][2] = f[0] / l;
-            yaw[2][0] = -f[0] / l, yaw[2][2] = f[2] / l;
-        }
-    }
     /* every bone goes with the one it hangs from, but those turned here (driven), which are before what hangs from them */
     driven = calloc((size_t)m->nbones, 1);
     if (driven == NULL) {
         return 0;
     }
-    move_set(&mv[p->bone[B_PELVIS]], trunk, pelvis, to);
+    move_set(&mv[p->bone[B_PELVIS]], hips, pelvis, to);
     driven[p->bone[B_PELVIS]] = 1;
     for (i = 0; i < m->nbones; i++) {
-        /* (the skeleton's root, and its spine, which hangs from the root beside the hips: the trunk) */
-        if (m->bone_parent[i] < 0 || SDL_strncasecmp(m->bone_name[i], "Bone_Spine", 10) == 0 || SDL_strcasecmp(m->bone_name[i], "Bone_Root") == 0) {
+        /* (the skeleton's root, which the hips and the spine both hang from; and any of a spine that isn't a row of bones: the trunk) */
+        if (m->bone_parent[i] < 0 || SDL_strcasecmp(m->bone_name[i], "Bone_Root") == 0 || (p->nspine == 0 && SDL_strncasecmp(m->bone_name[i], "Bone_Spine", 10) == 0)) {
             mv[i] = mv[p->bone[B_PELVIS]];
             driven[i] = 1;
         }
+    }
+    /* its spine: each bone a step further from its hips' turn to its chest's, on the one below */
+    chest = &mv[p->bone[B_PELVIS]];
+    for (i = 0; i < p->nspine; i++) {
+        const float *rest = &m->bone_at[p->spine[i] * 3];
+        float bent[3][3], at[3];
+
+        turn_between(hips, trunk, (float)(i + 1) / (float)p->nspine, bent);
+        move_point(chest, rest, at);
+        move_set(&mv[p->spine[i]], bent, rest, at);
+        driven[p->spine[i]] = 1;
+        chest = &mv[p->spine[i]];
+    }
+    if (!p->rides && !p->legless && p->ntrunk > 0) {
+        /* down on the ground: a body bigger than the game's is over it, not in it */
+        float low = 1e9f, at[3];
+
+        for (i = 0; i < p->ntrunk; i++) {
+            const int with = m->skin_bone[p->trunk[i] * 4];
+
+            move_point(&mv[driven[with] ? with : p->bone[B_PELVIS]], &m->pos[p->trunk[i] * 3], at);
+            low = fminf(low, at[1]);
+        }
+        if (low < p->ground) {
+            to[1] += p->ground - low;
+            for (i = 0; i < m->nbones; i++) {
+                mv[i].t[1] += driven[i] ? p->ground - low : 0;
+            }
+        }
+    }
+    memcpy(hips_at, to, sizeof(hips_at));
+    /* which way it faces, on the floor: its feet's way, and its knees'. The turn about the way up that's nearest its hips' own, which is there however
+       they lie (the way its front points on the floor isn't, for one flat on its back, and turns half round as it goes over) */
+    {
+        const float sn = hips[0][2] - hips[2][0], cs = hips[0][0] + hips[2][2];
+
+        l = sqrtf(sn * sn + cs * cs);
+        midentity(yaw);
+        if (l > 1e-4f) {
+            yaw[0][0] = cs / l, yaw[0][2] = sn / l;
+            yaw[2][0] = -sn / l, yaw[2][2] = cs / l;
+        }
+        /* its legs hang from that while it's upright, so they don't lean as it does; and from its hips as they lie once it's down or over, so its
+           knees bend to its front and not along the floor */
+        turn_between(yaw, hips, eased(1 - hips[1][1], 0.45f, 1.1f), legs);
     }
     /* the head: leant as the game's is from its chest */
     {
@@ -2553,17 +2872,18 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
             swing(a, b, lean);
             mmul(lean, trunk, head);
         }
-        l = p->nskull > 0 ? part_turn(p, p->skull, p->nskull, v, lean) : 0;
+        l = p->nskull > 0 && !standin ? part_turn(p, p->skull, p->nskull, v, lean) : 0;
         if (l > 0) {
             /* its own turn: a nod, a look aside; no further from the trunk's than a neck goes (further back for one flat out behind a fish, who looks ahead) */
-            const float far = turn_angle(trunk, lean), most = p->ride != NULL && p->ride->kind == KIND_SPLASH ? 1.6f : 1.1f;
+            const float far = turn_angle(trunk, lean), most = p->ride != NULL && p->ride->kind == KIND_SPLASH ? 1.6f : 1.4f;
 
             turn_between(trunk, lean, far > most ? most / far : 1, lean);
             turn_between(head, lean, l, head);
         }
-        move_point(&mv[p->bone[B_PELVIS]], rest, to);
+        move_point(chest, rest, to);
         move_set(&mv[p->bone[B_NECK]], head, rest, to);
         driven[p->bone[B_NECK]] = 1;
+        move_point(&mv[p->bone[B_NECK]], p->ref[J_HEAD], head_at);
         /* its eyes go ahead of its head: the way that's turning, eased */
         {
             float side = atan2f(sinf(atan2f(head[0][2], head[2][2]) + Facing[slot]), cosf(atan2f(head[0][2], head[2][2]) + Facing[slot])), by = side - p->side, t = seconds - p->shown;
@@ -2592,7 +2912,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
             /* a mallet or a keg: its hand's on it, as much as the game's is, and else its arm goes the game's way */
             float root[3], wrist[3], easy[3], held[3][3], u1[3], u2[3], la, lb, much;
 
-            move_point(&mv[p->bone[B_PELVIS]], shoulder, root);
+            move_point(chest, shoulder, root);
             vsub(elbow, shoulder, a);
             la = sqrtf(vdot(a, a));
             vsub(hand, elbow, b);
@@ -2646,7 +2966,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
                 }
             }
 
-            move_point(&mv[p->bone[B_PELVIS]], shoulder, root);
+            move_point(chest, shoulder, root);
             memcpy(wrist, now[J_HAND + s], sizeof(wrist));
             if (over) {
                 V3 q = { p->hold[s].at[0], p->hold[s].at[1], p->hold[s].at[2] }, w = { p->hold[s].way[0], p->hold[s].way[1], p->hold[s].way[2] };
@@ -2732,188 +3052,228 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
             }
             goto leg;
         }
-        /* an arm: its two bones the way the game's point, from where the trunk has its shoulder */
-        memcpy(upper, trunk, sizeof(upper));
-        vsub(elbow, shoulder, a);
-        vsub(now[J_ELBOW + s], now[J_SHOULDER + s], b);
-        if (vunit(a) && vunit(b)) {
-            mapply(trunk, a, a);
-            swing(a, b, turn);
-            mmul(turn, trunk, upper);
-        }
-        move_point(&mv[p->bone[B_PELVIS]], shoulder, to);
-        move_set(&mv[p->bone[B_UPPER + s]], upper, shoulder, to);
-        driven[p->bone[B_UPPER + s]] = 1;
-        memcpy(fore, upper, sizeof(fore));
-        vsub(hand, elbow, a);
-        vsub(now[J_HAND + s], now[J_ELBOW + s], b);
-        if (vunit(a) && vunit(b)) {
-            mapply(upper, a, a);
-            swing(a, b, turn);
-            mmul(turn, upper, fore);
-        }
-        move_point(&mv[p->bone[B_UPPER + s]], elbow, to);
-        move_set(&mv[p->bone[B_FORE + s]], fore, elbow, to);
-        driven[p->bone[B_FORE + s]] = 1;
-        /* an arm longer for its body than the game's hero's would put its hand in the ground where the game's hangs by its
-           side: the hand's kept over the ground, and the elbow bends for it, back and out if the arm was straight */
+        /* an arm: from where the chest has its shoulder, by an elbow, to where its hand goes. That's between two places. One is where the game's two bones
+           point, each as long as its own: an arm held out, up or at something is as straight as the game's, however long it is. The other is where the
+           game's hand is from the nearest of its body (its hips, its chest, its head, its own shoulder), as far from that as the game's: a hand on its
+           hip, on its head or at its chin is there, the elbow bent as much as an arm of its length needs. Which, by how near its body the game's hand is
+           and how bent the game's arm */
         {
-            float wrist[3], low = HAND_CLEAR * (m->max[1] - m->min[1]);
+            float root[3], wrist[3], u1[3], u2[3], hint[3], line[3], ways[3], at[3], palm[3], la, lb, ga, gb, t, near_ = 1e9f, with = 0, low;
+            const float out_[3] = { s == 0 ? -0.6f : 0.6f, -0.6f, -0.5f }, bends[3] = { 0, 0, 1 };
+            int go;
 
-            /* (and so are its fingers, as far as they hang under it) */
+            /* (its hand: the middle of it, as the game's is the middle of a fist, not its wrist, which a big hand hangs a long way under) */
+            memcpy(palm, hand, sizeof(palm));
             for (i = 0; i < m->nbones; i++) {
-                if (finger(m, i) && under(m, i, p->bone[B_HAND + s])) {
-                    vsub(&m->bone_at[i * 3], hand, a);
-                    mapply(fore, a, a);
-                    low = fmaxf(low, -a[1] * 1.1f);
+                if (m->bone_parent[i] == p->bone[B_HAND + s] && finger(m, i) == 2) {
+                    for (k = 0; k < 3; k++) {
+                        palm[k] = hand[k] + 0.7f * (m->bone_at[i * 3 + k] - hand[k]);
+                    }
                 }
             }
-            low += p->ground;
+            move_point(chest, shoulder, root);
+            vsub(elbow, shoulder, a);
+            la = sqrtf(vdot(a, a));
+            vsub(palm, elbow, b);
+            lb = sqrtf(vdot(b, b));
+            vsub(now[J_ELBOW + s], now[J_SHOULDER + s], u1);
+            vsub(now[J_HAND + s], now[J_ELBOW + s], u2);
+            ga = sqrtf(vdot(u1, u1));
+            gb = sqrtf(vdot(u2, u2));
+            if (!vunit(a) || !vunit(b) || !vunit(u1) || !vunit(u2)) {
+                goto leg;
+            }
+            for (i = 0; i < 3; i++) {
+                wrist[i] = root[i] + u1[i] * la + u2[i] * lb;
+            }
+            if (p->rest != NULL) {
+                const float *game[4] = { now[J_HIPS], now[J_CHEST], now[J_HEAD], now[J_SHOULDER + s] }, *ours[4] = { hips_at, at, head_at, root };
+                float there[3] = { 0, 0, 0 }, wide, bigger, longer = (la + lb) / (ga + gb);
 
-            move_point(&mv[p->bone[B_FORE + s]], hand, wrist);
-            if (wrist[1] < low && !p->legless) {
-                float root[3], was_at[3], hint[3], line[3], back[3] = { s == 0 ? -0.6f : 0.6f, 0, -1 }, la, lb, t;
+                move_point(chest, p->ref[J_CHEST], at);
+                vsub(now[J_SHOULDER + 1], now[J_SHOULDER], line);
+                wide = sqrtf(vdot(line, line)) / 2;
+                /* (as far from it as the game's, for a body as big as the game's: one that's broader, with a bigger head and hands, has its hand that much
+                   further off, and from its own shoulder as much further as its arm's longer) */
+                vsub(&m->bone_at[p->bone[B_UPPER + 1] * 3], &m->bone_at[p->bone[B_UPPER] * 3], line);
+                bigger = wide > 1e-6f ? sqrtf(vdot(line, line)) / 2 / wide : 1;
+                bigger = bigger < 1 ? 1 : bigger > 1.6f ? 1.6f : bigger;
+                for (k = 0; k < 4; k++) {
+                    const float scale = k < 3 ? bigger : longer;
+                    float far, share;
 
-                move_point(&mv[p->bone[B_PELVIS]], shoulder, root);
-                memcpy(was_at, to, sizeof(was_at));
-                wrist[1] = low;
-                vsub(elbow, shoulder, a);
-                la = sqrtf(vdot(a, a));
-                vsub(hand, elbow, b);
-                lb = sqrtf(vdot(b, b));
-                vsub(wrist, root, line);
-                vsub(was_at, root, hint);
-                mapply(yaw, back, back);
-                if (vunit(line)) {
-                    t = vdot(hint, line);
-                    hint[0] -= line[0] * t, hint[1] -= line[1] * t, hint[2] -= line[2] * t;
+                    vsub(now[J_HAND + s], game[k], line);
+                    far = sqrtf(vdot(line, line));
+                    share = 1 / (far * far + 0.01f * (ga + gb) * (ga + gb));
+                    for (i = 0; i < 3; i++) {
+                        there[i] += share * (ours[k][i] + line[i] * scale);
+                    }
+                    with += share;
+                    /* (how near its body: from its skin, not its middle, and its own shoulder is no part of that) */
+                    near_ = k < 3 ? fminf(near_, fmaxf(far - wide, 0)) : near_;
                 }
-                if (sqrtf(vdot(hint, hint)) < 0.1f * la) {
-                    memcpy(hint, back, sizeof(hint));
+                /* (and only a bent arm's hand is put by its body: a straight one's is where the arm points, raised or held out, however near) */
+                vsub(now[J_HAND + s], now[J_SHOULDER + s], line);
+                t = (1 - eased(near_ / (ga + gb), 0.25f, 0.55f)) * (1 - eased(sqrtf(vdot(line, line)) / (ga + gb), 0.8f, 0.96f));
+                for (i = 0; i < 3; i++) {
+                    wrist[i] += t * (there[i] / with - wrist[i]);
                 }
-                two_bone(root, wrist, la, lb, hint, bent);
-                vsub(was_at, root, a);
-                vsub(bent, root, b);
-                if (vunit(a) && vunit(b)) {
-                    swing(a, b, turn);
-                    mmul(turn, upper, upper);
-                    move_set(&mv[p->bone[B_UPPER + s]], upper, shoulder, root);
+            }
+            /* its elbow bends the way the game's is off the line of its arm; out, down and back if that's straight */
+            vsub(now[J_HAND + s], now[J_SHOULDER + s], line);
+            vsub(now[J_ELBOW + s], now[J_SHOULDER + s], hint);
+            if (vunit(line)) {
+                t = vdot(hint, line);
+                hint[0] -= line[0] * t, hint[1] -= line[1] * t, hint[2] -= line[2] * t;
+            }
+            mapply(trunk, out_, ways);
+            for (i = 0; i < 3; i++) {
+                hint[i] = hint[i] / ga + ways[i] * 0.12f;
+            }
+            /* no hand in the ground, nor its fingers as far as they hang under it: the elbow bends for it */
+            for (go = 0; go < 2; go++) {
+                float upper[3][3], fore[3][3], reach[3], x1[3], x2[3];
+
+                memcpy(reach, wrist, sizeof(reach));
+                two_bone(root, reach, la, lb, hint, bent);
+                vsub(bent, root, x1);
+                vsub(reach, bent, x2);
+                if (!vunit(x1) || !vunit(x2)) {
+                    break;
                 }
-                memcpy(fore, upper, sizeof(fore));
-                vsub(hand, elbow, a);
-                vsub(wrist, bent, b);
-                if (vunit(a) && vunit(b)) {
-                    mapply(upper, a, a);
-                    swing(a, b, turn);
-                    mmul(turn, upper, fore);
-                }
+                limb_turn(trunk, a, b, bends, x1, x2, upper, fore);
+                move_set(&mv[p->bone[B_UPPER + s]], upper, shoulder, root);
                 move_set(&mv[p->bone[B_FORE + s]], fore, elbow, bent);
+                driven[p->bone[B_UPPER + s]] = driven[p->bone[B_FORE + s]] = 1;
+                low = 0.01f * (m->max[1] - m->min[1]);
+                for (i = 0; i < m->nbones; i++) {
+                    if (finger(m, i) && under(m, i, p->bone[B_HAND + s])) {
+                        float hangs[3];
+
+                        vsub(&m->bone_at[i * 3], palm, hangs);
+                        mapply(fore, hangs, hangs);
+                        low = fmaxf(low, -hangs[1] * 1.1f);
+                    }
+                }
+                low += p->ground;
+                if (reach[1] >= low || p->legless) {
+                    break;
+                }
+                wrist[1] = low;
             }
         }
     leg:
         if (p->legless && !p->seated) {
             continue;
         }
-        /* a leg: from where the trunk has its hip to the game's foot's place, which is its toes' (as high off the floor as
+        /* a leg: from where its hips have its hip to the game's foot's place, which is its toes' (as high off the floor as
            they rest, and as much more as the game's foot is off its own) */
-        move_point(&mv[p->bone[B_PELVIS]], hip, at);
-        memcpy(sole, yaw, sizeof(sole));
-        l = p->seated ? 0 : part_turn(p, p->set[J_FOOT + s], p->nset[J_FOOT + s], v, turn);
-        if (l > 0) {
-            /* the foot as the game's is turned, but flat where that's nearly so */
-            turn_between(yaw, turn, l * eased(turn_angle(yaw, turn), 0.15f, 0.5f), sole);
-        }
-        vsub(ankle, toe, a);
-        mapply(sole, a, a);
-        foot[0] = now[J_FOOT + s][0] + a[0];
-        foot[1] = toe[1] + (now[J_FOOT + s][1] - p->ref[J_FOOT + s][1]) + a[1];
-        foot[2] = now[J_FOOT + s][2] + a[2];
-        if (p->rides) {
-            /* (its ankle, or its shoe on a peg, where the game's is) */
-            memcpy(foot, now[J_FOOT + s], sizeof(foot));
-            foot[1] += p->peg[s] ? a[1] * 0.5f : 0;
-            if (springs.kind == 2) {
-                float sole_[3] = { (ankle[0] - toe[0]) * 0.5f, ankle[1] - m->min[1], (ankle[2] - toe[2]) * 0.5f };
+        {
+            const float (*base)[3] = p->seated ? yaw : legs;
+            const float back[3] = { 0, 0, -1 };
+            float x1[3], x2[3], ra[3], rb[3];
 
-                mapply(sole, sole_, sole_);
-                foot[0] = plate[s][0] + sole_[0], foot[1] = plate[s][1] + sole_[1], foot[2] = plate[s][2] + sole_[2];
+            move_point(&mv[p->bone[B_PELVIS]], hip, at);
+            memcpy(sole, base, sizeof(sole));
+            l = p->seated || standin ? 0 : part_turn(p, p->set[J_FOOT + s], p->nset[J_FOOT + s], v, turn);
+            if (l > 0) {
+                /* the foot as the game's is turned, but flat where that's nearly so */
+                turn_between(base, turn, l * eased(turn_angle(base, turn), 0.15f, 0.5f), sole);
             }
-        } else {
-            /* neither its toes nor its heel in the ground */
-            const float ends[2][3] = { { toe[0] * 1.5f - ankle[0] * 0.5f - ankle[0], m->min[1] - ankle[1], toe[2] * 1.5f - ankle[2] * 0.5f - ankle[2] },
-                                       { 0, m->min[1] - ankle[1], (ankle[2] - toe[2]) * 0.4f } };
-            float end[3], low = 0;
+            vsub(ankle, toe, a);
+            mapply(sole, a, a);
+            foot[0] = now[J_FOOT + s][0] + a[0];
+            foot[1] = toe[1] + lift[s] + a[1];
+            foot[2] = now[J_FOOT + s][2] + a[2];
+            if (p->rides) {
+                /* (its ankle, or its shoe on a peg, where the game's is) */
+                memcpy(foot, now[J_FOOT + s], sizeof(foot));
+                foot[1] += p->peg[s] ? a[1] * 0.5f : 0;
+                if (springs.kind == 2) {
+                    float sole_[3] = { (ankle[0] - toe[0]) * 0.5f, ankle[1] - m->min[1], (ankle[2] - toe[2]) * 0.5f };
 
-            for (i = 0; i < 2; i++) {
-                mapply(sole, ends[i], end);
-                low = fminf(low, end[1]);
+                    mapply(sole, sole_, sole_);
+                    foot[0] = plate[s][0] + sole_[0], foot[1] = plate[s][1] + sole_[1], foot[2] = plate[s][2] + sole_[2];
+                }
+            } else {
+                /* neither its toes nor its heel in the ground */
+                const float ends[2][3] = { { toe[0] * 1.5f - ankle[0] * 0.5f - ankle[0], m->min[1] - ankle[1], toe[2] * 1.5f - ankle[2] * 0.5f - ankle[2] },
+                                           { 0, m->min[1] - ankle[1], (ankle[2] - toe[2]) * 0.4f } };
+                float end[3], low = 0;
+
+                for (i = 0; i < 2; i++) {
+                    mapply(sole, ends[i], end);
+                    low = fminf(low, end[1]);
+                }
+                foot[1] = fmaxf(foot[1], p->ground - low);
             }
-            foot[1] = fmaxf(foot[1], p->my - low);
-        }
-        vsub(knee, hip, a);
-        l1 = sqrtf(vdot(a, a));
-        vsub(ankle, knee, b);
-        l2 = sqrtf(vdot(b, b));
-        if (p->seated) {
-            float down = p->cockpit - (pelvis[1] - hip[1]) - (ankle[1] - m->min[1]), out_ = (hip[0] < pelvis[0] ? -1.0f : 1.0f) * 0.75f * l1, ahead = 0.62f * (l1 + l2);
+            vsub(knee, hip, ra);
+            l1 = sqrtf(vdot(ra, ra));
+            vsub(ankle, knee, rb);
+            l2 = sqrtf(vdot(rb, rb));
+            if (p->seated) {
+                float down = p->cockpit - (pelvis[1] - hip[1]) - (ankle[1] - m->min[1]), out_ = (hip[0] < pelvis[0] ? -1.0f : 1.0f) * 0.75f * l1, ahead = 0.62f * (l1 + l2);
 
-            down = down < 0.1f * l2 ? 0.1f * l2 : down > 0.75f * l2 ? 0.75f * l2 : down;
-            a[0] = out_, a[1] = -down, a[2] = ahead;
-            mapply(yaw, a, a);
-            foot[0] = at[0] + a[0], foot[1] = at[1] + a[1], foot[2] = at[2] + a[2];
-            front[0] = out_ / l1 * 2.4f, front[1] = 0.45f, front[2] = 0.2f;
-            vsub(knee, hip, a);
-        }
-        /* its knee bends the way the game's is from the line of its leg, or forward (up, for a leg held out ahead) */
-        mapply(yaw, front, front);
-        if (!p->seated) {
-            float rest_[3], line[3];
-
-            vsub(ankle, hip, rest_);
-            mapply(yaw, rest_, rest_);
-            vsub(foot, at, line);
-            if (vunit(rest_) && vunit(line)) {
-                swing(rest_, line, turn);
-                mapply(turn, front, front);
+                down = down < 0.1f * l2 ? 0.1f * l2 : down > 0.75f * l2 ? 0.75f * l2 : down;
+                a[0] = out_, a[1] = -down, a[2] = ahead;
+                mapply(yaw, a, a);
+                foot[0] = at[0] + a[0], foot[1] = at[1] + a[1], foot[2] = at[2] + a[2];
+                front[0] = out_ / l1 * 2.4f, front[1] = 0.45f, front[2] = 0.2f;
             }
-        }
-        if (p->nset[J_KNEE + s] > 0 && p->nset[J_HIP + s] > 0) {
-            float line[3], out_[3], t;
+            /* its knee bends the way the game's is from the line of its leg, or forward (up, for a leg held out ahead) */
+            mapply(base, front, front);
+            if (!p->seated) {
+                float rest_[3], line[3];
 
-            vsub(now[J_FOOT + s], now[J_HIP + s], line);
-            vsub(now[J_KNEE + s], now[J_HIP + s], out_);
-            if (vunit(line)) {
-                t = vdot(out_, line);
-                out_[0] -= line[0] * t, out_[1] -= line[1] * t, out_[2] -= line[2] * t;
-                /* (only a knee well off the line says which way: a straight leg's is no more than its model's shape) */
-                if (sqrtf(vdot(out_, out_)) > 0.12f * l1) {
-                    vunit(out_);
-                    front[0] = front[0] * 0.35f + out_[0], front[1] = front[1] * 0.35f + out_[1], front[2] = front[2] * 0.35f + out_[2];
+                vsub(ankle, hip, rest_);
+                mapply(base, rest_, rest_);
+                vsub(foot, at, line);
+                if (vunit(rest_) && vunit(line)) {
+                    swing(rest_, line, turn);
+                    mapply(turn, front, front);
                 }
             }
+            if (p->nset[J_KNEE + s] > 0 && p->nset[J_HIP + s] > 0) {
+                float line[3], out_[3], t;
+
+                vsub(now[J_FOOT + s], now[J_HIP + s], line);
+                vsub(now[J_KNEE + s], now[J_HIP + s], out_);
+                if (vunit(line)) {
+                    t = vdot(out_, line);
+                    out_[0] -= line[0] * t, out_[1] -= line[1] * t, out_[2] -= line[2] * t;
+                    /* (the further the knee's off the line, the more it says which way: a straight leg's is no more than its model's shape) */
+                    t = eased(sqrtf(vdot(out_, out_)) / l1, 0.06f, 0.2f);
+                    if (vunit(out_)) {
+                        front[0] = front[0] * (1 - 0.65f * t) + out_[0] * t, front[1] = front[1] * (1 - 0.65f * t) + out_[1] * t;
+                        front[2] = front[2] * (1 - 0.65f * t) + out_[2] * t;
+                    }
+                }
+            }
+            two_bone(at, foot, l1, l2, front, bent);
+            memcpy(thigh, base, sizeof(thigh));
+            memcpy(calf, base, sizeof(calf));
+            vsub(bent, at, x1);
+            vsub(foot, bent, x2);
+            if (vunit(ra) && vunit(rb) && vunit(x1) && vunit(x2)) {
+                limb_turn(base, ra, rb, back, x1, x2, thigh, calf);
+            }
+            move_set(&mv[p->bone[B_THIGH + s]], thigh, hip, at);
+            driven[p->bone[B_THIGH + s]] = 1;
+            move_set(&mv[p->bone[B_CALF + s]], calf, knee, bent);
+            driven[p->bone[B_CALF + s]] = 1;
+            move_set(&mv[p->bone[B_FOOT + s]], sole, ankle, foot);
+            driven[p->bone[B_FOOT + s]] = 1;
         }
-        two_bone(at, foot, l1, l2, front, bent);
-        memcpy(thigh, yaw, sizeof(thigh));
-        vsub(bent, at, b);
-        if (vunit(a) && vunit(b)) {
-            mapply(yaw, a, a);
-            swing(a, b, turn);
-            mmul(turn, yaw, thigh);
+    }
+    /* its tail's turn: the game's own tail's, where it has one whose corners tell it; else its hips' */
+    memcpy(tailed, hips, sizeof(tailed));
+    if (!standin && p->npart[2] > 0) {
+        float fitted[3][3];
+
+        l = part_fit(p, p->part[2], p->npart[2], v, fitted, NULL, 1);
+        if (l > 0) {
+            turn_between(hips, fitted, l, tailed);
         }
-        move_set(&mv[p->bone[B_THIGH + s]], thigh, hip, at);
-        driven[p->bone[B_THIGH + s]] = 1;
-        memcpy(calf, thigh, sizeof(calf));
-        vsub(ankle, knee, a);
-        vsub(foot, bent, b);
-        if (vunit(a) && vunit(b)) {
-            mapply(thigh, a, a);
-            swing(a, b, turn);
-            mmul(turn, thigh, calf);
-        }
-        move_set(&mv[p->bone[B_CALF + s]], calf, knee, bent);
-        driven[p->bone[B_CALF + s]] = 1;
-        move_set(&mv[p->bone[B_FOOT + s]], sole, ankle, foot);
-        driven[p->bone[B_FOOT + s]] = 1;
     }
     for (i = 0; i < m->nbones; i++) {
         if (p->legless && !driven[i] && (!p->seated || SDL_strcasestr(m->bone_name[i], "tail") != NULL) && m->bone_at[i * 3 + 1] < pelvis[1] - 0.01f && below_hips(m, i, p->bone[B_PELVIS])) {
@@ -2929,22 +3289,51 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
                 const float grasp = p->grasp[under(m, i, p->bone[B_HAND]) ? 0 : 1];
 
                 close = c[3] * (0.5f + ((p->carries && p->carry.r > 0 ? 0.35f : 1) - 0.5f) * grasp);
+                if (p->ride == NULL) {
+                    /* (on foot, a loose fist: the game's hands are fists, and where its hand is, is the middle of one) */
+                    close = c[3] * 0.7f;
+                }
             }
             mv[i] = mv[m->bone_parent[i]];
             if (SDL_strncasecmp(m->bone_name[i], "Bone_Tail", 9) == 0) {
-                /* a tail trails behind it whichever way its body leans, unless it's head over heels, and lags as it turns */
-                const float lag = (tailed ? 0.12f : 0.2f) * p->turning, cs = cosf(lag), sn = sinf(lag);
-                const float sway[3][3] = { { cs, 0, sn }, { 0, 1, 0 }, { -sn, 0, cs } };
-                float at[3], all[3][3];
+                /* a tail goes as the game's does (or as its hips do), and lags as it turns; and none of it's in the ground: a bone whose end would be
+                   is lifted to lie along it */
+                const float lag = (i == p->tail ? 0.2f : 0.12f) * p->turning, cs = cosf(lag), sn = sinf(lag);
+                const float sway[3][3] = { { cs, 0, sn }, { 0, 1, 0 }, { -sn, 0, cs } }, clear = p->ground + 0.035f * (m->max[1] - m->min[1]);
+                float at[3], all[3][3], end[3], goes[3], len;
+                int next;
 
                 move_point(&mv[i], &m->bone_at[i * 3], at);
-                if (tailed) {
-                    memcpy(all, mv[i].m, sizeof(all));
-                } else {
-                    turn_between(yaw, trunk, eased(-trunk[1][1], 0.2f, 0.8f), all);
-                }
-                tailed = 1;
+                memcpy(all, i == p->tail ? tailed : mv[i].m, sizeof(all));
                 mmul(sway, all, all);
+                /* (its end: where the next bone of it hangs, or as far on again) */
+                for (next = i + 1; next < m->nbones && !(m->bone_parent[next] == i && SDL_strncasecmp(m->bone_name[next], "Bone_Tail", 9) == 0); next++) {
+                }
+                if (next < m->nbones) {
+                    vsub(&m->bone_at[next * 3], &m->bone_at[i * 3], end);
+                } else {
+                    vsub(&m->bone_at[i * 3], &m->bone_at[m->bone_parent[i] * 3], end);
+                }
+                mapply(all, end, goes);
+                len = sqrtf(vdot(goes, goes));
+                if (!p->legless && len > 1e-6f && at[1] + goes[1] < clear) {
+                    float lifted[3], flat, rise_ = fminf(fmaxf(clear - at[1], -len), 0.999f * len), fix[3][3], was_[3][3];
+
+                    flat = sqrtf(goes[0] * goes[0] + goes[2] * goes[2]);
+                    if (flat < 1e-4f * len) {
+                        /* (straight down: out behind it) */
+                        goes[0] = -yaw[0][2] * 1e-3f * len, goes[2] = -yaw[2][2] * 1e-3f * len;
+                        flat = 1e-3f * len;
+                    }
+                    lifted[0] = goes[0] / flat * sqrtf(len * len - rise_ * rise_);
+                    lifted[1] = rise_;
+                    lifted[2] = goes[2] / flat * sqrtf(len * len - rise_ * rise_);
+                    if (vunit(goes) && vunit(lifted)) {
+                        swing(goes, lifted, fix);
+                        memcpy(was_, all, sizeof(was_));
+                        mmul(fix, was_, all);
+                    }
+                }
                 move_set(&mv[i], all, &m->bone_at[i * 3], at);
             }
             if (remaster_eye_bone(m, i, &eyes, eye, mid, go)) {
@@ -2966,6 +3355,7 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
         }
     }
     p->shown = seconds;
+    p->posed = 1;
     free(driven);
     skin(p, m, p->bone[B_PELVIS]);
     out->pos = p->pos;
@@ -2976,4 +3366,56 @@ int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVE
     out->my = p->my;
     out->foot = p->foot;
     return 1;
+}
+
+/* CRASHBASH_REMASTER_POSELOG=FILE: a line for every hero posed, every frame: the vblank, the slot, the hero, its bank, the points drawn and the points
+   its pose is for, whether it was posed, then where each joint was found on the game's model (three numbers each), for a check of a pose against the
+   game's own (port/tests/remasterqa.mjs follow) */
+int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVECTOR *v, int n, RemasterPosed *out) {
+    static FILE *log;
+    static int tried;
+    const int posed = pose_hero(slot, hero, bank, m, v, n, out);
+    int j;
+
+    if (!tried) {
+        const char *to = getenv("CRASHBASH_REMASTER_POSELOG");
+
+        tried = 1;
+        log = to != NULL && *to != 0 ? fopen(to, "w") : NULL;
+    }
+    if (log != NULL && slot >= 0 && slot < REMASTER_POSE_SLOTS) {
+        const Pose *p = &Poses[slot];
+
+        fprintf(log, "%d %d %d %d %d %d %d", (int)platform_vblanks(), slot, hero, bank, n, p->corners, posed);
+        for (j = 0; posed && j < JOINTS; j++) {
+            fprintf(log, " %.0f %.0f %.0f", (double)p->seen[j][0], (double)p->seen[j][1], (double)p->seen[j][2]);
+        }
+        fprintf(log, "\n");
+        if (getenv("CRASHBASH_REMASTER_POSELOG_POINTS") != NULL) {
+            /* (and the game's points, and every fourth of the new model's where they were put, in the game's model's own space) */
+            fprintf(log, "P %d %d %d", (int)platform_vblanks(), slot, n);
+            for (j = 0; j < n; j++) {
+                fprintf(log, " %d %d %d", v[j].vx, v[j].vy, v[j].vz);
+            }
+            fprintf(log, "\nT %d %d %d %d %d", (int)platform_vblanks(), slot, p->npart[0], p->npart[1], p->npart[2]);
+            for (j = 0; j < 3; j++) {
+                int k;
+
+                for (k = 0; k < p->npart[j]; k++) {
+                    fprintf(log, " %d", p->part[j][k]);
+                }
+            }
+            fprintf(log, "\n");
+            if (posed) {
+                fprintf(log, "Q %d %d %d", (int)platform_vblanks(), slot, (m->nvert + 3) / 4);
+                for (j = 0; j < m->nvert; j += 4) {
+                    fprintf(log, " %.0f %.0f %.0f", (double)((out->pos[j * 3] - out->mx) * out->k), (double)(out->foot - (out->pos[j * 3 + 1] - out->my) * out->k),
+                            (double)(-(out->pos[j * 3 + 2] - out->mz) * out->k));
+                }
+                fprintf(log, "\n");
+            }
+        }
+        fflush(log);
+    }
+    return posed;
 }
