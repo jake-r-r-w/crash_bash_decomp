@@ -730,6 +730,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: issue 32, the racing games' laps (the user's word: fix it). A racer pushed over the line by another car had a lap counted for nothing, or ended one short:
+  `RaceCountLaps` went by `OldXYZ`, set after the push. It goes by where the racer was at the last count now (`RaceFux.lineZ`). The PS1's own bug, fixed in the port only;
+  `src/` keeps it. 24 runs of the four games, two races each: 8 had a wrong count before, none after.
 - 2026-12-31: a custom hero no longer takes an original hero's card in the character select (the user's word: Bobby picked, Crash couldn't be). It still borrows
   a hero's number, one nobody has, and gives it up for another when a player or the computer picks that hero (titles.c, `extra_borrows`); a pack with no
   template plays as its `prefer` whichever number it has (`extra_hero_like`). Bobby and Crash picked in both orders, and by the computer.
