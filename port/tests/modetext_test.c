@@ -39,6 +39,8 @@ void savestate_drop(void) {
 file DatIndex[1];
 file *ModeTextFilesLang[14];
 u16 ModeTypes[136];
+/* (no Battle on a crystal map: ModeTextTranslate asks, for N.Ballism's changed word) */
+GameState GameInfoState;
 int pal_mode_text_model(int model) {
     return model;
 }
