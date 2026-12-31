@@ -1330,7 +1330,9 @@ static Baked BakedPieces[REMASTER_MAX_PROPS];
 /* Where a model's points were on the screen in the game's last frame (x, y and w of each), kept from one frame to the next: the
    renderer draws pictures between the two, and is told where each triangle was (gfx_was) rather than left to find it among the
    last frame's, which for these models was a third of a frame's time. A piece of an arena by its place in the list, the rest by
-   the game's object */
+   the game's object. A place in the list is one name's: a line's model the game draws for several of its objects in a frame
+   (balloons, a floor's bonus panels, asteroids) had one trail for them all, so the first drawn was moved from where the last had
+   been, halfway to it in every picture between two frames, and the rest weren't moved at all. The others' are found by name. */
 typedef struct {
     uint64_t name;
     float *was, *now;
@@ -1338,7 +1340,7 @@ typedef struct {
     unsigned frame; /* the frame was is of, once the model's drawn */
 } Trail;
 
-static Trail PieceTrails[REMASTER_MAX_PROPS], Trails[128];
+static Trail PieceTrails[REMASTER_MAX_PROPS], Trails[1024];
 
 /* The trail to write this frame's into (now), with had set if its was is the last frame's */
 static Trail *trail_for(int slot, uint64_t name, int nvert, int *had) {
@@ -1348,15 +1350,28 @@ static Trail *trail_for(int slot, uint64_t name, int nvert, int *had) {
     *had = 0;
     if (slot >= 0 && slot < REMASTER_MAX_PROPS) {
         t = &PieceTrails[slot];
-    } else {
-        for (i = 0; i < (int)SDL_arraysize(Trails); i++) {
-            if (Trails[i].name == name && Trails[i].was != NULL) {
-                t = &Trails[i];
+        if (t->name != name) {
+            if (t->frame != 0 && t->frame + 1 >= FrameNo) {
+                t = NULL; /* another's, and it's still being drawn */
+            } else {
+                t->name = name;
+                t->frame = 0;
+            }
+        }
+    }
+    if (t == NULL) {
+        /* by name: one of the sixteen places from its own, or the one of them longest unused */
+        const unsigned from = (unsigned)(name >> 40);
+
+        for (i = 0; i < 16; i++) {
+            Trail *n = &Trails[(from + (unsigned)i) % SDL_arraysize(Trails)];
+
+            if (n->name == name && n->was != NULL) {
+                t = n;
                 break;
             }
-            /* or the one longest unused */
-            if (t == NULL || Trails[i].frame < t->frame) {
-                t = &Trails[i];
+            if (t == NULL || n->frame < t->frame) {
+                t = n;
             }
         }
         if (t->name != name) {
@@ -2414,7 +2429,9 @@ static void draw_skin(const RemasterObject *o, const RemasterFit *fit, int prop,
     f.liquid = fit->liquid;
     memcpy(f.wet, fit->wet, sizeof(f.wet));
     f.bob = fit->bob;
-    draw_mesh(o, &made[at].mesh, &f, 16 + remaster_prop_pictures(prop), name, others ? -1 : prop);
+    /* (one of several of this line's, as a floor of many models is: each a thing of its own by its faces, not all one) */
+    draw_mesh(o, &made[at].mesh, &f, 16 + remaster_prop_pictures(prop), others ? name ^ (uint64_t)hash * 0x9E3779B97F4A7C15ULL : name,
+              others ? -1 : prop);
 }
 
 /* Small lights in the air of an arena ("motes="): snow, embers, fireflies, bubbles, dust, each a card of the soft glow that faces the eye.
@@ -3067,6 +3084,63 @@ static float kicked(const RemasterObject *o, const RemasterFit *fit) {
     return Kicks[frame] * fit->kick;
 }
 
+/* Which of the things its subengine draws the object being drawn is. The game draws some kinds with one subengine many times a
+   frame (a floor's bonus panels, balloons, a boss's boots), and the subengine alone named what's drawn for it, for the pictures
+   between frames: every one of a kind had one name and one trail, so the first drawn was moved from where the last had been
+   (a panel stood halfway between two for a picture, every other picture) and the rest weren't moved at all. Each is now the
+   nearest of the last frame's that's not taken yet, by where its model's origin is in the view, or a new one: nearer than a
+   quarter of its distance, unless it's the only one there was. A subengine's first keeps the names it always had (Who is 0), and
+   its pieces their trails by their places in the list; another's are found by name. */
+typedef struct {
+    const struct subengine *sub;
+    int32_t at[3];  /* its origin in the view when it was last drawn */
+    unsigned frame; /* the frame that was */
+    uint64_t who;
+} Instance;
+
+static Instance Instances[512];
+static uint64_t Who; /* the object being drawn: 0 for its subengine's first, else its own number, into every name made of it */
+
+static void instance_of(const RemasterObject *o) {
+    static uint64_t ids;
+    Instance *best = NULL, *spare = &Instances[0];
+    double least = 0, far;
+    int i, were = 0, live = 0;
+
+    for (i = 0; i < (int)SDL_arraysize(Instances); i++) {
+        Instance *n = &Instances[i];
+
+        if (n->sub == o->sub && n->frame + 1 >= FrameNo) {
+            live++;
+            if (n->frame + 1 == FrameNo) {
+                double dx = (double)n->at[0] - o->view.t[0], dy = (double)n->at[1] - o->view.t[1], dz = (double)n->at[2] - o->view.t[2];
+                double d = dx * dx + dy * dy + dz * dz;
+
+                were++;
+                if (best == NULL || d < least) {
+                    best = n;
+                    least = d;
+                }
+            }
+        }
+        /* (or the one longest undrawn, for a new one) */
+        if (n->frame < spare->frame) {
+            spare = n;
+        }
+    }
+    far = (double)o->view.t[2] * o->view.t[2] / 16;
+    if (best == NULL || (were > 1 && least > far)) {
+        best = spare;
+        best->sub = o->sub;
+        best->who = live == 0 ? 0 : ++ids * 0xD6E8FEB86659FD93ULL;
+    }
+    best->at[0] = o->view.t[0];
+    best->at[1] = o->view.t[1];
+    best->at[2] = o->view.t[2];
+    best->frame = FrameNo;
+    Who = best->who;
+}
+
 static void draw_placed(const RemasterObject *o) {
     static RemasterMesh painted;
     const RemasterObject *const own = o;
@@ -3118,7 +3192,7 @@ static void draw_placed(const RemasterObject *o) {
         if (fit->whens && !when_now(o, fit)) {
             continue;
         }
-        name = ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL;
+        name = ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL + Who;
         if (fit->once) {
             /* (the room's own, not the model's it's drawn with, which is another as the view turns) */
             static unsigned drawn[REMASTER_MAX_PROPS];
@@ -3244,7 +3318,7 @@ static void draw_placed(const RemasterObject *o) {
             coat(&painted, m, owner_paint(o));
         }
         draw_mesh(o, fit->coat == 2 ? &painted : m, &f, 16 + remaster_prop_pictures(i),
-                  name ^ 0x52454D4153544552ULL, fit->coat == 2 || kick != 0 ? -1 : i);
+                  name ^ 0x52454D4153544552ULL, fit->coat == 2 || kick != 0 || Who != 0 ? -1 : i);
         if (fit->trail) {
             draw_trail(o, fit, i, name ^ 0x52454D5452414921ULL);
         }
@@ -3719,6 +3793,7 @@ static void draw_new(const RemasterObject *o) {
     if (m == NULL || o->verts == 0) {
         return;
     }
+    instance_of(o);
     if (o->prop >= 0 && bank_of(o->sub) == DB_BallsVehicle && fit != NULL && fit->cuts > 0 && own_carts()) {
         return; /* (each hero's own is drawn with them) */
     }
@@ -3809,7 +3884,7 @@ static void draw_new(const RemasterObject *o) {
             f.mz = posed.mz;
             f.my = posed.my;
             f.foot = posed.foot;
-            draw_mesh(o, &moved, &f, o->hero, (uint64_t)(uintptr_t)o->sub * 0x9E3779B97F4A7C15ULL ^ 0x52454D4153544552ULL, -1);
+            draw_mesh(o, &moved, &f, o->hero, (uint64_t)(uintptr_t)o->sub * 0x9E3779B97F4A7C15ULL + Who ^ 0x52454D4153544552ULL, -1);
             {
                 FILE *out = parade_on(o) ? stdin : o->ride != NULL ? posed_out(o) : NULL;
 
@@ -3826,7 +3901,7 @@ static void draw_new(const RemasterObject *o) {
     }
     BakeAs = o->prop;
     draw_mesh(o, m, &f, o->prop >= 0 ? 16 + remaster_prop_pictures(o->prop) : o->hero,
-              (uint64_t)(uintptr_t)o->sub * 0x9E3779B97F4A7C15ULL ^ 0x52454D4153544552ULL, -1);
+              (uint64_t)(uintptr_t)o->sub * 0x9E3779B97F4A7C15ULL + Who ^ 0x52454D4153544552ULL, -1);
     BakeAs = -1;
 }
 

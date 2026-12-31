@@ -54,7 +54,7 @@ beside the game's, and they were looked at.
 | Pogo Padlock | 28.7 / 10.2 | 13.9 |
 | Mallet Mash, crystal | 28.1 / 4.1 | 5.3 |
 
-Every scene's numbers are in `port/tests/remasterqa-baseline.json`.
+Every scene's numbers are in `port/tests/remasterqa-baseline.json`, with the first fix in.
 
 ### Flashing and stutter
 
