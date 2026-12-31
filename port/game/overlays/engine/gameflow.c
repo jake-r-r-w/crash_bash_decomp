@@ -273,7 +273,7 @@ void HandleLevelExit(void) {
         return;
     }
     g = (GameState *)GameInfo;
-    switch (*(u8 *)&g->levelFlags) {
+    switch (challenge_flags() & 0xFF) {
     case 2:
         if (g->exitFlags & 1) {
             g->mode = CupNextArena();

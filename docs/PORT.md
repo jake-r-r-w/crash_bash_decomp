@@ -442,7 +442,7 @@ The options:
 |---|---|
 | `--image FILE` | copy the game's data from this disc image first, to `--data`'s path if it's given, and otherwise the user's folder |
 | `--antialias N`, `--smooth`, `--widescreen`, `--upscale N`, `--sharp-icons`, `--buttons-apart` | those settings, for this run (`--sharp-icons` is ICONS: CRISP, `--buttons-apart` Android's MOBILE FOLD) |
-| `--level-flags HEX` | with `--mode`, a challenge's flags as a door would set them, as a one-player game: `80` is a crystal's, on the level's other map. It opens on the rules, so press through them; `--bot` plays it |
+| `--level-flags HEX` | with `--mode`, a challenge's flags as a door would set them, as a one-player game: `80` is a crystal's, on the level's other map, and `81` a crystal Battle's. The other three are the computer's. It opens on the rules, so press through them; `--bot` plays it |
 | `--mods-dir DIR`, `--mod NAME` | look for mods only in DIR, and turn one on (its zip's or folder's name), for this run |
 | `--texture-pack DIR` | a folder of PNGs as a mod that's on, a path or a name under `packs/`, for this run |
 | `--dump-textures DIR` | save each texture as it's first drawn, named as a mod needs it |
@@ -872,6 +872,54 @@ level select with those of the save that has the most of them already unlocked (
 2026-12-02, from GitHub issue 20). Circle still adds any the other saves have. Online every machine has the host's saves, so each
 unlocks the same (`online` passes). The same report found `UnlockCardLevels` stepping through the levels by the PS1's 16-byte records,
 where the port's are 24, so Circle unlocked every other level (Tank Wars' first and third); it reads them by their fields now.
+
+**Battle's crystal levels.** Square on Battle's level select changes NORMAL to CRYSTAL (the user's ask, 2026-12-31): the level's crystal
+map with its crystal challenge's rules, for up to four players and in teams, the same rules for everyone in it, the computer's players too
+(the user's word). All 28 levels have it; the bosses have no crystal map, and a Tournament has only the normal ones. What had to change
+for it, where the Adventure's rule was for player 1, a teammate or people only:
+
+| Level | Its crystal rule in a Battle |
+|---|---|
+| Jungle Bash | the idol throws boulders at anyone still in, by chance |
+| Space Bash | nobody picks crates up, and there's more TNT and Nitro |
+| Snow Bash | slippery shoes for everyone |
+| Drain Bash | a power-up crate anyone kicks blows up: pick it up and throw it |
+| Pogo Painter | a poisonous mushroom puts whoever touches it out |
+| Pogo-a-Gogo | your best single go is your score (as in the Adventure) |
+| El Pogo Loco | Ripper Roo hunts everyone, and a Nitro square's blast puts out whoever's by it |
+| Pogo Padlock | squares are only coloured by stealing. With that everyone's there'd be none to steal, so each player starts with their corner's 16, and banked squares go back to their corners |
+| Crashball | nobody has the kick |
+| Beach Ball | the shields come and go for everyone |
+| N.Ballism | N.Gin attacks one player's goal each visit, by chance (one word of its rules is changed for it: "ONE GOAL", `ModeTextTranslate`) |
+| Sky Balls | everyone has the special kick (Circle), one at a time, and its red ball puts out whoever it touches |
+| Tilt Panic | the storm tilts it, and so does where everyone is between them; everyone slides as people do |
+| Polar Panic | the energy bolts knock anyone |
+| Melt Panic | nobody can save themselves from falling |
+| Manic Panic | everyone starts on foot |
+| Swamp Fox | a torpedo each |
+| Desert Fox | its water (as in the Adventure) |
+| Jungle Fox | the totem pole attacks anyone |
+| Metal Fox | mines fall on anyone who hangs about, and one is enough. In the Adventure one mine's enough for a person in all four, which their rules don't say: not here |
+| Dot Dash, Dante's Dash | a missile, or a winged attack's egg, puts out the racer it hits, and the rest race on |
+| Toxic Dash | sludge for everyone; the same laps when the time's up goes by who's further round |
+| Splash Dash | it speeds up (as in the Adventure) |
+| Ring Ding | bursting a balloon that isn't your colour puts you out |
+| Dragon Drop | only the flashing zone scores, for everyone |
+| Mallet Mash | everyone's hammer makes shock waves |
+| Keg Kaboom | the roaming bomb goes for anyone and puts out who it hits; other hits don't |
+
+Where a player can be put out of a game that's scored by points, it's won by the last player or team with anyone still in, or by the points
+of those who are when the time's up (`crystal_choose_winner`, `heroes.c`; Crash Dash's own is `race_update_out`). With no person left in,
+it ends as soon as someone leads, rather than have them wait.
+
+It's Battle's level flag, 1, with a crystal challenge's, 0x80 (`crystal_battle`, `nas.h`), in the game's state, so online it's the same for
+all; it lasts between games and through CHANGE ARENA, until the main menu. What asks which kind of
+challenge a level is, how it's won or what comes after it asks `challenge_flags`, which says a crystal Battle is a Battle: a challenge
+is won by a person or lost, and a round nobody won takes everyone's rounds away. A rule for player 1 and a teammate asks
+`crystal_rules_for`, and one for people and not the computer `crystal_rules_for_person`. The rules pages are the challenge's own. The
+computer's players know the rules that change how a crate's used (`bash_ai_take`, `bash_ai_open`), keep off a Nitro square's reach and off
+mushrooms, and otherwise play as they always do: they don't aim for Dragon Drop's flashing zone, or dodge a red ball. `playtest.mjs crystal`
+checks it, `--mode N --level-flags 81` starts one, and `10081` one in teams.
 
 ## RecompLauncher
 

@@ -1172,7 +1172,7 @@ void SetBashHeroPickup(s32 arg0) {
 s32 BashSpacePadHook(s32 arg0) {
     u32 m;
 
-    if (GAME->heroCpu[arg0] != 0) {
+    if (GAME->heroCpu[arg0] != 0 && !crystal_battle()) {
         return 0;
     }
     m = Pads[arg0].dirPressed & 0x2000;

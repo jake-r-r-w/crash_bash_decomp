@@ -112,7 +112,7 @@ It needs 64-bit Windows 10 or 11 and Direct3D 12, 64-bit Linux with glibc 2.34 o
 
 | Feature           | Details                                                |
 |-------------------|--------------------------------------------------------|
-| **Game modes**    | All of them: Adventure, Battle and Tournament          |
+| **Game modes**    | All of them: Adventure, Battle and Tournament, and in Battle every level's crystal version too |
 | **Resolution**    | Any window size and render resolution                  |
 | **Fullscreen**    | Or a window, whichever you like                        |
 | **Vsync**         | On or off                                              |

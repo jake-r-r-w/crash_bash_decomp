@@ -652,6 +652,17 @@ s32 BashAI_EscapeAngle(s32 arg0) {
     return 0;
 }
 
+/* PC: how a computer player uses a crate it's come to, in a crystal Battle, where the crystal rules are for it too: Space Bash's crates
+   can't be picked up, so it kicks them, and a kicked power-up crate blows up, so it picks it up, and it opens where it's thrown (in Space
+   Bash, where that's no use, it jumps on it, which does nothing) */
+static u32 bash_ai_take(void) {
+    return crystal_battle() && GameMode == 1 ? 0x8000 : 0x2000;
+}
+
+static u32 bash_ai_open(void) {
+    return !crystal_battle() ? 0x8000 : GameMode == 1 ? 0x4000 : 0x2000;
+}
+
 void BashAI_CheckShot(s32 arg0, s32 arg1, s32 arg2, BashAiState *ai, s32 prev) {
     HeroInfo *base;
     HeroInfo *h;
@@ -1009,7 +1020,7 @@ void Bash_HeroBot(s32 arg0) {
         if (((NAS **)fux)[-1] == nas) {
             switch (fux->whatami) {
             case 2:
-                ai->AIpad |= 0x8000;
+                ai->AIpad |= bash_ai_open();
                 goto steer;
             case 3:
             case 4:
@@ -1018,7 +1029,7 @@ void Bash_HeroBot(s32 arg0) {
             case 18:
             case 19:
                 ai->AImode = 1;
-                ai->AIpad |= 0x2000;
+                ai->AIpad |= bash_ai_take();
                 goto steer;
             case 7:
             case 14:
@@ -1030,7 +1041,7 @@ void Bash_HeroBot(s32 arg0) {
             if (nfux->whatami == fux->whatami) {
                 switch (nfux->whatami) {
                 case 2:
-                    ai->AIpad |= 0x8000;
+                    ai->AIpad |= bash_ai_open();
                     goto steer;
                 case 3:
                 case 4:
@@ -1039,7 +1050,7 @@ void Bash_HeroBot(s32 arg0) {
                 case 18:
                 case 19:
                     ai->AImode = 1;
-                    ai->AIpad |= 0x2000;
+                    ai->AIpad |= bash_ai_take();
                     goto steer;
                 case 7:
                 case 14:
@@ -2759,7 +2770,19 @@ void PlotTumbler(NAS *nas) {
     switch (nas->UserInfo.status) {
     case 1:
         hero = 0;
-        if (GameTeams[0] != 0) {
+        if (crystal_battle()) {
+            /* PC: in a Battle the idol's wrath is for anyone still in */
+            s32 in[4], n = 0, i;
+
+            for (i = 0; i < 4; i++) {
+                if (!(Heroes[i].hero_status & 0xFA00)) {
+                    in[n++] = i;
+                }
+            }
+            if (n != 0) {
+                hero = in[Random(n)];
+            }
+        } else if (GameTeams[0] != 0) {
             hero = Random(2);
             if (Heroes[hero].hero_status & 0xFA00) {
                 hero = Heroes[hero].hero_teammate;
@@ -3740,7 +3763,7 @@ void BashSnowInitHeroMove(void) {
             m->x_acc = 8;
             m->z_dec = 4;
             m->x_dec = 4;
-            if ((OVLG->levelFlags & 0x80) && (i == 0 || (OVLG->teams != 0 && i == 1))) {
+            if (crystal_rules_for(i)) {
                 m->z_acc = 4;
                 m->x_acc = 4;
                 m->z_dec = 1;

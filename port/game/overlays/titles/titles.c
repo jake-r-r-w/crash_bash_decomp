@@ -655,7 +655,12 @@ void *LangChangeArena[1] = { &TextChangeArena };
 void *LangChangeLevel[1] = { &TextChangeLevel };
 void *LangPressButtonToSelect[1] = { &TextPressButtonToSelect };
 void *LangChooseLevel[1] = { &TextChooseLevel };
-PlaceRec LevelSelectPlace[11] = {
+/* PC: Battle's crystal levels (docs/PORT.md): the last two, under the level's name and under its picture */
+#define LEVEL_SELECT_KIND 10
+#define LEVEL_SELECT_KIND_HINT 11
+static const char TextNormal[] = "NORMAL";
+static const char TextCrystal[] = "CRYSTAL";
+PlaceRec LevelSelectPlace[13] = {
     { 3, 0x7FA1, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 6, 0xD4, 0, 0, 0x266, 0, 0, 0, 0, 0, 0, 0xC7, 0x2008, 0 },
     { 0xE, 0x7FA1, -0x96, 0, 0, 0, 0, 0, 0, &LangChangeArena, 4, 0, 0, 0 },
@@ -666,6 +671,8 @@ PlaceRec LevelSelectPlace[11] = {
     { 4, -0x14A, 0x88, -0xCA, -0xA6, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 4, 0x120, 0x28A, -0xCC, -0xA6, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { 3, 0x7FA1, 0x4E, 0, 0, 0, 0, 0, 0, &TextCheckCardForSave, 4, 0, 0, 0 },
+    { 3, 0x7FA1, 0xA4, 0, 0, 0, 0, 0, 0, &TextNormal, 0, 0, 0, 0 },
+    { 3, 0x7FA1, 0xD0, 0, 0, 0, 0, 0, 0, &TextPressButtonToChange, 4, 0, 0, 0 },
     { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 };
 void *LangCheckingCard[1] = { &TextCheckingCard };
@@ -804,9 +811,26 @@ void TitlesCheckIdle(void) {
         /* a challenge's for a person: with nobody playing, it's lost from the start */
         if (settings()->test_level_flags != 0) {
             g->levelFlags |= settings()->test_level_flags;
+            /* with Battle's, 1, a Battle's (0x81 a crystal one), and not also the Adventure's that the title starts with */
+            if (g->levelFlags & 1) {
+                g->levelFlags &= ~0x16;
+            }
+            /* 0x10000, which isn't one of the game's: in two teams, players 1 and 2 against 3 and 4 */
+            if (settings()->test_level_flags & 0x10000) {
+                s32 i;
+
+                g->teams = 1;
+                g->teamLeader[0] = 0;
+                g->teamLeader[1] = 2;
+                for (i = 0; i < 4; i++) {
+                    g->teammateChoice[i] = g->teammates[i] = (s8)(i ^ 1);
+                }
+            }
             g->demo = 0;
             g->players = 1;
             g->heroCpu[0] = 0;
+            /* the other three are the computer's, as the players menu has them: left as people, they'd stand still */
+            g->heroCpu[1] = g->heroCpu[2] = g->heroCpu[3] = 1;
         }
         /* the tournament's podium (0x2B), as at a tournament's end, with nobody chosen it had no heroes: Crash, Coco, Cortex and Brio
          * (or extra heroes in their places), tallied by place, player 1 first */
@@ -2366,6 +2390,25 @@ void LevelSelectInit(void) {
     LevelSelectCursor(0);
 }
 
+/* PC: NORMAL or CRYSTAL, changed by Square: every level here has both. The choice is the level flag itself, kept while other
+   levels are looked at and between games, and gone at the main menu with the rest (ResetGameState). */
+static void level_select_kind(void) {
+    subengine *sub = GetEngineSlot(0)->sub;
+
+    if (TitlesSlotOn()) {
+        if (Pads[0].pressed & 0x8000) {
+            PlaySfx(0x190, NULL, NULL, 0x1000, 0x1E00, 0);
+            GameLevelFlags ^= LEVEL_CRYSTAL;
+        }
+        sub[LEVEL_SELECT_KIND].u6C.text = (void *)((GameLevelFlags & LEVEL_CRYSTAL) ? TextCrystal : TextNormal);
+        sub[LEVEL_SELECT_KIND].flags |= 0x8000;
+        sub[LEVEL_SELECT_KIND_HINT].flags |= 0x8000;
+    } else {
+        sub[LEVEL_SELECT_KIND].flags &= ~0x8000;
+        sub[LEVEL_SELECT_KIND_HINT].flags &= ~0x8000;
+    }
+}
+
 void LevelSelectInput(void) {
     void **tbl;
     GameState *g;
@@ -2391,6 +2434,7 @@ void LevelSelectInput(void) {
         PlaySfx(0x190, NULL, NULL, 0x1000, 0x1E00, 0);
         GAME->arenaLevel++;
     }
+    level_select_kind();
     if (((PadState *)Pads)->pressed & 0x1000) {
         PlaySfx(0x192, NULL, NULL, 0x1000, 0x1E00, 0);
         MenuChainBack();
@@ -2415,6 +2459,10 @@ void LevelSelectInput(void) {
     menu_mouse_press(0x80, 0x20);
     menu_mouse_sub(0, &GetEngineSlot(0)->sub[4], 0);
     menu_mouse_press(0x4000, 0x4000);
+    if (TitlesSlotOn()) {
+        menu_mouse_sub(0, &GetEngineSlot(0)->sub[LEVEL_SELECT_KIND_HINT], 0);
+        menu_mouse_press(0x8000, 0x8000);
+    }
     if (TitlesSlotOn()) {
         GetEngineSlot(0)->sub->u6C.dbase = TitlesSlotRowI((s8)GAME->arena, (s8)GAME->arenaLevel);
         GetEngineSlot(0)->sub->XYZ.y = 8;

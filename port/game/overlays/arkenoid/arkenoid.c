@@ -1668,7 +1668,7 @@ s32 ArkHeroModeCheck(s32 arg0) {
     break;
     case 14:
         if (GAME->levelFlags & 0x80) {
-            if (arg0 == 0 || (GAME->teams != 0 && arg0 == 1)) {
+            if (crystal_rules_for(arg0)) {
                 Heroes[arg0].hero_attack_timer = 10;
             }
             goto l17;
@@ -1676,7 +1676,8 @@ s32 ArkHeroModeCheck(s32 arg0) {
     case 17:
 l17:
         if (GAME->levelFlags & 0x80) {
-            if (arg0 != 0 && (GAME->teams == 0 || arg0 != 1)) {
+            /* PC: in a Battle, Sky Balls' special kick is everyone's, one at a time as the computer has it, and Crashball's nobody's */
+            if (crystal_battle() ? GAME->mode == 17 && (u16)ArkRedKickTimer == 0 : arg0 != 0 && (GAME->teams == 0 || arg0 != 1)) {
                 if (HPADS[arg0].dirPressed & 0x2000) {
                     act = 0x20;
                     goto call;
@@ -4105,6 +4106,23 @@ void AlignGrabBall(EXTengine *arg0, EXTmotion *arg1, EXTobject *arg2) {
     }
 }
 
+/* PC: the goal N.Gin attacks in N.Ballism's crystal Battle: one player's, by chance, for as long as he's there and they're in */
+static s32 GinGoal = -1;
+
+static s32 gin_goal(void) {
+    s32 in[4], n = 0, i;
+
+    if (GinGoal == -1 || (Heroes[GinGoal].hero_status & 0xFA00)) {
+        for (i = 0; i < 4; i++) {
+            if (!(Heroes[i].hero_status & 0xFA00)) {
+                in[n++] = i;
+            }
+        }
+        GinGoal = n != 0 ? in[Random(n)] : -1;
+    }
+    return GinGoal;
+}
+
 void Plot_N_Gin(NAS *arg0) {
     EXTengine *eng;
     EXTobject *gin;
@@ -4161,6 +4179,7 @@ void Plot_N_Gin(NAS *arg0) {
             }
             eng->sub->entity = 0x2006;
             gin->status = 4;
+            GinGoal = -1;
             gin->countdown = 0x96;
             gin->timer = Random(0xA) + 0xA;
             if (((GameState *)GameInfo)->levelFlags == 0) {
@@ -4178,7 +4197,7 @@ void Plot_N_Gin(NAS *arg0) {
                     gin->timer--;
                 } else {
                     for (i = 0; i < 4; i++) {
-                        if ((i == 0 || (((GameState *)GameInfo)->teams != 0 && i == 1)) && !(Heroes[i].hero_status & 0xFA00)) {
+                        if ((crystal_battle() ? i == gin_goal() : i == 0 || (((GameState *)GameInfo)->teams != 0 && i == 1)) && !(Heroes[i].hero_status & 0xFA00)) {
                             if (angle_diff_abs(eng->xform.rot.vy, Heroes[i].hero_move->facing_angle & 0xFFF) < 0xE3) {
                                 ArkSpawnBall();
                                 gin->timer = Random(0xB) + 6;
@@ -4321,7 +4340,9 @@ void ArkCrateMaster(void) {
             if (++CrateMasterTimer >= 0x12) {
                 CrateMasterTimer = 0;
             }
-            if (O61GV->teams != 0) {
+            if (crystal_battle()) {
+                hero = Random(4);
+            } else if (O61GV->teams != 0) {
                 hero = CrateMasterSpotsZ[CrateMasterTimer];
             } else {
                 hero = CrateMasterSpotsX[CrateMasterTimer];
@@ -5475,7 +5496,7 @@ NAS *ArkHero2ObjectCollision(u32 arg0) {
         rad &= 0xFFF;
         if (obj->whatami == 2) {
             if (!(hero->hero_status & 0xFA00) &&
-                (arg0 == 0 || (GameTeams[0] != 0 && arg0 == 1))) {
+                crystal_rules_for(arg0)) {
                 hero->hero_score = 0;
                 if (arg0 == ArkSidePlayer0) {
                     idx = 0;

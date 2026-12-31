@@ -634,14 +634,12 @@ void PlotCrate(NAS *arg0) {
             return;
         case 2:
             BC038Release(fux);
-            if (OVLG->levelFlags & 0x80) {
-                who = fux->player;
-                if (who == 0 || (OVLG->teams != 0 && who == 1)) {
-                    Heroes[who].hero_health = 2;
-                    fux->whatami = 6;
-                    PlayHitEffect(&eng->XYZ.x, (HitInfo *)fux, 0);
-                    return;
-                }
+            who = fux->player;
+            if (who >= 0 && who < 4 && crystal_rules_for(who)) {
+                Heroes[who].hero_health = 2;
+                fux->whatami = 6;
+                PlayHitEffect(&eng->XYZ.x, (HitInfo *)fux, 0);
+                return;
             }
             PlayHitEffect(&eng->XYZ.x, (HitInfo *)fux, 1);
             fux->status = 0xC;
@@ -1041,11 +1039,9 @@ void PlotCrate(NAS *arg0) {
                 fux->can_do = (fux->can_do & 0xFFFE) | 6;
                 if (type == 5) {
                     fux->countdown = 0x5A;
-                    if ((OVLG->levelFlags & 0x80) && OVLG->mode == 1) {
-                        if (fux->player == 0 || (OVLG->teams != 0 && fux->player == OVLG->mode)) {
-                            fux->countdown = 0x1E;
-                            fux->can_do &= 0xFFFB;
-                        }
+                    if (OVLG->mode == 1 && crystal_rules_for(fux->player)) {
+                        fux->countdown = 0x1E;
+                        fux->can_do &= 0xFFFB;
                     }
                     fux->whatami = 7;
                     PlaySfx(0x3F0, NULL, &eng->XYZ, 0x1000, 0x1E00, 0);

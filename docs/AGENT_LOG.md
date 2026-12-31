@@ -63,6 +63,9 @@ leads**, add any new gotcha, and add one short entry at the top of the
 
 ## Next
 
+**Battle's crystal levels** (PORT.md) are done in all seven games, played only by the computer so far: for the user to play, and to say which
+rules want tuning. Rounds that may be too quick: El Pogo Loco and Sky Balls.
+
 The remaster layer (docs/REMASTER.md, REMASTER_PLAN.md; draft PR 34, branch `claude/project-thread-rmn27e`): the Jungle Bash slice
 has Nitro-Fueled's heroes, posed every frame from the game's own moves (pose.c; on foot only), crates, stone blocks, fruit and
 plants, its whole arena of placed Nitro-Fueled pieces (a first layout, by eye; a ziggurat at its back and palms on its banks
@@ -733,6 +736,12 @@ Newest first, a few lines each. Details are in the commits.
 - 2026-12-31: test windows open on Windows' virtual desktop 1, without taking the keyboard, so the user can work on another
   (`CRASHBASH_DESKTOP`, `platform/desktop.c`; PORT.md, Running it). `playtest.mjs` sets it; set it for a run by hand. Gotcha: Windows
   changes to the desktop of any window that's activated, and maximising activates one, so a window there is never maximised.
+- 2026-12-31: Battle's crystal levels in the other six games, so all 28 have them (the user's word; PORT.md has each one's rule). Players can be put out of games that
+  had no such thing (Pogo, Crash Dash). `playtest.mjs crystal` 62 of 62, every level alone and in teams, and `identical`; Adventure's own crystals: 24 of 28 won by the test's
+  player, the other four (5, 13, 28, 30) not won by it on a build without this either. Gotcha: Crash Dash adds 0x800 to the level flags, so a log has `881`, not `81`.
+- 2026-12-31: Battle's crystal levels, the four Bash ones (the user's ask; PORT.md, Battle's crystal levels): Square on the level select, the crystal
+  rules for everyone, and Battle's own scoring on them. `playtest.mjs crystal` 10 of 10, `identical`, `mouse` and the four crystals in `challenges` pass.
+  Gotcha: `--level-flags` left the other three heroes as people with nobody at the pads, so a run looked like a fight nobody won; they're the computer's now.
 - 2026-12-31: Launcher translations ship by being added to `port/assets/lang/`: CMake, `package.mjs` and the APK took `en.txt` alone or
   nothing. Android reads them from its assets (`launchertext.cpp`). Tried with a made-up `zz.txt`, not kept, on Windows and in the emulator.
   Gotchas: a debug APK doesn't install over a release one (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), and after an uninstall the old

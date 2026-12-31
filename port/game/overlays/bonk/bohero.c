@@ -252,7 +252,7 @@ void BonkHeroSwing(s32 arg0) {
         }
         if (act == 8) {
             if (h->hero_last_mode == 0x44 || BonkSlots[arg0].f8 == 1 ||
-                (GAME->heroCpu[arg0] != 0 && (((GameState *)GameInfo)->levelFlags & 0x80))) {
+                (GAME->heroCpu[arg0] != 0 && (((GameState *)GameInfo)->levelFlags & 0x80)) || crystal_battle()) {
                 BonkSpawnShockwave(arg0);
             }
             t = (BonkTgt2 *)BonkSlots[arg0].f0;

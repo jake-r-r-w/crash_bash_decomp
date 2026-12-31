@@ -1909,8 +1909,11 @@ void TA_InitHero(u32 player) {
     pp->a = &ta->MainWeaponType;
     pp->b = &ta->MainWeaponRounds;
     pp->c = &ta->SubWeaponRounds;
-    if (((GameState *)g2)->mode == 5 && g2[player + 0x5C] == 0 && (((GameState *)g2)->levelFlags & 0x80)) {
-        if (player == 0) {
+    if (((GameState *)g2)->mode == 5 && crystal_rules_for_person(player)) {
+        if (crystal_battle()) {
+            /* PC: a torpedo each, in a square round where player 1's starts */
+            nas = CreateNAS(0x880 + (player & 1) * 0x100, 0, 0x880 + (player >> 1) * 0x100, 0x1322, 0x11);
+        } else if (player == 0) {
             nas = CreateNAS(0x880, 0, 0x880, 0x1322, 0x11);
         } else {
             nas = CreateNAS(0x980, 0, 0x880, 0x1322, 0x11);
@@ -1963,8 +1966,7 @@ void TA_MoveHero(u32 player) {
             SetHullSFX(player, eng, 0);
         }
     }
-    if (((GameState *)GameInfo)->mode == 8 && GAME->heroCpu[player] == 0 &&
-        (((GameState *)GameInfo)->levelFlags & 0x80) && ta->HangaboutTime >= 30 && TankLevelOver == 0 &&
+    if (((GameState *)GameInfo)->mode == 8 && crystal_rules_for_person(player) && ta->HangaboutTime >= 30 && TankLevelOver == 0 &&
         TankDropDelay <= 0 && (eng->XYZ.z > 0x400 || (u32)(eng->XYZ.x - 0x301) < 0xDFF)) {
         nas = CreateNAS(eng->XYZ.x, -0x8FC, eng->XYZ.z, 0x1308, 0x11);
         if (nas != NULL) {
@@ -4291,8 +4293,7 @@ void PlotMine(NAS *nas) {
         i = -1;
     found:
         if (i >= 0) {
-            if (((GameState *)GameInfo)->mode == 8 && GAME->heroCpu[i] == 0 &&
-                (((GameState *)GameInfo)->levelFlags & 0x80)) {
+            if (((GameState *)GameInfo)->mode == 8 && crystal_rules_for_person(i)) {
                 DamageTankHero(i, 0x4B0);
             } else {
                 DamageTankHero(i, 0x3C);
@@ -4392,15 +4393,8 @@ found:
                 break;
             }
         }
-        if (GAME->heroCpu[hit] == 0) {
-            if (((GameState *)GameInfo)->levelFlags & 0x80) {
-                DamageTankHero(hit, 0x4B0);
-            } else {
-                DamageTankHero(hit, 0x3C);
-            }
-        } else {
-            DamageTankHero(hit, 0x3C);
-        }
+        /* PC: in the Adventure one mine's enough for a person in any crystal level, which only Metal Fox's rules are about: in a Battle, only there */
+        DamageTankHero(hit, crystal_rules_for_person(hit) && (!crystal_battle() || GameMode == 8) ? 0x4B0 : 0x3C);
         ta = &TA_players[hit];
         ta->SpeedX = 0;
         ta->SpeedZ = 0;
@@ -4636,8 +4630,7 @@ found:
         PlaySfx(sfx, NULL, &eng->XYZ, 0x1000, 0x1E00, 0);
         break;
     }
-    if (((GameState *)GameInfo)->mode == 8 && GAME->heroCpu[hit] == 0 &&
-        (((GameState *)GameInfo)->levelFlags & 0x80)) {
+    if (((GameState *)GameInfo)->mode == 8 && crystal_rules_for_person(hit)) {
         DamageTankHero(hit, 0x4B0);
     } else {
         DamageTankHero(hit, 0x3C);
@@ -5273,8 +5266,7 @@ void PlotPickupTA(NAS *nas) {
     }
     switch (nas->UserInfo.status) {
     case 6:
-        if (((GameState *)GameInfo)->mode != 8 || GAME->heroCpu[hit] != 0 ||
-            !(((GameState *)GameInfo)->levelFlags & 0x80)) {
+        if (((GameState *)GameInfo)->mode != 8 || !crystal_rules_for_person(hit)) {
             v = 0x1E;
         } else {
             v = 0x4B0;
@@ -5942,7 +5934,7 @@ void PlotTotemPole(NAS *nas) {
             if (Heroes[i].hero_status & 0xFA00) {
                 continue;
             }
-            if (GAME->heroCpu[i] != 0) {
+            if (!crystal_rules_for_person(i)) {
                 continue;
             }
             e = Heroes[i].hero_eng;
