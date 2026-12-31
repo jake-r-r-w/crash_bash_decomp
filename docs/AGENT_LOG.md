@@ -733,7 +733,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
-- 2026-12-31: Release 1.8.2 (the user's go), the first that updates itself. @LOG@
+- 2026-12-31: Release 1.8.2 (the user's go), the first that updates itself. Full suites on the packaged builds, but the Adventure (the user's word). Linux's found that a disc remake stopped
+  as the disc's files were copied left no note of the image: fixed.
 - 2026-12-31: releases for Windows and Linux update themselves from GitHub (the user's ask; PORT.md, Updating itself), from the first release after 1.8.1. Tried for real:
   a copy taken for 1.8.0 became the published 1.8.1. **Publishing a release now sends it to every player.** `playtest.mjs update`.
 - 2026-12-31: old game data makes itself again with nothing asked (the user's word: a player should only have to play; PORT.md, Making the data again): the European

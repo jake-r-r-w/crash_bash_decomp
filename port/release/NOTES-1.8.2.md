@@ -27,7 +27,17 @@ older version's, the game now says so.
 
 ## How it's been tested
 
-@TESTED@
+Updating itself was tried on Windows and Linux with a pretend release: from the launcher and after a game, and left alone by a download that's wrong,
+cut short or can't be put in place. On Windows it was tried from GitHub too, a copy taken for 1.8.0 becoming 1.8.1. Data from the European disc was made again
+on all three.
+
+On each of the three, the release build plays every game mode, and the example hero pack loads. On Windows and Linux it also goes through the
+launcher's menus and its CONTROLS page, and a hero with its own ride or prop plays each of its games. On Windows every crystal level is played in
+Battle, the bosses are beaten, REPLAY THIS ARENA, save states, achievements and online play pass, and the game comes out the same step by
+step under every picture setting. Every game mode and online play pass with the European disc's data too, and every game mode and the bosses with the
+remaster on. An update over 1.8.1 was tried in Android's emulator.
+
+The Adventure wasn't played through for this version, and the Adventure online hasn't been played between two homes yet.
 
 No Mac version. The Japanese version's data isn't supported.
 
