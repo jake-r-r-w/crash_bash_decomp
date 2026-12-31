@@ -358,6 +358,18 @@ static void log_round(void) {
     last = now;
 }
 
+/* Each start of a level, its first, its next round's and one started again (the pause menu's REPLAY THIS ARENA): what it has to begin with */
+static void log_start(void) {
+    static s32 leaving = 1;
+    s32 now = GAME->exitFlags & 0x8000;
+
+    if (!now && leaving) {
+        printf("start: vblank %d mode %d points %d %d %d %d skill %d health %d\n", platform_vblanks(), GameMode, GAME->adventure.roundPoints[0], GAME->adventure.roundPoints[1],
+               GAME->adventure.roundPoints[2], GAME->adventure.roundPoints[3], GAME->adventure.modeSkill[GameMode], Heroes[0].hero_health);
+    }
+    leaving = now;
+}
+
 /* Whether popping this balloon scores for this hero, or knocks him down */
 static s32 ring_mine(const EXTobject *f) {
     return SpinBalloonTimer != 0 ? SpinBalloonOwner == 0 : f->contains == 0;
@@ -493,6 +505,9 @@ void AdventurePlayerUpdate(void) {
         InRoom = 0;
     }
     log_round();
+    if (GameMode < ROOM_FIRST) {
+        log_start();
+    }
     /* in play: the game sets these again at each round */
     {
         s32 i;

@@ -235,6 +235,7 @@ typedef struct EngineLevelInfo {
 } EngineLevelInfo;
 extern EngineLevelInfo *LangMessages[];
 extern HudEntry PauseMenuExitArena[];
+extern HudEntry PauseMenuReplay[];
 extern HudEntry PauseMenuQuit[];
 extern HudEntry PauseMenuSave[];
 extern HudEntry PauseVideoMenu[];

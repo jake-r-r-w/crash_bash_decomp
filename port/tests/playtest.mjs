@@ -49,6 +49,11 @@
  *       Save states (docs/PORT.md, Save states): F1 part way into six kinds of level, two bosses and an Adventure challenge, F2 twice
  *       later, and after each load the game plays on step for step as after the save, by its fingerprint; F2 before any F1, and both
  *       keys in the menus, only say so. About half a minute.
+ *   node port/tests/playtest.mjs replay [--all | LEVEL.CHOICE ...]
+ *       The pause menu's REPLAY THIS ARENA in the Adventure: every kind of try, the bosses and a two-player game started again, several
+ *       times in a row, by the pad, by the mouse and by player 2, each beginning with no rounds won; what a trophy left at two rounds
+ *       counts; EXIT ARENA still leaving; the same game under other picture settings; and a gem won after it and saved. About a minute.
+ *       --all: every level instead, one of its challenges each and its trophy.
  *   node port/tests/playtest.mjs pads
  *       Couch play, with pretend controllers: the launcher's players screen, Battle, Adventure and Tournament offering as many players as
  *       there are controllers, each choosing its own hero, and controllers pulled out and plugged in without anyone else's player changing.
@@ -2332,9 +2337,103 @@ async function savestates(args) {
     return report(results);
 }
 
-const commands = { bosses, modes, adventure, challenges, same, hero, heroes, menu, mouse, pads, controls, identical, online, fuzz, shots, image, packs, mods, achievements, savestates };
+/* The levels are the Adventure test player's (--challenge), so each starts and ends its rounds at the same vblanks every run. */
+async function replay(args) {
+    const exe = option(args, '--exe', DEFAULT_EXE);
+    const all = flag(args, '--all');
+    const dir = path.join(OUT, 'replay');
+    const rel = p => path.relative(ROOT, path.join(dir, p)).replaceAll('\\', '/');
+    const press = (v, b, pad) => (pad == null ? ['--press', String(v), b] : ['--pad-press', String(pad), String(v), b]);
+    /* paused at that vblank, three rows down, Cross */
+    const again = (v, pad) => [[0, START], [20, DOWN], [34, DOWN], [48, DOWN], [70, CROSS]].flatMap(([d, b]) => press(v + d, b, pad));
+    /* each start of the level the log has: its vblank, the four's rounds and how often the game counts it lost */
+    const starts = t => [...t.matchAll(/^start: vblank (\d+) mode \d+ points (\d+) (\d+) (\d+) (\d+) skill (\d+)/gm)]
+        .map(m => ({ at: Number(m[1]), points: m.slice(2, 6).map(Number), skill: Number(m[6]) }));
+    /* a start soon after each of these, with no rounds won, and a fight or round that then goes on */
+    const replayed = (t, at, skill = 0) => {
+        for (const v of at) {
+            const s = starts(t).find(x => x.at > v + 70 && x.at < v + 200);
+
+            if (s == null) {
+                return `not started again at ${v}`;
+            }
+            if (s.points.some(p => p !== 0) || s.skill !== skill) {
+                return `started again at ${s.at} with rounds ${s.points.join(' ')} and ${s.skill} lost`;
+            }
+        }
+        return null;
+    };
+    const THREE = [1900, 2350, 2800];
+    /* whether it was being played then, all through the presses: a round that's over, the test player's own loss, can't be paused */
+    const playing = (t, v) => {
+        const flags = [...t.matchAll(/^exit flags (\w+), .* at vblank (\d+)/gm)].map(m => [Number.parseInt(m[1], 16), Number(m[2])]);
+
+        return flags.every(([, at]) => at <= v || at > v + 70) && (flags.filter(([, at]) => at <= v).at(-1)[0] & 0x801) === 0;
+    };
+    const any = all || args.length !== 0;
+    const usual = (name, level, extra = []) => ({ name, args: ['--challenge', ...level.split('.'), ...THREE.flatMap(v => again(v)), '--frames', '4600', ...extra],
+        check: t => (at => (at.length === 0 ? 'never paused in play' : replayed(t, at)))(any ? THREE.filter(v => playing(t, v)) : THREE) });
+    const wanted = all ? [...Array(32).keys()].flatMap(l => ([4, 9, 22, 31].includes(l) ? [`${l}.0`] : [`${l}.0`, `${l}.${l % 4 + 1}`])) : args;
+    const row = 0xA0 - 0x74; /* REPLAY THIS ARENA's middle from the picture's (mouse, below, has QUIT GAME's) */
+    const FP = ['--challenge', '10', '1', '--fingerprints', '1', '--game-clock-sound', ...THREE.flatMap(v => again(v)), '--frames', '3600'];
+    const cases = wanted.length !== 0 ? wanted.map(w => usual(`level ${w}`, w)) : [
+        usual('a crystal, three times in a row', '0.2', ['--shot', '2414', rel('menu.png'), '--shot', '2570', rel('again.png')]),
+        usual('a gold relic', '14.3'),
+        usual('a platinum relic', '27.4'),
+        ...[['Papu Papu', '4.0'], ['Big Bad Fox', '9.0'], ['Bearminator', '22.0'], ['Oxide', '31.0']].map(([n, l]) => usual(`${n}, a boss`, l)),
+        { name: 'a trophy at one round: nothing counted', args: ['--challenge', '5', '0', ...again(4250), '--frames', '4800'], check: t => replayed(t, [4250]) },
+        { name: 'a trophy at two rounds: counted once, as EXIT ARENA does', args: ['--challenge', '5', '0', ...again(11500), '--frames', '12000'],
+            check: t => (starts(t).at(-2)?.points.join() !== '0,2,1,1' ? 'the test\'s rounds have changed' : replayed(t, [11500], 1)) },
+        { name: 'by the mouse', args: ['--challenge', '10', '1', ...press(1900, START), '--mouse', '1960', '0', String(row), 'click', '--frames', '2500'], check: t => replayed(t, [1900]) },
+        { name: 'by player 2 of two', args: ['--challenge', '10', '0', '--pretend-pads', '2', ...Array.from({ length: 20 }, (_, i) => press(200 + i * 64, CROSS, 2)).flat(),
+            ...again(2300, 2), ...again(2750, 2), '--frames', '3500'], check: t => (!/^level: POGO PAINTER .*2 players in teams/m.test(t) ? 'no team game of Pogo Painter' : replayed(t, [2300, 2750])) },
+        { name: 'EXIT ARENA, the row under it, still leaves', args: ['--challenge', '10', '1', ...again(1900).slice(0, -3), ...press(1964, DOWN), ...press(1990, CROSS), ...press(2030, '80'), ...press(2060, CROSS), '--frames', '2200'],
+            check: t => ([...t.matchAll(/^mode (\d+) at/gm)].map(m => m[1]).join() !== '40,33,10,33' ? 'not back in the warp room' : starts(t).length !== 1 ? 'started again' : null) },
+        { name: 'the same game under other picture settings', args: FP, plus: ['--widescreen', '--upscale', '2', '--smooth', '--antialias', '4'],
+            check: (t, u) => replayed(t, THREE) ?? (fingerprints(t).length < 1000 ? 'no fingerprints' : fingerprints_part(fingerprints(t), fingerprints(u))) },
+    ];
+
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    const base = slot => ['--skip-intro', '--skip-loading', '--turbo', '--draw-every', '60', '--tile', String(slot), String(AT_ONCE)];
+    const failed = (r, check) => crash_where(exe, r.text) ?? (r.code !== 0 ? `exit ${r.code}` : check());
+    const one = async (c, i, slot) => {
+        const file = `case${i}`;
+        const go = (extra, name) => run(exe, [...base(slot), '--saves', rel(`saves-${name}`), ...c.args, ...extra], path.join(dir, `${name}.txt`), { timeout: MODE_TIMEOUT });
+        const r = await go([], file);
+        const u = c.plus != null ? await go(c.plus, `${file}-plus`) : null;
+        const wrong = failed(r, () => c.check(r.text, u?.text));
+
+        return [c.name, { pass: wrong == null, what: wrong ?? `${starts(r.text).length} starts, ${file}.txt` }];
+    };
+    /* the save with everything but that gem, the test player's own from before the level; loaded, the level started again twice, the gem
+       won, and saved at the computer; then loaded once more */
+    const saved = async slot => {
+        const go = (name, a) => run(exe, [...base(slot), '--saves', rel('saves-won'), ...a], path.join(dir, `${name}.txt`), { timeout: MODE_TIMEOUT });
+        const gem = t => /^adventure: won award 2 1 of level 10$/m.test(t); /* loading, the log has everything the save has won */
+        const before = await go('won-1', ['--challenge', '10', '1', '--frames', '1100']);
+        const won = await go('won-2', ['--adventure-resume', ...again(2100), ...again(2550), '--frames', '60000']);
+        const after = await go('won-3', ['--adventure-load', '--frames', '5000']);
+        const wrong = crash_where(exe, before.text) ?? failed(won, () => replayed(won.text, [2100, 2550])) ?? failed(after, () => (gem(before.text) ? 'the save had it before' : !gem(after.text) ? 'the save hasn\'t it' : null));
+
+        return ['a gem won after starting again twice, saved and loaded', { pass: wrong == null, what: wrong ?? 'in the save after, not before' }];
+    };
+    const queue = cases.map((c, i) => slot => one(c, i, slot));
+    if (wanted.length === 0) {
+        queue.unshift(saved);
+    }
+    const results = [];
+    await Promise.all(Array.from({ length: AT_ONCE }, async (_, slot) => {
+        while (queue.length !== 0) {
+            results.push(await queue.shift()(slot));
+        }
+    }));
+    return report(results);
+}
+
+const commands = { bosses, modes, adventure, challenges, same, hero, heroes, menu, mouse, pads, controls, identical, online, fuzz, shots, image, packs, mods, achievements, savestates, replay };
 if (commands[command] == null) {
-    console.log('node port/tests/playtest.mjs bosses|modes|adventure|challenges|same|hero|heroes|menu|mouse|pads|controls|identical|online|fuzz|shots|image|packs|mods|achievements|savestates: see the top of this file');
+    console.log('node port/tests/playtest.mjs bosses|modes|adventure|challenges|same|hero|heroes|menu|mouse|pads|controls|identical|online|fuzz|shots|image|packs|mods|achievements|savestates|replay: see the top of this file');
     process.exit(2);
 }
 process.exit(await commands[command](rest));

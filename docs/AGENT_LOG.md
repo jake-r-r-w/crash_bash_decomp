@@ -730,6 +730,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: an Adventure level's pause menu has REPLAY THIS ARENA (a player's request), by the game's own retry after a lost try, so nothing's loaded again and the
+  words are the disc's in every language (PORT.md, Starting a level again). It counts what EXIT ARENA does. New `playtest.mjs replay`: bosses, two players, the
+  mouse, a gem won after it and saved; `--all`, every level, passed 59 of 60, and the last alone once the test stopped pausing a round already lost. Online checked
+  by hand, two copies on this PC. Not tried by touch, on Linux or on Android.
 - 2026-12-31: issue 32, the racing games' laps (the user's word: fix it). A racer pushed over the line by another car had a lap counted for nothing, or ended one short:
   `RaceCountLaps` went by `OldXYZ`, set after the push. It goes by where the racer was at the last count now (`RaceFux.lineZ`). The PS1's own bug, fixed in the port only;
   `src/` keeps it. 24 runs of the four games, two races each: 8 had a wrong count before, none after.
