@@ -836,13 +836,20 @@ nine kinds of game where they do.
   `grips.py` draws it from any side, close up: the game's camera is too far off to judge a hand by.
 - **The thing** is one or more props lines on the hero's bank with **`ride`**: a piece in a `box=` of the game's model as it first moves, moved each frame
   as the game's thing has moved (the turn that best takes its corners there). `act=IDLE/GOING` makes it a mount: the second move while it's going
-  somewhere. A mount's kept under its rider whatever its move does (a flying fish leaps).
+  somewhere. A mount goes as the game's does, not as its own file has it: the turn and the way its move gives all of it are taken out
+  (`creature_held`: the move that best puts its points back where they are at rest), so a flying fish that rolls over and leaps in its
+  file swims level under its rider with its fins going, and one that walks keeps its feet on its floor. It's moved by the game's thing
+  where the rider sits (`seat_moved`: the two fifths of its corners nearest the hips), since the game's legs, neck and tail go their own
+  ways and a fit to all of it leaves the rider as they stretch. A pod is squashed and stretched along its own axes as the game's is
+  (`ride_stretched`; a rigid fit can't), and gets smaller with it as its rider's shot out and it sinks away (under a third of its size
+  every way, the game's put it away and it isn't drawn).
 - **New words** beside it: `along=X,UP,Z,X,UP,Z[,R]` stands a piece from one place to another whichever way that leans (a keg, a hammer's head);
   `tube=R,R[,RIBS,DEEP]` makes a round bar there with a sheet's picture on it (a pogo stick, a spring, a bellows: Nitro-Fueled has neither pogo stick nor
   hammer); `cut=BOX` leaves out a model's loose parts in that box (`nfview --parts` lists them); `coat=R,G,B` paints what's white in its pictures;
   `whirl=N` turns a piece about its line N times a second (a fan).
 - **What each is**: Crash Dash's hovercraft and Ballistix's craft are Nitros Oxide's kart with the exhausts off (the user's choice), in each hero's own
-  colour, green in Ballistix; the bear cubs that game's polar bear; the dragons its baby T. rex in the egg, which Crash rode; the fish a
+  colour, green in Ballistix; the bear cubs that game's polar bear; the dragons the baby T. rex Crash rode, out of its egg (`cut=`: with the egg on it was an egg
+  with a rider on top) and dyed its hero's dragon's colour (`dye=R,G,B,1`), as the game tells the players apart; the fish a
   flying fish (Crash, Coco), a cyborg fish (Cortex, Brio), a white shark (Tiny, Kong) and a shark (Dingodile, Rilla Roo); the kegs Dragon Mines' barrel, which
   is the head of Crash's and Coco's mallets too; bars made here for the pogo sticks, Cortex's and Brio's jet packs and bellows hammers, Tiny's and
   Kong's hover discs and clubs, and the others' jackhammers and spiked hammers. The tanks (made again 2026-12-26, the user's word: "They dont look thag
@@ -857,7 +864,9 @@ nine kinds of game where they do.
 - Found on the way: Rilla Roo's pogo stick map for hero packs had his hands at his ears. Put right (`packtemplates.c`), so a pack that follows
   him there holds its stick.
 
-Not done: Oxide Ride's jet, the bears' reflections in the ice and the robot bears. The play tests' bosses (4) and modes (39) pass with it on, a hero pack still loads, and with the remaster off the picture is the same to the pixel (modes 0, 18, 25
+Not done: the bears' reflections in the ice and the robot bears. Oxide Ride's jet is Oxide's fighter as tall as the hero's chest, its cockpit under
+them (2026-12-31: its box's height filled, 225 units of the game's jet's 300 so the head and arms show over its fins as they do over the game's hull, and moved 190 forward;
+it was flat, and the hero stood on its neck with the handles in the air). The play tests' bosses (4) and modes (39) pass with it on, a hero pack still loads, and with the remaster off the picture is the same to the pixel (modes 0, 18, 25
 and 30). Linux compiles, not run. Not timed. Seen in shots, all eight heroes in each kind of game; none of it played by hand.
 
 **Each hero's own cart** (the user's word, 2026-12-26), in Ballistix and Crash Dash: one body for all, in the hero's colours, with their things on its back: Aku Aku and
@@ -865,11 +874,32 @@ wumpas (Crash), flowers and speakers (Coco), Tesla coils (Cortex), tanks of goo 
 barrel of wumpas and an anchor (Rilla Roo). **In Ballistix its front is the original's**, so what the ball bounces off is what's seen: an arc 350 units out from
 (0, 72) in its model, the kart's headlights off (`cut=`) and a round bumper on that line (`arc=X,UP,Z,R,FROM,TO` bends a `tube=`). Keep to it. The cart there is a model of its own
 (bank 123) and the hero's has only the handles, so the hero's lines have it, **`still`** (it doesn't go with the handles), and bank 123's is left out when all four players'
-can be drawn (`own_carts`); if not, the one green cart stands for all. The game's flat shadow under it is hidden.
+can be drawn (`own_carts`); if not, the one green cart stands for all. The game's flat shadow under it is hidden. **Its cockpit is under its rider**
+(2026-12-31): the game's cart is open from its middle to its back and its big heroes sit well back in it (Tiny's hips 304 units behind the middle, Crash's 160), where
+the new one's cockpit is a hole in its middle, so they sat on its tail with the cockpit empty. The cart and everything on it is made longer from its nose to its
+seat and shorter from there to its tail, its two ends where they were (`SEAT_SUITS`, draw_ride), for a rider further back than Crash.
 
-In Crash Dash each has a steering wheel instead of the kart's own (`cut=`), made as big as their fists ask and put where both arms are easy (`hold_setup` prints `WHEEL`; `arc=`'s seventh
+In Crash Dash the pod is as tall as the game's (2026-12-31: its box is the game's pod's, not the kart's own flat shape in it, and what's on its deck is 20 units
+higher), so its rider is in it to the waist as the game's is, not on it. Each has a steering wheel instead of the kart's own (`cut=`), made as big as their fists ask and put where both arms are easy (`hold_setup` prints `WHEEL`; `arc=`'s seventh
 number leans the ring). It turns as the kart does (`steer` on its line): by how fast the kart's turning, eased, a gentle bend most of the way (`steering`, remaster.c), and the
 hands go round with it (`remaster_steered`, pose.c). Rilla Roo's is further out than the rest, clear of his belly.
+
+**Checked in motion** (2026-12-31, REMASTER_QA.md's package A4; `remasterqa.mjs follow`). What was wrong was looked for by measurement first: `CRASHBASH_REMASTER_POSED`
+writes the game's own thing too now (as piece -2), so a new mount can be laid over the game's from any side. The bears, the sharks, the pods and the pogo sticks were the
+game's size and in its place already. What wasn't: the flying fish (its move rolls it over and carries it off, and only its middle was held), the dragons (an egg), the ball
+carts' cockpits, the pods' height and their stiffness, and the jet. **Left, because they're the rider's, not the mount's** (`pose.c`): on the bears Tiny, Dingodile, Koala
+Kong and Rilla Roo are so much bigger below the hips than the game's that the bear is inside them; Dingodile's jackhammer is where the game's is, inside the new
+Dingodile's belly, and he's small on it; Coco leans back off her stick; and the big heroes sit upright in a cart where the game's lean forward.
+
+**And in the recorded moves** (`CRASHBASH_REMASTER_MOVES`, every move of a rider's model at one place, the game's row over ours): two sub agents' reviews of the
+recordings from before this were gone through against new ones. Gone: the flying fish back to front in the idle and turning more every frame (its move's own turn, taken
+out), the rearing cub 7 to 10 pixels off the floor, the hatchling that never landed from its hops and left its rider at the top of the high jump (the T. rex lands within
+6 pixels of the game's in a 130 pixel picture and stays under its rider), and the pods' stiffness. Found by them and put right: a pod at its rider's launch stayed three fifths of its
+size where the game's shrinks to a fifth and sinks, so a normal pod stood under an empty seat. Not a fault: the ball cart's hull 12 to 15 pixels under the floor line.
+The game's cart isn't in a recording (it's another object, and only the handle bars are the hero's model), and in play the new cart's top and bottom are where the
+game's are. Left: where the game stretches rider and mount as one piece (the top of a dragon's high jump, a squash on landing) the T. rex keeps its shape, some 8 to 14
+pixels of a 130 pixel picture off the game's feet; a bear under Tiny stands 4 or 5 pixels up at the start of its idle; and a rider's own waist is drawn out in a thin line
+down to the pod as they're shot out, which is the hero's.
 
 **The sludge barrels** of its toxic arenas (banks 167 and 182, entity 20486) are Nitro-Fueled's `OctaneToxicBarrel`, stood up (`onend`), brimming with goo.
 

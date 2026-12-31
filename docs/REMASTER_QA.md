@@ -205,7 +205,7 @@ One package is one pull request. "Check" is what has to pass before it goes in; 
 | A1 | Hit, thrown and knocked-down poses in play. | `pose.c`, `remaster.c` (`draw_new`) | `follow` on the four Bash levels and El Pogo Loco crystal: the remaster's row falls as the game's does |
 | A2 | Arms: cheers, reaches, Crash's stance in the warp rooms. | `pose.c` | The recorded moves of Tiny and Koala Kong on the bear and in the craft; `follow` on a warp room |
 | A3 | Hands, feet and tails against the floor. | `pose.c` | The recorded moves: nothing under the line that the game's keeps over it |
-| A4 | Mounts and rides: the rider on the mount and in the craft, mounts the game's size that move with the game's, the players' colours. | `remaster.c` (`draw_ride`), `model.c` (rides' lines) | `follow` on Splash Dash, Dragon Drop, Polar Panic, Crashball, Dot Dash crystal, Oxide Ride |
+| A4 | Mounts and rides: the rider on the mount and in the craft, mounts the game's size that move with the game's, the players' colours. **Done**, but for what's the rider's (REMASTER.md, What the heroes ride and hold, Checked in motion): how the big heroes sit on the bears and in the craft is A2's, and Dingodile's size on his pogo stick A5's. | `remaster.c` (`draw_ride`), `model.c` (rides' lines) | `follow` on Splash Dash, Dragon Drop, Polar Panic, Crashball, Dot Dash crystal, Oxide Ride |
 | A5 | What heroes hold, and their size. | `remaster.c` (`draw_worn`), `model.c` | `follow` on Space Bash, Ring Ding, a Pogo level |
 
 ### Looks
