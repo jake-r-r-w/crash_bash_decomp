@@ -894,7 +894,8 @@ s32 extra_hero_looks(s32 player, s32 name) {
         return name;
     }
     kind = kind_of(FlagFrom != NULL ? FlagFrom[PlayerBase[player]] : ModelsFrom[PlayerBase[player]]);
-    t = HeroDefs[PlayerExtra[player]]->kinds[kind].template_hero;
+    /* on something of its own, no template's jets go with it */
+    t = HeroDefs[PlayerExtra[player]]->kinds[kind].own_prop ? 1 : HeroDefs[PlayerExtra[player]]->kinds[kind].template_hero;
     return t > 0 ? t : 1;
 }
 
@@ -931,6 +932,23 @@ static Playing *playing(const subengine *sub, Variant **var) {
         }
     }
     return NULL;
+}
+
+s32 extra_hero_hides(const subengine *sub) {
+    s32 i;
+
+    for (i = 0; AnyPlaying && i < 4; i++) {
+        const EXTanimator *anim = Heroes[i].hero_anim;
+
+        /* in the car games what it's in is its first subengine and the hero the next (the car's or Oxide Ride's ship's model, or the
+         * arena's own, which has that ship too); knocked out, it's one subengine again */
+        if (sub == Heroes[i].hero_sub && anim != NULL && anim->sub != NULL && anim->sub == sub->next && PlayerExtra[i] != EXTRA_NONE
+            && HeroDefs[PlayerExtra[i]] != NULL && HeroDefs[PlayerExtra[i]]->kinds[KIND_BALL].own_prop && ModelsFrom != NULL
+            && (u32)(PlayerBase[i] - 1) < 8 && kind_of(ModelsFrom[PlayerBase[i]]) == KIND_BALL) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 const obj_dbase *extra_hero_dbase(const subengine *sub, const obj_dbase *db) {
@@ -1100,8 +1118,8 @@ s32 extra_hero_points(const subengine *sub, PointList **list) {
     for (k = 0; k < from->count; k++) {
         FlagPoint pt = from->pts[k];
 
-        if (have_head && (pt.flags & HELD_FLAGS)) {
-            /* it holds things on its head */
+        if (have_head && (pt.flags & HELD_FLAGS) && v->kind != KIND_MALLET) {
+            /* it holds things on its head (with a mallet, point 1 is the mallet's own head, where it hits: bohero.c) */
             held = 1;
             continue;
         }

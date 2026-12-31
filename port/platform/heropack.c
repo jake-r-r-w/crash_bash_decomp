@@ -250,6 +250,18 @@ const char *pack_kind_name(int kind) {
     return kind >= 0 && kind < PACK_KINDS ? KindNames[kind] : "";
 }
 
+int pack_kind_prop(int kind) {
+    static const char *const Not[] = { "foot", "polar", "tank", "warp" };
+    size_t i;
+
+    for (i = 0; kind >= 0 && kind < PACK_KINDS && i < sizeof(Not) / sizeof(Not[0]); i++) {
+        if (strcmp(KindNames[kind], Not[i]) == 0) {
+            return 0;
+        }
+    }
+    return kind >= 0 && kind < PACK_KINDS;
+}
+
 int pack_kind_named(const char *name) {
     int k;
 
@@ -414,6 +426,7 @@ int pack_info_read(const char *text, size_t size, PackInfo *out, char *problem, 
     for (k = 0; k < PACK_KINDS; k++) {
         out->kinds[k].keep_lift = 0x1000;
         out->kinds[k].subframes = 1;
+        out->kinds[k].prop.scale = 1;
     }
     kinds = jget(root, "kinds");
     for (k = 0; k < PACK_KINDS; k++) {
@@ -430,6 +443,20 @@ int pack_info_read(const char *text, size_t size, PackInfo *out, char *problem, 
         pk->template_hero = hero_number(jget(kind, "template"));
         if (jstr(jget(kind, "template")) != NULL && SDL_strcasecmp(jstr(jget(kind, "template")), "own") == 0) {
             pk->template_hero = -1;
+        }
+        /* "prop": {"at": [x, y, z], "turn": [x, y, z], "scale": n}, each kept within what a prop could want */
+        {
+            const JVal *prop = jget(kind, "prop"), *scale = jget(prop, "scale");
+
+            for (i = 0; i < 3; i++) {
+                const JVal *a = jat(jget(prop, "at"), i), *r = jat(jget(prop, "turn"), i);
+
+                pk->prop.at[i] = a != NULL && a->type == J_NUMBER ? (float)SDL_clamp(a->number, -PACK_PROP_FAR, PACK_PROP_FAR) : 0;
+                pk->prop.turn[i] = r != NULL && r->type == J_NUMBER ? (float)SDL_clamp(r->number, -360, 360) : 0;
+            }
+            if (scale != NULL && scale->type == J_NUMBER) {
+                pk->prop.scale = (float)SDL_clamp(scale->number, PACK_PROP_SMALL, PACK_PROP_BIG);
+            }
         }
         pk->no_fit = jget(kind, "fit") != NULL && jget(kind, "fit")->type == J_FALSE;
         pk->subframes = jint(jget(kind, "subframes"), 1);

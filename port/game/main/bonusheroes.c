@@ -432,6 +432,11 @@ void bonus_heroes_dump_rides(const char *id) {
         char path[600];
         s32 mesh = Rides[i].mesh;
 
+        /* (a car of its own is in its model, and the game's isn't drawn) */
+        if (Rides[i].kind == KIND_BALL && x > EXTRA_NONE && x < NUM_EXTRA && HeroDefs[x] != NULL && HeroDefs[x]->kinds[KIND_BALL].own_prop) {
+            continue;
+        }
+
         if (Rides[i].anim >= 0) {
             mesh = anim_mesh(Rides[i].bank, Rides[i].anim);
         } else if (mesh < 0) {
@@ -534,7 +539,15 @@ s32 made_write(const MadeModel *m, u8 **tex_out, s32 *tex_size, u8 **mdl_out, s3
             corners[i * 3 + k] = fv[m->faces[i].v[k]];
         }
     }
-    put_box(&mdl, corners, m->nfaces * 3);
+    {
+        size_t at = mdl.n;
+
+        put_box(&mdl, corners, m->nfaces * 3);
+        if (mdl.b != NULL && (m->top != 0 || m->low != 0)) {
+            hm_wr16(mdl.b + at + 2, (u32)m->low);
+            hm_wr16(mdl.b + at + 8, (u32)m->top);
+        }
+    }
     for (i = 0; i < m->nfaces * 3; i++) {
         u8 v[8];
 

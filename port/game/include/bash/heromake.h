@@ -80,6 +80,9 @@ typedef struct {
     /* Frame f of animation `anim`'s points, as a model's frames have them for the game to find (sub_find_point: where Cortex's pogo
      * jets go), at most max into out; how many. NULL: none. */
     s32 (*points)(void *ctx, s32 anim, s32 f, FlagPoint *out, s32 max);
+    /* the top and bottom its mesh's box says (y down), which its height's taken from for the points it collides at (extraheroes.c), where
+     * they aren't to be its own (a pack's own prop is only how it looks); both 0: its own */
+    s16 top, low;
 } MadeModel;
 /* A model file's frame f of animation n's points, at most max into out (as they are in the file); how many */
 s32 hm_file_points(const u8 *file, s32 n, s32 f, FlagPoint *out, s32 max);

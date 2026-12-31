@@ -51,6 +51,8 @@ on show from N of M`).
 | `card.png` | Its card in the character select, any size; without one, a face drawn from its model (`face`) |
 | `voice_JOB.wav` | Its sound for a job, any WAV: `name` (the announcer's, short enough for "wins!" 0.77 s after), `laugh` (taunting, winning), `yelp` (hurt), `jump`, `land`, `thud` (a fall), `throw` and `fire` (an attack's own sound). The game makes each PS1 ADPCM at 22050 Hz as it loads the pack (`pack_adpcm_encode`). |
 
+| `prop_KIND.glb` | A ride or prop of its own in a game, in place of its template's (Props of its own, below) |
+
 ### hero.json
 
 ```json
@@ -73,6 +75,7 @@ on show from N of M`).
 - `kinds`: by name, `foot`, `polar`, `pogo`, `ball`, `tank`, `race`, `splash`, `mallet`, `dino`, `kegs`, `warp`. Each has its
   stand-ins for its base's animations (`[from, to, pace]`, pace `stretch`, `loop` or `once`: `HeroKind` in `herodef.h`, and
   EXTRA_HEROES.md, How one plays), `otherwise`, `keep_lift` (0 to 4096), `like` (a hero's name) and `subframes` (1 to 4).
+  `"prop"` puts a prop of its own elsewhere than where the game does (Props of its own, below).
   `tank` and `race` can say `"fit": false`: not drawn in to sit in the hatch or the cart (the tool's Fit in seat off).
 - `face_head`: the share of its model, from the top, that's its head, for a face drawn from it on the panel and in the select
   (0.36 if it's left out); Bobby's is 0.26, as his long ears hang past his chin. A face drawn so stops where the panel's health bar
@@ -102,6 +105,42 @@ glTF 2.0, binary. The platform reads it with cgltf (`platform/heropack.c`) into 
   chest missing, see-through, everywhere (worst on the character select's stands, seen close).
 - Depth: a pack's model is always drawn with a real depth test (`prims.c`), where the game draws one with a layer of its own (the
   character select's stands) back to front face by face, which its own models were made for and others aren't.
+
+## Props of its own
+
+A hero can ride or hold something of its own (issue 26, 2026-12-31): a model beside its `hero.glb` named for the game it's in, in place
+of its template's there.
+
+| File | Where |
+|---|---|
+| `prop_pogo.glb` | Pogo Painter and its like: the pogo stick |
+| `prop_ball.glb` | Ballistix: the whole car. The game's own isn't drawn round it (`extra_hero_hides`), nor Oxide Ride's |
+| `prop_race.glb` | Crash Dash: the cart |
+| `prop_splash.glb` | Splash Dash: the fish |
+| `prop_mallet.glb` | Mallet Mash: the mallet, handle down, head up |
+| `prop_dino.glb` | Dragon Drop: the dino |
+| `prop_kegs.glb` | Keg Kaboom: the keg in its hands (the ones lying about and flying are the game's) |
+
+- **The model**: a `.glb` as the hero's is (glTF's axes, y up, facing +z, any size, PNG textures), 1365 triangles and 4096 vertices at
+  most of its own, beside its hero's. It needs no rig. One that has clips plays them: a clip named for the game's move (`RUN`, or
+  `dino/RUN`), over that move's length; any other move has it at rest.
+- **Where it goes** (`own_fit` in `packfollow.c`): as big as the template's and in its place, then along with it, frame by frame, or in
+  the hand that carries it. A pogo stick stands under its rider, whose template may have a jetpack or springs; a mallet's handle goes
+  through the hand; cars and carts are on the same ground; a fish's or a dino's back is under its rider. The hero sits, stands and holds
+  on as its template does with its own.
+- **Put elsewhere**, in hero.json's kind: `"pogo": { "prop": { "at": [0, -20, 10], "turn": [0, 45, 0], "scale": 1.25 } }`, against where the
+  game puts it: `at` in the game's units (x to its left, y down, z to its back), `turn` in degrees about its own middle, `scale` 0.1 to 5.
+- **It's only how it looks.** What the hero does, hits and is hit by is as with its template's (its height for that is measured with
+  that one): `playtest.mjs props` checks each game goes the same at every step. Mallet Mash's hit was at the top of a pack's hero, not
+  at its mallet's head, till this (`extra_hero_points`); it's where the template's mallet strikes now.
+- A file the game can't read or draw leaves the template's there, and the log says why. Jets aren't drawn under a stick of its own
+  whose template is Cortex or Brio.
+- Online, a prop's part of the pack: everyone needs the same files, or the hero isn't played (Online, below).
+- **Not** the polar bear or the tank: the game draws the tank itself, its turret by the weapon, and the bear's rider is made on Crash's.
+
+The hero tool adds one on a game's page (**Own prop**, below), or `--prop GAME=FILE.glb`. `port/tests/props.mjs` makes one of each from
+plain shapes, for the test. Testing by hand after a change to the making, set `CRASHBASH_HERO_CACHE=0`: a build whose commit was stamped
+before the change still takes the cache's.
 
 ## Trying one
 
@@ -492,7 +531,9 @@ word: "it gets anoying").
 **All games** is a tile for each game: the hero in it on the floor grid, turned as the slider says, what's its own there and whether
 it's squeezed in to sit. A game's page is its picture and timeline, and on the right its cards: the game's, Fade, the bone's and
 History. The game's card has **Prop from** (that game's
-ride or prop and moves from another hero than its template) and **Own animations**: only the game's moves (KitGames) that are its own
+ride or prop and moves from another hero than its template), **Own prop** (Pick a model: a `.glb` of its own in its place, kept with its
+moves; then its Size, Move and Turn, in Blender's order and ways as the posing panel's, made in the games again as each is let go, and a
+button back to its hero's; `HEROTOOL_PROP=KIND=FILE.glb` for a test) and **Own animations**: only the game's moves (KitGames) that are its own
 there, its own copy of its template's (once it's changed: **from Crash**) or its clip (`GAME/MOVE`, a pack loaded to change; one given
 up is left out, `KitPack.drop`), each with **Use Crash's**; with none, a line says it has its template's (the user's word,
 2026-11-22: "less is more"; a row a move, most of them its template's, said nothing). The tool's own moves (**my MOVE**) aren't

@@ -58,6 +58,8 @@ s32 extra_hero_like(s32 player, s32 name);
 /* The hero whose look a player's hero `name` has in this game, for what the game draws by hero beside its model (Cortex's and Brio's
  * hover pogos' jets): an extra hero's kind follows its template (Crash's tables, 1, if it has none); anyone else is themselves. */
 s32 extra_hero_looks(s32 player, s32 name);
+/* Whether a subengine is the game's own car round an extra hero who has one of its own in its model (a pack's prop_ball.glb): not drawn */
+s32 extra_hero_hides(const subengine *sub);
 /* Any sound (PlaySfx): 1 if it's one of an extra hero's base's own (its block: its moves', hits', taunt's and cheers', and the announcer
  * naming it as it wins) and the extra hero's own has played instead, or none. */
 s32 extra_hero_sound(s32 sfx);

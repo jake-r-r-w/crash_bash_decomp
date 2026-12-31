@@ -272,7 +272,7 @@ struct BakedMove {
     std::vector<float> rot, hips; // each frame's turns of the standard bones (KB_COUNT x 4) and the hips' move (3), as kit_pose gives
 };
 const int PAGE_MODEL = -2, PAGE_ALL = -1;
-enum { PICK_MODEL, PICK_CARD, PICK_VOICE };
+enum { PICK_MODEL, PICK_CARD, PICK_VOICE, PICK_PROP = PICK_VOICE + PACK_VOICE_JOBS };
 
 struct Tool {
     KitModel *m = nullptr;
@@ -340,6 +340,9 @@ struct Tool {
     // each game it isn't drawn in to sit in (a tank's hatch, a race cart; hero.json's kind's "fit": false), Fit in seat off: its own
     // keys fit it, hiding bones (the user's word, 2026-11-22)
     bool no_fit[PACK_KINDS] = {};
+    // each game's ride or prop of its own (a GLB, or none), and where it goes against where the game puts it (hero.json's "prop")
+    char prop[PACK_KINDS][1024] = {};
+    PackProp place[PACK_KINDS] = {};
     bool made_asked = false;
     // the start screen, till a model's opened or a hero loaded; a loaded hero's mod folder, which Export writes back to
     bool home = true;
@@ -1148,7 +1151,10 @@ bool export_pack(Tool &T, bool test, const char *out = nullptr) {
     for (int k = 0; k < PACK_KINDS; k++) {
         p.kind_template[k] = T.kind_template[k] >= 0 && T.kind_template[k] < 8 ? Heroes[T.kind_template[k]] : nullptr;
         p.no_fit[k] = T.no_fit[k];
+        p.prop[k] = T.prop[k][0] ? T.prop[k] : nullptr;
+        p.place[k] = T.place[k];
     }
+    p.clear_props = 1;
     // its own moves on foot: based on Crash, it says no template (as a pack that never did, so one is saved as it was); else on foot "own"
     if (T.foot_own) {
         p.template_hero = T.template_hero == 0 ? nullptr : p.template_hero;
@@ -1458,6 +1464,9 @@ bool new_hero(Tool &T, const char *path) {
     for (int k = 0; k < PACK_KINDS; k++) {
         T.kind_template[k] = -1;
         T.no_fit[k] = false;
+        T.prop[k][0] = 0;
+        T.place[k] = PackProp{};
+        T.place[k].scale = 1;
     }
     T.kind = 0, T.anim = 0, T.frame = 0, T.sel = -1, T.key_sel = -1;
     T.keys_sel.clear();
@@ -4738,6 +4747,7 @@ void load_pack(Tool &T, const Found &f) {
             int th = info.kinds[k].template_hero;
             T.kind_template[k] = th >= 1 && th <= 8 && th - 1 != T.template_hero ? th - 1 : -1;
             T.no_fit[k] = info.kinds[k].no_fit != 0;
+            T.place[k] = info.kinds[k].prop;
         }
         T.foot_own = !info.template_said || info.kinds[0].template_hero < 0;
     }
@@ -4755,6 +4765,10 @@ void load_pack(Tool &T, const Found &f) {
     for (int j = 0; j < PACK_VOICE_JOBS; j++) {
         snprintf(path, sizeof(path), "%s/heroes/%s/voice_%s.wav", f.mod, f.id, PackVoiceJobs[j]);
         SDL_strlcpy(T.voice[j], SDL_GetPathInfo(path, &pi) ? path : "", sizeof(T.voice[0]));
+    }
+    for (int k = 0; k < PACK_KINDS; k++) {
+        snprintf(path, sizeof(path), "%s/heroes/%s/prop_%s.glb", f.mod, f.id, pack_kind_name(k));
+        SDL_strlcpy(T.prop[k], pack_kind_prop(k) && SDL_GetPathInfo(path, &pi) ? path : "", sizeof(T.prop[0]));
     }
     SDL_strlcpy(T.loaded_mod, f.mod, sizeof(T.loaded_mod));
     SDL_strlcpy(T.game_mod, f.game_mod, sizeof(T.game_mod));
@@ -5694,9 +5708,84 @@ void making_bar() {
     ImGui::Dummy(ImVec2(w, h));
 }
 
+// A game's ride or prop a model of its own (or none, its hero's again: ""), put where the game puts it, and made in the games
+void prop_pick(Tool &T, int k, const char *path) {
+    if (path[0] != 0) {
+        static PackModel pm;
+        char why[160];
+        size_t n = 0;
+        void *glb = SDL_LoadFile(path, &n);
+        bool ok = glb != nullptr && kit_prop_ok(glb, n, &pm, why, sizeof(why));
+        if (!ok) {
+            snprintf(T.status, sizeof(T.status), "%s: %s", short_path(path), glb == nullptr ? SDL_GetError() : why);
+        } else {
+            pack_model_free(&pm);
+        }
+        SDL_free(glb);
+        if (!ok) {
+            return;
+        }
+    }
+    SDL_strlcpy(T.prop[k], path, sizeof(T.prop[0]));
+    T.place[k] = PackProp{};
+    T.place[k].scale = 1;
+    T.unsaved = true;
+    make_in_game(T);
+}
+
+// Its own ride or prop in the game shown: the file, and with one, its size, place and turn, made again as each is let go
+void own_prop(Tool &T, SDL_Window *win) {
+    static const SDL_DialogFileFilter Glb[] = { { "3D model (glTF binary)", "glb" } };
+    int k = T.kind;
+    PackProp &o = T.place[k];
+    if (!T.prop[k][0]) {
+        row_label("Own prop", button_w("Pick a model...", false));
+        if (button("Pick a model...", RAISED, INK, 0, IC_NONE, CUE_OPEN)) {
+            browse(win, PICK_PROP + k, Glb);
+        }
+        ImGui::SetItemTooltip("Your own in its place: a .glb standing up and facing +Z, %d triangles at most", KIT_MAX_TRIS);
+        return;
+    }
+    row_label("Own prop", U(170));
+    ImVec2 p = ImGui::GetCursorScreenPos();
+    float h = ImGui::GetFrameHeight();
+    ImGui::PushClipRect(p, ImVec2(p.x + U(128), p.y + h), true);
+    ImGui::GetWindowDrawList()->AddText(ImVec2(p.x, p.y + (h - ImGui::GetTextLineHeight()) / 2), MINT_LIGHT, short_path(T.prop[k]));
+    ImGui::PopClipRect();
+    ImGui::SetCursorScreenPos(ImVec2(p.x + U(134), p.y));
+    if (icon_button("##noprop", IC_EYE_OFF, "Back to its hero's", RAISED, INK, h, CUE_DROP)) {
+        prop_pick(T, k, "");
+        return;
+    }
+    static const char *const At[3] = { "To its left", "To its back", "Up" };
+    static const char *const Turn[3] = { "Tip forward", "Lean to its left", "Turn to its right" };
+    bool taken = false, let_go = false, changed = false;
+    float size = o.scale * 100;
+    row_label("Size", U(110));
+    ImGui::SetNextItemWidth(U(110));
+    if (ImGui::DragFloat("##size", &size, 0.5f, PACK_PROP_SMALL * 100, PACK_PROP_BIG * 100, "%.0f%%", ImGuiSliderFlags_AlwaysClamp)) {
+        o.scale = size / 100;
+        changed = true;
+    }
+    let_go |= ImGui::IsItemDeactivatedAfterEdit();
+    // (in Blender's order and ways, as the posing panel's: the game's x, z and y, its y down)
+    float at[3] = { o.at[0], o.at[2], -o.at[1] + 0.0f }, turn[3] = { o.turn[0], o.turn[2], o.turn[1] };
+    ImGui::BeginGroup();
+    changed |= xyz_row("Move", at, 1, -PACK_PROP_FAR, PACK_PROP_FAR, "%.0f", At, &taken);
+    changed |= xyz_row("Turn", turn, 0.5f, -360, 360, "%.0f", Turn, &taken);
+    ImGui::EndGroup();
+    o.at[0] = at[0], o.at[1] = -at[2] + 0.0f, o.at[2] = at[1];
+    o.turn[0] = turn[0], o.turn[1] = turn[2], o.turn[2] = turn[1];
+    let_go |= ImGui::IsItemDeactivatedAfterEdit();
+    T.unsaved |= changed;
+    if (let_go) {
+        make_in_game(T);
+    }
+}
+
 // The game's card: whose ride or prop (or on foot, whose animations), Fit in seat where it sits in something, its own animations here
 // (each with its base's to go back to), and Update preview when a change wants the games to make it again
-void game_card(Tool &T) {
+void game_card(Tool &T, SDL_Window *win) {
     int k = T.kind, g = game_of(k);
     card("##game", TINT_MINT);
     ImGui::PushTextWrapPos(0);
@@ -5732,6 +5821,9 @@ void game_card(Tool &T) {
         }
     } else {
         ImGui::TextDisabled("Made from On foot's animations");
+    }
+    if (pack_kind_prop(k)) {
+        own_prop(T, win);
     }
     // where it sits in something (a tank's hatch, a race cart): drawn in to fit, as the game's heroes are, or as it's posed
     if (T.have_pose[k] && T.poses[k].cut) {
@@ -6430,7 +6522,7 @@ void player_bar(Tool &T, const KitMade *mk) {
 }
 
 // A game's page: its picture (the bones and tools over it) and timeline, and its cards on the right
-void game_page(Tool &T) {
+void game_page(Tool &T, SDL_Window *win) {
     ImVec2 avail = ImGui::GetContentRegionAvail();
     float right_w = U(356), gap = U(16), main_w = avail.x - right_w - gap;
     ImGui::BeginChild("##main", ImVec2(main_w, avail.y), 0, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
@@ -6496,7 +6588,7 @@ void game_page(Tool &T) {
     ImGui::EndChild();
     ImGui::SameLine(0, gap);
     ImGui::BeginChild("##cards", ImVec2(right_w, avail.y));
-    game_card(T);
+    game_card(T, win);
     card_gap();
     fade_card(T);
     card_gap();
@@ -7378,7 +7470,7 @@ void editor_window(Tool &T, SDL_Window *win) {
     } else if (T.page == PAGE_ALL) {
         all_games_page(T);
     } else {
-        game_page(T);
+        game_page(T, win);
     }
     if (T.ask_open) {
         ImGui::OpenPopup("Replace its own animation?");
@@ -7627,6 +7719,16 @@ extern "C" int kit_gui(const char *start, const char *mods, const char *game) {
             }
         }
     }
+    /* a test's: HEROTOOL_PROP=KIND=FILE.glb gives it its own there, as Own prop's Pick a model does (KIND= its hero's again) */
+    if (SDL_getenv("HEROTOOL_PROP") != nullptr && T.m != nullptr) {
+        const char *v = SDL_getenv("HEROTOOL_PROP"), *eq = SDL_strchr(v, '=');
+        for (int k = 0; eq != nullptr && k < PACK_KINDS; k++) {
+            if (pack_kind_prop(k) && SDL_strlen(pack_kind_name(k)) == (size_t)(eq - v) && SDL_strncmp(v, pack_kind_name(k), eq - v) == 0) {
+                prop_pick(T, k, eq + 1);
+                printf("herotool: %s\n", T.status);
+            }
+        }
+    }
     /* a test's: HEROTOOL_PAGE=N shows that page (-2 the model's, -1 all the games, a kind) */
     if (SDL_getenv("HEROTOOL_PAGE") != nullptr && T.m != nullptr) {
         T.page = SDL_atoi(SDL_getenv("HEROTOOL_PAGE"));
@@ -7796,6 +7898,8 @@ extern "C" int kit_gui(const char *start, const char *mods, const char *game) {
                 SDL_strlcpy(T.card, PickedPath, sizeof(T.card));
                 T.card_photo = false;
                 T.unsaved = true;
+            } else if (what >= PICK_PROP && what < PICK_PROP + PACK_KINDS) {
+                prop_pick(T, what - PICK_PROP, PickedPath);
             } else if (what >= PICK_VOICE && what < PICK_VOICE + PACK_VOICE_JOBS) {
                 SDL_strlcpy(T.voice[what - PICK_VOICE], PickedPath, sizeof(T.voice[0]));
             }

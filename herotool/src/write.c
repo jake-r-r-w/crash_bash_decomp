@@ -104,6 +104,20 @@ static int write_file(const char *path, const void *p, size_t n) {
     return ok;
 }
 
+int kit_prop_ok(const void *glb, size_t n, PackModel *pm, char *why, size_t why_size) {
+    if (!pack_model_read(glb, n, pm, why, why_size)) {
+        snprintf(why, why_size, "it isn't a model the game reads (a .glb, its textures PNGs inside it)");
+        return 0;
+    }
+    if (pm->ntri <= 0 || pm->ntri > KIT_MAX_TRIS || pm->nvert > KIT_MAX_VERTS) {
+        snprintf(why, why_size, "it has %d triangles and %d vertices, and the game draws %d and %d at most", pm->ntri, pm->nvert, KIT_MAX_TRIS,
+                 KIT_MAX_VERTS);
+        pack_model_free(pm);
+        return 0;
+    }
+    return 1;
+}
+
 int kit_write(const KitModel *m, const KitPack *p, const char *out, char *why, size_t why_size) {
     Buf bin = { 0 };
     Text json = { 0 }, anims = { 0 };
@@ -368,15 +382,31 @@ int kit_write(const KitModel *m, const KitPack *p, const char *out, char *why, s
             say(&hero, ",\n      \"template\": \"%s\"", p->kind_template[0]);
         }
         say(&hero, "\n    }");
-        /* each other game whose ride or prop is another hero's than its template's, or that it isn't drawn in to sit in */
+        /* each other game whose ride or prop is another hero's than its template's, or its own moved from where the game puts it, or
+           that it isn't drawn in to sit in */
         for (int k = 1; k < PACK_KINDS; k++) {
-            if (p->kind_template[k] != NULL && p->no_fit[k]) {
-                say(&hero, ",\n    \"%s\": { \"template\": \"%s\", \"fit\": false }", pack_kind_name(k), p->kind_template[k]);
-            } else if (p->kind_template[k] != NULL) {
-                say(&hero, ",\n    \"%s\": { \"template\": \"%s\" }", pack_kind_name(k), p->kind_template[k]);
-            } else if (p->no_fit[k]) {
-                say(&hero, ",\n    \"%s\": { \"fit\": false }", pack_kind_name(k));
+            const PackProp *o = &p->place[k];
+            int placed = p->prop[k] != NULL && (o->at[0] != 0 || o->at[1] != 0 || o->at[2] != 0 || o->turn[0] != 0 || o->turn[1] != 0
+                                                || o->turn[2] != 0 || (o->scale > 0 && o->scale != 1));
+            const char *and = "";
+
+            if (p->kind_template[k] == NULL && !p->no_fit[k] && !placed) {
+                continue;
             }
+            say(&hero, ",\n    \"%s\": { ", pack_kind_name(k));
+            if (p->kind_template[k] != NULL) {
+                say(&hero, "\"template\": \"%s\"", p->kind_template[k]);
+                and = ", ";
+            }
+            if (p->no_fit[k]) {
+                say(&hero, "%s\"fit\": false", and);
+                and = ", ";
+            }
+            if (placed) {
+                say(&hero, "%s\"prop\": { \"at\": [%.4g, %.4g, %.4g], \"turn\": [%.4g, %.4g, %.4g], \"scale\": %.4g }", and, o->at[0] + 0.0f,
+                    o->at[1] + 0.0f, o->at[2] + 0.0f, o->turn[0] + 0.0f, o->turn[1] + 0.0f, o->turn[2] + 0.0f, o->scale > 0 ? o->scale : 1);
+            }
+            say(&hero, " }");
         }
         say(&hero, "\n  }");
         /* its moves adjusted (the animation tools): each with a turn or a reach */
@@ -451,6 +481,40 @@ int kit_write(const KitModel *m, const KitPack *p, const char *out, char *why, s
         }
         SDL_DestroySurface(s);
         SDL_free(png);
+    }
+    /* its own rides and props, as they are: each checked the game can draw it */
+    for (i = 0; i < PACK_KINDS; i++) {
+        static PackModel pm;
+        size_t n;
+        void *glb;
+        char said[128];
+        int tris, verts;
+
+        if (!pack_kind_prop(i)) {
+            continue;
+        }
+        snprintf(path, sizeof(path), "%s/heroes/%s/prop_%s.glb", out, p->id, pack_kind_name(i));
+        if (p->prop[i] == NULL) {
+            if (p->clear_props) {
+                SDL_RemovePath(path);
+            }
+            continue;
+        }
+        glb = SDL_LoadFile(p->prop[i], &n);
+        if (glb == NULL || !kit_prop_ok(glb, n, &pm, said, sizeof(said))) {
+            snprintf(why, why_size, "its own %s prop %s: %s", pack_kind_name(i), p->prop[i], glb == NULL ? SDL_GetError() : said);
+            SDL_free(glb);
+            return 0;
+        }
+        tris = pm.ntri, verts = pm.nvert;
+        pack_model_free(&pm);
+        if (!write_file(path, glb, n)) {
+            snprintf(why, why_size, "can't write %s", path);
+            SDL_free(glb);
+            return 0;
+        }
+        SDL_free(glb);
+        printf("herotool: its own %s prop, %d triangles, %d vertices\n", pack_kind_name(i), tris, verts);
     }
     for (i = 0; i < PACK_VOICE_JOBS; i++) {
         size_t n;

@@ -30,6 +30,9 @@
  *   node port/tests/playtest.mjs heroes [ID ...]
  *       Whether the hero packs load (all of the repo's mods' by default), in a few seconds: one short game with them as the players,
  *       each made from its pack and drawn as itself. What a release or a change elsewhere checks of them, in place of `hero ID`.
+ *   node port/tests/playtest.mjs props
+ *       A pack's own rides and props (docs/HERO_PACKS.md, Props of its own), made by port/tests/props.mjs: each in its game, none refused,
+ *       the game the same at every step as without them, and shots on a contact sheet to look over.
  *   node port/tests/playtest.mjs mods
  *       Mods from a mods folder: zips of textures, of archive files and of patches to them, broken ones, and which wins, by the
  *       pictures of one mode.
@@ -102,6 +105,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { bps_make } from '../mods/bps.mjs';
+import { PROPS, pack_with_props } from './props.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const WINDOWS = process.platform === 'win32';
@@ -645,6 +649,55 @@ async function hero(args) {
 
         spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'port/tests/sheet.ps1', sheet, String(HERO_SHOTS.length), ...HERO_GAMES.flatMap(shots_of)], { cwd: ROOT, stdio: 'inherit' });
         console.log(`shots: ${sheet}`);
+    }
+    return report(results);
+}
+
+/* A hero with rides and props of its own (docs/HERO_PACKS.md, Props of its own): Bobby's pack with props.mjs's seven, in a game of each
+   kind they're in. Each is made with none refused, and each game goes just as it does with the same pack without them (its fingerprint's
+   the same at every step, but for the room their models take): they're only how it looks. The shots on one sheet, to look at. */
+async function props(args) {
+    const exe = option(args, '--exe', DEFAULT_EXE);
+    const dir = path.join(OUT, 'props');
+    const rel = p => path.relative(ROOT, path.join(dir, p)).replaceAll('\\', '/');
+    const results = [];
+    const games = HERO_GAMES.filter(g => [10, 14, 23, 25, 29, 28, 30].includes(g.mode));
+    const bobby = path.join(ROOT, 'port/mods/bobby/heroes/bobby');
+
+    /* made each time: one kept from a build before a change to the making would hide it */
+    process.env.CRASHBASH_HERO_CACHE = '0';
+    fs.rmSync(dir, { recursive: true, force: true });
+    pack_with_props(bobby, 'propped', path.join(dir, 'with', 'propped'));
+    pack_with_props(bobby, 'propped', path.join(dir, 'without', 'propped'));
+    for (const kind of Object.keys(PROPS)) {
+        fs.rmSync(path.join(dir, 'without', 'propped', 'heroes', 'propped', `prop_${kind}.glb`));
+    }
+    const shots_of = g => HERO_SHOTS.map((v, i) => rel(`m${g.mode}-${'abc'[i]}.png`));
+    const play = async (g, slot, mods) => run(exe, ['--mode', String(g.mode), '--skip-intro', '--skip-loading', '--turbo', '--fingerprints', '1',
+        '--tile', String(slot), String(AT_ONCE), '--frames', String(HERO_VBLANKS), '--mods-dir', rel(mods), '--mod', 'propped',
+        ...[0, 1, 2, 3].flatMap(p => ['--extra-hero', String(p), 'propped']),
+        ...(mods === 'with' ? HERO_SHOTS.flatMap((v, i) => ['--shot', String(v), shots_of(g)[i]]) : [])],
+        path.join(dir, `m${g.mode}-${mods}.txt`), { timeout: MODE_TIMEOUT });
+    /* (not the heap's part, nor 'all', which has it: their models are other sizes in it) */
+    const steps = text => text.split(/\r?\n/).filter(l => /^fp \d/.test(l)).map(l => l.replace(/ all \w+| heap \w+/g, ''));
+
+    for (let i = 0; i < games.length; i += AT_ONCE / 2) {
+        results.push(...await Promise.all(games.slice(i, i + AT_ONCE / 2).map(async (g, slot) => {
+            const [own, plain] = await Promise.all([play(g, slot * 2, 'with'), play(g, slot * 2 + 1, 'without')]);
+            const crash = crash_where(exe, own.text), a = steps(own.text), b = steps(plain.text);
+            const refused = own.text.match(/^hero packs: propped's own .*$/m)?.[0];
+            const apart = a.findIndex((l, k) => l !== b[k]);
+
+            return [g.game, crash != null || own.code !== 0 ? { pass: false, what: crash ?? `exit ${own.code}` }
+                : refused != null ? { pass: false, what: refused }
+                : !/^hero packs: propped made/m.test(own.text) ? { pass: false, what: 'not made' }
+                : a.length === 0 || a.length !== b.length || apart >= 0 ? { pass: false, what: `not the game it is without them: ${a.length} and ${b.length} steps, apart at ${apart}` }
+                : { pass: true, what: `${a.length} steps as without them` }];
+        })));
+    }
+    if (process.platform === 'win32') {
+        spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'port/tests/sheet.ps1', rel('sheet.png'), String(HERO_SHOTS.length), ...games.flatMap(shots_of)], { cwd: ROOT, stdio: 'inherit' });
+        console.log(`shots: ${rel('sheet.png')}`);
     }
     return report(results);
 }
@@ -2553,9 +2606,9 @@ async function replay(args) {
     return report(results);
 }
 
-const commands = { bosses, modes, adventure, challenges, same, hero, heroes, menu, mouse, pads, controls, identical, online, fuzz, shots, image, packs, mods, achievements, savestates, replay, crystal };
+const commands = { bosses, modes, adventure, challenges, same, hero, heroes, props, menu, mouse, pads, controls, identical, online, fuzz, shots, image, packs, mods, achievements, savestates, replay, crystal };
 if (commands[command] == null) {
-    console.log('node port/tests/playtest.mjs bosses|modes|adventure|challenges|same|hero|heroes|menu|mouse|pads|controls|identical|online|fuzz|shots|image|packs|mods|achievements|savestates|replay: see the top of this file');
+    console.log('node port/tests/playtest.mjs bosses|modes|adventure|challenges|same|hero|heroes|props|menu|mouse|pads|controls|identical|online|fuzz|shots|image|packs|mods|achievements|savestates|replay: see the top of this file');
     process.exit(2);
 }
 process.exit(await commands[command](rest));

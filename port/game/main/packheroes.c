@@ -18,6 +18,8 @@
 #include "../../platform/mods.h"
 #include "../../platform/herocache.h"
 
+#include "bash/packprop.h"
+
 #define PACK_TICKS 30.0f        /* the game's ticks a second: a clip's second is this many of its frames, times its subframes */
 #define PACK_JSON_BYTES (256 * 1024)
 #define PACK_GLB_BYTES (32 * 1024 * 1024)
@@ -85,6 +87,9 @@ static const s8 OffsetJob[HERO_SOUNDS] = {
 #define PACK_WAV_BYTES (8 * 1024 * 1024)
 
 static s32 make_pack(s32 slot, HeroMade *out);
+static OwnProp *prop_read(const PackSlot *s, s32 kind, s32 faces, s32 say);
+static void prop_free(OwnProp *p);
+static u8 *prop_file(s32 index, s32 kind, size_t *size);
 #define PACK_MAKE(name, def) static s32 make_##name(HeroMade *out) { return make_pack(EXTRA_##name - EXTRA_PACK1, out); }
 EXTRA_PACK_LIST(PACK_MAKE)
 #define PACK_MAKE_FN(name, def) make_##name,
@@ -163,6 +168,13 @@ static void slot_def(PackSlot *s, s32 slot) {
                          : s->info.template_said && s->info.template_hero > 0 ? s->info.template_hero : 0;
         d->kinds[k].template_hero = pk->template_hero > 0 ? pk->template_hero : s->info.template_hero;
         d->kinds[k].subframes = pk->subframes;
+        /* a prop of its own the game can draw, where the game draws something for the one it's in place of (herodef.h) */
+        if (k == KIND_BALL || k == KIND_POGO) {
+            OwnProp *own = prop_read(s, k, 0, 0);
+
+            d->kinds[k].own_prop = own != NULL;
+            prop_free(own);
+        }
     }
     /* each of its base's sound offsets: its own sound for a job it has the file of, its base's, or none */
     for (k = 0, n = 0; k < HERO_SOUNDS; k++) {
@@ -204,6 +216,13 @@ static s32 slot_put(s32 slot, s32 i) {
         sig = glb != NULL ? fnv(fnv(sig, &glb_size, sizeof(glb_size)), glb, glb_size < 65536 ? glb_size : 65536) : sig;
     }
     free(glb);
+    for (k = 0; i >= 0 && k < NUM_KINDS; k++) {
+        size_t size = 0;
+        u8 *prop = prop_file(i, k, &size);
+
+        sig = prop != NULL ? fnv(fnv(sig, &k, sizeof(k)), prop, size) : sig;
+        free(prop);
+    }
     if (sig == s->sig && (sig == 0 || HeroDefs[x] != NULL)) {
         free(json);
         s->index = i;
@@ -484,6 +503,177 @@ static s32 made_image(const PackImage *src, MadeImage *im) {
     return 1;
 }
 
+/* A model's faces, each corner's colour lit as it rests (game: its vertices then, in Crash Bash's axes; its normals the mean of its
+ * faces' at each place, across its seams). image_of: each of its images' among those made */
+static void faces_of(const PackModel *pm, const V3 *game, const MadeImage *images, const s32 *image_of, MadeFace *faces) {
+    static V3 normal[PACK_MAX_VERTS], lit_by[PACK_MAX_VERTS];
+    s32 i, j, c;
+
+    memset(normal, 0, sizeof(normal));
+    for (i = 0; i < pm->ntri; i++) {
+        const V3 *a = &game[pm->tri[i * 3]], *b = &game[pm->tri[i * 3 + 1]], *d = &game[pm->tri[i * 3 + 2]];
+        V3 e1 = { b->x - a->x, b->y - a->y, b->z - a->z }, e2 = { d->x - a->x, d->y - a->y, d->z - a->z };
+        V3 n = { e1.y * e2.z - e1.z * e2.y, e1.z * e2.x - e1.x * e2.z, e1.x * e2.y - e1.y * e2.x };
+
+        for (j = 0; j < 3; j++) {
+            V3 *to = &normal[pm->tri[i * 3 + j]];
+
+            to->x += n.x;
+            to->y += n.y;
+            to->z += n.z;
+        }
+    }
+    for (i = 0; i < pm->nvert; i++) {
+        V3 sum = normal[i];
+
+        for (j = 0; j < pm->nvert; j++) {
+            if (j != i && fabsf(game[j].x - game[i].x) < 0.5f && fabsf(game[j].y - game[i].y) < 0.5f
+                && fabsf(game[j].z - game[i].z) < 0.5f) {
+                sum.x += normal[j].x;
+                sum.y += normal[j].y;
+                sum.z += normal[j].z;
+            }
+        }
+        lit_by[i] = sum;
+    }
+    for (i = 0; i < pm->ntri; i++) {
+        MadeFace *f = &faces[i];
+        s32 im = pm->tri_image[i] >= 0 && pm->tri_image[i] < pm->nimages ? image_of[pm->tri_image[i]] : -1;
+
+        memset(f, 0, sizeof(*f));
+        f->image = im;
+        f->blend = pm->tri_blend[i] ? 0x8000 : 0;
+        for (j = 0; j < 3; j++) {
+            /* its corners the other way round: the game draws a face whose corners go round the other way to glTF's front, as
+             * Crash Bash's axes have it (drawn as glTF has them, it showed the inside of its far side and none of its near) */
+            s32 v = pm->tri[i * 3 + (3 - j) % 3];
+            V3 nn = lit_by[v];
+            float len = sqrtf(nn.x * nn.x + nn.y * nn.y + nn.z * nn.z), ll = sqrtf(PackLight.x * PackLight.x
+                          + PackLight.y * PackLight.y + PackLight.z * PackLight.z), lit = 0;
+
+            f->v[j] = v;
+            if (im >= 0) {
+                float w = (float)(images[im].units * 2), h = (float)images[im].h, u = pm->uv[v * 2] * w, t = pm->uv[v * 2 + 1] * h;
+
+                f->uv[j][0] = (u8)(u < 0 ? 0 : u > 255 ? 255 : u > w - 1 ? w - 1 : u + 0.5f);
+                f->uv[j][1] = (u8)(t < 0 ? 0 : t > 255 ? 255 : t > h - 1 ? h - 1 : t + 0.5f);
+            }
+            if (len > 0) {
+                lit = (nn.x * PackLight.x + nn.y * PackLight.y + nn.z * PackLight.z) / (len * ll);
+            }
+            lit = pm->tri_unlit[i] ? 1 : PACK_LIGHT_BASE + PACK_LIGHT_GAIN * ((1 + lit) / 2) * ((1 + lit) / 2);
+            for (c = 0; c < 3; c++) {
+                float value = pm->rgba[v * 4 + c] * 128 * lit;
+
+                f->rgb[0][j][c] = f->rgb[1][j][c] = (u8)(value > 255 ? 255 : value < 0 ? 0 : value);
+            }
+        }
+    }
+}
+
+/* --- what it rides or holds of its own (prop_KIND.glb; bash/packprop.h) --- */
+
+void pack_prop_pose(const PackModel *pm, s32 clip, float t, V3 *out) {
+    static PackTrs local[PACK_MAX_BONES];
+    static float world[PACK_MAX_BONES][16], skinned[PACK_MAX_VERTS * 3];
+    s32 v;
+
+    pack_pose_local(pm, clip, t, local);
+    pack_pose_world(pm, local, world);
+    pack_skin(pm, (const float(*)[16])world, skinned);
+    for (v = 0; v < pm->nvert; v++) {
+        out[v].x = skinned[v * 3];
+        out[v].y = -skinned[v * 3 + 1];
+        out[v].z = -skinned[v * 3 + 2];
+    }
+}
+
+static u8 *prop_file(s32 index, s32 kind, size_t *size) {
+    char file[32];
+
+    snprintf(file, sizeof(file), "prop_%s.glb", pack_kind_name(kind));
+    return pack_kind_prop(kind) ? mods_hero_file(index, file, PACK_GLB_BYTES, size) : NULL;
+}
+
+static void prop_free(OwnProp *p) {
+    if (p != NULL) {
+        free(p->faces);
+        made_images_free(p->images, p->nimages);
+        pack_model_free(&p->pm);
+        free(p);
+    }
+}
+
+/* A kind's own prop read, to prop_free; NULL if it has none, or one the game can't draw (why in the log, said once: say), which leaves its
+ * template's there. Only its model with no faces made if faces is 0 */
+static OwnProp *prop_read(const PackSlot *s, s32 kind, s32 faces, s32 say) {
+    static V3 at[PACK_MAX_VERTS];
+    s32 image_of[PACK_MAX_IMAGES], i;
+    char problem[64] = "";
+    size_t size = 0;
+    u8 *glb = prop_file(s->index, kind, &size);
+    OwnProp *p;
+    V3 lo, hi;
+    float big;
+
+    if (glb == NULL) {
+        return NULL;
+    }
+    p = calloc(1, sizeof(*p));
+    if (p == NULL || !pack_model_read(glb, size, &p->pm, problem, sizeof(problem))) {
+        if (say) {
+            /* (the reader's words are for a hero.glb) */
+            printf("hero packs: %s's own %s prop can't be read, so its template's is there: prop_%s.glb %s\n", s->info.id, pack_kind_name(kind),
+                   pack_kind_name(kind), strncmp(problem, "ITS HERO.GLB ", 13) == 0 ? problem + 13 : problem);
+        }
+        free(glb);
+        free(p);
+        return NULL;
+    }
+    free(glb);
+    if (p->pm.nvert > PACK_MAX_VERTS || p->pm.ntri > PACK_MAX_TRIS || p->pm.nvert <= 0 || p->pm.ntri <= 0) {
+        if (say) {
+            printf("hero packs: %s's own %s prop has %d vertices and %d triangles: the game draws %d and %d at most\n", s->info.id,
+                   pack_kind_name(kind), p->pm.nvert, p->pm.ntri, PACK_MAX_VERTS, PACK_MAX_TRIS);
+        }
+        prop_free(p);
+        return NULL;
+    }
+    pack_prop_pose(&p->pm, -1, 0, at);
+    lo = hi = at[0];
+    for (i = 1; i < p->pm.nvert; i++) {
+        lo.x = fminf(lo.x, at[i].x), lo.y = fminf(lo.y, at[i].y), lo.z = fminf(lo.z, at[i].z);
+        hi.x = fmaxf(hi.x, at[i].x), hi.y = fmaxf(hi.y, at[i].y), hi.z = fmaxf(hi.z, at[i].z);
+    }
+    big = fmaxf(hi.x - lo.x, fmaxf(hi.y - lo.y, hi.z - lo.z));
+    if (!(big > 1e-5f && big < 1e9f)) {
+        if (say) {
+            printf("hero packs: %s's own %s prop has no size\n", s->info.id, pack_kind_name(kind));
+        }
+        prop_free(p);
+        return NULL;
+    }
+    p->place = s->info.kinds[kind].prop;
+    if (!faces) {
+        return p;
+    }
+    if ((p->faces = malloc(sizeof(MadeFace) * (size_t)p->pm.ntri)) == NULL) {
+        prop_free(p);
+        return NULL;
+    }
+    for (i = 0; i < p->pm.nimages; i++) {
+        /* (one image left for its hero's own, which are first) */
+        image_of[i] = p->nimages < MADE_MAX_IMAGES - 1 && made_image(&p->pm.images[i], &p->images[p->nimages]) ? p->nimages++ : -1;
+    }
+    /* (about a hero's size, so its seams' corners are told apart as a hero's are) */
+    for (i = 0; i < p->pm.nvert; i++) {
+        at[i].x *= 300 / big, at[i].y *= 300 / big, at[i].z *= 300 / big;
+    }
+    faces_of(&p->pm, at, p->images, image_of, p->faces);
+    p->nfaces = p->pm.ntri;
+    return p;
+}
+
 /* --- its models --- */
 
 typedef struct {
@@ -729,7 +919,6 @@ static s32 make_pack(s32 slot, HeroMade *out) {
     static MadeAnim anims[PACK_MAX_ANIMS];
     static char names[PACK_MAX_ANIMS][PACK_ANIM_NAME];
     static float rest[PACK_MAX_VERTS * 3];
-    static V3 normal[PACK_MAX_VERTS];
     static PackTrs local[PACK_MAX_BONES];
     static float world[PACK_MAX_BONES][16];
     static s8 own_moves[PACK_MAX_ANIMS];
@@ -880,73 +1069,11 @@ static s32 make_pack(s32 slot, HeroMade *out) {
         rest_anim = nanims++;
     }
 
-    /* its faces, each corner's colour lit as it rests (its normals the mean of its faces' at each place, across its seams) */
     {
         static V3 game[PACK_MAX_VERTS];
 
         foot_frame(&TheFoot, rest_anim, 0, game);
-        memset(normal, 0, sizeof(normal));
-        for (i = 0; i < pm.ntri; i++) {
-            const V3 *a = &game[pm.tri[i * 3]], *b = &game[pm.tri[i * 3 + 1]], *d = &game[pm.tri[i * 3 + 2]];
-            V3 e1 = { b->x - a->x, b->y - a->y, b->z - a->z }, e2 = { d->x - a->x, d->y - a->y, d->z - a->z };
-            V3 n = { e1.y * e2.z - e1.z * e2.y, e1.z * e2.x - e1.x * e2.z, e1.x * e2.y - e1.y * e2.x };
-
-            for (j = 0; j < 3; j++) {
-                V3 *to = &normal[pm.tri[i * 3 + j]];
-
-                to->x += n.x;
-                to->y += n.y;
-                to->z += n.z;
-            }
-        }
-        for (i = 0; i < pm.nvert; i++) {
-            V3 sum = normal[i];
-
-            for (j = 0; j < pm.nvert; j++) {
-                if (j != i && fabsf(game[j].x - game[i].x) < 0.5f && fabsf(game[j].y - game[i].y) < 0.5f
-                    && fabsf(game[j].z - game[i].z) < 0.5f) {
-                    sum.x += normal[j].x;
-                    sum.y += normal[j].y;
-                    sum.z += normal[j].z;
-                }
-            }
-            rest[i * 3] = sum.x;
-            rest[i * 3 + 1] = sum.y;
-            rest[i * 3 + 2] = sum.z;
-        }
-    }
-    for (i = 0; i < pm.ntri; i++) {
-        MadeFace *f = &faces[i];
-        s32 im = pm.tri_image[i] >= 0 && pm.tri_image[i] < pm.nimages ? image_of[pm.tri_image[i]] : -1;
-
-        memset(f, 0, sizeof(*f));
-        f->image = im;
-        f->blend = pm.tri_blend[i] ? 0x8000 : 0;
-        for (j = 0; j < 3; j++) {
-            /* its corners the other way round: the game draws a face whose corners go round the other way to glTF's front, as
-             * Crash Bash's axes have it (drawn as glTF has them, it showed the inside of its far side and none of its near) */
-            s32 v = pm.tri[i * 3 + (3 - j) % 3];
-            const float *nn = &rest[v * 3];
-            float len = sqrtf(nn[0] * nn[0] + nn[1] * nn[1] + nn[2] * nn[2]), ll = sqrtf(PackLight.x * PackLight.x
-                          + PackLight.y * PackLight.y + PackLight.z * PackLight.z), lit = 0;
-
-            f->v[j] = v;
-            if (im >= 0) {
-                float w = (float)(images[im].units * 2), h = (float)images[im].h, u = pm.uv[v * 2] * w, t = pm.uv[v * 2 + 1] * h;
-
-                f->uv[j][0] = (u8)(u < 0 ? 0 : u > 255 ? 255 : u > w - 1 ? w - 1 : u + 0.5f);
-                f->uv[j][1] = (u8)(t < 0 ? 0 : t > 255 ? 255 : t > h - 1 ? h - 1 : t + 0.5f);
-            }
-            if (len > 0) {
-                lit = (nn[0] * PackLight.x + nn[1] * PackLight.y + nn[2] * PackLight.z) / (len * ll);
-            }
-            lit = pm.tri_unlit[i] ? 1 : PACK_LIGHT_BASE + PACK_LIGHT_GAIN * ((1 + lit) / 2) * ((1 + lit) / 2);
-            for (c = 0; c < 3; c++) {
-                float value = pm.rgba[v * 4 + c] * 128 * lit;
-
-                f->rgb[0][j][c] = f->rgb[1][j][c] = (u8)(value > 255 ? 255 : value < 0 ? 0 : value);
-            }
-        }
+        faces_of(&pm, game, images, image_of, faces);
     }
 
     memset(&mm, 0, sizeof(mm));
@@ -1011,11 +1138,20 @@ static s32 make_pack(s32 slot, HeroMade *out) {
        docs/HERO_PACKS.md, Templates) */
     {
         s32 templates[NUM_KINDS];
+        OwnProp *props[NUM_KINDS];
 
         for (i = 0; i < NUM_KINDS; i++) {
             templates[i] = s->info.kinds[i].template_hero > 0 ? s->info.kinds[i].template_hero : s->info.template_hero;
         }
+        for (i = 0; i < NUM_KINDS; i++) {
+            props[i] = prop_read(s, i, 1, 1);
+        }
+        pack_follow_props(props);
         pack_follow_all(s->info.id, &pm, TheFoot.k, TheFoot.ground, faces, pm.ntri, images, nimages, templates, out);
+        pack_follow_props(NULL);
+        for (i = 0; i < NUM_KINDS; i++) {
+            prop_free(props[i]);
+        }
     }
     card_and_sounds(s, out);
     printf("hero packs: %s made, %d triangles, %d vertices, %d bones, %d clips, %d textures, %d bytes on foot%s\n", s->info.id, pm.ntri,

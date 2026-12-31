@@ -21,6 +21,7 @@
 #include "bash/heromake.h"
 #include "bash/bonusheroes.h"
 #include "bash/packtemplate.h"
+#include "bash/packprop.h"
 #include "../../platform/heropack.h"
 #include "../../platform/heroadjust.h"
 
@@ -697,6 +698,269 @@ void pack_follow_fits(const s32 *no_fit) {
 
 static Packed ThePack;
 
+/* --- what it rides or holds: its template's, or its own (bash/packprop.h) --- */
+
+static OwnProp *const *OwnProps; /* the pack's, by KIND_, for the kinds being made (pack_follow_props), or NULL */
+static const OwnProp *Own;       /* the one in the kind being made, or NULL, */
+static struct {
+    Mat m;                       /* and how its model goes to where it is as the hero followed first moves: at m p scale + to, */
+    float scale;
+    V3 to;
+    s32 still;                   /* what it goes on doing: nothing (its frame is its own), else as its template's corners (ids) move */
+    s16 ids[FOLLOW_PART_MAX];
+    s32 nids;
+    s32 clip[FOLLOW_MOVES];      /* each move's clip of its own (KIND/MOVE or MOVE), -1 as it rests */
+} OwnFit;
+
+void pack_follow_props(OwnProp *const *props) {
+    OwnProps = props;
+}
+
+static s32 prop_count(const Follow *c) {
+    return Own != NULL ? Own->pm.nvert : c->prop.nvert;
+}
+
+/* A turn of so many degrees about each of the axes, x first */
+static Mat mat_turn(const float *deg) {
+    Mat r;
+    s32 axis, i;
+
+    memset(&r, 0, sizeof(r));
+    r.m[0][0] = r.m[1][1] = r.m[2][2] = 1;
+    for (axis = 0; axis < 3; axis++) {
+        float a = deg[axis] * 3.14159265f / 180;
+        s32 u = (axis + 1) % 3, v = (axis + 2) % 3;
+        Mat t;
+
+        memset(&t, 0, sizeof(t));
+        for (i = 0; i < 3; i++) {
+            t.m[i][i] = i == axis ? 1 : cosf(a);
+        }
+        t.m[u][v] = -sinf(a);
+        t.m[v][u] = sinf(a);
+        r = mat_mul(&t, &r);
+    }
+    return r;
+}
+
+/* The box of n points turned by m */
+static void turned_box(const Mat *m, const V3 *at, s32 n, V3 *lo, V3 *hi) {
+    s32 k;
+
+    for (k = 0; k < n; k++) {
+        V3 q = mat_apply(m, at[k]);
+
+        *lo = k == 0 ? q : v3(fminf(lo->x, q.x), fminf(lo->y, q.y), fminf(lo->z, q.z));
+        *hi = k == 0 ? q : v3(fmaxf(hi->x, q.x), fmaxf(hi->y, q.y), fmaxf(hi->z, q.z));
+    }
+}
+
+static s32 any_strip(void *ctx, const V3 *rest, s32 n, s32 textured) {
+    (void)ctx, (void)rest, (void)n, (void)textured;
+    return 1;
+}
+
+/* How high something's back is under its rider, about (x, z): of the tops of it at the points round there, the middle one (a fin's higher,
+ * a gap's lower), or 1e9 if there's nothing there. at: corner k of face i */
+#define SEAT_ROUND 40
+static int float_order(const void *a, const void *b);
+
+static float seat_of(const V3 *(*at)(const Follow *c, s32 i, s32 k), const Follow *c, s32 nfaces, float x, float z) {
+    float top[25];
+    s32 i, j, dx, dz, n = 0;
+
+    for (i = 0; i < 25; i++) {
+        top[i] = 1e9f;
+    }
+
+    for (i = 0; i < nfaces; i++) {
+        const V3 *a = at(c, i, 0), *b = at(c, i, 1), *d = at(c, i, 2);
+        float area = (b->x - a->x) * (d->z - a->z) - (d->x - a->x) * (b->z - a->z);
+
+        for (dx = -2; dx <= 2 && fabsf(area) > 1e-3f; dx++) {
+            for (dz = -2; dz <= 2; dz++) {
+                float px = x + (float)(dx * SEAT_ROUND) / 2, pz = z + (float)(dz * SEAT_ROUND) / 2;
+                float u = ((px - a->x) * (d->z - a->z) - (d->x - a->x) * (pz - a->z)) / area;
+                float v = ((b->x - a->x) * (pz - a->z) - (px - a->x) * (b->z - a->z)) / area;
+
+                if (u >= 0 && v >= 0 && u + v <= 1) {
+                    j = (dx + 2) * 5 + dz + 2;
+                    top[j] = fminf(top[j], a->y + u * (b->y - a->y) + v * (d->y - a->y));
+                }
+            }
+        }
+    }
+    qsort(top, 25, sizeof(top[0]), float_order);
+    while (n < 25 && top[n] < 1e8f) {
+        n++;
+    }
+    return n > 0 ? top[n / 2] : 1e9f;
+}
+
+static V3 OwnAt[PF_MAX_VERTS]; /* its own prop where own_fit has put it */
+
+static const V3 *seat_theirs(const Follow *c, s32 i, s32 k) {
+    return &c->ref[c->prop.corner_of[c->prop.faces[i].v[k]]];
+}
+static const V3 *seat_own(const Follow *c, s32 i, s32 k) {
+    (void)c;
+    return &OwnAt[Own->faces[i].v[k]];
+}
+
+/* Its own prop put where its template's is as that first moves (c->ref), as big, and its middle there; then moved, turned and sized as its
+ * hero.json says:
+ * - a pogo stick as tall, standing where it stands; for a hero on something else (a jetpack, springs), as tall against them as Crash's is
+ *   against him (POGO_TALL), under them;
+ * - a mallet as long, its handle through the hand, stood along the way from there to its head;
+ * - a car, a cart: as long, on the same ground (a Ballistix car where the game's own is: the hero's model has only its levers);
+ * - a fish, a dino: as long, its back where theirs is under its rider;
+ * - a keg as big round (a box would be bigger round a keg that's tipped).
+ * 0 if there's nothing there to put it by */
+#define POGO_TALL 0.5f
+#define MALLET_BELOW 0.12f /* a mallet's handle goes on below the hand, by this much of it above */
+static s32 own_fit(Packed *p) {
+    static V3 at[PF_MAX_VERTS], theirs[FOLLOW_CORNERS];
+    const Follow *c = &p->c;
+    s32 kind = c->kind->kind, n = 0, k, i, tall = kind == KIND_POGO || kind == KIND_MALLET;
+    V3 up = { 0, -1, 0 }, hand = { 0, 0, 0 }, lo = { 0, 0, 0 }, hi = lo, tlo = lo, thi = lo, mid, to;
+    Mat stand, back, turn;
+    float size, tsize;
+
+    memset(&OwnFit, 0, sizeof(OwnFit));
+    for (k = 0; k < c->prop.corners; k++) {
+        if (c->prop.in_part[k]) {
+            theirs[n++] = c->ref[k];
+        }
+    }
+    if (kind == KIND_BALL) {
+        GamePart car;
+
+        if (hm_game_part_of(DB_BallsVehicle, 3, any_strip, NULL, &car)) {
+            for (k = n = 0; k < car.corners && n < FOLLOW_CORNERS; k++) {
+                theirs[n++] = car.rest[k];
+            }
+            hm_part_free(&car);
+        }
+        OwnFit.still = 1;
+    }
+    if (n < 3) {
+        return 0;
+    }
+    if (kind == KIND_MALLET) {
+        /* along its handle: from the end nearest his hand to the farthest from it */
+        V3 head = { 0, 0, 0 };
+        float far = 0;
+
+        hand = mid_of(c->ref, c->hand[c->kind->carry - 1], c->nhand[c->kind->carry - 1]);
+
+        for (k = 0; k < n; k++) {
+            far = fmaxf(far, vlen(vsub(theirs[k], hand)));
+        }
+        for (k = i = 0; k < n; k++) {
+            if (vlen(vsub(theirs[k], hand)) > far * 0.6f) {
+                head = vadd(head, theirs[k]), i++;
+            }
+        }
+        up = vnorm(vsub(vmul(head, 1.0f / (float)i), hand));
+    }
+    stand = mat_arc(v3(0, -1, 0), up);
+    for (i = 0; i < 3; i++) {
+        for (k = 0; k < 3; k++) {
+            back.m[i][k] = stand.m[k][i];
+        }
+    }
+    /* both measured stood up */
+    memset(&turn, 0, sizeof(turn));
+    turn.m[0][0] = turn.m[1][1] = turn.m[2][2] = 1;
+    pack_prop_pose(&Own->pm, -1, 0, at);
+    turned_box(&turn, at, Own->pm.nvert, &lo, &hi);
+    turned_box(&back, theirs, n, &tlo, &thi);
+    if (kind == KIND_MALLET) {
+        V3 held = mat_apply(&back, hand);
+
+        thi = v3(held.x, fmaxf(thi.y, held.y + (held.y - tlo.y) * MALLET_BELOW), held.z);
+        tlo = v3(held.x, tlo.y, held.z);
+    } else if (kind == KIND_POGO && c->kind->grip == NULL) {
+        V3 all_lo, all_hi, feet = vmul(vadd(p->feet_ref[0], p->feet_ref[1]), 0.5f);
+
+        turned_box(&turn, c->ref, c->prop.corners, &all_lo, &all_hi);
+        thi = v3(feet.x, all_hi.y, feet.z);
+        tlo = v3(feet.x, all_hi.y - (all_hi.y - all_lo.y) * POGO_TALL, feet.z);
+    }
+    size = tall ? hi.y - lo.y : fmaxf(hi.x - lo.x, fmaxf(hi.y - lo.y, hi.z - lo.z));
+    tsize = tall ? thi.y - tlo.y : fmaxf(thi.x - tlo.x, fmaxf(thi.y - tlo.y, thi.z - tlo.z));
+    if (kind == KIND_KEGS) {
+        V3 om = vmul(vadd(lo, hi), 0.5f), tm = vmul(vadd(tlo, thi), 0.5f);
+
+        for (k = 0, size = 0; k < Own->pm.nvert; k++) {
+            size = fmaxf(size, vlen(vsub(at[k], om)));
+        }
+        for (k = 0, tsize = 0; k < n; k++) {
+            tsize = fmaxf(tsize, vlen(vsub(theirs[k], tm)));
+        }
+    }
+    if (size <= 0) {
+        size = fmaxf(hi.x - lo.x, hi.z - lo.z);
+    }
+    OwnFit.scale = tsize / size * Own->place.scale;
+    mid = vmul(vadd(lo, hi), 0.5f);
+    to = vmul(vadd(tlo, thi), 0.5f);
+    if (kind != KIND_KEGS) {
+        to.y = thi.y - (hi.y - lo.y) * OwnFit.scale / 2;
+    }
+    to = mat_apply(&stand, to);
+    if (kind == KIND_SPLASH || kind == KIND_DINO) {
+        /* its back under its rider */
+        V3 hips = mid_of(c->ref, c->hips, c->nhips);
+        float theirs_at, own_at;
+
+        for (k = 0; k < Own->pm.nvert; k++) {
+            OwnAt[k] = vadd(vmul(vsub(at[k], mid), OwnFit.scale), to);
+        }
+        theirs_at = seat_of(seat_theirs, c, c->prop.nfaces, hips.x, hips.z);
+        own_at = seat_of(seat_own, c, Own->nfaces, hips.x, hips.z);
+        if (theirs_at < 1e8f && own_at < 1e8f) {
+            to.y += theirs_at - own_at;
+        }
+    }
+    to = vadd(to, v3(Own->place.at[0], Own->place.at[1], Own->place.at[2]));
+    turn = mat_turn(Own->place.turn);
+    OwnFit.m = mat_mul(&turn, &stand);
+    OwnFit.to = vsub(to, vmul(mat_apply(&OwnFit.m, mid), OwnFit.scale));
+    /* how it moves: a kind whose prop has a frame is measured in it, so it's still there; else as its template's corners go */
+    OwnFit.still |= c->kind->frame != NULL;
+    for (k = 0, i = (n + FOLLOW_PART_MAX - 1) / FOLLOW_PART_MAX, n = 0; k < c->prop.corners && !OwnFit.still; k++) {
+        if (c->prop.in_part[k] && n++ % i == 0 && OwnFit.nids < FOLLOW_PART_MAX) {
+            OwnFit.ids[OwnFit.nids++] = (s16)k;
+        }
+    }
+    return 1;
+}
+
+/* Each vertex of what it rides or holds in frame f of move a, where it is against the hero followed (L, their corners there) */
+static const V3 *prop_at(const Packed *p, s32 a, float f, const V3 *L) {
+    static V3 at[PF_MAX_VERTS];
+    const Follow *c = &p->c;
+    Moved mv;
+    s32 k, frames = c->anims[a].frames, clip = Own != NULL ? OwnFit.clip[a] : -1;
+
+    if (Own == NULL) {
+        for (k = 0; k < c->prop.nvert; k++) {
+            at[k] = L[c->prop.corner_of[k]];
+        }
+        return at;
+    }
+    pack_prop_pose(&Own->pm, clip, clip >= 0 && frames > 1 ? Own->pm.clips[clip].length * f / (float)(frames - 1) : 0, at);
+    if (!OwnFit.still) {
+        hm_fit(c->ref, L, OwnFit.ids, OwnFit.nids, &mv);
+    }
+    for (k = 0; k < Own->pm.nvert; k++) {
+        at[k] = vadd(vmul(mat_apply(&OwnFit.m, at[k]), OwnFit.scale), OwnFit.to);
+        at[k] = OwnFit.still ? at[k] : hm_moved(&mv, at[k]);
+    }
+    return at;
+}
+
 /* its trunk's frame as it rests: up its spine, across its shoulders, forward */
 static Mat pack_frame(const Packed *p) {
     V3 up = vnorm(vsub(p->bone[p->pb[PB_CHEST]], p->bone[p->pb[PB_HIPS]]));
@@ -728,6 +992,25 @@ static s32 same_ci(const char *a, const char *b, size_t n) {
     return 1;
 }
 
+/* A model's clip for a kind's move: KIND/MOVE (heropack.c's kind names), or for a prop (plain) MOVE alone too; -1 none */
+static s32 move_clip(const PackModel *pm, s32 kind, const char *move, s32 plain) {
+    const char *kn = pack_kind_name(kind);
+    size_t kl = strlen(kn);
+    s32 k, found = -1;
+
+    for (k = 0; k < pm->nclips; k++) {
+        const char *name = pm->clips[k].name;
+
+        if (same_ci(name, kn, kl) && name[kl] == '/' && same_ci(name + kl + 1, move, strlen(move) + 1)) {
+            return k;
+        }
+        if (plain && found < 0 && same_ci(name, move, strlen(move) + 1)) {
+            found = k;
+        }
+    }
+    return found;
+}
+
 static void bear_fill_at(const Packed *p, const Moved *mv, const V3 *L, V3 *out);
 
 /* A move of its own clip (KIND/MOVE in its glTF) in place of the one it follows: its skeleton posed by that clip, across the length of
@@ -736,7 +1019,7 @@ static void bear_fill_at(const Packed *p, const Moved *mv, const V3 *L, V3 *out)
 static void pose_finish(Packed *p, const Moved *mv, V3 hips_at, s32 cut, const Mat *trunk, V3 *P, Mat *Q, V3 *out, s32 hand,
                         Mat *hand_turn, V3 *hand_was);
 static void pose_from_world(const Packed *p, const float (*world)[16], V3 anchor, float scale, V3 *P, Mat *Q);
-static Mat carry_clear(const Packed *p, const Follow *c, const V3 *L, V3 Hd, V3 at, V3 head);
+static Mat carry_clear(const Packed *p, const V3 *prop, s32 nprop, V3 Hd, V3 at, V3 head);
 
 static void own_frame(Packed *p, s32 a, float f, const Moved *mv, V3 hips_at, const V3 *L, V3 *out) {
     static PackTrs local[PACK_MAX_BONES];
@@ -749,6 +1032,8 @@ static void own_frame(Packed *p, s32 a, float f, const Moved *mv, V3 hips_at, co
     float t = frames > 1 ? p->pm->clips[p->own[a]].length * f / (float)(frames - 1) : 0;
     Mat trunk, hand_turn, carry;
     V3 hand_was;
+    const V3 *prop = prop_at(p, a, f, L);
+    s32 nprop = prop_count(c);
 
     pack_pose_local(p->pm, p->own[a], t, local);
     pack_pose_world(p->pm, local, world);
@@ -758,20 +1043,20 @@ static void own_frame(Packed *p, s32 a, float f, const Moved *mv, V3 hips_at, co
     if (fk->carry) {
         V3 Hd = mid_of(L, c->hand[ci], c->nhand[ci]), head = vadd(hips_at, mat_apply(&trunk, vsub(p->head_mid, p->bone[p->pb[PB_HIPS]])));
 
-        carry = carry_clear(p, c, L, Hd, P[hand], head);
+        carry = carry_clear(p, prop, nprop, Hd, P[hand], head);
     }
     pose_finish(p, mv, hips_at, fk->cut > 0, &trunk, P, Q, out, hand, &hand_turn, &hand_was);
     if (fk->carry) {
         V3 Hd = mid_of(L, c->hand[ci], c->nhand[ci]);
         Mat turn = mat_mul(&hand_turn, &carry);
 
-        for (k = 0; k < c->prop.nvert; k++) {
-            out[p->n + k] = hm_moved(mv, vadd(P[hand], mat_apply(&turn, vsub(L[c->prop.corner_of[k]], Hd))));
+        for (k = 0; k < nprop; k++) {
+            out[p->n + k] = hm_moved(mv, vadd(P[hand], mat_apply(&turn, vsub(prop[k], Hd))));
         }
         return;
     }
-    for (k = 0; k < c->prop.nvert; k++) {
-        out[p->n + k] = hm_moved(mv, L[c->prop.corner_of[k]]);
+    for (k = 0; k < nprop; k++) {
+        out[p->n + k] = hm_moved(mv, prop[k]);
     }
     bear_fill_at(p, mv, L, out);
 }
@@ -811,7 +1096,7 @@ static V3 feet_target(const Packed *p, const Follow *c, const V3 *L, s32 ci, s32
 /* What it carries (about its hand, at, from Crash's, Hd) turned out of its head (a ball at head) as little as it can be, by up to
  * CARRY_TURN_MOST: Crash's head is smaller, and his mallet over his shoulder went through the back of a bigger one (the user's word,
  * 2026-11-22). Its farthest corner from its hand turns away from the head's middle */
-static Mat carry_clear(const Packed *p, const Follow *c, const V3 *L, V3 Hd, V3 at, V3 head) {
+static Mat carry_clear(const Packed *p, const V3 *prop, s32 nprop, V3 Hd, V3 at, V3 head) {
     Mat none, turn;
     V3 far = { 0, 0, 0 }, m, h, away;
     float far_d = 0, best = 1e9f;
@@ -822,8 +1107,8 @@ static Mat carry_clear(const Packed *p, const Follow *c, const V3 *L, V3 Hd, V3 
     if (p->head_r <= 0) {
         return none;
     }
-    for (k = 0; k < c->prop.nvert; k++) {
-        V3 d = vsub(L[c->prop.corner_of[k]], Hd);
+    for (k = 0; k < nprop; k++) {
+        V3 d = vsub(prop[k], Hd);
 
         if (vlen(d) > far_d) {
             far_d = vlen(d), far = d;
@@ -841,8 +1126,8 @@ static Mat carry_clear(const Packed *p, const Follow *c, const V3 *L, V3 Hd, V3 
         float t = CARRY_TURN_MOST * (float)step / CARRY_TURN_STEPS, in = 0;
         Mat r = mat_arc(m, vadd(vmul(m, cosf(t)), vmul(away, sinf(t))));
 
-        for (k = 0; k < c->prop.nvert; k++) {
-            float d = p->head_r - vlen(vsub(vadd(at, mat_apply(&r, vsub(L[c->prop.corner_of[k]], Hd))), head));
+        for (k = 0; k < nprop; k++) {
+            float d = p->head_r - vlen(vsub(vadd(at, mat_apply(&r, vsub(prop[k], Hd))), head));
 
             in += d > 0 ? d : 0;
         }
@@ -1028,29 +1313,29 @@ static void arm_reach(const Packed *p, Mat *Q, V3 *P, s32 side, V3 target, V3 hi
  * tail and head, beside it): out from its hips' line towards its middle, as far as its body goes out that way at its height, less
  * CARRY_SNUG of its own width that way (held against it). Crash is thin, and his keg went through a wider body (the user's word,
  * 2026-11-22) */
-static V3 carry_push(const Packed *p, const Follow *c, const V3 *L, V3 Hd, V3 at, const Mat *turn, V3 hips_at, const Mat *R) {
+static V3 carry_push(const Packed *p, const V3 *prop, s32 nprop, V3 Hd, V3 at, const Mat *turn, V3 hips_at, const Mat *R) {
     V3 mid = { 0, 0, 0 }, d, none = { 0, 0, 0 };
     float lo = 1e9f, hi = -1e9f, in = 1e9f, out = -1e9f, body = -1e9f, head = -1e9f;
     s32 k, j;
 
-    if (c->prop.nvert <= 0) {
+    if (nprop <= 0) {
         return none;
     }
-    for (k = 0; k < c->prop.nvert; k++) {
-        V3 q = vadd(at, mat_apply(turn, vsub(L[c->prop.corner_of[k]], Hd)));
+    for (k = 0; k < nprop; k++) {
+        V3 q = vadd(at, mat_apply(turn, vsub(prop[k], Hd)));
 
         mid = vadd(mid, q);
         lo = q.y < lo ? q.y : lo;
         hi = q.y > hi ? q.y : hi;
     }
-    mid = vmul(mid, 1.0f / (float)c->prop.nvert);
+    mid = vmul(mid, 1.0f / (float)nprop);
     d = v3(mid.x - hips_at.x, 0, mid.z - hips_at.z);
     if (vlen(d) < 1) {
         return none;
     }
     d = vnorm(d);
-    for (k = 0; k < c->prop.nvert; k++) {
-        float t = vdot(vsub(vadd(at, mat_apply(turn, vsub(L[c->prop.corner_of[k]], Hd))), hips_at), d);
+    for (k = 0; k < nprop; k++) {
+        float t = vdot(vsub(vadd(at, mat_apply(turn, vsub(prop[k], Hd))), hips_at), d);
 
         in = t < in ? t : in;
         out = t > out ? t : out;
@@ -1113,7 +1398,8 @@ static void frame_at(void *ctx, s32 a, float f, V3 *out) {
     Moved mv;
     V3 H, hips_at, up_world = { 0, -1, 0 }, hints[2], carry_at = { 0, 0, 0 };
     Mat carry_turn;
-    s32 i, j, k, side;
+    const V3 *prop;
+    s32 i, j, k, side, nprop = prop_count(c);
 
     if (!hm_model_at(&c->prop, c->anim[a], f, F)) {
         memcpy(F, c->ref, sizeof(V3) * (size_t)c->prop.corners);
@@ -1179,6 +1465,7 @@ static void frame_at(void *ctx, s32 a, float f, V3 *out) {
         Q[k] = R;
         P[k] = vadd(hips_at, mat_apply(&R, vsub(p->bone[k], p->bone[p->pb[PB_HIPS]])));
     }
+    prop = prop_at(p, a, f, L);
     /* each arm reaching for Crash's hand: on its grip where he holds one, else where his is from his shoulder for its size; its elbow
      * bent his way. Crash's x > 0 side is the pack's left (glTF's +x, which stays +x in Crash Bash's axes) */
     for (side = 0; side < 2; side++) {
@@ -1203,8 +1490,8 @@ static void frame_at(void *ctx, s32 a, float f, V3 *out) {
         V3 Hd = mid_of(L, c->hand[ci], c->nhand[ci]), push;
 
         carry_at = P[p->pb[side ? PB_HAND_R : PB_HAND_L]];
-        carry_turn = carry_clear(p, c, L, Hd, carry_at, vadd(hips_at, mat_apply(&R, vsub(p->head_mid, p->bone[p->pb[PB_HIPS]]))));
-        push = fk->carry_kept ? carry_push(p, c, L, Hd, carry_at, &carry_turn, hips_at, &R) : v3(0, 0, 0);
+        carry_turn = carry_clear(p, prop, nprop, Hd, carry_at, vadd(hips_at, mat_apply(&R, vsub(p->head_mid, p->bone[p->pb[PB_HIPS]]))));
+        push = fk->carry_kept ? carry_push(p, prop, nprop, Hd, carry_at, &carry_turn, hips_at, &R) : v3(0, 0, 0);
         if (vlen(push) > 0) {
             carry_at = vadd(carry_at, push);
             arm_reach(p, Q, P, side, carry_at, hints[side]);
@@ -1275,13 +1562,13 @@ static void frame_at(void *ctx, s32 a, float f, V3 *out) {
     if (fk->carry) {
         V3 Hd = mid_of(L, c->hand[fk->carry - 1], c->nhand[fk->carry - 1]);
 
-        for (k = 0; k < c->prop.nvert; k++) {
-            out[p->n + k] = hm_moved(&mv, vadd(carry_at, mat_apply(&carry_turn, vsub(L[c->prop.corner_of[k]], Hd))));
+        for (k = 0; k < nprop; k++) {
+            out[p->n + k] = hm_moved(&mv, vadd(carry_at, mat_apply(&carry_turn, vsub(prop[k], Hd))));
         }
         return;
     }
-    for (k = 0; k < c->prop.nvert; k++) {
-        out[p->n + k] = hm_moved(&mv, L[c->prop.corner_of[k]]);
+    for (k = 0; k < nprop; k++) {
+        out[p->n + k] = hm_moved(&mv, prop[k]);
     }
     bear_fill_at(p, &mv, L, out);
 }
@@ -1682,9 +1969,12 @@ static s32 pack_follow_one(Packed *p, const FollowKind *fk, const MadeFace *face
     MadeFace *all = NULL;
     MadeImage *imgs = NULL;
     MadeModel mm;
+    const MadeFace *pfaces;
+    const MadeImage *pimages;
     float top = 0, sole = -1e9f;
-    s32 i, k, ok = 0, nfill = 0;
+    s32 i, k, ok = 0, nfill = 0, npfaces, npimages;
 
+    Own = NULL;
     memset(c, 0, sizeof(*c));
     c->kind = fk;
     if (fk->prop == NULL) {
@@ -1719,15 +2009,7 @@ static s32 pack_follow_one(Packed *p, const FollowKind *fk, const MadeFace *face
         c->anims[i].mesh = 0;
         c->anims[i].step = 1;
         /* a clip of its own for this kind's move, KIND/MOVE (heropack.c's kind names) */
-        p->own[i] = -1;
-        for (k = 0; k < p->pm->nclips && p->own[i] < 0; k++) {
-            const char *name = p->pm->clips[k].name, *kn = pack_kind_name(fk->kind);
-            size_t kl = strlen(kn);
-
-            if (same_ci(name, kn, kl) && name[kl] == '/' && same_ci(name + kl + 1, fk->moves[i], strlen(fk->moves[i]) + 1)) {
-                p->own[i] = k;
-            }
-        }
+        p->own[i] = move_clip(p->pm, fk->kind, fk->moves[i], 0);
     }
     if (!hm_model_at(&c->prop, c->anim[0], 0, c->ref)) {
         goto done;
@@ -1833,46 +2115,79 @@ static s32 pack_follow_one(Packed *p, const FollowKind *fk, const MadeFace *face
     if (fk->paint != NULL) {
         fk->paint(c);
     }
-    nfill = fk->lit && nfaces + c->prop.nfaces + BearFill.nfaces <= MADE_MAX_FACES ? BearFill.nfaces : 0;
+    Own = OwnProps != NULL ? OwnProps[fk->kind] : NULL;
+    if (Own != NULL && ((fk->prop == NULL && fk->kind != KIND_BALL) || !own_fit(p))) {
+        printf("hero packs: %s's own %s can't be put where the game's is\n", p->id != NULL ? p->id : "", fk->what);
+        Own = NULL;
+    }
+    pfaces = Own != NULL ? Own->faces : c->prop.faces;
+    npfaces = Own != NULL ? Own->nfaces : c->prop.nfaces;
+    pimages = Own != NULL ? Own->images : c->prop.images;
+    npimages = Own != NULL ? Own->nimages : c->prop.nimages;
+    npimages = nimages + npimages > MADE_MAX_IMAGES ? MADE_MAX_IMAGES - nimages : npimages;
+    for (i = 0; Own != NULL && i < fk->nmoves; i++) {
+        OwnFit.clip[i] = move_clip(&Own->pm, fk->kind, fk->moves[i], 1);
+    }
+    nfill = fk->lit && nfaces + npfaces + BearFill.nfaces <= MADE_MAX_FACES ? BearFill.nfaces : 0;
     BearFills = nfill > 0 ? BearFill.nvert : 0;
-    all = malloc(sizeof(MadeFace) * (size_t)(nfaces + c->prop.nfaces + nfill));
-    imgs = malloc(sizeof(MadeImage) * (size_t)(nimages + c->prop.nimages + 1));
-    if (all == NULL || imgs == NULL || nfaces + c->prop.nfaces > MADE_MAX_FACES) {
+    all = malloc(sizeof(MadeFace) * (size_t)(nfaces + npfaces + nfill));
+    imgs = malloc(sizeof(MadeImage) * (size_t)(nimages + npimages + 1));
+    if (all == NULL || imgs == NULL || nfaces + npfaces > MADE_MAX_FACES) {
         goto done;
     }
     for (k = 0; k < nfill; k++) {
-        MadeFace *f = &all[nfaces + c->prop.nfaces + k];
+        MadeFace *f = &all[nfaces + npfaces + k];
 
         *f = BearFill.faces[k];
         for (i = 0; i < 3; i++) {
-            f->v[i] += p->n + c->prop.nvert;
+            f->v[i] += p->n + prop_count(c);
         }
     }
     memcpy(all, faces, sizeof(MadeFace) * (size_t)nfaces);
-    for (k = 0; k < c->prop.nfaces; k++) {
+    for (k = 0; k < npfaces; k++) {
         MadeFace *f = &all[nfaces + k];
 
-        *f = c->prop.faces[k];
+        *f = pfaces[k];
+        /* (a texture past the most there can be: left plain) */
+        f->image = f->image < npimages ? f->image : -1;
         for (i = 0; i < 3; i++) {
             f->v[i] += p->n;
         }
         f->image = f->image >= 0 ? f->image + nimages : -1;
     }
     memcpy(imgs, images, sizeof(MadeImage) * (size_t)nimages);
-    memcpy(imgs + nimages, c->prop.images, sizeof(MadeImage) * (size_t)c->prop.nimages);
+    memcpy(imgs + nimages, pimages, sizeof(MadeImage) * (size_t)npimages);
     memset(&mm, 0, sizeof(mm));
     mm.faces = all;
-    mm.nfaces = nfaces + c->prop.nfaces + nfill;
+    mm.nfaces = nfaces + npfaces + nfill;
     mm.meshes = 1;
     mm.images = imgs;
-    mm.nimages = nimages + c->prop.nimages;
+    mm.nimages = nimages + npimages;
     mm.anims = c->anims;
     mm.nanims = fk->nmoves;
-    mm.nvert = p->n + c->prop.nvert + BearFills;
+    mm.nvert = p->n + prop_count(c) + BearFills;
     mm.rest_anim = 0;
     mm.frame = pack_frame_at;
     mm.points = fk == &MapKind ? pack_points_at : NULL;
     mm.ctx = p;
+    if (Own != NULL) {
+        /* as tall as with its template's prop, so its own plays the same */
+        static V3 plain[PF_MAX_VERTS + FOLLOW_CORNERS + 512];
+        const OwnProp *own = Own;
+        float high = 1e9f, low = -1e9f;
+
+        Own = NULL;
+        pack_frame_at(p, 0, 0, plain);
+        for (k = 0; k < (nfaces + c->prop.nfaces) * 3; k++) {
+            s32 v = k < nfaces * 3 ? faces[k / 3].v[k % 3] : p->n + c->prop.faces[k / 3 - nfaces].v[k % 3];
+
+            high = plain[v].y < high ? plain[v].y : high;
+            low = plain[v].y > low ? plain[v].y : low;
+        }
+        Own = own;
+        mm.top = (s16)high;
+        mm.low = (s16)low;
+    }
     if (fk->lit) {
         /* the second mesh the same faces charred, its LIGHT on it (as ride_make's) */
         for (k = 0; k < mm.nfaces; k++) {
@@ -1891,9 +2206,9 @@ static s32 pack_follow_one(Packed *p, const FollowKind *fk, const MadeFace *face
     for (i = 0; i < fk->nmoves; i++) {
         own_moves[i] = (s8)(p->own[i] >= 0);
     }
-    if (ok && pose_dump_begin(p, fk->kind, c->prop.nvert, fk->carry ? p->pb[fk->carry - 1 == 1 ? PB_HAND_L : PB_HAND_R] : -1, fk->cut > 0,
+    if (ok && pose_dump_begin(p, fk->kind, prop_count(c), fk->carry ? p->pb[fk->carry - 1 == 1 ? PB_HAND_L : PB_HAND_R] : -1, fk->cut > 0,
                               c->anims, fk->nmoves, own_moves)) {
-        static V3 tmp[PF_MAX_VERTS + FOLLOW_CORNERS + 512];
+        static V3 tmp[PF_MAX_VERTS * 2 + 512];
         s32 frames = 0;
 
         for (i = 0; i < fk->nmoves; i++) {
@@ -1904,6 +2219,7 @@ static s32 pack_follow_one(Packed *p, const FollowKind *fk, const MadeFace *face
         pose_dump_end(p, frames);
     }
 done:
+    Own = NULL;
     free(all);
     free(imgs);
     hm_part_free(&c->prop);

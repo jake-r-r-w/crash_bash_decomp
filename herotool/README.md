@@ -66,6 +66,9 @@ The strip along the top has a page for each game (the arrow beside the hero's na
 makes it there. The first time takes a moment, while the game makes it.
 
 - **On foot** can play its base's animations or its own. Other games can take the bear or the prop from another hero.
+- **Own prop**: your own pogo stick, Ballistix car, race cart, fish, mallet, dino or keg. **Pick a model** takes a `.glb` standing up and
+  facing +Z, 1365 triangles at most, with PNG textures. The game puts it where the usual one goes, and **Size**, **Move** and **Turn**
+  change that. The tank and the polar bear can't be changed.
 - **Its own animations**: change one and it becomes the hero's own. Pick a bone (click it, or on the timeline), then rotate, move
   or scale it with the gizmo (R, G, S). Each change is a key on the timeline at that frame:
   - **Fade** sets how many frames a key fades over, and how (Smooth, Bounce and so on). **Blend** flows it into the bone's next

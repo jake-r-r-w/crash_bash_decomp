@@ -27,6 +27,16 @@ typedef struct {
     int pace;
 } PackStand;
 
+/* A pack's own ride or prop in a kind (its file prop_KIND.glb; docs/HERO_PACKS.md, Props of its own), against where the game puts it,
+ * as big as its template's and where that is: moved (the game's units), turned about its own middle (degrees) and made bigger. The axes
+ * are the game's: x to the hero's left, y down, z to its back */
+typedef struct {
+    float at[3], turn[3], scale;
+} PackProp;
+#define PACK_PROP_FAR 1000   /* "at" at most either way, */
+#define PACK_PROP_SMALL 0.1f /* and "scale" */
+#define PACK_PROP_BIG 5.0f
+
 typedef struct {
     PackStand stands[PACK_MAX_STANDS];
     int nstands;
@@ -37,6 +47,7 @@ typedef struct {
     int template_hero;              /* the original hero whose model of this kind it follows, its moves and what it rides or holds
                                      * (1 Crash to 8 Rilla Roo; PackInfo.template_hero if 0): docs/HERO_PACKS.md, Templates. -1
                                      * ("own"): none, its own moves there, though it says a template (on foot) */
+    PackProp prop;                  /* where its own prop goes there (prop_KIND.glb), against where the game fits it: "prop" */
     int no_fit;                     /* "fit": false: not drawn in to sit in a tank's hatch or a race cart (its own adjustments fit it,
                                      * hiding bones: the user's word, 2026-11-22) */
 } PackKind;
@@ -105,6 +116,8 @@ int pack_info_read(const char *text, size_t size, PackInfo *out, char *problem, 
 /* A kind's name in hero.json ("foot", "polar", ...), and its number from one; -1 if it isn't one */
 const char *pack_kind_name(int kind);
 int pack_kind_named(const char *name);
+/* Whether a kind's ride or prop can be a pack's own, prop_KIND.glb: not on foot, the podium or the bear, nor a tank, which the game draws */
+int pack_kind_prop(int kind);
 
 /* --- hero.glb --- */
 
