@@ -208,6 +208,15 @@ process_info *BattleChain[6] = {
     &MainMenu, &PlayersMenu, &CharSelect, &LevelSelect, &TeamMode, &BattleOptions,
 };
 process_info **BattleChainResume = &BattleChain[3];
+/* PC: one player's Adventure, loaded online: the guest's pick, and then the save (online.h) */
+static void GuestLeaveInit(void) {
+    guest_join();
+    music_request(-1);
+    GotoProcess(&LevelLoadProcess, 0x200);
+}
+static process_info GuestLeave = { GuestLeaveInit, 0, TitlesLeaveRender, 0, 0 };
+static process_info *GuestChain[4] = { &MainMenu, &CharSelect, &GuestLeave, &MainMenu };
+
 process_info *AdventureChain[6] = {
     &MainMenu, &NewLoadMenu, &PlayersMenu, &CharSelect, &TitlesLeave, &MainMenu,
 };
@@ -756,7 +765,25 @@ void TitlesInitLevel(void) {
         core_process = 0;
         ResetGameState();
         g->levelFlags |= 0x200;
-        process_control_init(&MenuProcessControl, settings()->launcher ? &SettingsMenu : &MainMenu);
+        if (guest_wanted() >= 0) {
+            /* as the main menu's ADVENTURE and its players menu have two players' */
+            s32 i;
+
+            g->players = 2;
+            g->maxPlayers = 2;
+            g->teams = 1;
+            g->teamLeader[0] = 0;
+            g->teamLeader[1] = 2;
+            for (i = 0; i < 4; i++) {
+                g->teammateChoice[i] = g->teammates[i] = (s8)(i ^ 1);
+                g->heroCpu[i] = i >= 2;
+            }
+            g->levelFlags |= 4;
+            MenuChainPos = &GuestChain[1];
+            process_control_init(&MenuProcessControl, &CharSelect);
+        } else {
+            process_control_init(&MenuProcessControl, settings()->launcher ? &SettingsMenu : &MainMenu);
+        }
         break;
     case 0x29:
         p = BattleChainResume;
@@ -1692,6 +1719,7 @@ void PlayersMenuInit(void) {
 void MainMenuInit(void) {
     GameState *g;
     MainMenuCursor = 0;
+    guest_forget();
     ResetGameState();
     g = GAME;
     g->mode = 0x28;
@@ -2068,6 +2096,20 @@ void CharSelectInit(void) {
         }
     }
     ShuffleCharSelectors();
+    if (guest_wanted() >= 0) {
+        /* PC: the save's own player is who they were: that card's taken at once, and the guest starts on another */
+        for (i = 0; i < 8 && CharCards[i].hero != guest_host_hero(); i++) {
+        }
+        CharSelectors[0].idx = i & 7;
+        CharSelectors[0].pad14[6]++;
+        if (CharSelectors[1].idx == CharSelectors[0].idx) {
+            CharSelectors[1].idx = (CharSelectors[1].idx + 1) & 7;
+        }
+        for (i = 0; i < 2; i++) {
+            CharSelectors[i].dst->unk4 = CharCards[CharSelectors[i].idx].x + CharSelectorOffsets[i].x;
+            CharSelectors[i].dst->unk8 = CharCards[CharSelectors[i].idx].y + CharSelectorOffsets[i].y;
+        }
+    }
 }
 
 void ShuffleCharSelectors(void) {

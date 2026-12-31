@@ -30,4 +30,12 @@ void online_strip_draw(void);
 /* PC: a save state's few words (platform/savestate.c), once a frame, offline */
 void savestate_text_draw(void);
 
+/* PC: a guest in an online game of one player's Adventure (engine/gameflow.c; docs/PORT.md, Adventure online). A save made by one player
+   that's loaded in an online game is for two in it: slot is the save chosen, until the guest has picked a hero (the character select,
+   titles.c), and guest_join then loads it with them in it. */
+s32 guest_wanted(void);        /* the slot whose save is waiting for its guest, or -1 */
+s32 guest_host_hero(void);     /* the hero its own player has */
+void guest_forget(void);       /* back at the main menu: nobody's waiting, and nobody's a guest */
+void guest_join(void);         /* the picks are made (GAME's heroChoice and teamSide): the save's loaded */
+
 #endif

@@ -733,6 +733,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: Adventure online from a save the host made alone (the user's ask; PORT.md, Adventure online): the joiner picks a hero and is in it, and it stays the host's own
+  save. It used to load as one player's, with the joiner only watching. In `playtest.mjs online`. Not yet played between two homes.
 - 2026-12-31: the crystal Battles after the user played El Pogo Loco and Pogo Padlock (PORT.md, Battle's crystal levels). A round ended the moment the last person was
   out, with no word why: now the computer's play on, with FORCE VICTORY, in all six games with knock-outs. El Pogo Loco's fuses went by the Battle's difficulty; Pogo
   Padlock had nobody needing to steal, and now landing on the others' squares takes them. The Adventure's own were checked against `src/`, function by function: the same.

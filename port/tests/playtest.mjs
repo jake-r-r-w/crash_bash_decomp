@@ -74,6 +74,7 @@
  *       game's fingerprint after every step; and through the launcher's ONLINE screens, hosting, finding and joining. About two
  *       minutes.
  *   node port/tests/playtest.mjs online --android
+ *       (--only TEXT: just the games with that in their names, of those started from the command line.)
  *       An online game between this PC, hosting, and Android's emulator, joining it: the Battle above, matched step for step.
  *   node port/tests/playtest.mjs online --play [2|3|4] [--demo] [--delay STEPS] [--lag MS] [--loss N]
  *       Online play on this PC to try yourself: copies of the game side by side, each at its launcher, to host in one and join in the
@@ -1247,6 +1248,7 @@ async function online(args) {
         return online_android(args);
     }
     const only_heroes = flag(args, '--heroes');
+    const only = option(args, '--only', null);
     const dir = path.join(OUT, 'online');
     const rel = p => path.relative(ROOT, path.join(dir, p)).replaceAll('\\', '/');
     const late = ['--net-lag', '40', '--net-loss', '10'];
@@ -1276,6 +1278,10 @@ async function online(args) {
         { name: 'a crystal Battle', machines: 2, want: 'crystal', level: 'JUNGLE BASH', presses: m => [...(m === 0 ? press(760, '8000') : []), ...online_presses(m, 2)] },
         { name: 'El Pogo Loco\'s crystal Battle, four machines, packets late and lost', machines: 4, want: 'crystal', level: 'EL POGO LOCO', all: late, host: ['--net-delay', '30'], presses: m => [
             ...(m === 0 ? [[720, '20'], [745, '20'], [770, DOWN], [795, DOWN], [820, '8000']].flatMap(([v, b]) => press(v, b)) : []), ...online_presses(m, 4)] },
+        /* one player's Adventure, loaded by the host: the joiner picks a hero, and the test's player (tests/adventureplayer.c), on both
+           machines alike, wins a trophy and saves (its walk to the save computer can't be steered with presses a second late, so no lag). The save's still one player's, with the trophy, and the joiner's own files are left alone */
+        { name: 'the host\'s Adventure, a guest in it', machines: 2, want: 'adventure', save: 'adventure', all: ['--skip-loading', '--adventure-resume'], host: ['--net-delay', '3'],
+            end: 36000, presses: m => (m === 0 ? [] : [[900, '20'], [960, CROSS], [1050, CROSS], [1200, CROSS]].flatMap(([v, b]) => press(v, b))) },
         /* the host's mouse in the game's menus (game/main/menumouse.c): BATTLE and the players screen's one row clicked, and at the end
            paused, QUIT GAME and YES clicked; its presses go to the joiner as any do, so the games stay the same and both quit */
         { name: 'the host\'s mouse in the game\'s menus', machines: 2, want: 'quit', presses: m => m !== 0 ? online_presses(m, 2) : [
@@ -1416,7 +1422,7 @@ async function online(args) {
             head.writeUInt32LE(data.length, 8);
             head.writeUInt32LE(crc32(data), 12);
             fs.mkdirSync(path.join(dir, `saves${k}-0`), { recursive: true });
-            fs.writeFileSync(path.join(dir, `saves${k}-0`, 'slot2.sav'), Buffer.concat([head, data]));
+            fs.writeFileSync(path.join(dir, `saves${k}-0`, c.save === 'adventure' ? 'slot1.sav' : 'slot2.sav'), Buffer.concat([head, data]));
         }
         return Promise.all(Array.from({ length: c.machines }, (_, m) => run(exe, ['--skip-intro', '--pretend-pads', '1', '--fingerprints', '1',
             ...(c.real ? [] : ['--turbo', '--draw-every', '60']), '--tile', String(slot + m), String(slots), '--saves', rel(`saves${k}-${m}`),
@@ -1447,6 +1453,16 @@ async function online(args) {
                 : !new RegExp(`^players ${c.machines}, `, 'm').test(runs[m].text) ? `machine ${m + 1} never reached the ${c.machines}-player game`
                 : parted != null ? `machine ${m + 1}'s game differs from the host's from ${parted}`
                 : !c.real && c.presses == null && !gone && [...runs[m].text.matchAll(/^mode 40 at vblank/gm)].length !== 2 ? `machine ${m + 1} wasn't back at the title at the end` : null;
+        }
+        if (wrong == null && c.want === 'adventure') {
+            const saved = fs.readFileSync(path.join(dir, `saves${k}-0`, 'slot1.sav')).subarray(16), state = saved.subarray(8);
+            const theirs = fs.readdirSync(path.join(dir, `saves${k}-1`)).filter(f => f.endsWith('.sav'));
+
+            wrong = !runs.every(r => /^adventure: a guest plays/m.test(r.text)) ? 'nobody joined the save'
+                : !runs.every(r => /^adventure: saved$/m.test(r.text)) ? 'it was never saved'
+                : state[0x26] !== 1 || state.subarray(0x4C, 0x50).join() !== '1,2,3,4' ? `the save isn't its player's any more: ${state[0x26]} players, heroes ${state.subarray(0x4C, 0x50).join()}`
+                : state[0xE4 + 14] !== 1 ? 'the save hasn\'t the trophy they won'
+                : theirs.length !== 0 ? `the joiner's own saves were written: ${theirs.join(', ')}` : null;
         }
         if (wrong == null && c.want === 'crystal') {
             const level = runs.map(r => /^level: (.*?) \(mode \d+\).*, crystal, online$/m.exec(r.text)?.[1]);
@@ -1503,7 +1519,7 @@ async function online(args) {
     };
     /* flat out first, then the ones in real time, then hero packs': each lot together, in a grid */
     for (const which of only_heroes ? ['heroes'] : ['fast', 'real', 'heroes']) {
-        const lot = cases.map((c, k) => [c, k]).filter(([c]) => (c.lot ?? (c.real ? 'real' : 'fast')) === which);
+        const lot = cases.map((c, k) => [c, k]).filter(([c]) => (c.lot ?? (c.real ? 'real' : 'fast')) === which && (only == null || c.name.includes(only)));
         const slots = lot.reduce((n, [c]) => n + c.machines, 0);
         let slot = 0;
 
@@ -1513,6 +1529,9 @@ async function online(args) {
             slot += c.machines;
             return play(c, k, from, slots).then(runs => judge(c, k, runs));
         })));
+    }
+    if (only != null) {
+        return report(results);
     }
     /* the pack's game again, with nobody else: its record names the pack, which has to be in a mod that's on here too */
     {
