@@ -2419,6 +2419,7 @@ s32 Bank_Tiles(s32 arg0) {
         }
     }
     if (count != 0) {
+        crystal_note("banked", arg0);
         eng = Heroes[arg0].hero_eng;
         Handle_Score(arg0, (eng->XYZ.x + 0x800) >> 9, (eng->XYZ.z + 0x800) >> 9, count);
     }
@@ -2447,7 +2448,10 @@ void Handle_Score(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         Heroes[arg0].hero_score -= arg3;
     } else if ((g->levelFlags & 0x80) && g->mode == 0xB) {
         if (Heroes[arg0].hero_score < arg3) {
+            crystal_note("best go", arg0);
             Heroes[arg0].hero_score = arg3;
+        } else {
+            crystal_note("lesser go", arg0);
         }
     } else {
         Heroes[arg0].hero_score += arg3;
@@ -4591,6 +4595,7 @@ void Plot_PogoProjectile(NAS *arg0) {
                         if (!(h->hero_status & 0x800)) {
                             if (arg0->UserInfo.user2 == 3 && !(padlock_corners() && slot->status == 6)) {
                                 do {
+                                    crystal_note("stole all", me);
                                     Tiles_PlayerIsStealing(me, i);
                                     PlaySfx(0x552, NULL, &h->hero_eng->XYZ, 0x1000, 0x1E00, 0);
                                 } while (0);
@@ -6797,6 +6802,7 @@ void Fire_RocketInDir(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 void Player_SetPoisoned(u32 arg0) {
     if (!(PogoPlay[arg0].flags & 1)) {
         PogoOutTimer[arg0] = 0x2D;
+        crystal_note("poisoned", arg0);
     }
     PogoPlay[arg0].flags |= 1;
 }
@@ -7099,6 +7105,7 @@ bool SetTile_PogoFour(s32 arg0, s32 arg1, s32 arg2, bool arg3) {
             }
             return 1;
         }
+        crystal_note("landed on another's", arg0);
         return 0;
     }
     if (crystal_rules_for_person(arg0)) {

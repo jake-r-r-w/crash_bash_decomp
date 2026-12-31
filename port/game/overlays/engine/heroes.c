@@ -540,6 +540,14 @@ void ProcessHeroes(void) {
    in the games that have always put players out, and this says whether it's been pressed. Asked every step while the round's on. */
 static s32 CrystalFinish;
 
+/* PC: a crystal Battle's rule as it happens to a player, for the crystal play test, which checks each level's does, to everyone */
+int printf(const char *, ...);
+void crystal_note(const char *rule, s32 player) {
+    if (settings()->no_save && crystal_battle()) {
+        printf("crystal: %s, player %d%s\n", rule, player, player >= 0 && player < 4 && GAME->heroCpu[player] == 0 ? ", a person" : "");
+    }
+}
+
 static void crystal_finish(void) {
     CrystalFinish = 1;
 }

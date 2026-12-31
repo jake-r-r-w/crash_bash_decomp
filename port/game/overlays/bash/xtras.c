@@ -636,6 +636,7 @@ void PlotCrate(NAS *arg0) {
             BC038Release(fux);
             who = fux->player;
             if (who >= 0 && who < 4 && crystal_rules_for(who)) {
+                crystal_note("power-up blew up", who);
                 Heroes[who].hero_health = 2;
                 fux->whatami = 6;
                 PlayHitEffect(&eng->XYZ.x, (HitInfo *)fux, 0);

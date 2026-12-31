@@ -896,13 +896,14 @@ for it, where the Adventure's rule was for player 1, a teammate or people only:
 | Polar Panic | the energy bolts knock anyone |
 | Melt Panic | nobody can save themselves from falling |
 | Manic Panic | everyone starts on foot |
-| Swamp Fox | a torpedo each |
-| Desert Fox | its water (as in the Adventure) |
+| Swamp Fox | a torpedo each. The players' own mines take their usual damage: in the Adventure one is enough for a person, which the rules don't say |
+| Desert Fox | the submarine in its pool fires at anyone |
 | Jungle Fox | the totem pole attacks anyone |
-| Metal Fox | mines fall on anyone who hangs about, and one is enough. In the Adventure one mine's enough for a person in all four, which their rules don't say: not here |
-| Dot Dash, Dante's Dash | a missile, or a winged attack's egg, puts out the racer it hits, and the rest race on |
+| Metal Fox | mines fall on anyone who hangs about, and one is enough |
+| Dot Dash | a missile puts out the racer it hits, and the rest race on |
+| Dante's Dash | the pterodactyl goes for anyone |
 | Toxic Dash | sludge for everyone; the same laps when the time's up goes by who's further round |
-| Splash Dash | it speeds up (as in the Adventure) |
+| Splash Dash | the arms go round eight times as fast (as in the Adventure) |
 | Ring Ding | bursting a balloon that isn't your colour puts you out |
 | Dragon Drop | only the flashing zone scores, for everyone |
 | Mallet Mash | everyone's hammer makes shock waves |
@@ -920,7 +921,7 @@ is won by a person or lost, and a round nobody won takes everyone's rounds away.
 `crystal_rules_for`, and one for people and not the computer `crystal_rules_for_person`. The rules pages are the challenge's own. The
 computer's players know the rules that change how a crate's used (`bash_ai_take`, `bash_ai_open`), keep off a Nitro square's reach and off
 mushrooms, and otherwise play as they always do: they don't aim for Dragon Drop's flashing zone, or dodge a red ball. `playtest.mjs crystal`
-checks it, `--mode N --level-flags 81` starts one, and `10081` one in teams.
+checks it, each rule too: the game logs it as it happens to a player (`crystal_note`), and `--mode N --level-flags 81` starts one, and `10081` one in teams.
 
 ## RecompLauncher
 

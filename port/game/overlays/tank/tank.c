@@ -1912,6 +1912,7 @@ void TA_InitHero(u32 player) {
     if (((GameState *)g2)->mode == 5 && crystal_rules_for_person(player)) {
         if (crystal_battle()) {
             /* PC: a torpedo each, in a square round where player 1's starts */
+            crystal_note("torpedo", player);
             nas = CreateNAS(0x880 + (player & 1) * 0x100, 0, 0x880 + (player >> 1) * 0x100, 0x1322, 0x11);
         } else if (player == 0) {
             nas = CreateNAS(0x880, 0, 0x880, 0x1322, 0x11);
@@ -1970,6 +1971,7 @@ void TA_MoveHero(u32 player) {
         TankDropDelay <= 0 && (eng->XYZ.z > 0x400 || (u32)(eng->XYZ.x - 0x301) < 0xDFF)) {
         nas = CreateNAS(eng->XYZ.x, -0x8FC, eng->XYZ.z, 0x1308, 0x11);
         if (nas != NULL) {
+            crystal_note("mine dropped on", player);
             nas->UserInfo.status = 6;
             TankDropDelay = 60;
             nas->Engine->sub->entity = 0x202B;
@@ -4294,6 +4296,7 @@ void PlotMine(NAS *nas) {
     found:
         if (i >= 0) {
             if (((GameState *)GameInfo)->mode == 8 && crystal_rules_for_person(i)) {
+                crystal_note("mine hit", i);
                 DamageTankHero(i, 0x4B0);
             } else {
                 DamageTankHero(i, 0x3C);
@@ -4393,8 +4396,9 @@ found:
                 break;
             }
         }
-        /* PC: in the Adventure one mine's enough for a person in any crystal level, which only Metal Fox's rules are about: in a Battle, only there */
-        DamageTankHero(hit, crystal_rules_for_person(hit) && (!crystal_battle() || GameMode == 8) ? 0x4B0 : 0x3C);
+        /* PC: Swamp Fox's mines, the players' own: in its crystal challenge one's enough for a person, which its rules don't say, so in a
+           Battle it's the usual two */
+        DamageTankHero(hit, crystal_rules_for_person(hit) && !crystal_battle() ? 0x4B0 : 0x3C);
         ta = &TA_players[hit];
         ta->SpeedX = 0;
         ta->SpeedZ = 0;
@@ -4456,6 +4460,7 @@ void PlotTorpedo(NAS *nas) {
         h2->hero_health = 1;
         TA_players[player].Energy = 1;
         h2->hero_immunity = 0;
+        crystal_note("torpedo hit", player);
         DamageTankHero(player, 0x4B0);
     }
     pos = &eng->XYZ;
@@ -4631,6 +4636,7 @@ found:
         break;
     }
     if (((GameState *)GameInfo)->mode == 8 && crystal_rules_for_person(hit)) {
+        crystal_note("mine hit", hit);
         DamageTankHero(hit, 0x4B0);
     } else {
         DamageTankHero(hit, 0x3C);
@@ -5270,6 +5276,7 @@ void PlotPickupTA(NAS *nas) {
             v = 0x1E;
         } else {
             v = 0x4B0;
+            crystal_note("mine hit", hit);
         }
         DamageTankHero(hit, v);
         CreateNAS(eng->XYZ.x, eng->XYZ.y, eng->XYZ.z, 0x1306, 0x11);
@@ -5523,9 +5530,10 @@ void PlotPeriscope(NAS *nas) {
             break;
         }
         for (i = 0; i < 4; i++) {
-            if (Heroes[i].hero_name != 9 && !(Heroes[i].hero_status & 0xFA00) && GAME->heroCpu[i] == 0) {
+            if (Heroes[i].hero_name != 9 && !(Heroes[i].hero_status & 0xFA00) && crystal_rules_for_person(i)) {
                 e = Heroes[i].hero_eng;
                 if ((u32)(((eng->xform.rot.vy - get_angle(eng->XYZ.x - e->XYZ.x, eng->XYZ.z - e->XYZ.z)) & 0xFFF) - 0x15) >= 0xFD7U) {
+                    crystal_note("submarine", i);
                     fux->Status = 10;
                     fux->Counter = 0;
                     PlaySfx(0x4FC, NULL, &eng->XYZ, 0x1000, 0x1E00, 0);
@@ -5941,6 +5949,7 @@ void PlotTotemPole(NAS *nas) {
             if ((u32)(((eng->xform.rot.vy - get_angle(eng->XYZ.x - e->XYZ.x, eng->XYZ.z - e->XYZ.z)) & 0xFFF) - 0x15) < 0xFD7) {
                 continue;
             }
+            crystal_note("totem", i);
             fux->Status = 0xD;
             fux->Counter = 0;
             if (eng->sfx != NULL) {
