@@ -825,7 +825,8 @@ nine kinds of game where they do.
   file swims level under its rider with its fins going, and one that walks keeps its feet on its floor. It's moved by the game's thing
   where the rider sits (`seat_moved`: the two fifths of its corners nearest the hips), since the game's legs, neck and tail go their own
   ways and a fit to all of it leaves the rider as they stretch. A pod is squashed and stretched along its own axes as the game's is
-  (`ride_stretched`; a rigid fit can't).
+  (`ride_stretched`; a rigid fit can't), and gets smaller with it as its rider's shot out and it sinks away (under a third of its size
+  every way, the game's put it away and it isn't drawn).
 - **New words** beside it: `along=X,UP,Z,X,UP,Z[,R]` stands a piece from one place to another whichever way that leans (a keg, a hammer's head);
   `tube=R,R[,RIBS,DEEP]` makes a round bar there with a sheet's picture on it (a pogo stick, a spring, a bellows: Nitro-Fueled has neither pogo stick nor
   hammer); `cut=BOX` leaves out a model's loose parts in that box (`nfview --parts` lists them); `coat=R,G,B` paints what's white in its pictures;
@@ -873,6 +874,16 @@ game's size and in its place already. What wasn't: the flying fish (its move rol
 carts' cockpits, the pods' height and their stiffness, and the jet. **Left, because they're the rider's, not the mount's** (`pose.c`): on the bears Tiny, Dingodile, Koala
 Kong and Rilla Roo are so much bigger below the hips than the game's that the bear is inside them; Dingodile's jackhammer is where the game's is, inside the new
 Dingodile's belly, and he's small on it; Coco leans back off her stick; and the big heroes sit upright in a cart where the game's lean forward.
+
+**And in the recorded moves** (`CRASHBASH_REMASTER_MOVES`, every move of a rider's model at one place, the game's row over ours): two sub agents' reviews of the
+recordings from before this were gone through against new ones. Gone: the flying fish back to front in the idle and turning more every frame (its move's own turn, taken
+out), the rearing cub 7 to 10 pixels off the floor, the hatchling that never landed from its hops and left its rider at the top of the high jump (the T. rex lands within
+6 pixels of the game's in a 130 pixel picture and stays under its rider), and the pods' stiffness. Found by them and put right: a pod at its rider's launch stayed three fifths of its
+size where the game's shrinks to a fifth and sinks, so a normal pod stood under an empty seat. Not a fault: the ball cart's hull 12 to 15 pixels under the floor line.
+The game's cart isn't in a recording (it's another object, and only the handle bars are the hero's model), and in play the new cart's top and bottom are where the
+game's are. Left: where the game stretches rider and mount as one piece (the top of a dragon's high jump, a squash on landing) the T. rex keeps its shape, some 8 to 14
+pixels of a 130 pixel picture off the game's feet; a bear under Tiny stands 4 or 5 pixels up at the start of its idle; and a rider's own waist is drawn out in a thin line
+down to the pod as they're shot out, which is the hero's.
 
 **The sludge barrels** of its toxic arenas (banks 167 and 182, entity 20486) are Nitro-Fueled's `OctaneToxicBarrel`, stood up (`onend`), brimming with goo.
 

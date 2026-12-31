@@ -762,6 +762,10 @@ Newest first, a few lines each. Details are in the commits.
   Ride's jet is round the hero. Left, the rider's own (pose.c): the big heroes on the bears and upright in the carts, Dingodile's
   size on his jackhammer, Coco's lean. `follow` on the seven scenes by eye; `remasterqa.mjs check --all`: 0 of 84 fail, the 14 known as the baseline has them (Dragon
   Drop flashes 9.9 for 8, its dragons bigger and brighter than the egg: within the gate). Not played by hand.
+  After it, the recorded moves (`CRASHBASH_REMASTER_MOVES`) recorded again and checked against two sub agents' reviews of the old ones
+  (`scratch/rmqa/review/moves-1.md`, `moves-2.md`): the fish's turning, the floating cub and the hatchling's hops are gone; a pod now gets
+  smaller with the game's as its rider's shot out (it stopped at three fifths); the carts' hulls "under the floor line" are the recording's
+  (the game's cart isn't in it). REMASTER.md has the list, and what's left.
   Gotcha: the rides' lines were edited in `model.c` itself, so `scratch/nf/ride.py -b` would write the old ones back: the dragons',
   the pods' (their box, `whole` off, the deck's things 20 higher) and the jet's want the same change there first.
 

@@ -3649,12 +3649,15 @@ static int seat_moved(const RideParts *r, const SVECTOR *v, Moved *mv) {
 
 #define STRETCH_LEAST 0.6f
 #define STRETCH_MOST 1.8f
+#define STRETCH_GONE 0.35f /* smaller than this every way, the game's put it away: it isn't drawn */
 #define STRETCH_NONE 0.05f /* nearer its own size than this, it's its own size: the game's corners are whole numbers, and a kart isn't to shimmer */
 
 /* How much the game's thing is stretched along each of its own axes: its corners' spread now, with the turn `mv` undone, against theirs as
-   it first moved. The game squashes and stretches a pod as it sets off, lands and is hit, and a rigid fit can't. */
-static void ride_stretched(const RideParts *r, const SVECTOR *v, const Moved *mv, float by[3]) {
+   it first moved. The game squashes and stretches a pod as it sets off, lands and is hit, and a rigid fit can't. Returns 0 if the
+   game's is gone. */
+static int ride_stretched(const RideParts *r, const SVECTOR *v, const Moved *mv, float by[3]) {
     double sa[3] = { 0, 0, 0 }, sb[3] = { 0, 0, 0 }, saa[3] = { 0, 0, 0 }, sab[3] = { 0, 0, 0 };
+    float raw[3], most = 0;
     int i, k, n = 0;
 
     for (i = 0; i < r->nprop * 3; i++) {
@@ -3671,9 +3674,18 @@ static void ride_stretched(const RideParts *r, const SVECTOR *v, const Moved *mv
         const double var = n > 0 ? saa[k] - sa[k] * sa[k] / n : 0;
         float s = var > 1 ? (float)((sab[k] - sa[k] * sb[k] / n) / var) : 1;
 
+        most = fmaxf(most, s);
+        raw[k] = s;
         s = fabsf(s - 1) < STRETCH_NONE ? 1 : s > 1 ? s - STRETCH_NONE : s + STRETCH_NONE;
         by[k] = s < STRETCH_LEAST ? STRETCH_LEAST : s > STRETCH_MOST ? STRETCH_MOST : s;
     }
+    /* smaller every way than a squash makes it: the game's shrinking it away (a pod, to nothing, as its rider's shot out of it) */
+    if (most < STRETCH_LEAST) {
+        for (k = 0; k < 3; k++) {
+            by[k] = fmaxf(raw[k], 0);
+        }
+    }
+    return most >= STRETCH_GONE;
 }
 
 #define SEAT_SUITS 160.0f /* where a ball cart's rider's hips are when the cart's cockpit is under them (Crash's), from its middle back */
@@ -3716,8 +3728,8 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *ou
     remaster_ride_springs(r, v, &mv, &springs);
     /* a creature goes with the game's where its rider is, and a pod's squashed and stretched as the game's is */
     at_seat = seated && seat_moved(r, v, &seat);
-    if (r->kind == KIND_RACE) {
-        ride_stretched(r, v, &mv, stretch);
+    if (r->kind == KIND_RACE && !ride_stretched(r, v, &mv, stretch)) {
+        return;
     }
     /* a ball cart's cockpit under its rider: the cart (the "still" line with cut=) from its nose to its seat and from its seat to its tail
        made longer and shorter, so the seat's where the rider's hips are and its two ends where they were. The game's cart is open from
