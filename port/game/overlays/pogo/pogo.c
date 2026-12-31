@@ -1015,66 +1015,14 @@ void Update_Occupancy(void) {
     }
 }
 
-/* PC: a crystal Battle of Pogo Painter or El Pogo Loco, where a poisoned player is out: won by the last player or team with anyone still
-   in, or when the time's up, or no person's left in, by the most points of those who are. */
+/* PC: a crystal Battle of Pogo Painter or El Pogo Loco: a poisoned player is out */
 static void PogoWinner_CrystalBattle(s32 arg0, u16 arg1) {
-    GameState *g = GAME;
-    s32 in[4], points[4], win = -1, sides = 0, people = 0, people_in = 0, tied = 0;
-    s32 i, mate;
+    s32 in[4], i;
 
     for (i = 0; i < 4; i++) {
         in[i] = !(PogoPlay[i].flags & 1);
-        if (g->heroCpu[i] == 0) {
-            people++;
-            people_in += in[i];
-        }
     }
-    /* a side is a player, or a team by its leader */
-    for (i = 0; i < 4; i++) {
-        points[i] = Heroes[i].hero_score;
-        if (g->teams != 0) {
-            if (i != g->teamLeader[0] && i != g->teamLeader[1]) {
-                continue;
-            }
-            mate = Heroes[i].hero_teammate;
-            points[i] += Heroes[mate].hero_score;
-            if (!in[i] && !in[mate]) {
-                continue;
-            }
-        } else if (!in[i]) {
-            continue;
-        }
-        sides++;
-        if (win == -1 || points[i] > points[win]) {
-            win = i;
-            tied = 0;
-        } else if (points[i] == points[win]) {
-            tied = 1;
-        }
-    }
-    if (arg0 != -1 && sides > 1 && (people == 0 || people_in != 0 || tied)) {
-        return;
-    }
-    if (g->teams != 0) {
-        InitBigScore();
-    }
-    if (win == -1 || tied) {
-        g->winner[0] = 0;
-        g->exitFlags |= arg1;
-        for (i = 0; i < 4; i++) {
-            Heroes[i].hero_status |= 0x100;
-        }
-        return;
-    }
-    mate = g->teams != 0 ? Heroes[win].hero_teammate : win;
-    g->winner[0] = Heroes[win].hero_name;
-    if (g->teams != 0) {
-        g->winner[1] = Heroes[mate].hero_name;
-    }
-    g->exitFlags |= 0x800;
-    for (i = 0; i < 4; i++) {
-        Heroes[i].hero_status |= i == win || i == mate ? 0x200 : 0x400;
-    }
+    crystal_choose_winner(in, arg0 == -1, arg1);
 }
 
 void PogoWinner_Crystal(s32 arg0, u16 arg1) {

@@ -2251,7 +2251,7 @@ void DinoScoreGems(void) {
             sign = -1;
         }
         if (((GameState *)GameInfo)->levelFlags & 0x80) {
-            if (GAME->heroCpu[ext->player] == 0) {
+            if (crystal_rules_for_person(ext->player)) {
                 PlaySfx(0x6B1, NULL, NULL, 0x1000, 0x1E00, 0);
                 if (ext->value == 5 && (DinoTargetTimer == 2 || DinoScoreTimer == 2)) {
                     PlaySfx(0x6BE, NULL, NULL, 0x1000, 0x1E00, 0);
@@ -3888,7 +3888,7 @@ void DinoChooseWinner(s32 arg0, s32 arg1) {
     GameState *g = GAME;
 
     if (!(g->exitFlags & 0x801)) {
-        u16 f = g->levelFlags;
+        u16 f = challenge_flags();
 
         if (f & 0x40) {
             DinoChooseWinnerTeam(arg0, (u16)arg1);

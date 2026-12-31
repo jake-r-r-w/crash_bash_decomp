@@ -379,6 +379,7 @@ s32 ChaseHeroState[4][21] = {0};
 NAS *ChasePickup[1] = {0};
 NAS *ChaseBarrels[8] = {0};
 s32 ChaseRoundOver = 0;
+static u8 ChaseBombed[4]; /* PC: who the roaming bomb has hit, which in a crystal Battle puts a player out */
 s32 ChaseArenaRadius = 0;
 s32 ChaseArenaShrink = 0;
 s32 ChaseBarrelCount = 0;
@@ -726,6 +727,7 @@ void InitialiseCHASE(void) {
     ChaseScreen *scr;
 
     ChaseRoundOver = 0;
+    ChaseBombed[0] = ChaseBombed[1] = ChaseBombed[2] = ChaseBombed[3] = 0;
     World_floor_level = 0;
     Init_Clock(0x140, 0x1E, 0);
     if (((GameState *)GameInfo)->levelFlags & 0x40) {
@@ -1729,15 +1731,16 @@ void SetChaseHeroHit(s32 arg0) {
 void ChaseHeroHit(s32 arg0) {
     GameState *g;
 
-    if (ProcessHeroAnim(arg0) == 8 && ((g = (GameState *)GameInfo), (g->levelFlags & 0x80)) && g->heroCpu[arg0] == 0 &&
-        !(g->cheats & 2)) {
+    if (ProcessHeroAnim(arg0) == 8 && ((g = (GameState *)GameInfo), (g->levelFlags & 0x80)) &&
+        (crystal_battle() ? ChaseBombed[arg0] : g->heroCpu[arg0] == 0) && !(g->cheats & 2)) {
         HeroInfo *base = Heroes;
         HeroInfo *h = &base[arg0];
 
+        ChaseBombed[arg0] = 0;
         h->hero_immunity = 0;
         h->hero_hit += 0x28;
         SetHeroSeq(arg0, 0x61);
-        if (ChaseHeroState[arg0][0] == 0) {
+        if (ChaseHeroState[arg0][0] == 0 || crystal_battle()) {
             SetHeroAction(arg0, 0x76);
         } else {
             SetHeroAction(arg0, 0x71);
@@ -2566,7 +2569,7 @@ void PlotEgg(NAS *nas) {
         if (sub->entity == 0x4012) {
             sub->entity = 0x4000;
             i = BarrelNearHero(eng->XYZ.x, eng->XYZ.z, 0x600);
-            if (i >= 0 && GAME->heroCpu[i] == 0) {
+            if (i >= 0 && crystal_rules_for_person(i)) {
                 PlaySfx(0x759, NULL, &eng->XYZ, 0x1000, 0x1E00, 0);
                 fux->angle = get_angle(Heroes[i].hero_eng->XYZ.x - eng->XYZ.x,
                                        Heroes[i].hero_eng->XYZ.z - eng->XYZ.z);
@@ -2594,11 +2597,12 @@ void PlotEgg(NAS *nas) {
 
                     h = &hb[i];
                     if (h->hero_immunity == 0 && !(h->hero_status & 0xFA00)) {
+                        ChaseBombed[i] = 1;
                         SetHeroAction(i, (u16)HeroActHit);
                         ((void (*)())pad_rumble_big)(i, 0xA, 0xF0);  /* matching: Chase called it unprototyped, so 0xF0 goes as an int, not the s8 -16 */
                     }
                 }
-                if (GAME->heroCpu[i] == 0) {
+                if (GAME->heroCpu[i] == 0 && !crystal_battle()) {
                     ChaseHeroState[i][0] = 0;
                 }
             }
@@ -2619,6 +2623,7 @@ void PlotEgg(NAS *nas) {
                         d = z - Heroes[i].hero_eng->XYZ.z;
                         if (d >= -0x280 && d <= lim && ChaseRoundOver == 0 && Heroes[i].hero_immunity == 0 &&
                             !(Heroes[i].hero_status & 0xFA00)) {
+                            ChaseBombed[i] = 1;
                             SetHeroAction(i, (u16)HeroActHit);
                             ((void (*)())pad_rumble_big)(i, 0xA, 0xF0);  /* matching: Chase called it unprototyped, so 0xF0 goes as an int, not the s8 -16 */
                         }
@@ -3272,7 +3277,14 @@ void ChaseChooseWinner(s32 arg0, s32 arg1) {
     if (!(g->exitFlags & 0x801)) {
         u16 f = g->levelFlags;
 
-        if (f & 0x80) {
+        if (crystal_battle()) {
+            s32 in[4], i;
+
+            for (i = 0; i < 4; i++) {
+                in[i] = !(Heroes[i].hero_status & 0xE000);
+            }
+            crystal_choose_winner(in, arg0 == -1, (u16)arg1);
+        } else if (f & 0x80) {
             ChaseChooseWinnerScore(arg0, (u16)arg1);
         } else if (f & 0x20) {
             ChaseChooseWinnerScoreB(arg0, (u16)arg1);

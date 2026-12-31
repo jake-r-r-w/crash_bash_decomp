@@ -582,6 +582,15 @@ void SpinChooseWinner(s32 arg0, u16 arg1) {
     if (SPIN_GAME->exitFlags & 0x801) {
         return;
     }
+    if (crystal_battle()) {
+        s32 in[4];
+
+        for (i = 0; i < 4; i++) {
+            in[i] = !(Heroes[i].hero_status & 0xE000);
+        }
+        crystal_choose_winner(in, arg0 == -1, arg1);
+        return;
+    }
     found = 0;
     if (SPIN_GAME->levelFlags & 0x80) {
         for (i = 0; i < 4; i++) {
@@ -1448,7 +1457,7 @@ void PlotBalloon(NAS *nas) {
                                 SetHeroAction(owner, (u16)HeroActHit);
                                 if (SPIN_GAME->levelFlags & 0x80) {
                                     owner = fux->player;
-                                    if (owner == 0 || (SPIN_GAME->teams != 0 && owner == 1)) {
+                                    if (crystal_rules_for(owner)) {
                                         Heroes[owner].hero_health = 0;
                                         HeroTakeHit(fux->player, NULL, -1, 1, 8);
                                     }
@@ -1467,7 +1476,7 @@ void PlotBalloon(NAS *nas) {
                             SetHeroAction(owner, (u16)HeroActHit);
                             if (SPIN_GAME->levelFlags & 0x80) {
                                 owner = fux->player;
-                                if (owner == 0 || (SPIN_GAME->teams != 0 && owner == 1)) {
+                                if (crystal_rules_for(owner)) {
                                     Heroes[owner].hero_health = 0;
                                     HeroTakeHit(fux->player, NULL, -1, 1, 8);
                                 }

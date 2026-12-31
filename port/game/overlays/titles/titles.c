@@ -2390,11 +2390,9 @@ void LevelSelectInit(void) {
     LevelSelectCursor(0);
 }
 
-/* PC: whether the level chosen has a crystal Battle: those whose crystal rules have been made everyone's so far */
+/* PC: whether the level chosen has a crystal Battle: all 28 with a warp room's door, so all there are here */
 static s32 level_has_crystal(void) {
-    s32 mode = BattleArenas[(s8)GAME->arena].levels[(s8)GAME->arenaLevel].idx;
-
-    return mode < 4 || (mode >= 5 && mode <= 21) || (mode >= 23 && mode <= 26);
+    return BattleArenas[(s8)GAME->arena].levels[(s8)GAME->arenaLevel].idx <= 30;
 }
 
 /* PC: NORMAL or CRYSTAL, changed by Square, for a level that has both. The choice is the level flag itself, kept while other
