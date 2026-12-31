@@ -24,6 +24,9 @@
  *                                                              game's own at the same moments (out/SCENE_heroes.png; with --hero,
  *                                                              all 32 pictures of that one, out/SCENE_hero_N.png; --kept: of the
  *                                                              pictures already there)
+ *                                                              and how each was posed, a line a frame, in
+ *                                                              cap/SCENE_follow_r/pose-N.txt (pose.c's CRASHBASH_REMASTER_POSELOG:
+ *                                                              a hero the pose gave up on is a line ending 0)
  *   node port/tests/remasterqa.mjs strip SCENE X Y W H [--from N] [--count 16] [--scale 2]
  *                                                              a part of the picture over consecutive vblanks, the remaster's row
  *                                                              over the game's: how a prop moves
@@ -648,7 +651,7 @@ async function capture(set, scene, remaster, opts) {
             Held.add(slot);
             /* (the remaster's wind, water and fire flicker by the pictures drawn, not the clock: a shot takes a third of a second) */
             code = await run_game(set, [...args, ...shots], path.join(dir, `run-${from}.log`), { CRASHBASH_GFX_CLOCK: process.env.CRASHBASH_GFX_CLOCK ?? '' + opts.fps,
-                ...(opts.where && remaster ? { CRASHBASH_REMASTER_WHERE: path.join(dir, `where-${from}.txt`) } : {}) });
+                ...(opts.where && remaster ? { CRASHBASH_REMASTER_WHERE: path.join(dir, `where-${from}.txt`), CRASHBASH_REMASTER_POSELOG: path.join(dir, `pose-${from}.txt`) } : {}) });
             fs.rmSync(slot, { force: true });
             Held.delete(slot);
             got = shots.filter((s, i) => i % 3 === 2 && fs.existsSync(s)).length;

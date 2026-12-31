@@ -24,7 +24,9 @@ typedef struct {
 /* A hero's new model (one with a skeleton) posed as the game's hero is this frame: v, the n points of the game's model as it drew
    them (bank: which of the bank's models it is). 0 if it can't be: no skeleton, a model that isn't the hero on foot (only those
    have a map of where their joints are: bash/packtemplate.h), or bones the pose needs that the skeleton hasn't. slot: which hero
-   on screen, 0 to REMASTER_POSE_SLOTS - 1, each with its own room. A boss's joints are lists of points instead (pose.c, Bosses). */
+   on screen, 0 to REMASTER_POSE_SLOTS - 1, each with its own room. A boss's joints are lists of points instead (pose.c, Bosses).
+   1: posed from these points (or, Crash's whirl as he spins, stood in for it). 2: they're another mesh of a hero that's been posed, with no pose to be
+   told from them: it's as it last was. */
 int remaster_pose(int slot, int hero, int bank, const RemasterMesh *m, const SVECTOR *v, int n, RemasterPosed *out);
 /* Where a hero's joints were found on the game's model this frame, as the two ends of each bone between them (up to 10), for CRASHBASH_REMASTER_MOVES
    to show: how many */
