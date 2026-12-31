@@ -2394,7 +2394,7 @@ void LevelSelectInit(void) {
 static s32 level_has_crystal(void) {
     s32 mode = BattleArenas[(s8)GAME->arena].levels[(s8)GAME->arenaLevel].idx;
 
-    return mode < 4 || (mode >= 10 && mode <= 13);
+    return mode < 4 || (mode >= 10 && mode <= 21);
 }
 
 /* PC: NORMAL or CRYSTAL, changed by Square, for a level that has both. The choice is the level flag itself, kept while other
