@@ -481,15 +481,17 @@ function score_scene(name, out) {
    (the game plays a test run the same, and the remaster's own movement goes by the pictures drawn), so the margins are small:
    they're for a change to the game's play, which moves every number a little. */
 function against(res, was) {
-    const r = res.remaster, why = [];
+    const r = res.remaster, g = res.game ?? { flash: 0, strobe: 0, held: 0 }, why = [];
     let better = 0;
 
     if (was?.remaster == null) {
         return { worse: [], better: 0 };
     }
-    if (r.flash > was.remaster.flash * 1.15 + 1) why.push(`flash ${was.remaster.flash} -> ${r.flash}`);
-    if (r.strobe > was.remaster.strobe + 0.5) why.push(`strobe ${was.remaster.strobe}% -> ${r.strobe}%`);
-    if (r.moving > 200 && r.held > was.remaster.held + 5) why.push(`held ${was.remaster.held}% -> ${r.held}%`);
+    /* (more than it was, and more than the game's own: a scene that stops flashing has more of its movement left to be held, as
+       the game's own is, and that isn't worse) */
+    if (r.flash > was.remaster.flash * 1.15 + 1 && r.flash > g.flash) why.push(`flash ${was.remaster.flash} -> ${r.flash}`);
+    if (r.strobe > was.remaster.strobe + 0.5 && r.strobe > g.strobe) why.push(`strobe ${was.remaster.strobe}% -> ${r.strobe}%`);
+    if (r.moving > 200 && r.held > was.remaster.held + 5 && r.held > g.held) why.push(`held ${was.remaster.held}% -> ${r.held}%`);
     better += r.flash < was.remaster.flash * 0.85 - 1 ? 1 : 0;
     better += r.strobe < was.remaster.strobe - 0.5 ? 1 : 0;
     better += r.held < was.remaster.held - 5 ? 1 : 0;
