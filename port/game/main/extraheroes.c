@@ -881,6 +881,8 @@ s32 extra_hero_like(s32 player, s32 name) {
     }
     kind = kind_of(FlagFrom != NULL ? FlagFrom[PlayerBase[player]] : ModelsFrom[PlayerBase[player]]);
     like = HeroDefs[PlayerExtra[player]]->kinds[kind].like;
+    /* one that doesn't say plays as the hero it would rather borrow, whichever it has: the same whoever else is picked */
+    like = like > 0 ? like : HeroDefs[PlayerExtra[player]]->prefer;
     return like > 0 ? like : name;
 }
 

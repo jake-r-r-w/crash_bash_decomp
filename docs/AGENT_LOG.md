@@ -730,6 +730,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: a custom hero no longer takes an original hero's card in the character select (the user's word: Bobby picked, Crash couldn't be). It still borrows
+  a hero's number, one nobody has, and gives it up for another when a player or the computer picks that hero (titles.c, `extra_borrows`); a pack with no
+  template plays as its `prefer` whichever number it has (`extra_hero_like`). Bobby and Crash picked in both orders, and by the computer.
 - 2026-12-27: Release 1.8.0 (the user's go): the remaster (a beta, Windows only for now: said in the README, the launcher and the notes), the new launcher, and the fixes
   since 1.7.1. The full tests found a crash that was in `main` since the new launcher (PR 27, 2026-12-20), never released: `draw_owner` looked for the player's hero back along
   a subengine's `prev`, which a script's subengine or a loading screen's hasn't got, so the Adventure crashed as Papu Pummel began and an online Battle once as it

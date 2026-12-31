@@ -63,7 +63,8 @@ on show from N of M`).
 }
 ```
 
-- `prefer`: the original hero it borrows if nobody's playing it (`crash`, `coco`, `cortex`, `brio`, `tiny`, `kong`, `dingodile`,
+- `prefer`: the original hero whose number it borrows if nobody's playing it, else the first one nobody is: in the character select it
+  takes no card but its own, and moves to another number when a player picks the hero it had (2026-12-31) (`crash`, `coco`, `cortex`, `brio`, `tiny`, `kong`, `dingodile`,
   `rilla`). The tool writes the same hero here and as `"template"` (Templates, below), one choice it calls **Based on** (the user's
   word, 2026-11-22: two settings that seemed to say the same thing); the game still reads the two apart, so an older pack whose two
   differ plays as before.
@@ -511,8 +512,8 @@ PS1 does). What the game draws beside the hero's model, the Ballistix car round 
 (`ID_KIND_rideN.hpv`, `bonus_heroes_dump_rides`: a mesh of the game's model placed as that game places it) and drawn with it, still:
 the tank as every tank game but Swamp Fox has it, its hull and the turret of the hero it plays like (Crash's and Coco's swirly gun,
 Dingodile's and Rilla Roo's flamer, the others' laser). A pack plays like its template in each game (its weight and speeds, the
-tank's turret and weapon) unless its kind says `"like"`; one that says no template, as the hero whose place it takes
-(packheroes.c). The previews are dragged with the right mouse button to turn and tilt (as if held: its front goes the way the mouse
+tank's turret and weapon) unless its kind says `"like"`; one that says no template, as its `prefer`, whichever hero's
+number it has (`extra_hero_like`). The previews are dragged with the right mouse button to turn and tilt (as if held: its front goes the way the mouse
 does), scrolled to zoom, set back by a right double-click or Home, and show BREATHE first: the same in every view, watched or edited,
 the left button left to pick and drag joints (the user's word, 2026-11-22: the buttons swapped between watching and animating).
 Under each game in the gallery a choice of **whose ride or prop** it has there: its template's, or another hero's (the pogo stick
