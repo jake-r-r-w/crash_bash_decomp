@@ -988,7 +988,7 @@ void ApplyPlaceRecs(subengine *sub, PlaceRec *recs) {
             case 0x70:
                 skip = 0;
                 if (!(((GameState *)GameInfo)->pause & 1) ||
-                    !(((GameState *)GameInfo)->levelFlags & 0xE0)) {
+                    !(challenge_flags() & 0xE0)) {
                     skip = 1;
                 }
                 break;

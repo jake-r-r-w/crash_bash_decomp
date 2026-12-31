@@ -31,7 +31,7 @@ void music_play_level(s32 arg0, s32 arg1) {
     f = (file *)(q - 0x10);
     if (c >= 2U) {
         f = (file *)(q - 8);
-        if (!(((GameState *)GameInfo)->levelFlags & 0x1E0)) {
+        if (!(challenge_flags() & 0x1E0)) {
             f = (file *)q;
         }
     }

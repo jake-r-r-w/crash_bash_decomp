@@ -546,7 +546,7 @@ void DefChooseWinner(s32 idx, u16 arg1) {
     if (GAME->exitFlags & 0x801) {
         return;
     }
-    if (GAME->levelFlags & 0xE0) {
+    if (challenge_flags() & 0xE0) {
         if (idx == -1) {
             GAME->winner[0] = 0;
             GAME->exitFlags |= arg1;
@@ -582,7 +582,7 @@ void DefChooseWinner(s32 idx, u16 arg1) {
     }
     best = 0;
     if (idx == -1) {
-        if (!(GAME->levelFlags & 0xE0)) {
+        if (!(challenge_flags() & 0xE0)) {
             switch (GAME->mode) {
             case 0:
             case 1:
@@ -2749,7 +2749,7 @@ void StartHeroVictory(s32 arg0) {
             WinSeqDelay = 0x1E;
             WinSeqHero = arg0;
         }
-    } else if (g->levelFlags & 0x1E0) {
+    } else if (challenge_flags() & 0x1E0) {
         if ((s16)mate != -1) {
             if (Heroes[(s16)mate].hero_status & 0x200) {
                 if (!(arg0 & 1)) {

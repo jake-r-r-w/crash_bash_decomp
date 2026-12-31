@@ -584,7 +584,7 @@ void InitScreenLabels(void) {
     ScreenLabels2P[7].player = GAME->adventure.roundPoints[1] + 0x200E;
     ScreenLabelsOne[3].player = HeroNameText[GAME->heroes[0]];
     ScreenLabelsOne[4].player = GAME->adventure.roundPoints[0] + 0x200E;
-    switch (GAME->levelFlags & 0xF0) {
+    switch (challenge_flags() & 0xF0) {
     case 0x20:
         v = 0x2021;
         if (GAME->levelFlags & 8) {
@@ -696,7 +696,7 @@ void UpdateScreenLabels(void) {
         }
         {
             subengine *e = GetEngineSlot(3)->sub;
-            u32 t = GameLevelFlags & 0xF0;
+            u32 t = challenge_flags() & 0xF0;
             if (t == 0x40 || t == 0x80) {
                 e->flags |= 0x8000;
                 BobSub(e);
@@ -723,7 +723,7 @@ void UpdateScreenLabels(void) {
         }
         {
             subengine *e = GetEngineSlot(3)->sub;
-            u32 t = GameLevelFlags & 0xF0;
+            u32 t = challenge_flags() & 0xF0;
             if (t == 0x40 || t == 0x80) {
                 e->flags |= 0x8000;
                 BobSub(e);
@@ -731,7 +731,7 @@ void UpdateScreenLabels(void) {
                 e->flags &= ~0x8000;
             }
         }
-        if (!(GameLevelFlags & 0xC0)) {
+        if (!(challenge_flags() & 0xC0)) {
             q = ScreenLabelState;
             if (q[3] != 0) {
                 q[1] = 2;
@@ -754,7 +754,7 @@ void UpdateScreenLabels(void) {
             }
             {
                 subengine *e = GetEngineSlot(3)->sub;
-                u32 t = GameLevelFlags & 0xF0;
+                u32 t = challenge_flags() & 0xF0;
                 if (t == 0x40 || t == 0x80) {
                     e->flags |= 0x8000;
                     BobSub(e);
@@ -852,7 +852,7 @@ void anim_item(void) {
 
 void ShowLevelLabel(void) {
     subengine *s = GetEngineSlot(3)->sub;
-    u32 t = GameLevelFlags & 0xF0;
+    u32 t = challenge_flags() & 0xF0;
     if (t == 0x40 || t == 0x80) {
         s->flags |= 0x8000;
         BobSub(s);
