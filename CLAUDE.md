@@ -38,6 +38,11 @@ steps), then [CONTRIBUTING.md](CONTRIBUTING.md) and
 - The port's play tests: `node port/tests/playtest.mjs bosses|modes|adventure|challenges|hero|menu|mouse|pads|controls|identical|online|fuzz|shots|achievements|savestates|replay|crystal|update|remake` (host Node; `update` for a change to `platform/update.c`, `remake` for one to how the game's data is made; `crystal` for a change to Battle's crystal levels, PORT.md; PORT.md, Running it; `replay` for a change to the Adventure's pause menu or how a level starts again; `achievements` for a change to `game/main/achievements.c` or `platform/achievements.c`; `savestates` for one to `platform/savestate.c` or to what the port keeps outside the game's data that the game's data points to, which has to call `savestate_drop` where it's freed: PORT.md, Save states).
   `fuzz` is online play's packet fuzzer, for a change to `platform/net.c` (built apart: `cmake --build --preset windows-clang --target netfuzz`);
   a change to what the game reads from a save slot needs `card_check` (`game/main/card.c`) looked at too (PORT.md, Online play, Hardening).
+- The remaster (docs/REMASTER.md; Windows only) is checked in motion: `node port/tests/remasterqa.mjs check SCENE...|--all` plays
+  scenes at 60 pictures a second and scores flashing, strobing and stutter against the game's own look, and fails if a scene is
+  worse than `port/tests/remasterqa-baseline.json` (`follow` for the heroes close up, `strip` for one thing over consecutive
+  pictures). A still can't show a flash: run it for any change to `port/remaster` or the renderer's stepping.
+  [docs/REMASTER_QA.md](docs/REMASTER_QA.md) is what's wrong with the remaster, in packages, and how sessions share them out.
 - Online play (roadmap 7.9, in steps: PORT.md, Online play) needs the same presses to give the same game on every machine:
   `playtest.mjs identical [--all]` checks it by the game's fingerprint after every step (`port/game/main/fingerprint.c`), for a change
   to the game's logic, sound, heap or pads. Nothing a machine's own settings or timing decide may reach the game's state.

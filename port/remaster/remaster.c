@@ -2812,6 +2812,51 @@ static void hero_at(const RemasterObject *o) {
     memcpy(HeroesAt[i].at, o->view.t, sizeof(HeroesAt[i].at));
 }
 
+/* CRASHBASH_REMASTER_WHERE=FILE: where each hero is on the picture, a line every frame it's drawn: the vblank, the hero, its
+   player, then its middle across and down and its height, as shares of the picture's width and height. A test's: remasterqa.mjs
+   follows each hero by them, to show how it moves close up beside the game's own. */
+static void where_note(const RemasterObject *o) {
+    static FILE *out;
+    static int tried;
+    MATRIX before;
+    SVECTOR at;
+    ViewPoint mid, top;
+    float edge[4], wide, tall, extra;
+
+    if (!tried) {
+        const char *to = getenv("CRASHBASH_REMASTER_WHERE");
+
+        tried = 1;
+        out = to != NULL ? fopen(to, "w") : NULL;
+    }
+    if (out == NULL || o->filler || o->hero < 1) {
+        return;
+    }
+    view_get(&before);
+    view_set_rotation(&o->view);
+    view_set_translation(&o->view);
+    at.vx = (s16)((o->min[0] + o->max[0]) / 2);
+    at.vy = (s16)((o->min[1] + o->max[1]) / 2);
+    at.vz = (s16)((o->min[2] + o->max[2]) / 2);
+    at.pad = 0;
+    project_point_plain(&at, &mid);
+    at.vy = o->min[1];
+    project_point_plain(&at, &top);
+    view_set_rotation(&before);
+    view_set_translation(&before);
+    if (!(mid.w > 1 && top.w > 1)) {
+        return;
+    }
+    /* (the picture's sides from the edges a triangle's kept to: a sixth of the game's screen beyond them) */
+    gfx_screen_edges(edge);
+    wide = edge[0] + edge[1];
+    tall = (edge[3] - edge[2]) * 0.75f;
+    extra = -edge[0] - wide / 6.0f;
+    fprintf(out, "%d %d %d %.4f %.4f %.4f\n", platform_vblanks(), (int)o->hero, (int)o->player, (mid.x + extra) / (wide + extra * 2), mid.y / tall,
+            fabsf(mid.y - top.y) * 2 / tall);
+    fflush(out);
+}
+
 static const float *owner_paint(const RemasterObject *o) {
     static const float Paint[9][3] = { { 122, 146, 62 }, { 40, 120, 255 }, { 255, 95, 150 }, { 245, 225, 150 }, { 60, 200, 225 },
                                        { 95, 65, 200 }, { 235, 170, 40 }, { 255, 125, 30 }, { 150, 215, 60 } };
@@ -3686,6 +3731,7 @@ static void draw_new(const RemasterObject *o) {
     height = (float)(o->max[1] - o->min[1]);
     if (o->prop < 0) {
         hero_at(o);
+        where_note(o);
         height = usual_height(o->hero, height);
     }
     if (Snooping > 0 && o->prop < 0 && NumHeights[o->hero] == HEIGHTS) {

@@ -66,6 +66,12 @@ leads**, add any new gotcha, and add one short entry at the top of the
 **Battle's crystal levels** (PORT.md) are done in all seven games, played only by the computer so far: for the user to play, and to say which
 rules want tuning. Rounds that may be too quick: El Pogo Loco and Sky Balls.
 
+**The remaster's polish** (2026-12-31; [REMASTER_QA.md](REMASTER_QA.md)): the check of all 84 scenes in motion is done, and what it
+found is in packages there (flashing F1 to F6, animations A1 to A5, looks L1 to L10, and E1 to E3), each a session and a pull request
+of its own, with the gate `node port/tests/remasterqa.mjs check --all` against `port/tests/remasterqa-baseline.json`. F1 is done.
+Start with F2 (scenes whose camera moves), F3 (fires), A1 to A3 (poses), A4 (mounts) and E1 (the kept models' stamp), side by side.
+The paragraph below is from before the release and out of date: REMASTER.md is the state.
+
 The remaster layer (docs/REMASTER.md, REMASTER_PLAN.md; draft PR 34, branch `claude/project-thread-rmn27e`): the Jungle Bash slice
 has Nitro-Fueled's heroes, posed every frame from the game's own moves (pose.c; on foot only), crates, stone blocks, fruit and
 plants, its whole arena of placed Nitro-Fueled pieces (a first layout, by eye; a ziggurat at its back and palms on its banks
@@ -146,8 +152,11 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 ## Open leads
 
+- **Remaster: the QA pass's findings (2026-12-31)** are REMASTER_QA.md's packages. Not settled there: which of three faults makes
+  the first cutscene flash (the sun's shadows are over half: 55.0 to 24.1 with them off; moving the lights between frames changed
+  nothing), and why Melt Panic, Sky Balls, Manic Panic and two crystal arenas still flash more than the game's.
 - **TODO, remaster: a QA pass (the user's word, 2026-12-22, after the riding heroes).** Every game, arena and hero looked at with it on,
-  by playing as well as in shots, and these put right:
+  by playing as well as in shots, and these put right (the check in motion is done, 2026-12-31: REMASTER_QA.md; by playing is the user's):
   - **Every model that's still the game's replaced**: done for all that plays (2026-12-26; REMASTER.md, Everything else that plays, with what's left on
     purpose). The warp rooms and menus are done too (2026-12-26; REMASTER.md, The warp rooms and the menus), and the
     cutscenes (2026-12-26; REMASTER.md, The cutscenes).
@@ -729,10 +738,27 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 - The victory's hero sounds (UpdateHeroVictory): step 0 is the announcer saying the winner's name (each hero's wait after it fits
   the name), then 0x1B0, then step 2 the winner's own cheer.
 
+- Shots of the remaster in motion lie unless `CRASHBASH_GFX_CLOCK=60` is set: its wind, waves and fires' flicker go by the clock,
+  and a `--shot` takes a third of a second (the game's own look half that), so they run 18 times too fast in consecutive
+  pictures. A fire's flicker then alternates from picture to picture and looks like a strobe. `remasterqa.mjs` sets it.
+- Everything the remaster keeps for a props line (`PieceTrails`, `Fires`, `BakedPieces`: by the line's index) is one for all the
+  game's objects that draw the line in a frame. The trails are by name now for all but the first; the fires aren't yet.
+- A new worktree's port build needs `-DCMAKE_PREFIX_PATH=C:/Users/jakew/.local/share/retcomm/toolchains/cmake-clang-v1/latest/deps
+  -DBASH_REMASTER=ON` at its configure, or SDL3 isn't found (17 s, then 33 s to build `crashbash`).
+- The remaster's kept models (`remaster/prepared`) are stamped by `model.c` whole, its props lines too: any change makes all
+  1.1 GB again, and two builds with different sums in one user folder throw each other's away. `remasterqa.mjs` gives each
+  checkout its own (`build/port/remasterqa/user`).
+
 ## Session log
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: the remaster's check (the user's word: a lot of artefacts and flashing, animations that look bad; a plan, and a way to
+  spread the fixes out). `port/tests/remasterqa.mjs` plays all 84 scenes at 60 pictures a second and scores flash, strobe and held
+  against the game's own look: 28 failed. Found on the way: the captures' own clock fault (`CRASHBASH_GFX_CLOCK`). Sub agents
+  looked through every scene's sheets, the heroes' recorded moves and the drawing code. [REMASTER_QA.md](REMASTER_QA.md) has the
+  findings and the packages. The first, every copy of a prop sharing one record of where it was, is fixed in its own pull request:
+  14 fail. Not played by hand.
 - 2026-12-31: Release 1.8.2 (the user's go), the first that updates itself. Full suites on the packaged builds, but the Adventure (the user's word). Linux's found that a disc remake stopped
   as the disc's files were copied left no note of the image: fixed.
 - 2026-12-31: releases for Windows and Linux update themselves from GitHub (the user's ask; PORT.md, Updating itself), from the first release after 1.8.1. Tried for real:
