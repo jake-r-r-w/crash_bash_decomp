@@ -68,8 +68,8 @@ rules want tuning. Rounds that may be too quick: El Pogo Loco and Sky Balls.
 
 **The remaster's polish** (2026-12-31; [REMASTER_QA.md](REMASTER_QA.md)): the check of all 84 scenes in motion is done, and what it
 found is in packages there (flashing F1 to F6, animations A1 to A5, looks L1 to L10, and E1 to E3), each a session and a pull request
-of its own, with the gate `node port/tests/remasterqa.mjs check --all` against `port/tests/remasterqa-baseline.json`. F1 is done.
-Start with F2 (scenes whose camera moves), F3 (fires), A1 to A3 (poses), A4 (mounts) and E1 (the kept models' stamp), side by side.
+of its own, with the gate `node port/tests/remasterqa.mjs check --all` against `port/tests/remasterqa-baseline.json`. F1 and A4 (mounts) are done.
+Start with F2 (scenes whose camera moves), F3 (fires), A1 to A3 (poses) and E1 (the kept models' stamp), side by side.
 The paragraph below is from before the release and out of date: REMASTER.md is the state.
 
 The remaster layer (docs/REMASTER.md, REMASTER_PLAN.md; draft PR 34, branch `claude/project-thread-rmn27e`): the Jungle Bash slice
@@ -752,6 +752,18 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 ## Session log
 
 Newest first, a few lines each. Details are in the commits.
+
+- 2026-12-31: the remaster's mounts and rides (REMASTER_QA.md's package A4; `draw_ride`, remaster.c, and the rides' lines, model.c).
+  Measured first: `CRASHBASH_REMASTER_POSED` writes the game's own thing too (piece -2), and laid over it the bears, sharks, pods and
+  pogo sticks were the game's size and in its place already. Fixed: a creature's move has its own turn and drift taken out and is
+  carried by the game's thing where the rider sits (the flying fish was rolled over and half off the dolphin; a hatchling left its
+  rider at the top of a jump); the dragons are the baby T. rex out of its egg, dyed each hero's dragon's colour; a ball cart's cockpit
+  is under a rider who sits further back than Crash; Crash Dash's pods are the game's height and stretch as the game's do; Oxide
+  Ride's jet is round the hero. Left, the rider's own (pose.c): the big heroes on the bears and upright in the carts, Dingodile's
+  size on his jackhammer, Coco's lean. `follow` on the seven scenes by eye; `remasterqa.mjs check --all`: 0 of 84 fail, the 14 known as the baseline has them (Dragon
+  Drop flashes 9.9 for 8, its dragons bigger and brighter than the egg: within the gate). Not played by hand.
+  Gotcha: the rides' lines were edited in `model.c` itself, so `scratch/nf/ride.py -b` would write the old ones back: the dragons',
+  the pods' (their box, `whole` off, the deck's things 20 higher) and the jet's want the same change there first.
 
 - 2026-12-31: the remaster's check (the user's word: a lot of artefacts and flashing, animations that look bad; a plan, and a way to
   spread the fixes out). `port/tests/remasterqa.mjs` plays all 84 scenes at 60 pictures a second and scores flash, strobe and held

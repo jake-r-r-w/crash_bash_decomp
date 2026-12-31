@@ -3573,17 +3573,127 @@ static int own_carts(void) {
     return own;
 }
 
+/* A creature's move with the turn and the way its file gives all of it taken out (a flying fish rolls over and leaps, a bear bounds
+   off down its track): the move that best puts its points back where they are at rest. Its limbs', fins' and tail's own moves are what's
+   left, and the game's thing's turn is put on after, so it's the game's that carries it. */
+static void creature_held(const RemasterMesh *rest, const RemasterMesh *m, Moved *back) {
+    enum { FITTED = 160 };
+    static V3 from[FITTED], to[FITTED];
+    static s16 ids[FITTED];
+    int n = 0, j, step = m->nvert / FITTED + 1;
+
+    for (j = 0; j < m->nvert && n < FITTED; j += step, n++) {
+        from[n].x = m->pos[j * 3], from[n].y = m->pos[j * 3 + 1], from[n].z = m->pos[j * 3 + 2];
+        to[n].x = rest->pos[j * 3], to[n].y = rest->pos[j * 3 + 1], to[n].z = rest->pos[j * 3 + 2];
+        ids[n] = (s16)n;
+    }
+    hm_fit(from, to, ids, n, back);
+}
+
+static int by_float(const void *a, const void *b) {
+    return *(const float *)a < *(const float *)b ? -1 : *(const float *)a > *(const float *)b;
+}
+
+/* How the game's creature has moved where its rider sits: the turn that best takes the two fifths of its corners nearest the rider's hips
+   to where they are. Its legs, neck and tail go their own ways, and a fit to all of it (remaster_ride_moved) leaves the rider as they
+   stretch: a hatchling dropped away under its rider at the top of a jump. 0 if the model hasn't enough to tell by. */
+static int seat_moved(const RideParts *r, const SVECTOR *v, Moved *mv) {
+    enum { FITTED = 160, FEWEST = 12 };
+    static V3 from[HERO_POINTS], to[HERO_POINTS];
+    static s16 ids[HERO_POINTS];
+    static float far[HERO_POINTS], sorted[HERO_POINTS];
+    static uint8_t seen[HERO_POINTS];
+    float hips[3] = { 0, 0, 0 }, most;
+    int i, k, n = 0, kept = 0, step;
+
+    if (r->nset[RIDE_HIPS] == 0 || r->corners > HERO_POINTS) {
+        return 0;
+    }
+    for (i = 0; i < r->nset[RIDE_HIPS]; i++) {
+        for (k = 0; k < 3; k++) {
+            hips[k] += r->ref[r->set[RIDE_HIPS][i]][k] / (float)r->nset[RIDE_HIPS];
+        }
+    }
+    memset(seen, 0, (size_t)r->corners);
+    for (i = 0; i < r->nprop * 3; i++) {
+        const int q = r->prop[i / 3][i % 3];
+
+        if (q >= 0 && q < r->corners && !seen[q]) {
+            const float x = r->ref[q][0] - hips[0], y = r->ref[q][1] - hips[1], z = r->ref[q][2] - hips[2];
+
+            seen[q] = 1;
+            ids[n] = (s16)q;
+            sorted[n] = far[n] = x * x + y * y + z * z;
+            n++;
+        }
+    }
+    if (n < FEWEST) {
+        return 0;
+    }
+    qsort(sorted, (size_t)n, sizeof(*sorted), by_float);
+    k = n * 2 / 5 < FEWEST ? FEWEST : n * 2 / 5;
+    most = sorted[k - 1];
+    step = k / FITTED + 1;
+    for (i = 0, k = 0; i < n && kept < FITTED; i++) {
+        if (far[i] <= most && k++ % step == 0) {
+            const int q = ids[i];
+
+            from[q].x = r->ref[q][0], from[q].y = r->ref[q][1], from[q].z = r->ref[q][2];
+            to[q].x = v[q].vx, to[q].y = v[q].vy, to[q].z = v[q].vz;
+            ids[kept++] = (s16)q;
+        }
+    }
+    hm_fit(from, to, ids, kept, mv);
+    return 1;
+}
+
+#define STRETCH_LEAST 0.6f
+#define STRETCH_MOST 1.8f
+#define STRETCH_NONE 0.05f /* nearer its own size than this, it's its own size: the game's corners are whole numbers, and a kart isn't to shimmer */
+
+/* How much the game's thing is stretched along each of its own axes: its corners' spread now, with the turn `mv` undone, against theirs as
+   it first moved. The game squashes and stretches a pod as it sets off, lands and is hit, and a rigid fit can't. */
+static void ride_stretched(const RideParts *r, const SVECTOR *v, const Moved *mv, float by[3]) {
+    double sa[3] = { 0, 0, 0 }, sb[3] = { 0, 0, 0 }, saa[3] = { 0, 0, 0 }, sab[3] = { 0, 0, 0 };
+    int i, k, n = 0;
+
+    for (i = 0; i < r->nprop * 3; i++) {
+        const int q = r->prop[i / 3][i % 3];
+        const V3 moved = { (float)v[q].vx - mv->to.x, (float)v[q].vy - mv->to.y, (float)v[q].vz - mv->to.z }, b = hm_unturned(mv, moved);
+        const float a[3] = { r->ref[q][0] - mv->from.x, r->ref[q][1] - mv->from.y, r->ref[q][2] - mv->from.z }, bs[3] = { b.x, b.y, b.z };
+
+        for (k = 0; k < 3; k++) {
+            sa[k] += a[k], sb[k] += bs[k], saa[k] += (double)a[k] * a[k], sab[k] += (double)a[k] * bs[k];
+        }
+        n++;
+    }
+    for (k = 0; k < 3; k++) {
+        const double var = n > 0 ? saa[k] - sa[k] * sa[k] / n : 0;
+        float s = var > 1 ? (float)((sab[k] - sa[k] * sb[k] / n) / var) : 1;
+
+        s = fabsf(s - 1) < STRETCH_NONE ? 1 : s > 1 ? s - STRETCH_NONE : s + STRETCH_NONE;
+        by[k] = s < STRETCH_LEAST ? STRETCH_LEAST : s > STRETCH_MOST ? STRETCH_MOST : s;
+    }
+}
+
+#define SEAT_SUITS 160.0f /* where a ball cart's rider's hips are when the cart's cockpit is under them (Crash's), from its middle back */
+#define SEAT_SPARE 20.0f  /* how much further back they can be and still be in it */
+#define SEAT_RIM 90.0f    /* the least of the cart left behind them */
+
 static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *out) {
     static RemasterMesh pieces[4]; /* by the piece: each player's is drawn before the next's is made */
     const RideParts *r = o->ride;
     int bank = bank_of(o->sub), i, k, j, c, piece = 0, going;
     float seconds = (float)((double)(platform_vblanks() % 21600000) / 60.0);
-    Moved mv;
+    Moved mv, seat;
     RemasterSprings springs;
+    float stretch[3] = { 1, 1, 1 }, cockpit[3] = { 0, 0, 0 };
+    int seated, at_seat = 0;
 
     if (r == NULL || r->nprop == 0 || r->corners != n || n > HERO_POINTS) {
         return;
     }
+    seated = r->kind == KIND_POLAR || r->kind == KIND_SPLASH || r->kind == KIND_DINO;
     /* whether it's going anywhere: how far it's been moved in the last while (the cameras of the games stand still, or nearly) */
     {
         int slot = pose_slot(o);
@@ -3604,12 +3714,47 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *ou
     }
     remaster_ride_moved(r, v, &mv);
     remaster_ride_springs(r, v, &mv, &springs);
+    /* a creature goes with the game's where its rider is, and a pod's squashed and stretched as the game's is */
+    at_seat = seated && seat_moved(r, v, &seat);
+    if (r->kind == KIND_RACE) {
+        ride_stretched(r, v, &mv, stretch);
+    }
+    /* a ball cart's cockpit under its rider: the cart (the "still" line with cut=) from its nose to its seat and from its seat to its tail
+       made longer and shorter, so the seat's where the rider's hips are and its two ends where they were. The game's cart is open from
+       its middle to its back, and the big heroes sit well back in it; the new one's cockpit is a hole in its middle, which they sat behind,
+       on its tail. Everything on the cart goes with it. */
+    if (r->kind == KIND_BALL && r->nset[RIDE_HIPS] > 0) {
+        float hips = 0;
+
+        for (i = 0; i < r->nset[RIDE_HIPS]; i++) {
+            hips += r->ref[r->set[RIDE_HIPS][i]][2] / (float)r->nset[RIDE_HIPS];
+        }
+        for (i = remaster_ride_next(bank, -1); i >= 0 && !(remaster_prop_fit(i)->still && remaster_prop_fit(i)->cuts); i = remaster_ride_next(bank, i)) {
+        }
+        if (i >= 0 && hips > SEAT_SUITS + SEAT_SPARE) {
+            const RemasterFit *cart = remaster_prop_fit(i);
+
+            cockpit[0] = cart->box[4], cockpit[2] = cart->box[5];
+            cockpit[1] = fminf(hips, cockpit[2] - SEAT_RIM);
+            cockpit[1] = cockpit[1] > SEAT_SUITS && cockpit[2] - SEAT_RIM > SEAT_SUITS && SEAT_SUITS > cockpit[0] ? cockpit[1] : 0;
+        }
+    }
+    /* (CRASHBASH_REMASTER_POSED: the game's own thing too, as -2, to see the new one against) */
+    for (i = 0; out != NULL && out != stdin && i < r->nprop; i++) {
+        fprintf(out, "-2");
+        for (k = 0; k < 3; k++) {
+            fprintf(out, " %d %d %d", v[r->prop[i][k]].vx, -v[r->prop[i][k]].vy, v[r->prop[i][k]].vz);
+        }
+        fprintf(out, " 255 255 255\n");
+    }
     for (i = remaster_ride_next(bank, -1); i >= 0; i = remaster_ride_next(bank, i)) {
         const RemasterFit *fit = remaster_prop_fit(i);
         const RemasterMesh *m = remaster_prop_index(i);
         uint64_t name = ((uint64_t)(uintptr_t)o->sub + (uint64_t)i * 0x100000001B3ULL) * 0x9E3779B97F4A7C15ULL ^ 0x52454D5249444521ULL;
         RemasterMesh *d;
+        const RemasterMesh *posed = NULL;
         float off[3] = { 0, 0, 0 }, ks[3], a = fit->turn * 3.14159265f / 180, cs = cosf(a), sn = sinf(a), mid[3], low;
+        Moved back;
         Fit f;
 
         if (m == NULL || m->ntri == 0 || (fit->still && (!Drawn[DB_BallsVehicle] || !own_carts()))) {
@@ -3626,12 +3771,8 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *ou
             if (m == NULL) {
                 continue;
             }
-            /* (some moves carry it off, a fish leaping: it's held under its rider, its points' middle where it is at rest) */
-            for (j = 0; j < m->nvert; j++) {
-                for (k = 0; k < 3; k++) {
-                    off[k] += (rest->pos[j * 3 + k] - m->pos[j * 3 + k]) / (float)m->nvert;
-                }
-            }
+            posed = m;
+            creature_held(rest, m, &back);
         }
         d = &pieces[piece++ & 3];
         {
@@ -3659,18 +3800,43 @@ static void draw_ride(const RemasterObject *o, const SVECTOR *v, int n, FILE *ou
             ks[k] *= fit->size;
         }
         low = fit->min[1];
+        if (posed != NULL) {
+            /* the creature as its move has it, where it is at rest; one that walks with its feet on its floor still, whatever it lifts */
+            float least = 0;
+
+            for (j = 0; j < m->nvert; j++) {
+                const V3 at = { m->pos[j * 3], m->pos[j * 3 + 1], m->pos[j * 3 + 2] }, to = { m->normal[j * 3], m->normal[j * 3 + 1], m->normal[j * 3 + 2] };
+                const V3 p = hm_moved(&back, at), w = hm_turned(&back, to);
+
+                d->pos[j * 3] = p.x, d->pos[j * 3 + 1] = p.y, d->pos[j * 3 + 2] = p.z;
+                d->normal[j * 3] = w.x, d->normal[j * 3 + 1] = w.y, d->normal[j * 3 + 2] = w.z;
+                least = j == 0 || p.y < least ? p.y : least;
+            }
+            off[1] = r->kind == KIND_SPLASH ? 0 : low - least;
+            m = d;
+        }
         for (j = 0; j < m->nvert; j++) {
-            const float q[3] = { m->pos[j * 3] + off[0], m->pos[j * 3 + 1] + off[1], m->pos[j * 3 + 2] + off[2] }, *u = &m->normal[j * 3];
+            const float q[3] = { m->pos[j * 3] + off[0], m->pos[j * 3 + 1] + off[1], m->pos[j * 3 + 2] + off[2] };
+            const float u[3] = { m->normal[j * 3], m->normal[j * 3 + 1], m->normal[j * 3 + 2] };
             V3 p, w;
 
             p.x = (q[0] * cs + q[2] * sn - mid[0]) * ks[0] + (fit->box[0] + fit->box[1]) / 2;
             p.y = -(q[1] - low) * ks[1] - fit->box[2];
             p.z = -(-q[0] * sn + q[2] * cs - mid[2]) * ks[2] + (fit->box[4] + fit->box[5]) / 2;
             p = fit->steer ? remaster_steered(pose_slot(o), p, 0) : p;
-            p = fit->still ? p : remaster_sprung(&springs, &mv, p);
+            if (fit->still && cockpit[1] != 0) {
+                p.z = p.z <= SEAT_SUITS ? cockpit[0] + (p.z - cockpit[0]) * (cockpit[1] - cockpit[0]) / (SEAT_SUITS - cockpit[0])
+                                        : cockpit[1] + (p.z - SEAT_SUITS) * (cockpit[2] - cockpit[1]) / (cockpit[2] - SEAT_SUITS);
+            }
+            if (!fit->still) {
+                p.x = mv.from.x + (p.x - mv.from.x) * stretch[0];
+                p.y = mv.from.y + (p.y - mv.from.y) * stretch[1];
+                p.z = mv.from.z + (p.z - mv.from.z) * stretch[2];
+            }
+            p = fit->still ? p : at_seat ? hm_moved(&seat, p) : remaster_sprung(&springs, &mv, p);
             w.x = u[0] * cs + u[2] * sn, w.y = -u[1], w.z = u[0] * sn - u[2] * cs;
             w = fit->steer ? remaster_steered(pose_slot(o), w, 1) : w;
-            w = fit->still ? w : hm_turned(&mv, w);
+            w = fit->still ? w : hm_turned(at_seat ? &seat : &mv, w);
             d->pos[j * 3] = p.x, d->pos[j * 3 + 1] = -p.y, d->pos[j * 3 + 2] = -p.z;
             d->normal[j * 3] = w.x, d->normal[j * 3 + 1] = -w.y, d->normal[j * 3 + 2] = -w.z;
         }

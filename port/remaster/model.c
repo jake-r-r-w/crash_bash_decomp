@@ -8714,29 +8714,29 @@ static const char *const BuiltIn[] = {
     "160 * a192_the_north_bowl.pak actors/Octane/Levels/Global/Props/GiantPolarBear.igz "
     "ride act=idle/run most=5000 box=-88,88,0,210,-241,154",
     "162 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=40,120,255 "
-    "box=-215,215,-35,150,-215,265",
+    "ride most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=40,120,255 "
+    "box=-215,215,-57,189,-216,266",
     "171 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=255,95,150 "
-    "box=-215,215,-35,150,-215,265",
+    "ride most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=255,95,150 "
+    "box=-215,215,-57,189,-216,266",
     "163 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=245,225,150 "
-    "box=-215,215,-35,150,-215,265",
+    "ride most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=245,225,150 "
+    "box=-215,215,-57,189,-216,266",
     "166 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=60,200,225 "
-    "box=-215,215,-35,150,-215,265",
+    "ride most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=60,200,225 "
+    "box=-215,215,-57,189,-216,266",
     "164 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=95,65,200 "
-    "box=-215,215,-35,150,-215,265",
+    "ride most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=95,65,200 "
+    "box=-215,215,-57,189,-216,266",
     "173 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=235,170,40 "
-    "box=-215,215,-35,150,-215,265",
+    "ride most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=235,170,40 "
+    "box=-215,215,-57,189,-216,266",
     "165 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=255,150,35 "
-    "box=-215,215,-35,150,-215,265",
+    "ride most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=255,150,35 "
+    "box=-215,215,-57,189,-216,266",
     "172 * kartnitrosoxide.pak actors/Karts/KartNitrousOxide/KartNitrousOxide_Lod2.igz "
-    "ride whole most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=150,215,60 "
-    "box=-215,215,-35,150,-215,265",
+    "ride most=6000 cut=0.3,0.8,0.15,1,-1.15,-0.46 cut=-0.8,-0.3,0.15,1,-1.15,-0.46 cut=-0.2,0.2,0.39,0.73,0.1,0.41 coat=150,215,60 "
+    "box=-215,215,-57,189,-216,266",
     "174 * t111_crash_cove.pak actors/Crash1/Enemies/FlyingFish_01.igz "
     "ride act=idle most=4000 tint=255,255,255 box=-200,200,-80,280,-260,260",
     "180 * t111_crash_cove.pak actors/Crash1/Enemies/FlyingFish_01.igz "
@@ -8754,21 +8754,29 @@ static const char *const BuiltIn[] = {
     "181 * a115_skull_rock.pak actors/Crash3/Enemies/Shark.igz "
     "ride act=idle_forward most=4000 tint=255,255,255 box=-259,259,-132,274,-412,337",
     "187 * t113_mystery_caves.pak actors/Mounts/Ride_TRex.igz "
-    "ride act=ride_trex_idle/ride_trex_run whole most=5000 box=-200,200,0,395,-280,300",
+    "ride act=ride_trex_idle/ride_trex_run whole most=5000 cut=-0.53,0.53,-0.07,1.37,-0.53,0.53 dye=40,110,255,1 "
+    "box=-215,215,0,628,-444,386",
     "191 * t113_mystery_caves.pak actors/Mounts/Ride_TRex.igz "
-    "ride act=ride_trex_idle/ride_trex_run whole most=5000 box=-200,200,0,395,-280,300",
+    "ride act=ride_trex_idle/ride_trex_run whole most=5000 cut=-0.53,0.53,-0.07,1.37,-0.53,0.53 dye=255,110,170,1 "
+    "box=-215,215,0,628,-444,386",
     "188 * t113_mystery_caves.pak actors/Mounts/Ride_TRex.igz "
-    "ride act=ride_trex_idle/ride_trex_run whole most=5000 box=-200,200,0,395,-280,300",
+    "ride act=ride_trex_idle/ride_trex_run whole most=5000 cut=-0.53,0.53,-0.07,1.37,-0.53,0.53 dye=215,200,60,1 "
+    "box=-215,215,0,628,-444,386",
     "193 * t113_mystery_caves.pak actors/Mounts/Ride_TRex.igz "
-    "ride act=ride_trex_idle/ride_trex_run whole most=5000 box=-200,200,0,395,-280,300",
+    "ride act=ride_trex_idle/ride_trex_run whole most=5000 cut=-0.53,0.53,-0.07,1.37,-0.53,0.53 dye=40,170,180,1 "
+    "box=-215,215,0,628,-444,386",
     "189 * t113_mystery_caves.pak actors/Mounts/Ride_TRex.igz "
-    "ride act=ride_trex_idle/ride_trex_run whole most=5000 box=-200,200,0,395,-280,300",
+    "ride act=ride_trex_idle/ride_trex_run whole most=5000 cut=-0.53,0.53,-0.07,1.37,-0.53,0.53 dye=130,80,220,1 "
+    "box=-215,215,0,628,-444,386",
     "194 * t113_mystery_caves.pak actors/Mounts/Ride_TRex.igz "
-    "ride act=ride_trex_idle/ride_trex_run whole most=5000 box=-200,200,0,395,-280,300",
+    "ride act=ride_trex_idle/ride_trex_run whole most=5000 cut=-0.53,0.53,-0.07,1.37,-0.53,0.53 dye=245,170,50,1 "
+    "box=-215,215,0,628,-444,386",
     "190 * t113_mystery_caves.pak actors/Mounts/Ride_TRex.igz "
-    "ride act=ride_trex_idle/ride_trex_run whole most=5000 box=-200,200,0,395,-280,300",
+    "ride act=ride_trex_idle/ride_trex_run whole most=5000 cut=-0.53,0.53,-0.07,1.37,-0.53,0.53 dye=225,50,40,1 "
+    "box=-215,215,0,628,-444,386",
     "192 * t113_mystery_caves.pak actors/Mounts/Ride_TRex.igz "
-    "ride act=ride_trex_idle/ride_trex_run whole most=5000 box=-200,200,0,395,-280,300",
+    "ride act=ride_trex_idle/ride_trex_run whole most=5000 cut=-0.53,0.53,-0.07,1.37,-0.53,0.53 dye=245,120,70,1 "
+    "box=-215,215,0,628,-444,386",
     "98 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Barrel.igz "
     "ride most=2500 along=-127,147.8,-69.3,-128.1,208.6,162.2,116",
     "99 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/T142_Dragon_Mines_Barrel.igz "
@@ -9227,11 +9235,11 @@ static const char *const BuiltIn[] = {
     "114 * a115_skull_rock.pak models/Characters/Playable/Crash/Crash_Wumpa_Fruit.igz "
     "ride still whole most=700 box=113.1,193.9,108,202.1,265.9,346.7",
     "162 * h100_hub.pak actors/NPC/AkuAku.igz "
-    "ride whole turn=180 most=2500 box=-56.8,56.8,93.4,246.6,181.7,216.3",
+    "ride whole turn=180 most=2500 box=-56.8,56.8,113.4,266.6,181.7,216.3",
     "162 * a115_skull_rock.pak models/Characters/Playable/Crash/Crash_Wumpa_Fruit.igz "
-    "ride whole most=700 box=-118.6,-69.2,88.5,147.8,154.6,204",
+    "ride whole most=700 box=-118.6,-69.2,108.5,167.8,154.6,204",
     "162 * a115_skull_rock.pak models/Characters/Playable/Crash/Crash_Wumpa_Fruit.igz "
-    "ride whole most=700 box=69.2,118.6,88.5,147.8,154.6,204",
+    "ride whole most=700 box=69.2,118.6,108.5,167.8,154.6,204",
     "162 * kartcrash.pak actors/Karts/KartCrash/KartCrash_Lod1.igz "
     "ride steer most=1100 only=-0.19,0.19,0.41,0.74,0.1,0.36 box=-68.8,68.8,73.9,193.7,-71.3,11.3",
     "162 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
@@ -9253,13 +9261,13 @@ static const char *const BuiltIn[] = {
     "115 * t121_slide_coliseum.pak actors/Octane/Levels/T121_Slide_Coliseum/Props/T121_Slide_Coliseum_SpeakersA.igz "
     "ride still whole tint=255,190,230 shade=1.5 most=900 box=169.7,250.5,84.5,225.6,237.6,310.4",
     "171 * a115_skull_rock.pak models/Levels/Crash1/jungle/C1_FlowerClumpRed01.igz "
-    "ride whole leaves tint=255,150,215 shade=1.4 box=-106.2,-22.2,88.5,177.4,162,246",
+    "ride whole leaves tint=255,150,215 shade=1.4 box=-106.2,-22.2,108.5,197.4,162,246",
     "171 * t121_slide_coliseum.pak actors/Octane/Levels/T121_Slide_Coliseum/Props/T121_Slide_Coliseum_SpeakersA.igz "
-    "ride whole tint=255,190,230 shade=1.5 most=900 box=-153.1,-103.7,73.7,162.6,137.3,181.7",
+    "ride whole tint=255,190,230 shade=1.5 most=900 box=-153.1,-103.7,93.7,182.6,137.3,181.7",
     "171 * a115_skull_rock.pak models/Levels/Crash1/jungle/C1_FlowerClumpRed01.igz "
-    "ride whole leaves tint=255,150,215 shade=1.4 box=22.2,106.2,88.5,177.4,162,246",
+    "ride whole leaves tint=255,150,215 shade=1.4 box=22.2,106.2,108.5,197.4,162,246",
     "171 * t121_slide_coliseum.pak actors/Octane/Levels/T121_Slide_Coliseum/Props/T121_Slide_Coliseum_SpeakersA.igz "
-    "ride whole tint=255,190,230 shade=1.5 most=900 box=103.7,153.1,73.7,162.6,137.3,181.7",
+    "ride whole tint=255,190,230 shade=1.5 most=900 box=103.7,153.1,93.7,182.6,137.3,181.7",
     "171 * kartteamcrash.pak actors/Karts/KartTeamCrash/KartTeamCrash_Lod1.igz "
     "ride steer most=1200 only=-0.19,0.19,0.39,0.73,0.11,0.46 box=-49.7,49.7,104.8,191.2,-47.3,12.3",
     "171 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
@@ -9281,13 +9289,13 @@ static const char *const BuiltIn[] = {
     "116 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "ride still most=432 shade=2.3 along=0,108,455.8,0,108,476,56.6 tint=255,120,30",
     "163 * t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_TeslaCoil09.igz "
-    "ride whole most=1800 shade=1.5 tint=235,215,255 box=-128.4,-69.2,68.7,216.9,154.6,213.8",
+    "ride whole most=1800 shade=1.5 tint=235,215,255 box=-128.4,-69.2,88.7,236.9,154.6,213.8",
     "163 * t151_ngin_labs.pak models/Levels/Octane/T151_NGin_Labs/NGin_Labs_Assets/NGin_Labs_TeslaCoil09.igz "
-    "ride whole most=1800 shade=1.5 tint=235,215,255 box=69.2,128.4,68.7,216.9,154.6,213.8",
+    "ride whole most=1800 shade=1.5 tint=235,215,255 box=69.2,128.4,88.7,236.9,154.6,213.8",
     "163 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=0,88.5,171.9,0,88.5,278.1,39.5 tint=120,120,135",
+    "ride most=200 shade=2.3 along=0,108.5,171.9,0,108.5,278.1,39.5 tint=120,120,135",
     "163 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=0,88.5,270.6,0,88.5,283,34.6 tint=255,120,30",
+    "ride most=200 shade=2.3 along=0,108.5,270.6,0,108.5,283,34.6 tint=255,120,30",
     "163 * kartteamcortex.pak actors/Karts/KartTeamCortex/KartTeamCortex_lod1.igz "
     "ride steer most=1800 only=-0.19,0.19,0.48,0.79,0.19,0.43 box=-49.2,49.2,105.2,190.8,-15.4,43.6",
     "163 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
@@ -9305,9 +9313,9 @@ static const char *const BuiltIn[] = {
     "117 * t154_oxide_station.pak models/Levels/Octane/T154_Oxide_Station/T154_Oxide_Station_GooBarrel.igz "
     "ride still whole most=1500 shade=1.3 box=56.6,185.8,96.2,268.7,274,403.3",
     "166 * t154_oxide_station.pak models/Levels/Octane/T154_Oxide_Station/T154_Oxide_Station_GooBarrel.igz "
-    "ride whole most=1500 shade=1.3 box=-113.6,-34.6,81.1,189.8,159.5,238.5",
+    "ride whole most=1500 shade=1.3 box=-113.6,-34.6,101.1,209.8,159.5,238.5",
     "166 * t154_oxide_station.pak models/Levels/Octane/T154_Oxide_Station/T154_Oxide_Station_GooBarrel.igz "
-    "ride whole most=1500 shade=1.3 box=34.6,113.6,81.1,189.8,159.5,238.5",
+    "ride whole most=1500 shade=1.3 box=34.6,113.6,101.1,209.8,159.5,238.5",
     "166 * kartteamcortex.pak actors/Karts/KartTeamCortex/KartTeamCortex_lod1.igz "
     "ride steer most=1800 only=-0.19,0.19,0.48,0.79,0.19,0.43 box=-52.8,52.8,102.1,193.9,-61.7,1.7",
     "166 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
@@ -9331,15 +9339,15 @@ static const char *const BuiltIn[] = {
     "120 * t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/Cortex_Castle_Assets/Cortex_Castle_metal_spike_01.igz "
     "ride still onend shade=1.5 tint=255,248,225 along=-181.8,76.6,288.6,-264.9,194.2,387.7,30.3",
     "164 * a145_rocky_road.pak models/Levels/Crash3/Prehistoric/C3_DinoFossil_Skull_A.igz "
-    "ride whole most=2500 shade=1.2 box=-51.9,51.9,81.1,194.7,127.4,250.9",
+    "ride whole most=2500 shade=1.2 box=-51.9,51.9,101.1,214.7,127.4,250.9",
     "164 * t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/Cortex_Castle_Assets/Cortex_Castle_metal_spike_01.igz "
-    "ride onend shade=1.5 tint=255,248,225 along=152.7,68.7,117.2,222.4,142.8,154.3,18.5",
+    "ride onend shade=1.5 tint=255,248,225 along=152.7,88.7,117.2,222.4,162.8,154.3,18.5",
     "164 * t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/Cortex_Castle_Assets/Cortex_Castle_metal_spike_01.igz "
-    "ride onend shade=1.5 tint=255,248,225 along=111.1,68.7,168.4,161.9,142.8,229,18.5",
+    "ride onend shade=1.5 tint=255,248,225 along=111.1,88.7,168.4,161.9,162.8,229,18.5",
     "164 * t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/Cortex_Castle_Assets/Cortex_Castle_metal_spike_01.igz "
-    "ride onend shade=1.5 tint=255,248,225 along=-152.7,68.7,117.2,-222.4,142.8,154.3,18.5",
+    "ride onend shade=1.5 tint=255,248,225 along=-152.7,88.7,117.2,-222.4,162.8,154.3,18.5",
     "164 * t152_cortex_castle.pak models/Levels/Octane/T152_Cortex_Castle/Cortex_Castle_Assets/Cortex_Castle_metal_spike_01.igz "
-    "ride onend shade=1.5 tint=255,248,225 along=-111.1,68.7,168.4,-161.9,142.8,229,18.5",
+    "ride onend shade=1.5 tint=255,248,225 along=-111.1,88.7,168.4,-161.9,162.8,229,18.5",
     "164 * kartcrash.pak actors/Karts/KartCrash/KartCrash_Lod1.igz "
     "ride steer most=1100 only=-0.19,0.19,0.41,0.74,0.1,0.36 box=-66.8,66.8,89.9,206.1,-70.1,10.1",
     "164 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
@@ -9367,19 +9375,19 @@ static const char *const BuiltIn[] = {
     "121 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "ride still most=200 shade=2.3 along=80.8,88.4,322.5,80.8,170.7,322.5,18.2 tint=150,155,165",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-153.1,128,189.1,153.1,128,189.1,8.6 tint=205,210,220",
+    "ride most=200 shade=2.3 along=-153.1,148,189.1,153.1,148,189.1,8.6 tint=205,210,220",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=432 shade=2.3 along=-97.6,128,189.1,-119.8,128,189.1,49.4 tint=60,62,70",
+    "ride most=432 shade=2.3 along=-97.6,148,189.1,-119.8,148,189.1,49.4 tint=60,62,70",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-122.3,128,189.1,-144.5,128,189.1,39.5 tint=200,45,40",
+    "ride most=200 shade=2.3 along=-122.3,148,189.1,-144.5,148,189.1,39.5 tint=200,45,40",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-49.4,76.2,189.1,-49.4,128,189.1,11.1 tint=150,155,165",
+    "ride most=200 shade=2.3 along=-49.4,96.2,189.1,-49.4,148,189.1,11.1 tint=150,155,165",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=432 shade=2.3 along=97.6,128,189.1,119.8,128,189.1,49.4 tint=60,62,70",
+    "ride most=432 shade=2.3 along=97.6,148,189.1,119.8,148,189.1,49.4 tint=60,62,70",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=122.3,128,189.1,144.5,128,189.1,39.5 tint=200,45,40",
+    "ride most=200 shade=2.3 along=122.3,148,189.1,144.5,148,189.1,39.5 tint=200,45,40",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=49.4,76.2,189.1,49.4,128,189.1,11.1 tint=150,155,165",
+    "ride most=200 shade=2.3 along=49.4,96.2,189.1,49.4,148,189.1,11.1 tint=150,155,165",
     "173 * kartcrash.pak actors/Karts/KartCrash/KartCrash_Lod1.igz "
     "ride steer most=1100 only=-0.19,0.19,0.41,0.74,0.1,0.36 box=-88.2,88.2,71.2,224.8,-82.9,22.9",
     "173 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
@@ -9403,15 +9411,15 @@ static const char *const BuiltIn[] = {
     "118 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
     "ride still most=200 shade=2.3 along=-113.1,225.6,314.4,113.1,225.6,314.4,12.1 tint=110,112,120",
     "165 * t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
-    "ride whole most=934 box=-106.2,-32.1,83.6,157.7,144.7,253.4",
+    "ride whole most=934 box=-106.2,-32.1,103.6,177.7,144.7,253.4",
     "165 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-69.2,120.6,245.9,-69.2,142.8,297.8,16.7 tint=110,112,120",
+    "ride most=200 shade=2.3 along=-69.2,140.6,245.9,-69.2,162.8,297.8,16.7 tint=110,112,120",
     "165 * t114_sewer_speedway.pak models/Levels/Crash1/factory/Barrel_02.igz "
-    "ride whole most=934 box=32.1,106.2,83.6,157.7,144.7,253.4",
+    "ride whole most=934 box=32.1,106.2,103.6,177.7,144.7,253.4",
     "165 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=69.2,120.6,245.9,69.2,142.8,297.8,16.7 tint=110,112,120",
+    "ride most=200 shade=2.3 along=69.2,140.6,245.9,69.2,162.8,297.8,16.7 tint=110,112,120",
     "165 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
-    "ride most=200 shade=2.3 along=-69.2,162.6,184.2,69.2,162.6,184.2,7.4 tint=110,112,120",
+    "ride most=200 shade=2.3 along=-69.2,182.6,184.2,69.2,182.6,184.2,7.4 tint=110,112,120",
     "165 * kartcrash.pak actors/Karts/KartCrash/KartCrash_Lod1.igz "
     "ride steer most=1100 only=-0.19,0.19,0.41,0.74,0.1,0.36 box=-68,68,88.9,207.1,-57.6,24",
     "165 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
@@ -9429,9 +9437,9 @@ static const char *const BuiltIn[] = {
     "119 * t112_roos_tubes.pak models/Levels/Octane/T112_Roos_Tubes/T112_Roos_Tube_Assets/T112_Roos_Tube_Underwater_Anchor.igz "
     "ride still whole most=1800 shade=1.6 box=68.7,238.4,84.5,280.5,229.6,399.2",
     "172 * t232_clockwork_wumpa.pak models/Levels/Octane/T232_Clockwork_Wumpa/T232_Barrel_w_wumpa_HP.igz "
-    "ride whole most=1800 box=-103.7,-4.9,78.6,187.3,144.7,243.5",
+    "ride whole most=1800 box=-103.7,-4.9,98.6,207.3,144.7,243.5",
     "172 * t112_roos_tubes.pak models/Levels/Octane/T112_Roos_Tubes/T112_Roos_Tube_Assets/T112_Roos_Tube_Underwater_Anchor.igz "
-    "ride whole most=1800 shade=1.6 box=42,145.7,73.7,197.2,132.3,236.1",
+    "ride whole most=1800 shade=1.6 box=42,145.7,93.7,217.2,132.3,236.1",
     "172 * kartteamcrash.pak actors/Karts/KartTeamCrash/KartTeamCrash_Lod1.igz "
     "ride steer most=1200 only=-0.19,0.19,0.39,0.73,0.11,0.46 box=-67.7,67.7,89.1,206.9,-94.6,-13.4",
     "172 * t142_dragon_mines.pak models/Levels/Octane/T142_Dragon_Mines/Dragon_Mines_Assets/Dragon_Mines_gear_metal_cylinder.igz "
@@ -9808,7 +9816,7 @@ static const char *const BuiltIn[] = {
     "27 8194 t111_crash_cove.pak models/Levels/Octane/T111_Crash_Cove/T111_CrashTire.igz "
     "whole box=-330,330,170,440,-330,330",
     "92 16384-16511 t154_oxide_station.pak models/Characters/Octane/Cutscene/mothership_work.igz "
-    "whole turn=90 most=9000 shade=1.2 box=-600,600,-85,300,-560,700",
+    "turn=90 most=9000 shade=1.2 box=-600,600,-85,225,-750,510",
     /* What the heroes ride and hold, and the vehicles: to here */
     /* Warp Room 1 (model bank 206): its pieces, from here */
     "look 206 52 -35 1.35,1.1,0.8 9000 20000 0.25 0.16,0.08,0.3 10,5,26 1,1,1 0.92,0.92,0.95",
