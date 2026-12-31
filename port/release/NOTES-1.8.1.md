@@ -33,7 +33,14 @@ game data isn't the same, start the game once with your disc image in the same f
 
 ## How it's been tested
 
-@TESTED@
+On each of the three, the release build plays every game mode, and the example hero pack loads. On Windows and Linux it also goes through the
+launcher's menus and its CONTROLS page, and a hero with its own ride or prop plays each of its games. On Windows every crystal level is played in
+Battle, the bosses are beaten, REPLAY THIS ARENA, save states, achievements and online play pass, and the game comes out the same step by
+step under every picture setting. Every game mode and online play pass with the European disc's data too, and every game mode and the bosses with the
+remaster on. An update over 1.8.0 was tried in Android's emulator.
+
+Not everything was: the Adventure was played from the start to 31% only, and the Adventure online between copies on one PC, and between Windows and
+Linux on it, not yet between two homes.
 
 No Mac version. The Japanese version's data isn't supported.
 
