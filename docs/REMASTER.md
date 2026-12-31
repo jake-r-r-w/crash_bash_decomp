@@ -153,12 +153,27 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
   (`fxt_anim_fire_add` and `FXT_ANIM_flameBodyLarge02ADD` in `t132_tiger_temple.pak` or `h100_hub_chunk_lost_ruins.pak`: 64
   frames each in one picture; none read, no fire), each frame on a card that faces the eye (`draw_fire` in remaster.c): the
   flame's body standing in the bowl, two of its frames at once (that picture is kept upside down, its last row first), and
-  three puffs that rise off it one after another, smaller and dimmer as they go. A new blend draws them, `GFX_GLOW`
+  three puffs that rise off it one after another, smaller and dimmer as they go. It stands in the piece's bowl, found from
+  its mesh (`fire_bowl`: what lies flat in the top quarter of its height, by how much ground each triangle covers; the middle
+  of that and its spread), not on the middle of its box: a brazier is a dish on an arm out from its post, and its fire hung in
+  the air beside the post at three times the dish's size. The cards stand the way up is on the picture where the bowl is
+  (from the bowl to a point over it, on the picture and not in the game's screen units, which aren't square): the eye looks
+  down into an arena, so a post at a wide picture's edge leans 30 degrees, and a flame upright on the screen stood off its
+  outer side. Its colour is under the picture's own brightness (`BodyTint`): two cards and the puffs are added together, and
+  at 1.9 of it the whole flame was white-yellow with no shape in it. A flame is another picture of the flipbook each game
+  frame, so in the pictures between two frames the last frame's goes out as this frame's comes up, both from where the card
+  was (`fire_card`, `gfx_was_colour`; `fade_verts` in gfx.c): before, it stood still between frames and stepped at the
+  game's 30 a second. Each fire's record of its cards is kept by the name of the game object that draws it (`fire_for`), as
+  the models' are, so two objects of one line don't take each other's. A new blend draws them, `GFX_GLOW`
   (gfx.h): added to the picture, behind what's nearer in the world (it tests the depths the world wrote and writes none),
   always smoothed, and drawn after the last of the world's solid faces wherever its key is, so it's over the arena and under
-  the HUD. Each fire is a light too (`gfx_light`, six a frame): warm, reaching about seven torch-widths, on the remaster's
+  the HUD. Each fire is a light too (`gfx_light`): warm, reaching about seven torch-widths, on the remaster's
   faces and the game's own, worked out at each pixel with the sun's (`torches` in the fragment shader), and flickering by the
-  clock. The glow is the picture's bright parts spread out and put back over it (`draw_glow` in gfx.c: brighter than 0.7 of
+  clock, each its own way by its name. The shaders take six: of up to 64 a frame is told of, the six that light the most of
+  the picture (`choose_lights` in gfx.c: its reach as a circle on the screen, less what's off it, by how bright it is; one
+  that lit the last frame counts half as much again, so two alike don't take turns). Before, it was the first six drawn,
+  whether or not they reached the picture. In the pictures between two frames a light is on its way from where the light of
+  its name was, as the faces it lights are (not across a camera cut). The glow is the picture's bright parts spread out and put back over it (`draw_glow` in gfx.c: brighter than 0.7 of
   white, made a quarter the size and blurred, then a sixteenth and blurred again, both laid over the picture), into a picture
   of its own that's then shown: the game's is what the next one starts from. A solid face's alpha in the game's picture says
   whether it's the world's, so the HUD doesn't glow. `CRASHBASH_GFX_BLOOM=0` leaves it out, for a test. It's on wherever the
@@ -494,9 +509,9 @@ What it took, beside the lists:
   they were read were lit under the arena before's (found late: every shot until then had been of that, with the first
   frame's light kept; with the fix the pieces came out far darker, and the table was set to what had been looked at).
 - **`lamp=R,G,B[,UP,REACH,DX,DZ,SIZE]`** on a placed piece: a steady light on what's round it (`gfx_lamp`: as a torch's, without
-  the flicker) and a soft glow at the lamp (Nitro-Fueled's glow picture on a card that faces the eye). Six lights a frame at
-  most, the first six of the list, as before: Drain Bash has ten lamps, so its six barrels light what's round them and the
-  four flood lights only glow.
+  the flicker) and a soft glow at the lamp (Nitro-Fueled's glow picture on a card that faces the eye, at 0.42 of the lamp's
+  colour: at 0.6 the lamp's head was lost in a white ball). Six lights a frame at most, those that light the most of the
+  picture (Fire, its light and the glow, above): Drain Bash has ten lamps, and the ones left out only glow.
 - **A line with `-` for its archive and file**: the game's model isn't drawn and nothing stands in its place (the game's cabin,
   towers, barrels: what the placed pieces stand in for). Off with the arena's pieces if one of them isn't read, so a
   player with only some of the archives has the game's arena whole.
@@ -781,6 +796,7 @@ Nitro-Fueled's own creatures, moving as they do there: about 410 of them, with t
   one to the next, no two in step (`creature_pose`). `pace=N` is how fast. **`go=KIND,ACROSS,AWAY,UP,SECONDS[,PHASE[,TOOK]]`** has any piece
   go somewhere: `round`, `there` (and back), `past`, `leap` (out of the water), `float`, `fall` (a leaf).
 - **`motes=KIND,N,R,G,B[,SIZE]`** with `- -` for the file: `snow`, `embers`, `fireflies`, `bubbles`, `dust` in the line's box.
+  Each is moved between the game's frames from where it was and how bright it was (`MoteSets`), unless it started again.
 - They go by the game's own count of frames, only draw, and nothing of the game's knows of them. One that can't be read is left out.
 - The cast (`scratch/nf/life.py` writes the lines): monkeys, tribesmen and Aku Aku in the jungle, penguins and sharks in parkas by the
   ice, gangster rats in the drains, knights and wizards at the fair, Cortex's lab men in the works, vultures and snakes in the desert,
@@ -901,8 +917,11 @@ missing"): Nitro-Fueled's where it has the thing, and where it hasn't, one made 
   the cone and the bounce pad are **the game's own models** (their picks: don't swap them), the ball of Ballistix's second level the disco ball, Ripper Roo
   bare as in Nitro-Fueled, the sludge barrels without goo; Cortex's and Brio's bellows hammers and the sludge monster's face stay made here. The round bumpers of Ballistix's carts stay: the user asked for that shape.
 - **`trail=X,UP,Z,X,UP,Z,R[,R,G,B]`** is a rocket's flame, as that game's missile has: its puffs of fire on cards from the nozzle back, a glow and a
-  light (`draw_trail`). The rockets, the tanks' comet. Only while the thing moves: the game's model of a rocket in flight is the one that lies there to be
-  picked up. Two rockets of one line are told apart from frame to frame by which was nearest (`TRAILS`, 48 at once).
+  light (`draw_trail`). The rockets, the tanks' comet. Only while the thing flies: the game's model of a rocket in flight is the one that lies there to be
+  picked up and that a hero carries, and by whether it moved at all those burned too, on and off as the one lying there bobbed. It flies if it goes the
+  way its nose points (within 3%) at 34 units a frame or more, two frames running (`TRAIL_FAST`; a rocket in flight goes 115 and a tank's shot 43 to 64,
+  both dead ahead, and nothing that's carried, bobs or falls in does both), and the flame comes up and goes out over three or four frames. Each rocket's
+  record is kept by its game object's name (`fire_for`), as a fire's. The glow is no wider than the first puff.
 - **Ripper Roo** is Nitro-Fueled's driver, posed from the game's like a boss (`REMASTER_ROO`, `Bosses[]`), his arms folded as in the straitjacket.
   That driver has no pogo stick, so it's bars that go by corners of the game's model (`remaster_worn`; `part=1` the stick, whose two ends are followed so
   it's as long as his bounce makes it; `2` a hat and `3` a tie, which he had and the user took off).
