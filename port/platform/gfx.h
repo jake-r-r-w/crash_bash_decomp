@@ -160,17 +160,24 @@ void gfx_sway(const unsigned char s[3]);
    the remaster's, which knows, so the renderer needn't look for it among the last frame's (it has ten times the game's
    triangles). NULL: it wasn't there. */
 void gfx_was(const float *was);
+/* The colour the next triangle had in the game's last frame (its red, green and blue; a GfxVert's rgba), for one that came with
+   where it was: in the pictures between the two frames it's part of the way from that to its own. A flame is another picture
+   each frame, so the last frame's is drawn fading to nothing as this frame's comes up from nothing. */
+void gfx_was_colour(uint32_t rgb);
 /* The way to the remaster's sun, in the game's view: a unit */
 void gfx_sun(float to[3]);
 /* Whether that sun casts shadows: the renderer can draw its map (gfx.c, draw_shadows) */
 int gfx_sun_casts(void);
 /* A light of the remaster's in the frame being drawn (a torch's fire), on the world's faces round it: where it is on the game's
    screen (x, y and w, as a GfxVert's), how far it reaches in the view's units, and its colour (1: as bright as the picture's own).
-   It flickers. GFX_MAX_LIGHTS a frame; more are left out. */
+   It flickers. GFX_MAX_LIGHTS of a frame's light the picture: the ones that light the most of it (a light's reach on the picture
+   and how bright it is), of GFX_HEARD_LIGHTS told of. Its name is the same from frame to frame (the thing that carries it): in
+   the pictures between two frames it's on its way from where the light of that name was, and its flicker goes by its name. */
 #define GFX_MAX_LIGHTS 6
-void gfx_light(float x, float y, float w, float reach, float r, float g, float b);
+#define GFX_HEARD_LIGHTS 64
+void gfx_light(uint64_t name, float x, float y, float w, float reach, float r, float g, float b);
 /* The same, but steady: a lamp's or a lit window's, not a fire's */
-void gfx_lamp(float x, float y, float w, float reach, float r, float g, float b);
+void gfx_lamp(uint64_t name, float x, float y, float w, float reach, float r, float g, float b);
 /* Where the remaster's sun stands from now on (degrees up from the ground, and round from behind the eye) and its colour: what it
    adds to a face it's full on, over what the face has of the sky's. An arena's own: a jungle's noon, a moon over snow. */
 void gfx_sun_look(float up, float round, float r, float g, float b);

@@ -1044,12 +1044,22 @@ void draw_remaster_tri(int32_t layer, const ViewPoint q[3], const uint32_t rgba[
     gfx_face_tri(key, v, tex, GFX_OPAQUE, 0, 0);
 }
 
+/* The colour the next effect's triangle had last frame (gfx_was_colour), whether or not it's drawn */
+static u32 EffectWas;
+static s32 HaveEffectWas;
+
+void draw_remaster_was_colour(uint32_t rgb) {
+    EffectWas = rgb;
+    HaveEffectWas = 1;
+}
+
 void draw_remaster_effect(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
                         int32_t face, const float *was, int32_t blend) {
     s32 key = key_of(layer);
     GfxVert v[3];
-    s32 i;
+    s32 i, fades = HaveEffectWas;
 
+    HaveEffectWas = 0;
     if (key < 0 || behind_camera(q)) {
         return;
     }
@@ -1066,6 +1076,9 @@ void draw_remaster_effect(int32_t layer, const ViewPoint q[3], uint32_t rgba, co
     }
     gfx_mark(object, face);
     gfx_was(was);
+    if (fades && was != NULL) {
+        gfx_was_colour(EffectWas);
+    }
     gfx_tri(key, v, tex, blend);
 }
 
