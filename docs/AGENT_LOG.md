@@ -733,6 +733,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: a hero pack can have rides and props of its own, `prop_KIND.glb` (issue 26; HERO_PACKS.md, Props of its own): pogo, Ballistix car, cart, fish, mallet,
+  dino and keg, fitted by the game, placed in the hero tool; not the tank or the bear. Pack heroes' mallets now hit at the mallet's head. New `playtest.mjs props`.
+  Gotcha: a build stamped before your edit still takes made heroes from the cache: `CRASHBASH_HERO_CACHE=0`.
 - 2026-12-31: Adventure online from a save the host made alone (the user's ask; PORT.md, Adventure online): the joiner picks a hero and is in it, and it stays the host's own
   save. It used to load as one player's, with the joiner only watching. In `playtest.mjs online`. Not yet played between two homes.
 - 2026-12-31: the crystal Battles after the user played El Pogo Loco and Pogo Padlock (PORT.md, Battle's crystal levels). A round ended the moment the last person was

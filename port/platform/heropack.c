@@ -250,6 +250,18 @@ const char *pack_kind_name(int kind) {
     return kind >= 0 && kind < PACK_KINDS ? KindNames[kind] : "";
 }
 
+int pack_kind_prop(int kind) {
+    static const char *const Not[] = { "foot", "polar", "tank", "warp" };
+    size_t i;
+
+    for (i = 0; kind >= 0 && kind < PACK_KINDS && i < sizeof(Not) / sizeof(Not[0]); i++) {
+        if (strcmp(KindNames[kind], Not[i]) == 0) {
+            return 0;
+        }
+    }
+    return kind >= 0 && kind < PACK_KINDS;
+}
+
 int pack_kind_named(const char *name) {
     int k;
 

@@ -937,13 +937,14 @@ static Playing *playing(const subengine *sub, Variant **var) {
 s32 extra_hero_hides(const subengine *sub) {
     s32 i;
 
-    if (!AnyPlaying || (sub->u6C.dbase != &HeroModelBank[DB_BallsVehicle] && sub->u6C.dbase != &HeroModelBank[DB_PlayerVehicle])) {
-        return 0;
-    }
-    for (i = 0; i < 4; i++) {
-        /* (its car is its first subengine, its jet's flame its third, the hero between them) */
-        if (PlayerExtra[i] != EXTRA_NONE && HeroDefs[PlayerExtra[i]] != NULL && HeroDefs[PlayerExtra[i]]->kinds[KIND_BALL].own_prop
-            && Heroes[i].hero_anim != NULL && sub == Heroes[i].hero_sub && Heroes[i].hero_anim->sub != sub) {
+    for (i = 0; AnyPlaying && i < 4; i++) {
+        const EXTanimator *anim = Heroes[i].hero_anim;
+
+        /* in the car games what it's in is its first subengine and the hero the next (the car's or Oxide Ride's ship's model, or the
+         * arena's own, which has that ship too); knocked out, it's one subengine again */
+        if (sub == Heroes[i].hero_sub && anim != NULL && anim->sub != NULL && anim->sub == sub->next && PlayerExtra[i] != EXTRA_NONE
+            && HeroDefs[PlayerExtra[i]] != NULL && HeroDefs[PlayerExtra[i]]->kinds[KIND_BALL].own_prop && ModelsFrom != NULL
+            && (u32)(PlayerBase[i] - 1) < 8 && kind_of(ModelsFrom[PlayerBase[i]]) == KIND_BALL) {
             return 1;
         }
     }

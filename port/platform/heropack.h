@@ -116,6 +116,8 @@ int pack_info_read(const char *text, size_t size, PackInfo *out, char *problem, 
 /* A kind's name in hero.json ("foot", "polar", ...), and its number from one; -1 if it isn't one */
 const char *pack_kind_name(int kind);
 int pack_kind_named(const char *name);
+/* Whether a kind's ride or prop can be a pack's own, prop_KIND.glb: not on foot, the podium or the bear, nor a tank, which the game draws */
+int pack_kind_prop(int kind);
 
 /* --- hero.glb --- */
 

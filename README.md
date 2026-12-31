@@ -125,7 +125,7 @@ It needs 64-bit Windows 10 or 11 and Direct3D 12, 64-bit Linux with glibc 2.34 o
 | **Remaster**      | A beta, Windows only for now, for owners of Crash Team Racing Nitro-Fueled: its models and textures in the game's place, swapped with F3 |
 | **Launcher**      | A menu of its own over the game's demo, with every setting shown in the game as you change it; its words can be translated |
 | **Mods**          | Textures, game files and patches from zips, on the launcher's MODS page |
-| **Custom heroes** | Your own, from a 3D model, in every game, made with the hero tool; Bobby, a dachshund, comes in the tool as an example |
+| **Custom heroes** | Your own, from a 3D model, in every game, with their own pogo stick, car and other props if you like, made with the hero tool; Bobby, a dachshund, comes in the tool as an example |
 | **Online play**   | Up to four players on their own machines, with no servers: by your network, a join code or a virtual network |
 | **Controllers**   | Up to four players on one machine, with a screen to put the controllers in order; analog sticks, with a deadzone of your choosing, and rumble, or the keyboard; every key and button can be changed; the menus work with the mouse too |
 | **Touch**         | On Android, faint buttons over the picture, or a controller |

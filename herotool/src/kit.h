@@ -121,6 +121,11 @@ typedef struct {
     const char *template_hero;          /* the original hero it follows in every game, its moves and what it rides or holds (NULL Crash) */
     const char *kind_template[PACK_KINDS]; /* one game's own in place of that (heropack.c's kinds: the pogo stick or a jetpack), NULL as it */
     int no_fit[PACK_KINDS];               /* a game's "fit": false (not drawn in to sit in a tank's hatch or a race cart) */
+    /* a ride or prop of its own in a game (prop_KIND.glb, in place of its template's): a GLB, or NULL; and where it goes (hero.json's
+       "prop"). clear_props: one the folder has and this hasn't is taken away (the window, which had it from there) */
+    const char *prop[PACK_KINDS];
+    PackProp place[PACK_KINDS];
+    int clear_props;
     /* its own moves in a game in place of its template's: "KIND/MOVE=OURS", one of the standard moves (KitMoves) written as that game's
        move (a clip named KIND/MOVE, which the game plays in place of following there); NULL ends the list */
     const char *own[KIT_OWN_MOST + 1];
@@ -136,6 +141,8 @@ typedef struct {
     const KitBaked *baked;              /* moves of its own copied from its template's (the animation tools), written as clips */
     int nbaked;
 } KitPack;
+/* a prop's GLB read into pm (pack_model_free after) if it's one the game can draw; 0 and why if not */
+int kit_prop_ok(const void *glb, size_t n, PackModel *pm, char *why, size_t why_size);
 int kit_write(const KitModel *m, const KitPack *p, const char *out, char *why, size_t why_size);
 /* rig.c: the markers as a JSON file kit_markers reads, and a first guess at them from the model's shape (a standing humanoid's
  * proportions, in its box), for the window to start from */

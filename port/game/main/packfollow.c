@@ -760,15 +760,69 @@ static s32 any_strip(void *ctx, const V3 *rest, s32 n, s32 textured) {
     return 1;
 }
 
-/* Its own prop put where its template's is as that first moves (c->ref), stood up as it stands (a mallet along the handle), as big (as tall
- * where it's tall: a pogo stick, a mallet; else its longest side as long), its bottom on the bottom of it and their middles together, then
- * moved, turned and sized as its hero.json says. In a Ballistix car, where the hero's model has only the levers, it's put where the game's
- * own car is. 0 if there's nothing there to put it by */
+/* How high something's back is under its rider, about (x, z): of the tops of it at the points round there, the middle one (a fin's higher,
+ * a gap's lower), or 1e9 if there's nothing there. at: corner k of face i */
+#define SEAT_ROUND 40
+static int float_order(const void *a, const void *b);
+
+static float seat_of(const V3 *(*at)(const Follow *c, s32 i, s32 k), const Follow *c, s32 nfaces, float x, float z) {
+    float top[25];
+    s32 i, j, dx, dz, n = 0;
+
+    for (i = 0; i < 25; i++) {
+        top[i] = 1e9f;
+    }
+
+    for (i = 0; i < nfaces; i++) {
+        const V3 *a = at(c, i, 0), *b = at(c, i, 1), *d = at(c, i, 2);
+        float area = (b->x - a->x) * (d->z - a->z) - (d->x - a->x) * (b->z - a->z);
+
+        for (dx = -2; dx <= 2 && fabsf(area) > 1e-3f; dx++) {
+            for (dz = -2; dz <= 2; dz++) {
+                float px = x + (float)(dx * SEAT_ROUND) / 2, pz = z + (float)(dz * SEAT_ROUND) / 2;
+                float u = ((px - a->x) * (d->z - a->z) - (d->x - a->x) * (pz - a->z)) / area;
+                float v = ((b->x - a->x) * (pz - a->z) - (px - a->x) * (b->z - a->z)) / area;
+
+                if (u >= 0 && v >= 0 && u + v <= 1) {
+                    j = (dx + 2) * 5 + dz + 2;
+                    top[j] = fminf(top[j], a->y + u * (b->y - a->y) + v * (d->y - a->y));
+                }
+            }
+        }
+    }
+    qsort(top, 25, sizeof(top[0]), float_order);
+    while (n < 25 && top[n] < 1e8f) {
+        n++;
+    }
+    return n > 0 ? top[n / 2] : 1e9f;
+}
+
+static V3 OwnAt[PF_MAX_VERTS]; /* its own prop where own_fit has put it */
+
+static const V3 *seat_theirs(const Follow *c, s32 i, s32 k) {
+    return &c->ref[c->prop.corner_of[c->prop.faces[i].v[k]]];
+}
+static const V3 *seat_own(const Follow *c, s32 i, s32 k) {
+    (void)c;
+    return &OwnAt[Own->faces[i].v[k]];
+}
+
+/* Its own prop put where its template's is as that first moves (c->ref), as big, and its middle there; then moved, turned and sized as its
+ * hero.json says:
+ * - a pogo stick as tall, standing where it stands; for a hero on something else (a jetpack, springs), as tall against them as Crash's is
+ *   against him (POGO_TALL), under them;
+ * - a mallet as long, its handle through the hand, stood along the way from there to its head;
+ * - a car, a cart: as long, on the same ground (a Ballistix car where the game's own is: the hero's model has only its levers);
+ * - a fish, a dino: as long, its back where theirs is under its rider;
+ * - a keg as big round (a box would be bigger round a keg that's tipped).
+ * 0 if there's nothing there to put it by */
+#define POGO_TALL 0.5f
+#define MALLET_BELOW 0.12f /* a mallet's handle goes on below the hand, by this much of it above */
 static s32 own_fit(Packed *p) {
     static V3 at[PF_MAX_VERTS], theirs[FOLLOW_CORNERS];
     const Follow *c = &p->c;
     s32 kind = c->kind->kind, n = 0, k, i, tall = kind == KIND_POGO || kind == KIND_MALLET;
-    V3 up = { 0, -1, 0 }, lo = { 0, 0, 0 }, hi = lo, tlo = lo, thi = lo, mid, to;
+    V3 up = { 0, -1, 0 }, hand = { 0, 0, 0 }, lo = { 0, 0, 0 }, hi = lo, tlo = lo, thi = lo, mid, to;
     Mat stand, back, turn;
     float size, tsize;
 
@@ -794,8 +848,10 @@ static s32 own_fit(Packed *p) {
     }
     if (kind == KIND_MALLET) {
         /* along its handle: from the end nearest his hand to the farthest from it */
-        V3 hand = mid_of(c->ref, c->hand[c->kind->carry - 1], c->nhand[c->kind->carry - 1]), head = { 0, 0, 0 };
+        V3 head = { 0, 0, 0 };
         float far = 0;
+
+        hand = mid_of(c->ref, c->hand[c->kind->carry - 1], c->nhand[c->kind->carry - 1]);
 
         for (k = 0; k < n; k++) {
             far = fmaxf(far, vlen(vsub(theirs[k], hand)));
@@ -819,8 +875,30 @@ static s32 own_fit(Packed *p) {
     pack_prop_pose(&Own->pm, -1, 0, at);
     turned_box(&turn, at, Own->pm.nvert, &lo, &hi);
     turned_box(&back, theirs, n, &tlo, &thi);
+    if (kind == KIND_MALLET) {
+        V3 held = mat_apply(&back, hand);
+
+        thi = v3(held.x, fmaxf(thi.y, held.y + (held.y - tlo.y) * MALLET_BELOW), held.z);
+        tlo = v3(held.x, tlo.y, held.z);
+    } else if (kind == KIND_POGO && c->kind->grip == NULL) {
+        V3 all_lo, all_hi, feet = vmul(vadd(p->feet_ref[0], p->feet_ref[1]), 0.5f);
+
+        turned_box(&turn, c->ref, c->prop.corners, &all_lo, &all_hi);
+        thi = v3(feet.x, all_hi.y, feet.z);
+        tlo = v3(feet.x, all_hi.y - (all_hi.y - all_lo.y) * POGO_TALL, feet.z);
+    }
     size = tall ? hi.y - lo.y : fmaxf(hi.x - lo.x, fmaxf(hi.y - lo.y, hi.z - lo.z));
     tsize = tall ? thi.y - tlo.y : fmaxf(thi.x - tlo.x, fmaxf(thi.y - tlo.y, thi.z - tlo.z));
+    if (kind == KIND_KEGS) {
+        V3 om = vmul(vadd(lo, hi), 0.5f), tm = vmul(vadd(tlo, thi), 0.5f);
+
+        for (k = 0, size = 0; k < Own->pm.nvert; k++) {
+            size = fmaxf(size, vlen(vsub(at[k], om)));
+        }
+        for (k = 0, tsize = 0; k < n; k++) {
+            tsize = fmaxf(tsize, vlen(vsub(theirs[k], tm)));
+        }
+    }
     if (size <= 0) {
         size = fmaxf(hi.x - lo.x, hi.z - lo.z);
     }
@@ -830,7 +908,22 @@ static s32 own_fit(Packed *p) {
     if (kind != KIND_KEGS) {
         to.y = thi.y - (hi.y - lo.y) * OwnFit.scale / 2;
     }
-    to = vadd(mat_apply(&stand, to), v3(Own->place.at[0], Own->place.at[1], Own->place.at[2]));
+    to = mat_apply(&stand, to);
+    if (kind == KIND_SPLASH || kind == KIND_DINO) {
+        /* its back under its rider */
+        V3 hips = mid_of(c->ref, c->hips, c->nhips);
+        float theirs_at, own_at;
+
+        for (k = 0; k < Own->pm.nvert; k++) {
+            OwnAt[k] = vadd(vmul(vsub(at[k], mid), OwnFit.scale), to);
+        }
+        theirs_at = seat_of(seat_theirs, c, c->prop.nfaces, hips.x, hips.z);
+        own_at = seat_of(seat_own, c, Own->nfaces, hips.x, hips.z);
+        if (theirs_at < 1e8f && own_at < 1e8f) {
+            to.y += theirs_at - own_at;
+        }
+    }
+    to = vadd(to, v3(Own->place.at[0], Own->place.at[1], Own->place.at[2]));
     turn = mat_turn(Own->place.turn);
     OwnFit.m = mat_mul(&turn, &stand);
     OwnFit.to = vsub(to, vmul(mat_apply(&OwnFit.m, mid), OwnFit.scale));

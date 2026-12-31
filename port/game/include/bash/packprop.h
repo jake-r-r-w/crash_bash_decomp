@@ -17,8 +17,6 @@ typedef struct {
     PackProp place;  /* its hero.json's place, turn and size against where it's fitted */
 } OwnProp;
 
-/* Whether a kind's prop can be a pack's own: what's part of the hero's model there, and the Ballistix car */
-s32 pack_prop_kind(s32 kind);
 /* The own props the next pack_follow_all makes its kinds with, by KIND_ (NULL: none, its template's); prop_n vertices each in its
  * model's axes, y down, as clip (-1 its rest) has them at t seconds into it */
 void pack_follow_props(OwnProp *const *props);

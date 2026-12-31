@@ -573,11 +573,6 @@ static void faces_of(const PackModel *pm, const V3 *game, const MadeImage *image
 
 /* --- what it rides or holds of its own (prop_KIND.glb; bash/packprop.h) --- */
 
-s32 pack_prop_kind(s32 kind) {
-    return kind == KIND_POGO || kind == KIND_BALL || kind == KIND_RACE || kind == KIND_SPLASH || kind == KIND_MALLET || kind == KIND_DINO
-           || kind == KIND_KEGS;
-}
-
 void pack_prop_pose(const PackModel *pm, s32 clip, float t, V3 *out) {
     static PackTrs local[PACK_MAX_BONES];
     static float world[PACK_MAX_BONES][16], skinned[PACK_MAX_VERTS * 3];
@@ -597,7 +592,7 @@ static u8 *prop_file(s32 index, s32 kind, size_t *size) {
     char file[32];
 
     snprintf(file, sizeof(file), "prop_%s.glb", pack_kind_name(kind));
-    return pack_prop_kind(kind) ? mods_hero_file(index, file, PACK_GLB_BYTES, size) : NULL;
+    return pack_kind_prop(kind) ? mods_hero_file(index, file, PACK_GLB_BYTES, size) : NULL;
 }
 
 static void prop_free(OwnProp *p) {
@@ -627,7 +622,9 @@ static OwnProp *prop_read(const PackSlot *s, s32 kind, s32 faces, s32 say) {
     p = calloc(1, sizeof(*p));
     if (p == NULL || !pack_model_read(glb, size, &p->pm, problem, sizeof(problem))) {
         if (say) {
-            printf("hero packs: %s's own %s prop: %s\n", s->info.id, pack_kind_name(kind), problem);
+            /* (the reader's words are for a hero.glb) */
+            printf("hero packs: %s's own %s prop can't be read, so its template's is there: prop_%s.glb %s\n", s->info.id, pack_kind_name(kind),
+                   pack_kind_name(kind), strncmp(problem, "ITS HERO.GLB ", 13) == 0 ? problem + 13 : problem);
         }
         free(glb);
         free(p);

@@ -1,7 +1,7 @@
 /* The hero tool (docs/HERO_PACKS.md, The hero tool): anyone's glTF model made a hero pack the game plays.
  *
  *   herotool import MODEL.glb --id ID [--markers MARKERS.json] --out FOLDER [--name NAME] [--based-on HERO] [--own GAME/MOVE=MOVE] [--template-in GAME=HERO] [--height N]
- *                                                               [--face-head SHARE] [--author NAME]
+ *                                                               [--face-head SHARE] [--author NAME] [--prop GAME=PROP.glb]
  *
  * With no arguments, or a model alone, it opens its window (gui.cpp) instead.
  *
@@ -16,13 +16,14 @@
 static void usage(void) {
     fprintf(stderr, "herotool import MODEL.glb --id ID [--markers MARKERS.json] --out FOLDER [--name NAME] [--based-on HERO] [--own GAME/MOVE=MOVE] [--template-in GAME=HERO] [--height N]\n"
                     "                [--face-head SHARE] [--author NAME] [--card CARD.png] [--voice JOB=FILE.wav ...]\n"
-                    "                [--mod-name NAME] [--adjust ADJUST.json]\n"
+                    "                [--mod-name NAME] [--adjust ADJUST.json] [--prop GAME=PROP.glb ...]\n"
                     "  HERO: crash, coco, cortex, brio, tiny, kong, dingodile or rilla, who it's based on: the hero it plays as (their\n"
                     "        moves and their ride or prop in every game, GAME=HERO another's there) and whose place it takes if it's free\n"
                     "  MARKERS: where its joints are, for a model with no rig of its own (a rigged one's are its bones)\n"
                     "  JOB: the sound's job: name (the announcer's, short), laugh (taunt, win), yelp (hurt), jump, land, thud (a fall),\n"
                     "       throw, fire (an attack's own sound); a job it has no sound for is its base hero's\n"
                     "  N: its height standing, in the game's units (Crash 452, most heroes about 650)\n"
+                    "  PROP: a ride or prop of its own in GAME (pogo, ball, race, splash, mallet, dino or kegs), in place of its hero's there\n"
                     "  ADJUST: its moves adjusted, a JSON file with hero.json's \"adjust\" list, as the animation tools write it\n");
 }
 
@@ -107,6 +108,20 @@ int main(int argc, char **argv) {
                                 "dino, kegs\n", v);
                 return 2;
             }
+        } else if (strcmp(a, "--prop") == 0) {
+            /* GAME=PROP.glb: a ride or prop of its own there */
+            const char *eq = strchr(v, '=');
+            int k;
+
+            for (k = 0; eq != NULL && k < PACK_KINDS && !(pack_kind_prop(k) && (size_t)(eq - v) == strlen(pack_kind_name(k))
+                                                          && SDL_strncasecmp(v, pack_kind_name(k), (size_t)(eq - v)) == 0);
+                 k++) {
+            }
+            if (eq == NULL || k >= PACK_KINDS) {
+                fprintf(stderr, "herotool: --prop %s: GAME=PROP.glb, GAME one of pogo, ball, race, splash, mallet, dino, kegs\n", v);
+                return 2;
+            }
+            p.prop[k] = eq + 1;
         } else if (strcmp(a, "--adjust") == 0) {
             /* its moves adjusted: a JSON file with hero.json's "adjust" list ({"adjust": [...]}), as the animation tools write it
                (Bobby's ears on the pogo stick: port/mods/bobby-adjust.json) */
