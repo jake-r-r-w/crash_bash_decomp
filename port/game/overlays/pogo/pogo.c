@@ -1015,6 +1015,16 @@ void Update_Occupancy(void) {
     }
 }
 
+/* PC: a crystal Battle of Pogo Painter or El Pogo Loco: a poisoned player is out */
+static void PogoWinner_CrystalBattle(s32 arg0, u16 arg1) {
+    s32 in[4], i;
+
+    for (i = 0; i < 4; i++) {
+        in[i] = !(PogoPlay[i].flags & 1);
+    }
+    crystal_choose_winner(in, arg0 == -1, arg1);
+}
+
 void PogoWinner_Crystal(s32 arg0, u16 arg1) {
     u8 *g;
     s32 i;
@@ -2336,6 +2346,32 @@ void PogoHero_ExtraEffects(s32 arg0) {
     }
 }
 
+/* PC: Pogo Padlock's crystal Battle, where nobody colours a square by landing on it, only by stealing. With that everyone's rule there'd
+   be nothing to steal, so each starts with the corner they stand in coloured, and squares that are banked go back to their corners. */
+static s8 PadlockCorner[2][2];
+
+static s32 padlock_corners(void) {
+    return GameMode == 13 && crystal_battle();
+}
+
+static void padlock_corners_start(void) {
+    s32 i, j;
+
+    PadlockCorner[0][0] = PadlockCorner[0][1] = PadlockCorner[1][0] = PadlockCorner[1][1] = -1;
+    for (i = 0; i < 4; i++) {
+        const EXTengine *e = Heroes[i].hero_eng;
+
+        PadlockCorner[e->XYZ.x + 0x800 >= 4 << 9][e->XYZ.z + 0x800 >= 4 << 9] = (s8)i;
+    }
+    for (i = 0; i < 8; i++) {
+        for (j = 0; j < 8; j++) {
+            PogoGrid[i][j].player = PadlockCorner[i >= 4][j >= 4];
+            PogoGrid[i][j].mode = 1;
+            Tile_Update(i, j);
+        }
+    }
+}
+
 s32 Bank_Tiles(s32 arg0) {
     s32 i;
     s32 j;
@@ -2346,8 +2382,14 @@ s32 Bank_Tiles(s32 arg0) {
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 8; j++) {
             if (PogoGrid[i][j].player == arg0) {
-                Tile_FizzleOut(i, j, PogoGrid[i][j].player, 10);
                 count++;
+                if (padlock_corners()) {
+                    if (PadlockCorner[i >= 4][j >= 4] != arg0) {
+                        Tile_DelayedSet(i, j, PadlockCorner[i >= 4][j >= 4], 10);
+                    }
+                    continue;
+                }
+                Tile_FizzleOut(i, j, PogoGrid[i][j].player, 10);
             }
         }
     }
@@ -2606,8 +2648,7 @@ void Tile_FireNitro(s32 arg0, s32 arg1) {
         }
         if (near && !(h->hero_status & 0x800)) {
             if (((GameState *)GameInfo)->mode == 0xC
-                && (((GameState *)GameInfo)->levelFlags & 0x80)
-                && ((GameState *)GameInfo)->heroCpu[i] == 0) {
+                && crystal_rules_for_person(i)) {
                 Player_SetPoisoned(i);
                 PlaySfx(0x529, NULL, (SLONG_XYZ *)&h->hero_eng->XYZ, 0x1000, 0x1E00, 0);
             } else {
@@ -3118,7 +3159,7 @@ void Pickup_Claim(s32 arg0, s32 arg1, s32 arg2) {
         break;
     case 11:
         nas->UserInfo.status = 5;
-        if (GAME->heroCpu[arg2] == 0 && !(GAME->exitFlags & 0x801)) {
+        if ((GAME->heroCpu[arg2] == 0 || crystal_battle()) && !(GAME->exitFlags & 0x801)) {
             Player_SetPoisoned(arg2);
             PlaySfx(0x529, NULL, &Heroes[arg2].hero_eng->XYZ, 0x1000, 0x1E00, 0);
         }
@@ -5117,6 +5158,20 @@ void PogoAI_MoveTowardsTarget(u32 hero) {
     }
 }
 
+/* PC: whether a square's in reach of a Nitro one's blast, which in El Pogo Loco's crystal Battle puts a player out: the computer's keep off */
+static s32 square_by_nitro(s32 x, s32 z) {
+    s32 i, j;
+
+    for (i = x > 0 ? x - 1 : 0; i <= x + 1 && i < 8; i++) {
+        for (j = z > 0 ? z - 1 : 0; j <= z + 1 && j < 8; j++) {
+            if ((u16)PogoGrid[i][j].mode == 6) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
 bool PogoAI_IsSquareOKForPlayer(u32 arg0, s32 x, s32 z, s32 dx, s32 dz, u32 flags) {
     PogoSquare *p;
     NAS *h;
@@ -5150,6 +5205,9 @@ bool PogoAI_IsSquareOKForPlayer(u32 arg0, s32 x, s32 z, s32 dx, s32 dz, u32 flag
     if (t == 6) {
         return 0;
     }
+    if (GameMode == 0xC && crystal_battle() && square_by_nitro(x, z)) {
+        return 0;
+    }
     h = p->pickup;
     if (h != NULL) {
         a = h->UserInfo.flags;
@@ -5163,7 +5221,7 @@ bool PogoAI_IsSquareOKForPlayer(u32 arg0, s32 x, s32 z, s32 dx, s32 dz, u32 flag
             return 1;
         }
     }
-    if (GameMode == 0xD && (flags & 2) && p->player == arg0 && PogoPlay[arg0].status != 6) {
+    if (GameMode == 0xD && !padlock_corners() && (flags & 2) && p->player == arg0 && PogoPlay[arg0].status != 6) {
         return 0;
     }
 one:
@@ -5654,6 +5712,11 @@ void Init_PogoRipperRoo(NAS *nas) {
     }
 }
 
+/* Whether Ripper Roo's after this player: people, and in a crystal Battle anyone still in */
+static s32 roo_hunts(s32 hero) {
+    return crystal_battle() ? !(PogoPlay[hero].flags & 1) : GAME->heroCpu[hero] == 0;
+}
+
 void Plot_PogoRipperRoo(NAS *nas) {
     EXTengine *e;
     EXTanimator *anim;
@@ -5739,7 +5802,7 @@ void Plot_PogoRipperRoo(NAS *nas) {
         if ((*(s32 *)&g->exitFlags & 0x800801) == 0x800000) {
             for (i = 0; i < 4; i++) {
                 near = 0;
-                if (GAME->heroCpu[i] == 0) {
+                if (roo_hunts(i)) {
                     if (abs(e->XYZ.x - Heroes[i].hero_eng->XYZ.x) < 0x580) {
                         near = abs(e->XYZ.z - Heroes[i].hero_eng->XYZ.z) < 0x580;
                     }
@@ -5871,7 +5934,7 @@ void Plot_PogoRipperRoo(NAS *nas) {
                         break;
                     }
                     near = 0;
-                    if (GAME->heroCpu[i] == 0) {
+                    if (roo_hunts(i)) {
                         if (abs(e->XYZ.x - Heroes[i].hero_eng->XYZ.x) < 0x480) {
                             near = abs(e->XYZ.z - Heroes[i].hero_eng->XYZ.z) < 0x480;
                         }
@@ -6179,7 +6242,7 @@ void Roo_ShootAtHumans(NAS *nas) {
     x = (eng->XYZ.x + 0x800) >> 9;
     z = (eng->XYZ.z + 0x800) >> 9;
     for (; i < 4; i++) {
-        if (GAME->heroCpu[i] != 0 || Heroes[i].hero_mode == 0x3B) {
+        if (!roo_hunts(i) || Heroes[i].hero_mode == 0x3B) {
             continue;
         }
         he = Heroes[i].hero_eng;
@@ -6961,7 +7024,7 @@ bool SetTile_PogoFour(s32 arg0, s32 arg1, s32 arg2, bool arg3) {
     if (((GameState *)g)->mode != 13) {
         return 0;
     }
-    if ((((GameState *)g)->levelFlags & 0x80) && g[arg0 + 0x5C] == 0) {
+    if (crystal_rules_for_person(arg0)) {
         return 1;
     }
     base = PogoGrid[0];
@@ -7434,9 +7497,11 @@ void PogoHeroChooseWinner(s32 arg0, u16 arg1) {
     GameState *g = GAME;
 
     if (!(g->exitFlags & 0x801)) {
-        u16 f = g->levelFlags;
+        u16 f = challenge_flags();
 
-        if (f & 0x80) {
+        if (crystal_battle() && (g->mode == 10 || g->mode == 12)) {
+            PogoWinner_CrystalBattle(arg0, (u16)arg1);
+        } else if (f & 0x80) {
             PogoWinner_Crystal(arg0, (u16)arg1);
         } else if (f & 0x20) {
             PogoWinner_Gem(arg0, (u16)arg1);
@@ -7485,6 +7550,9 @@ void PogoInit_CrystalChallenge(void) {
             for (i = 0; i < 2; i++) {
                 CreateNAS(0, 0, 0, 0x1407, 0x11);
             }
+        }
+        if (padlock_corners()) {
+            padlock_corners_start();
         }
         Set_Clock(0x130, 0x81D0);
     }

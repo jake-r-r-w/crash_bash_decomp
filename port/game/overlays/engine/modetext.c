@@ -1,3 +1,4 @@
+#include <string.h>
 #include "../../../platform/savestate.h"
 #include "common.h"
 #include "bash/main.h"
@@ -259,6 +260,17 @@ s32 ModeTextTranslate(s32 len) {
             PauseMenuTexts[i] = (PlaceRec ***)(ModeTextData + moved[off / 4]);
         } else {
             PauseMenuTexts[i] = (PlaceRec ***)ModeTextEmpty;
+        }
+    }
+    /* PC: N.Ballism's crystal rules, in a Battle, where N.Gin's after one player each time and not always the one reading: a word
+       changed in the English, as short as the one it takes the place of. The file's read again for each level. */
+    if (crystal_battle()) {
+        static const char from[] = "ATTACK YOUR GOAL", to[] = "ATTACK ONE GOAL";
+
+        for (p = 0; p + (s32)sizeof(from) <= send; p++) {
+            if (memcmp(d + p, from, sizeof(from)) == 0) {
+                memcpy(ModeTextBuffer + p, to, sizeof(to));
+            }
         }
     }
     return 1;

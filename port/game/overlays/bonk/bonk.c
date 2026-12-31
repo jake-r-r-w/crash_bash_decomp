@@ -1441,7 +1441,7 @@ void BonkChooseWinner(s32 arg0, s32 arg1) {
     GameState *g = GAME;
 
     if (!(g->exitFlags & 0x801)) {
-        u16 f = g->levelFlags;
+        u16 f = challenge_flags();
 
         if (f & 0x80) {
             BonkChooseWinnerScore(arg0, (u16)arg1);

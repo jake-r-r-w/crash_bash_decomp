@@ -1016,6 +1016,7 @@ void PolarUpdateScene(void)
   s32 sx;
   s32 n;
   s32 count;
+  s32 in = 0;
   s32 k;
   s32 r;
   s32 step;
@@ -1093,13 +1094,24 @@ void PolarUpdateScene(void)
         n = 2;
       }
       count = 0;
+      if (crystal_battle())
+      {
+        n = 4;
+      }
       for (i = 0; i < n; i++)
       {
         if (!(Heroes[i].hero_status & 0xFA00))
         {
           sx += Heroes[i].hero_eng->XYZ.x;
           sz += Heroes[i].hero_eng->XYZ.z;
+          in++;
         }
+      }
+      /* PC: in a Battle everyone's weight tilts it, as player 1's does in the Adventure: where they are between them */
+      if (crystal_battle() && in > 1)
+      {
+        sx /= in;
+        sz /= in;
       }
 
       p = PolarBears;
@@ -4198,7 +4210,7 @@ loop:
             }
             PolarInitHeroMove(i);
             SetHeroAction(i, 0x49);
-            if (v->mode == 0x15 && (v->levelFlags & 0x80) && ((GameState *)g)->heroCpu[0] == 0) {
+            if (v->mode == 0x15 && crystal_rules_for_person(0)) {
                 SetHeroAction(i, 0x54);
             }
             h->hero_eng->xform.hasScale = 1;
@@ -5202,7 +5214,7 @@ void PlotTransmuterBeam(NAS *m) {
                 s32 lx;
                 s32 lz;
 
-                if (i >= 2) {
+                if (i >= (crystal_battle() ? 4 : 2)) {
                     break;
                 }
                 mode = Heroes[i].hero_mode;
@@ -5224,10 +5236,10 @@ void PlotTransmuterBeam(NAS *m) {
                 if (Heroes[i].hero_status & 0x2000) {
                     goto next1;
                 }
-                if (TBV->heroCpu[i] != 0) {
+                if (TBV->heroCpu[i] != 0 && !crystal_battle()) {
                     goto next1;
                 }
-                if (i == 1 && TBV->teams == 0) {
+                if (i == 1 && TBV->teams == 0 && !crystal_battle()) {
                     goto next1;
                 }
                 lx = m->Engine->XYZ.x - Heroes[i].hero_eng->XYZ.x;
@@ -11028,7 +11040,7 @@ void PolarPreMoveHero(s32 player) {
             m->z_max -= ((m->mass * 3) >> 3) * sin_cos_table[(PolarTiltX - 0x400) & 0xFFF].unk2 >> 12;
             if (g->mode == 0x12) {
                 if (g->levelFlags & 0x80) {
-                    if (GAME->heroCpu[player] != 0) {
+                    if (!crystal_rules_for_person(player)) {
                         m->x_max += ((m->mass * 3) >> 4) * sin_cos_table[(MapSceneRot.vz - 0x400) & 0xFFF].unk2 >> 12;
                         m->z_max -= ((m->mass * 3) >> 4) * sin_cos_table[(MapSceneRot.vx - 0x400) & 0xFFF].unk2 >> 12;
                     } else {
@@ -12000,10 +12012,8 @@ void SetPolarHeroOffice(s32 player) {
                 }
             }
             g = GAME;
-            if (g->levelFlags & 0x80) {
-                if (g->heroCpu[player] == 0 && g->mode == 0x14) {
-                    Heroes[player].hero_anim->Aindex = 0x21;
-                }
+            if (crystal_rules_for_person(player) && g->mode == 0x14) {
+                Heroes[player].hero_anim->Aindex = 0x21;
             }
             base2 = Heroes;
             h = &base2[player];

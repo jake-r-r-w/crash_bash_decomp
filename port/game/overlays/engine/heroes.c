@@ -536,6 +536,68 @@ void ProcessHeroes(void) {
     }
 }
 
+/* PC: the winner of a crystal Battle that's scored by points and can put a player out (in: who still is): the last player or team with
+   anyone in, or when the time's up, the most points of those who are. With no person left in, it's whoever leads, as soon as one does.
+   Called every step, by the games' own ChooseWinner. */
+void crystal_choose_winner(const s32 *in, s32 time_up, u16 lost) {
+    GameState *g = GAME;
+    s32 win = -1, sides = 0, people = 0, people_in = 0, tied = 0;
+    s32 i, mate, points;
+
+    for (i = 0; i < 4; i++) {
+        if (g->heroCpu[i] == 0) {
+            people++;
+            people_in += in[i];
+        }
+    }
+    /* a side is a player, or a team by its leader */
+    for (i = 0; i < 4; i++) {
+        points = Heroes[i].hero_score;
+        if (g->teams != 0) {
+            if (i != g->teamLeader[0] && i != g->teamLeader[1]) {
+                continue;
+            }
+            mate = Heroes[i].hero_teammate;
+            points += Heroes[mate].hero_score;
+            if (!in[i] && !in[mate]) {
+                continue;
+            }
+        } else if (!in[i]) {
+            continue;
+        }
+        sides++;
+        if (win == -1 || points > Heroes[win].hero_score + (g->teams != 0 ? Heroes[Heroes[win].hero_teammate].hero_score : 0)) {
+            win = i;
+            tied = 0;
+        } else if (points == Heroes[win].hero_score + (g->teams != 0 ? Heroes[Heroes[win].hero_teammate].hero_score : 0)) {
+            tied = 1;
+        }
+    }
+    if (!time_up && sides > 1 && (people == 0 || people_in != 0 || tied)) {
+        return;
+    }
+    if (g->teams != 0) {
+        InitBigScore();
+    }
+    mate = win != -1 && g->teams != 0 ? Heroes[win].hero_teammate : win;
+    if (win == -1 || tied) {
+        g->winner[0] = 0;
+        g->exitFlags |= lost;
+    } else {
+        g->winner[0] = Heroes[win].hero_name;
+        if (g->teams != 0) {
+            g->winner[1] = Heroes[mate].hero_name;
+        }
+        g->exitFlags |= 0x800;
+    }
+    for (i = 0; i < 4; i++) {
+        /* someone who's an angel by now stays one */
+        if (!(Heroes[i].hero_status & 0xE000)) {
+            Heroes[i].hero_status |= win == -1 || tied ? 0x100 : i == win || i == mate ? 0x200 : 0x400;
+        }
+    }
+}
+
 void DefChooseWinner(s32 idx, u16 arg1) {
     HeroInfo *h;
     HeroInfo *m;
