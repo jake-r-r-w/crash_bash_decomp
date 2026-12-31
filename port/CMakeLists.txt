@@ -158,7 +158,7 @@ list(APPEND core_sources tests/bossbot.c tests/adventureplayer.c tests/pogoplaye
 set_property(SOURCE ${core_sources} APPEND PROPERTY COMPILE_OPTIONS "-include;${CMAKE_CURRENT_SOURCE_DIR}/platform/ovlsection.h;-fno-zero-initialized-in-bss")
 set_property(SOURCE ${core_sources} APPEND PROPERTY COMPILE_DEFINITIONS "OVL_NAME=game")
 
-set(PORT_SOURCES main.c platform/overlays.c platform/maths.c platform/archive.c platform/discimage.c platform/remake.c platform/clock.c platform/pad.c platform/saves.c platform/cardimport.c platform/folders.c platform/herocache.c
+set(PORT_SOURCES main.c platform/overlays.c platform/maths.c platform/archive.c platform/discimage.c platform/remake.c platform/update.c platform/clock.c platform/pad.c platform/saves.c platform/cardimport.c platform/folders.c platform/herocache.c
   platform/audio.c platform/sdl.c platform/desktop.c platform/gfx.c platform/upscale.c platform/texpack.c platform/mods.c platform/heropack.c platform/heroadjust.c platform/zipread.c platform/bps.c platform/settings.c
   platform/touch.c platform/controls.c platform/prompts.c platform/paldata.c platform/paltable.c platform/net.c platform/portmap.c platform/crashlog.c platform/achievements.c platform/savestate.c ${CMAKE_CURRENT_BINARY_DIR}/prompt_pngs.c)
 # The button prompts' pictures, Kenney's Input Prompts (CC0, assets/prompts/License.txt), built in as data (platform/prompts.c)
@@ -260,7 +260,7 @@ if(BASH_REMASTER)
 endif()
 # Online play is plain sockets (platform/net.c), which Windows keeps in a library of their own, and the two libraries above
 if(WIN32)
-  target_link_libraries(crashbash PRIVATE ws2_32)
+  target_link_libraries(crashbash PRIVATE ws2_32 winhttp)
 endif()
 target_link_libraries(crashbash PRIVATE libminiupnpc-static natpmp)
 if(TARGET rl_achievements)
@@ -283,6 +283,10 @@ endif()
 target_compile_options(crashbash PRIVATE -std=gnu17 -fsigned-char -fwrapv -fno-strict-aliasing -w -Wno-error=int-conversion -Wno-incompatible-pointer-types)
 target_compile_options(crashbash PRIVATE -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers)
 target_compile_definitions(crashbash PRIVATE BASH_VERSION="${PROJECT_VERSION}")
+# only a release keeps itself up to date from the releases (platform/update.c)
+if(BASH_RELEASE)
+  target_compile_definitions(crashbash PRIVATE BASH_UPDATES)
+endif()
 # The commit it's built from, for the log's first line: a crash's addresses are this build's (+ when there were changes not committed)
 execute_process(COMMAND git rev-parse --short=8 HEAD WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} OUTPUT_VARIABLE BASH_COMMIT
   OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET RESULT_VARIABLE commit_failed)

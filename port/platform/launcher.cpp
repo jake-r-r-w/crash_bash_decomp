@@ -37,6 +37,7 @@ extern "C" {
 #include "portmap.h"
 #include "prompts.h"
 #include "remake.h"
+#include "update.h"
 #include "settings.h"
 #if defined(BASH_REMASTER) && !defined(SDL_PLATFORM_ANDROID)
 #define NITRO_ROW /* the remaster's NITRO-FUELED FOLDER: a phone's chooser gives no path to read files by */
@@ -108,8 +109,8 @@ enum {
     R_IMPORT,
     R_EXPORT,
 };
-enum { SET_SKIP_INTRO, SET_SKIP_LOADING, SET_CHEAT_MENU, SET_SAVE_STATES, SET_ONLINE_BALLISTIX_CAM, SET_REMASTER, SET_LANGUAGE };
-const char *const OptionNames[] = { "game.skip_intro", "game.skip_loading", "game.cheat_menu", "game.save_states", "game.online_ballistix_cam", "game.remaster",
+enum { SET_SKIP_INTRO, SET_SKIP_LOADING, SET_CHEAT_MENU, SET_SAVE_STATES, SET_ONLINE_BALLISTIX_CAM, SET_REMASTER, SET_AUTO_UPDATE, SET_LANGUAGE };
+const char *const OptionNames[] = { "game.skip_intro", "game.skip_loading", "game.cheat_menu", "game.save_states", "game.online_ballistix_cam", "game.remaster", "game.auto_update",
                                     "game.language" };
 
 struct RowInfo {
@@ -148,6 +149,10 @@ void build_rows(void) {
                 continue;
             }
 #endif
+            /* and AUTO UPDATE only where it can */
+            if (i == SET_AUTO_UPDATE && !update_can()) {
+                continue;
+            }
             if (i != SET_LANGUAGE || NumLanguages > 1) {
                 Rows[n++] = { R_OPTION, i };
             }
@@ -420,6 +425,7 @@ void row_value(const RowInfo &r, char *out, size_t size, char *glyph, size_t gly
                      : r.id == SET_SKIP_LOADING ? s->skip_loading
                      : r.id == SET_CHEAT_MENU   ? s->cheat_menu
                      : r.id == SET_REMASTER     ? s->remaster
+                     : r.id == SET_AUTO_UPDATE  ? s->auto_update
                                                 : s->save_states;
 
             SDL_strlcpy(out, text(on ? "value.on" : "value.off"), size);
@@ -592,6 +598,9 @@ const char *row_help(const RowInfo &r, char *buf, size_t size) {
 const char *row_tag(const RowInfo &r) {
     switch (r.kind) {
     case R_OPTION:
+        if (r.id == SET_AUTO_UPDATE) {
+            return text("tag.pc");
+        }
         return text(r.id == SET_SAVE_STATES                                                                      ? "tag.never_online"
                     : r.id == SET_LANGUAGE || r.id == SET_REMASTER || r.id == SET_ONLINE_BALLISTIX_CAM ? "tag.own_online"
                                                                                                                  : "tag.host");
@@ -673,6 +682,7 @@ void change(const RowInfo &r, int dir) {
         case SET_SKIP_LOADING: s->skip_loading = !s->skip_loading; break;
         case SET_CHEAT_MENU: s->cheat_menu = !s->cheat_menu; break;
         case SET_SAVE_STATES: s->save_states = !s->save_states; break;
+        case SET_AUTO_UPDATE: s->auto_update = !s->auto_update; break;
         case SET_REMASTER:
             s->remaster = !s->remaster;
 #ifdef NITRO_ROW
@@ -2836,6 +2846,28 @@ void launcher_step(void) {
         sound(took == NITRO_TAKEN ? LAUNCHER_SOUND_PICK : LAUNCHER_SOUND_NO);
     }
 #endif
+    /* a new version of the program (update.c): said as it comes, and put in place here, never under a game or a lobby */
+    {
+        const char *version;
+        int percent, state = Sub == SUB_NONE && Waiting < 0 && remake_progress() < 0 ? update_state(&version, &percent) : UPDATE_NOTHING;
+        char said[sizeof(Notice)], at[8];
+        static int Told;
+
+        if (state == UPDATE_FETCHING) {
+            SDL_snprintf(at, sizeof(at), "%d", percent);
+            notice(text_fill(said, sizeof(said), "update.fetching", version, at), 60);
+        } else if (state == UPDATE_DONE || state == UPDATE_BY_HAND) {
+            notice(text_fill(said, sizeof(said), state == UPDATE_DONE ? "update.done" : "update.by_hand", version, nullptr), 360);
+        } else if (state == UPDATE_READY && ++Told < 45) {
+            /* (a second and a half to read why the window's about to go) */
+            notice(text_fill(said, sizeof(said), "update.starting", version, nullptr), 60);
+        } else if (state == UPDATE_READY) {
+            Told = 0;
+            if (update_apply()) {
+                platform_relaunch();
+            }
+        }
+    }
     /* a disc image picked there: read in the background, how far it's got said, and how it went */
     {
         const char *problem;

@@ -263,6 +263,28 @@ check builds it for arm64 with them on (`tools/da sh port/android/check-fnptrs.s
 go through wrappers of the right type now (the grab hooks, which returned a pointer read as an s32, and two of Polar's AI tests, a bool
 read as an s32), and what's left differs only in arguments of the same size, or results nobody reads.
 
+## Updating itself
+
+A release for Windows or Linux keeps itself up to date (`platform/update.c`; the user's word, 2026-12-31: a player should only have to
+play). As a player's game starts it asks GitHub for the latest release, in the background. A newer one is fetched to `update/` in the
+user's folder, checked against the SHA-256 GitHub gives for it, and put in place from the launcher, which says so as it goes, or as the game
+next starts if the player was already playing: never under a game or in an online lobby. Then the program starts again.
+
+- **So publishing a release sends it to every player** who has 1.8.2 or later: a tag `vX.Y.Z`, the assets named as `package.mjs` names them, not
+  a draft or a prerelease. One that's wrong goes to everyone too, and an update can't be taken back but by a newer version.
+- **What's changed**: every file in the download, but for the hero tool's own heroes that are there (Bobby may have been changed). Nothing's
+  deleted. Each new file is written beside the old, then all are swapped, and all go back if one can't be. On Windows the old program, still
+  running, goes at the next start.
+- **When it doesn't**: offline, a download that's wrong, or one with no hash: the game plays as it is, and it's tried at the next start. A
+  folder that can't be written: the launcher says which version is out.
+- **What's sent**: a plain request to GitHub, as a browser's; nothing about the player. Windows' own WinHTTP, or on Linux the system's curl or
+  wget (only curl has been tried).
+- **Turned off** by AUTO UPDATE on the launcher's GAME page. Never in a build of one's own, nor under RecompLauncher, which does this itself
+  (`--portable`, or `RECOMPLAUNCHER_MODE`). Not on Android, where only the system installs an app.
+
+`playtest.mjs update` checks it against a pretend release on this PC. `--update-as VERSION` has any build take itself for that version, and
+update: with no more it's from GitHub, for real, so only in a copy of the program's folder.
+
 ## Making the data again
 
 An update can read more of the European disc, or put its files elsewhere (`pal_table_hash`): data made before it is old, and online its
@@ -285,6 +307,8 @@ its data open, and starts the game again, which puts it in place. The USA disc's
 `CRASHBASH_USUAL_FOLDER` stands in for the player's folders. A test run never starts itself again.
 
 ## A release
+
+Publishing one updates players' games by itself (Updating itself, above).
 
 `node port/package.mjs`, with `TC` set to the toolchain, builds `build/port/release/crash-bash-port-VERSION-windows-x64.zip` (up to
 0.3.2 they were `crash-bash-pc-...`; renamed at the user's word, 2026-11-09, the published ones left as they are): the program

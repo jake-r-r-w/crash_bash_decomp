@@ -33,6 +33,15 @@ so, and REMAKE GAME DATA, on the Data page under Settings, asks for it once.
 @NEEDS@
 
 
+UPDATES
+
+The game keeps itself up to date: as it starts it asks GitHub whether there's a
+newer version, fetches it and starts again with it, never while you're playing.
+Nothing about you is sent. AUTO UPDATE, on the Game page under Settings in the
+menu the game opens with, turns it off. RecompLauncher does this itself for a game
+it installed.
+
+
 CONTROLS
 
 A controller just works, with its sticks and rumble. If the stick has to go

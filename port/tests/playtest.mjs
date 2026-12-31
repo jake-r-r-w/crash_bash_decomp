@@ -33,6 +33,9 @@
  *   node port/tests/playtest.mjs props
  *       A pack's own rides and props (docs/HERO_PACKS.md, Props of its own), made by port/tests/props.mjs: each in its game, none refused,
  *       the game the same at every step as without them, and shots on a contact sheet to look over.
+ *   node port/tests/playtest.mjs update
+ *       The program updating itself from a pretend release on this PC (updatetest.mjs), and left alone by every wrong one: for a change to
+ *       platform/update.c.
  *   node port/tests/playtest.mjs remake [--disc FILE]
  *       Data an update has left behind making itself again, from the European disc's image: for a change to paldata.c, discimage.c or remake.c.
  *   node port/tests/playtest.mjs mods
@@ -108,6 +111,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { bps_make } from '../mods/bps.mjs';
 import { PROPS, pack_with_props } from './props.mjs';
+import { pack, serve } from './updatetest.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const WINDOWS = process.platform === 'win32';
@@ -1877,6 +1881,85 @@ if (ANDROID && adb(['get-state']).stdout.trim() !== 'device') {
     process.exit(2);
 }
 /* A disc image's data comes out the same as the disc's, from each kind of image, and a wrong image is turned away. Needs make disc's image. */
+/* The program updating itself (docs/PORT.md, Updating itself): copies of it taken for 1.0.0, and a pretend release 1.0.1 on this PC. Put in
+   place from the launcher and at the next start after a game, never under the game; and left just as it was by a download that's wrong,
+   cut short or has no hash, one with a file for outside the folder, one of whose files can't be put there, and no answer at all. */
+async function update(args) {
+    const exe = path.resolve(ROOT, option(args, '--exe', DEFAULT_EXE)), program = path.basename(exe);
+    const dir = path.join(OUT, 'update');
+    const bytes = fs.readFileSync(exe);
+    const later = Buffer.concat([bytes, Buffer.from('1.0.1')]); /* (a program with bytes after its end still runs) */
+    const files = [[program, later, true], ['README.txt', Buffer.from('new readme')], ['herotool/heroes/bobby/mod.json', Buffer.from('new bobby')], ['lang/zz.txt', Buffer.from('a new file')]];
+    const old = { [program]: bytes, 'README.txt': Buffer.from('old readme'), 'herotool/heroes/bobby/mod.json': Buffer.from('my bobby') };
+    const results = [];
+
+    fs.rmSync(dir, { recursive: true, force: true });
+    const one = async (name, { list = files, wrong = '', starts = ['launcher'], latest = '1.0.1', silent = false, before = () => {}, updated = false, said = /^update: 1\.0\.1 is in place$/m }) => {
+        const slot = name.replace(/[^a-z]+/g, '-'), game = path.join(dir, slot, 'game'), user = path.join(dir, slot, 'user');
+        const server = await serve(latest, pack(list, WINDOWS), WINDOWS, wrong);
+        const is = f => (fs.existsSync(path.join(game, f)) ? fs.readFileSync(path.join(game, f)) : null);
+        const out = [];
+        let under = false, code = 0;
+
+        for (const [f, b] of Object.entries(old)) {
+            fs.mkdirSync(path.dirname(path.join(game, f)), { recursive: true });
+            fs.writeFileSync(path.join(game, f), b, { mode: 0o755 });
+        }
+        fs.mkdirSync(user, { recursive: true });
+        before(game);
+        if (silent) {
+            await server.stop();
+        }
+        for (const [i, how] of starts.entries()) {
+            const r = await new Promise(done => {
+                const text = [];
+                const p = spawn(path.join(game, program), ['--data', path.join(ROOT, 'build/disc/files/CRASHBSH/CRASHBSH.DAT'), '--update-as', '1.0.0', '--update-from', server.url, '--skip-intro',
+                    ...(how === 'launcher' ? ['--launcher', '--frames', '600'] : ['--mode', '14', '--skip-loading', '--frames', '400'])],
+                    { cwd: ROOT, env: { ...process.env, CRASHBASH_USER_FOLDER: user }, stdio: ['ignore', 'pipe', 'pipe'] });
+                const end = setTimeout(() => p.kill(), 60000);
+
+                p.stdout.on('data', b => text.push(b)), p.stderr.on('data', b => text.push(b));
+                /* (close: once the one it started again has ended too, whose output is this one's) */
+                p.on('close', c => { clearTimeout(end); done({ code: c, text: Buffer.concat(text).toString() }); });
+            });
+
+            out.push(r.text);
+            code ||= r.code;
+            under ||= how === 'game' && i === 0 && !is(program).equals(bytes);
+        }
+        if (!silent) {
+            await server.stop();
+        }
+        fs.writeFileSync(path.join(dir, `${slot}.txt`), out.join('\n=====\n'));
+        const now = is(program).equals(later) && String(is('README.txt')) === 'new readme' && String(is('lang/zz.txt')) === 'a new file';
+        const as_was = Object.entries(old).every(([f, b]) => is(f)?.equals(b)) && is('lang/zz.txt') == null;
+        const left = fs.readdirSync(game, { recursive: true }).filter(f => /\.new$/.test(f));
+        const again = (out.at(-1).match(/^Crash Bash port/gm) ?? []).length;
+        const wrongs = [code !== 0 && `exit ${code}`, under && 'changed under the game', updated && !now && 'not updated', !updated && !as_was && 'not left as it was',
+            left.length !== 0 && `left ${left}`, String(is('herotool/heroes/bobby/mod.json')) !== 'my bobby' && 'Bobby changed', !said.test(out.join('\n')) && 'not said why',
+            fs.existsSync(path.join(dir, slot, 'out.txt')) && 'a file outside'].filter(Boolean);
+        results.push([name, { pass: wrongs.length === 0, what: wrongs.length !== 0 ? wrongs.join(', ') : updated ? 'updated, Bobby kept' : 'left as it was, and played' }]);
+    };
+    await Promise.all([
+        one('from the launcher', { updated: true }),
+        one('fetched during a game, put in place at the next start', { starts: ['game', 'game'], updated: true }),
+        one('nothing newer', { latest: '1.0.0', said: /^update: 1\.0\.0 is the latest$/m }),
+        one('an older one', { latest: '0.9.9', said: /^update: 1\.0\.0 is the latest$/m }),
+        one('the wrong hash', { wrong: 'hash', said: /didn't come whole/ }),
+        one('no hash', { wrong: 'nohash', said: /has no SHA-256/ }),
+    ]);
+    await Promise.all([
+        one('cut short', { wrong: 'short', said: /didn't come whole/ }),
+        one('no answer', { silent: true, said: /^update: http/m }),
+        one('a file for outside its folder', { list: [...files, ['../out.txt', Buffer.from('out')]], said: /isn't one that can be put in place/ }),
+        one('one file that can\'t be put there', { said: /it can't be put in place/, before: game => { fs.mkdirSync(path.join(game, 'README.txt.old')); fs.writeFileSync(path.join(game, 'README.txt.old', 'x'), 'x'); } }),
+    ]);
+    if (results.every(r => r[1].pass)) {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+    return report(results);
+}
+
 /* Data an update has left behind makes itself again (docs/PORT.md, Making the data again): from the disc's files the game kept, from an
    image in a usual folder, or from one picked in the launcher; and up to date data keeps those files while its image is there. Needs the
    European disc's image (--disc FILE). Old data is new data with its table's hash changed. */
@@ -2666,9 +2749,9 @@ async function replay(args) {
     return report(results);
 }
 
-const commands = { bosses, modes, adventure, challenges, same, hero, heroes, props, menu, mouse, pads, controls, identical, online, fuzz, shots, image, remake, packs, mods, achievements, savestates, replay, crystal };
+const commands = { bosses, modes, adventure, challenges, same, hero, heroes, props, menu, mouse, pads, controls, identical, online, fuzz, shots, image, remake, update, packs, mods, achievements, savestates, replay, crystal };
 if (commands[command] == null) {
-    console.log('node port/tests/playtest.mjs bosses|modes|adventure|challenges|same|hero|heroes|props|menu|mouse|pads|controls|identical|online|fuzz|shots|image|remake|packs|mods|achievements|savestates|replay: see the top of this file');
+    console.log('node port/tests/playtest.mjs bosses|modes|adventure|challenges|same|hero|heroes|props|menu|mouse|pads|controls|identical|online|fuzz|shots|image|remake|update|packs|mods|achievements|savestates|replay: see the top of this file');
     process.exit(2);
 }
 process.exit(await commands[command](rest));
