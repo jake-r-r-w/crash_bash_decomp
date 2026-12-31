@@ -38,6 +38,7 @@ objdiff.json
 
 # Local working notes
 *.local.md
+.claude/settings.local.json
 
 # The dashboard's live swarm card, written by tools/swarm during a run
 docs/swarm.js

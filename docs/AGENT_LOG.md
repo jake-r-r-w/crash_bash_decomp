@@ -733,6 +733,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: test windows open on Windows' virtual desktop 1, without taking the keyboard, so the user can work on another
+  (`CRASHBASH_DESKTOP`, `platform/desktop.c`; PORT.md, Running it). `playtest.mjs` sets it; set it for a run by hand. Gotcha: Windows
+  changes to the desktop of any window that's activated, and maximising activates one, so a window there is never maximised.
 - 2026-12-31: Battle's crystal levels in the other six games, so all 28 have them (the user's word; PORT.md has each one's rule). Players can be put out of games that
   had no such thing (Pogo, Crash Dash). `playtest.mjs crystal` 62 of 62, every level alone and in teams, and `identical`; Adventure's own crystals: 24 of 28 won by the test's
   player, the other four (5, 13, 28, 30) not won by it on a build without this either. Gotcha: Crash Dash adds 0x800 to the level flags, so a log has `881`, not `81`.

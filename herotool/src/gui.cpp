@@ -18,6 +18,7 @@
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"
 #include "kit.h"
+#include "desktop.h"
 #include "heroadjust.h"
 #include "sound.h"
 
@@ -7508,7 +7509,7 @@ extern "C" int kit_gui(const char *start, const char *mods, const char *game) {
         fprintf(stderr, "herotool: no window: %s\n", SDL_GetError());
         return 1;
     }
-    SDL_Window *win = SDL_CreateWindow("Hero tool - Crash Bash PC", 1360, 900, SDL_WINDOW_RESIZABLE);
+    SDL_Window *win = desktop_create_window("Hero tool - Crash Bash PC", 1360, 900, SDL_WINDOW_RESIZABLE);
     SDL_Renderer *ren = SDL_CreateRenderer(win, nullptr);
     SDL_SetRenderVSync(ren, 1);
     IMGUI_CHECKVERSION();
