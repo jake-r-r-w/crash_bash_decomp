@@ -2390,18 +2390,12 @@ void LevelSelectInit(void) {
     LevelSelectCursor(0);
 }
 
-/* PC: whether the level chosen has a crystal Battle: all 28 with a warp room's door, so all there are here */
-static s32 level_has_crystal(void) {
-    return BattleArenas[(s8)GAME->arena].levels[(s8)GAME->arenaLevel].idx <= 30;
-}
-
-/* PC: NORMAL or CRYSTAL, changed by Square, for a level that has both. The choice is the level flag itself, kept while other
+/* PC: NORMAL or CRYSTAL, changed by Square: every level here has both. The choice is the level flag itself, kept while other
    levels are looked at and between games, and gone at the main menu with the rest (ResetGameState). */
 static void level_select_kind(void) {
     subengine *sub = GetEngineSlot(0)->sub;
-    s32 on = level_has_crystal() && TitlesSlotOn();
 
-    if (on) {
+    if (TitlesSlotOn()) {
         if (Pads[0].pressed & 0x8000) {
             PlaySfx(0x190, NULL, NULL, 0x1000, 0x1E00, 0);
             GameLevelFlags ^= LEVEL_CRYSTAL;
@@ -2447,9 +2441,6 @@ void LevelSelectInput(void) {
     }
     if (((PadState *)Pads)->pressed & 0x4000) {
         if (TitlesSlotOn()) {
-            if (!level_has_crystal()) {
-                GameLevelFlags &= ~LEVEL_CRYSTAL;
-            }
             PlaySfx(0x192, NULL, NULL, 0x1000, 0x1E00, 0);
             MenuChainNext();
         } else {
@@ -2468,7 +2459,7 @@ void LevelSelectInput(void) {
     menu_mouse_press(0x80, 0x20);
     menu_mouse_sub(0, &GetEngineSlot(0)->sub[4], 0);
     menu_mouse_press(0x4000, 0x4000);
-    if (level_has_crystal() && TitlesSlotOn()) {
+    if (TitlesSlotOn()) {
         menu_mouse_sub(0, &GetEngineSlot(0)->sub[LEVEL_SELECT_KIND_HINT], 0);
         menu_mouse_press(0x8000, 0x8000);
     }

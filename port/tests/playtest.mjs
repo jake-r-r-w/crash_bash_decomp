@@ -42,9 +42,9 @@
  *       The game's own menus by a pretend mouse alone (game/main/menumouse.c): a Battle set up from the title to its start, its rules
  *       clicked through, paused and quit by YES; a Tournament, its arrow clicked for the next; and the wheel. By the modes each starts.
  *   node port/tests/playtest.mjs crystal
- *       Battle's crystal levels (docs/PORT.md): a match on each, played by the computer, to three rounds won; NORMAL and CRYSTAL on the
- *       level select by Square and the mouse, kept by CHANGE ARENA and dropped for a level without one; and the same presses giving
- *       the same game, step for step, whatever the picture settings. Under half a minute.
+ *       Battle's crystal levels (docs/PORT.md): rounds won on each of the 28 by the computer, everyone for themselves and in teams;
+ *       NORMAL and CRYSTAL on the level select by Square and the mouse, kept by CHANGE ARENA; and the same presses giving the same
+ *       game, step for step, whatever the picture settings. A minute or two. Mode numbers after it play only those levels.
  *   node port/tests/playtest.mjs achievements
  *       Recomp Achievements (docs/PORT.md, Achievements), with this as RecompLauncher's side of the channel: every event from an Adventure
  *       with everything won, and its "now playing" line; Casual with the cheat menu on; and the same game, by its fingerprint, with the
@@ -2302,15 +2302,19 @@ async function crystal(args) {
     const levels = t => [...t.matchAll(/^level: .*\(mode (\d+)\).*$/gm)].filter(m => Number(m[1]) < 33).map(m => m[1] + (m[0].endsWith(', crystal') ? ' crystal' : ''));
     const starts = want => t => (levels(t).join(', ') === want.join(', ') ? null : `started ${levels(t).join(', ') || 'nothing'}, not ${want.join(', ')}`);
     const cases = [
-        ...[0, 1, 2, 3].map(m => ({
-            name: `mode ${m}, a match`,
-            args: [...skip, '--draw-every', '60', '--mode', String(m), '--level-flags', '81', '--bot', ...press([[300, CROSS], [360, CROSS]]), '--frames', '60000'],
-            check: t => (/^battle: rounds .*\b3\b.*, level flags 81/m.test(t) ? null : 'nobody won three rounds'),
-        })),
+        ...(args.length !== 0 ? args.map(Number) : [...Array(31).keys()].filter(m => ![4, 9, 22].includes(m))).flatMap(m => [['81', ''], ['10081', ', in teams']].map(([flags, how]) => ({
+            name: `mode ${m}${how}`,
+            args: [...skip, '--draw-every', '60', '--mode', String(m), '--level-flags', flags, '--bot', ...press([[300, CROSS], [360, CROSS]]), '--frames', '14000'],
+            check: t => {
+                const rounds = [...t.matchAll(/^battle: rounds (\d+) (\d+) (\d+) (\d+), level flags [0-9A-F]*81,/gm)].at(-1)?.slice(1).map(Number);
+
+                return rounds == null ? 'nobody won a round' : how !== '' && (rounds[0] !== rounds[1] || rounds[2] !== rounds[3]) ? `teams won ${rounds.join(' ')}` : null;
+            },
+        }))),
         { name: 'CRYSTAL by Square', args: [...skip, ...to_select, ...press([[760, SQUARE]]), ...into_game, '--frames', '1500'], check: starts(['0 crystal']) },
         { name: 'CRYSTAL by the mouse', args: [...skip, ...to_select, '--mouse', '760', '-95', '212', 'click', ...into_game, '--frames', '1500'], check: starts(['0 crystal']) },
         { name: 'Square twice: NORMAL', args: [...skip, ...to_select, ...press([[760, SQUARE], [800, SQUARE]]), ...into_game, '--frames', '1500'], check: starts(['0']) },
-        { name: 'a level without one', args: [...skip, ...to_select, ...press([[760, SQUARE], [800, RIGHT]]), ...into_game, '--frames', '1500'], check: starts(['19']) },
+        { name: 'chosen, then another arena', args: [...skip, ...to_select, ...press([[760, SQUARE], [800, RIGHT]]), ...into_game, '--frames', '1500'], check: starts(['19 crystal']) },
         {
             /* the rules, START, CHANGE ARENA (the fourth row), YES, and the next level down */
             name: 'CHANGE ARENA keeps it',
@@ -2324,16 +2328,17 @@ async function crystal(args) {
 
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(dir, { recursive: true });
-    const tiles = cases.length + same.length;
-    const [results, runs] = await Promise.all([
-        Promise.all(cases.map(async (c, i) => {
-            const r = await run(exe, [...c.args, '--tile', String(i), String(tiles), '--saves', rel(`saves${i}`)], path.join(dir, `${i}.txt`), { timeout: MODE_TIMEOUT });
+    const results = [], left = [...cases.keys()];
+    const runs = await Promise.all(same.map(([name, extra], i) => run(exe, [...presses, ...extra, '--tile', String(i), String(same.length)], path.join(dir, `${name}.txt`), { timeout: MODE_TIMEOUT })));
+    await Promise.all(Array.from({ length: AT_ONCE }, async (_, slot) => {
+        while (left.length !== 0) {
+            const i = left.shift(), c = cases[i];
+            const r = await run(exe, [...c.args, '--tile', String(slot), String(AT_ONCE), '--saves', rel(`saves${i}`)], path.join(dir, `${i}.txt`), { timeout: MODE_TIMEOUT });
             const wrong = crash_where(exe, r.text) ?? (r.code !== 0 ? `exit ${r.code}` : c.check(r.text));
 
-            return [c.name, { pass: wrong == null, what: wrong ?? 'right' }];
-        })),
-        Promise.all(same.map(([name, extra], i) => run(exe, [...presses, ...extra, '--tile', String(cases.length + i), String(tiles)], path.join(dir, `${name}.txt`), { timeout: MODE_TIMEOUT }))),
-    ]);
+            results[i] = [c.name, { pass: wrong == null, what: wrong ?? 'right' }];
+        }
+    }));
     const parted = levels(runs[0].text)[0] !== '0 crystal' ? `started ${levels(runs[0].text)[0]}` : fingerprints_part(fingerprints(runs[0].text), fingerprints(runs[1].text));
 
     results.push(['the same presses, the same game', { pass: parted == null, what: parted ?? 'the same on every step' }]);
