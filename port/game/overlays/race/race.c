@@ -1092,7 +1092,7 @@ void InitialiseRACEFirst(void) {
     if (flags & 0x20) {
         h->ChooseWinner = RaceChooseWinnerTeam;
     }
-    if (flags & 0x80) {
+    if ((flags & 0x80) && !crystal_battle()) {
         h->ChooseWinner = RaceChooseWinnerTeam;
     }
     h->VictorySeqs = RaceVictorySeqs;
@@ -2600,6 +2600,8 @@ s32 RaceXZBoxToSphere(void *arg0, SLONG_XYZ *arg1, s32 arg2, SLONG_XYZ *arg3) {
     return -1;
 }
 
+static s16 RaceOutTimer[4]; /* PC: how long until a player put out is gone (race_update_out) */
+
 void InitialiseRACE(void) {
     s32 i;
     RaceAiExt *ai;
@@ -2629,6 +2631,7 @@ void InitialiseRACE(void) {
     RaceInitStub();
     scene = ((s32 *)MapScene->dbase);
     RaceTagTimer = 0;
+    RaceOutTimer[0] = RaceOutTimer[1] = RaceOutTimer[2] = RaceOutTimer[3] = 0;
     dbase_load_all_mesh_anims(scene);
     RaceInitSpinners();
     RaceOver = 0;
@@ -2731,6 +2734,91 @@ void InitialiseRACE(void) {
     }
 }
 
+/* PC: a crystal Battle of Dot Dash or Dante's Dash, where a hit that ends the Adventure's try puts the player it hits out, and the others
+   race on: they spin off, then they're gone, and it's won by the last player or team with anyone still in, or as any race is among those
+   who are. With no person left in it's won by whoever's ahead as soon as anyone is. */
+#define RACE_OUT 0x2000
+
+static s32 race_is_out(s32 player) {
+    return crystal_battle() && (Heroes[player].hero_status & RACE_OUT);
+}
+
+static void race_put_out(s32 player) {
+    if (!(GameExitFlags & 0x801) && !race_is_out(player)) {
+        Heroes[player].hero_status |= RACE_OUT;
+        RaceOutTimer[player] = 0x2D;
+    }
+}
+
+/* What a race is won by, the least of anyone's: the laps left. In a crystal Battle someone out is behind everyone in, and the same laps
+   go by who's further round, as a race between teams does: Toxic Dash's sludge has most of its races end by the clock. */
+static s32 race_place(s32 player) {
+    RaceFux *f = (RaceFux *)Heroes[player].hero->FUX;
+    s32 place = Heroes[player].hero_score;
+
+    if (!crystal_battle()) {
+        return place;
+    }
+    place = ((place + (race_is_out(player) ? 100 : 0)) << 12) + RaceFacing(player);
+    if (f != NULL) {
+        place -= f->started << 12;
+    }
+    return place;
+}
+
+static void race_update_out(void) {
+    s32 people = 0, people_in = 0, sides = 0, in[4];
+    s32 i, best = 1000, ahead = 0;
+
+    if (!crystal_battle() || (GameExitFlags & 0x801)) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        in[i] = !race_is_out(i);
+        if (GAME->heroCpu[i] == 0) {
+            people++;
+            people_in += in[i];
+        }
+        if (!in[i] && RaceOutTimer[i] != 0 && --RaceOutTimer[i] == 0) {
+            HeroInfo *h = &Heroes[i];
+            RaceFux *f = (RaceFux *)h->hero->FUX;
+
+            RaceSpawnPuff(&h->hero_eng->XYZ, 1, &HeroModelBank[DB_CrateEffects]);
+            if (h->hero_eng->sfx != NULL) {
+                StopSfx(h->hero_eng->sfx);
+            }
+            if (f != NULL && f->sfx != NULL) {
+                StopSfx(f->sfx);
+            }
+            if (f != NULL && f->eng != NULL) {
+                f->eng->sub->flags &= ~0x8000;
+            }
+            h->hero_shadow->sub->flags &= ~0x8000;
+            /* gone (UpdateHeroes), and off the track, where nothing left on it runs into them */
+            h->hero_status |= 0x8000;
+            h->hero_eng->XYZ.x = h->hero_eng->XYZ.z = 0x7000;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (GAME->teams == 0) {
+            sides += in[i];
+        } else if (i == GAME->teamLeader[0] || i == GAME->teamLeader[1]) {
+            sides += in[i] || in[Heroes[i].hero_teammate];
+        }
+        if (in[i]) {
+            if (Heroes[i].hero_score < best) {
+                best = Heroes[i].hero_score;
+                ahead = 1;
+            } else if (Heroes[i].hero_score == best) {
+                ahead++;
+            }
+        }
+    }
+    if (sides < 2 || (people != 0 && people_in == 0 && ahead == 1)) {
+        RaceChooseWinner(-1, (GameCheats & 0x800) ? 0x201 : 1);
+    }
+}
+
 void UpdateRACE(void) {
     RaceTimer++;
     if (G63->exitFlags & 0x800) {
@@ -2747,6 +2835,7 @@ void UpdateRACE(void) {
     } else {
         CameraMode = 1;
     }
+    race_update_out();
     RacePickupMaster();
     if (G63->mode != 0x19) {
         RacePickupRespawn();
@@ -2842,7 +2931,7 @@ void RacePreMoveHero(s32 player) {
                     }
                     boost = 0;
                     if ((((PadState *)Pads)[player].dir & 0x8000) && fux->steer > 0) {
-                        if (G63B->mode == 0x18 && (G63B->levelFlags & 0x80) && G63B->heroCpu[player] == 0 && fux->timer5 == 0 && fux->timer4 > 0) {
+                        if (G63B->mode == 0x18 && crystal_rules_for_person(player) && fux->timer5 == 0 && fux->timer4 > 0) {
                             fux->vx >>= 3;
                             fux->vz >>= 3;
                         }
@@ -2879,7 +2968,7 @@ void RacePreMoveHero(s32 player) {
                                 m->z_acc = RaceAccel + RaceSteerSpeeds[AiPlayerSkill[player].level - 0x16];
                             }
                         }
-                        if (G63B->mode == 0x18 && (G63B->levelFlags & 0x80) && G63B->heroCpu[player] == 0 && fux->timer5 == 0 && fux->timer4 > 0) {
+                        if (G63B->mode == 0x18 && crystal_rules_for_person(player) && fux->timer5 == 0 && fux->timer4 > 0) {
                             fux->vx >>= 3;
                             fux->vz >>= 3;
                         }
@@ -3208,7 +3297,7 @@ void RaceHeroIdle(s32 player) {
         if (f->timer4 > 0) {
             f->timer4--;
         }
-        if ((G63B->levelFlags & 0x80) && G63B->heroCpu[player] == 0) {
+        if (crystal_rules_for_person(player)) {
             if (f->timer5-- < 0) {
                 f->timer5 = (150 - f->timer4) / 5;
             }
@@ -3294,7 +3383,7 @@ void RaceHeroIdle(s32 player) {
                     pos.y = h->hero_eng->XYZ.y;
                 }
                 if (--f->timer22 == -1) {
-                    if (G63B->mode == 0x18 && (G63B->levelFlags & 0x80) && G63B->heroCpu[player] == 0) {
+                    if (G63B->mode == 0x18 && crystal_rules_for_person(player)) {
                         if (f->timer4 > 0) {
                             CreateNAS(pos.x, pos.y, pos.z, 0x1710, 0x11);
                         } else {
@@ -3350,7 +3439,7 @@ void RaceHeroIdle(s32 player) {
                     pos.y = h->hero_eng->XYZ.y;
                 }
                 if (--f->timer3 == -1) {
-                    if (G63B->mode == 0x18 && (G63B->levelFlags & 0x80) && G63B->heroCpu[player] == 0) {
+                    if (G63B->mode == 0x18 && crystal_rules_for_person(player)) {
                         if (f->timer4 > 0) {
                             CreateNAS(pos.x, pos.y, pos.z, 0x170F, 0x11);
                         } else {
@@ -3526,7 +3615,7 @@ void RaceHeroOffTrack(s32 player) {
         }
         if (RaceBounceObject((RaceBounceObj *)h->hero_eng, &f->bounce) != 0 && ++f->bounces >= 2) {
             SetHeroAction(player, 0x5B);
-            if (G63B->mode == 0x18 && G63B->heroCpu[player] == 0 && (G63B->levelFlags & 0x80)) {
+            if (G63B->mode == 0x18 && crystal_rules_for_person(player)) {
                 PlaySfx(0x66A, NULL, NULL, 0x1000, 0x1E00, 0);
             }
             return;
@@ -4215,10 +4304,7 @@ void RaceChooseWinner(s32 arg0, u16 arg1) {
             }
         }
         {
-        HeroInfo *hp;
-
         i = 0;
-        hp = Heroes;
         for (; ; i++) {
             s32 j;
 
@@ -4234,7 +4320,7 @@ void RaceChooseWinner(s32 arg0, u16 arg1) {
                 }
                 a = RV->adventure.rank[j - 1];
                 b = RV->adventure.rank[j];
-                if (hp[a].hero_score > hp[b].hero_score) {
+                if (race_place(a) > race_place(b)) {
                     RV->adventure.rank[j - 1] = b;
                     RV->adventure.rank[j] = a;
                 }
@@ -4247,7 +4333,7 @@ void RaceChooseWinner(s32 arg0, u16 arg1) {
 
             hb = Heroes;
             a = &hb[g->adventure.rank[0]];
-            if (a->hero_score == hb[g->adventure.rank[1]].hero_score) {
+            if (race_place(g->adventure.rank[0]) == race_place(g->adventure.rank[1])) {
                 RACE_DRAW_I(g, i, arg1);
             } else {
                 RV->winner[0] = a->hero_name;
@@ -4319,6 +4405,10 @@ void RaceChooseWinner(s32 arg0, u16 arg1) {
                         }
                     }
                 }
+                sa += race_is_out(ia) ? 100 << 12 : 0;
+                sta += race_is_out(ita) ? 100 << 12 : 0;
+                sb += race_is_out(ib) ? 100 << 12 : 0;
+                stb += race_is_out(itb) ? 100 << 12 : 0;
                 ma = (sa < sta) ? sa : sta;
                 mb = (sb < stb) ? sb : stb;
                 if (ma == mb) {
@@ -4603,7 +4693,7 @@ s32 RaceMissileHitHeroes(u8 *arg0, u32 arg1) {
         if (i >= 4) {
             return -1;
         }
-        if (i != arg1 && Heroes[i].hero_mode != 0x61) {
+        if (i != arg1 && Heroes[i].hero_mode != 0x61 && !race_is_out(i)) {
             d = DistXZSq(arg0, &Heroes[i].hero_eng->XYZ);
             if (abs(((SLONG_XYZ *)arg0)->y - Heroes[i].hero_eng->XYZ.y) > 0x180) {
                 break;
@@ -4612,7 +4702,9 @@ s32 RaceMissileHitHeroes(u8 *arg0, u32 arg1) {
                 if (Heroes[i].hero_mode != 0x5D) {
                     SetHeroAction(i, 0x5D);
                 }
-                if (G63B->mode == 0x17 && (G63B->levelFlags & 0x80) && G63B->heroCpu[i] == 0 && !(G63B->exitFlags & 0x801)) {
+                if (G63B->mode == 0x17 && crystal_battle()) {
+                    race_put_out(i);
+                } else if (G63B->mode == 0x17 && (G63B->levelFlags & 0x80) && G63B->heroCpu[i] == 0 && !(G63B->exitFlags & 0x801)) {
                     f = 1;
                     if (G63B->cheats & 0x800) {
                         f = 0x201;
@@ -6073,6 +6165,9 @@ s32 RaceExplodeHitHeroes(SLONG_XYZ *pos) {
         if (i >= 4) {
             return hit;
         }
+        if (race_is_out(i)) {
+            continue;
+        }
         dx = Heroes[i].hero_eng->XYZ.x - pos->x;
         dz = Heroes[i].hero_eng->XYZ.z - pos->z;
         dy = Heroes[i].hero_eng->XYZ.y - pos->y;
@@ -6081,7 +6176,9 @@ s32 RaceExplodeHitHeroes(SLONG_XYZ *pos) {
                 if (Heroes[i].hero_mode != 0x5D) {
                     SetHeroAction(i, 0x5D);
                 }
-                if (MODE63->levelFlags & 0x80) {
+                if (crystal_battle()) {
+                    race_put_out(i);
+                } else if (MODE63->levelFlags & 0x80) {
                     if (MODE63->heroCpu[i] != 0) {
                         hit = 1;
                         continue;
