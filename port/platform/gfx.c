@@ -95,6 +95,8 @@ typedef struct {
     signed char n[3][3]; /* its corners' normals in the view (gfx_normals), or all 0 */
     unsigned char sway[3]; /* how much each corner sways in the wind, of 127 (gfx_sway) */
     char given;          /* where it was last frame came with it (gfx_was): it isn't looked for */
+    char fades;          /* and the colour it had then (gfx_was_colour) */
+    uint32_t rgb_from;
 } Tri;
 
 typedef struct {
@@ -173,11 +175,14 @@ static float Haze[6], ShownHaze[6];
 /* The remaster's lights (gfx_light) and how many of the frame's triangles are its fire's (GFX_GLOW): the frame being drawn's, and
    the shown one's */
 typedef struct {
+    uint64_t name;
     float x, y, w, reach, rgb[3];
-    int steady; /* a lamp's: it doesn't flicker as a fire's does */
+    float from[3]; /* where the light of its name was in the last frame (x, y, w), or where it is */
+    int steady;    /* a lamp's: it doesn't flicker as a fire's does */
 } Light;
-static Light Lights[GFX_MAX_LIGHTS], ShownLights[GFX_MAX_LIGHTS];
-static int NumLights, NumShownLights, NumGlow, NumShownGlow;
+/* (every light the frame was told of, the last frame's, and the shown frame's that light its picture) */
+static Light Lights[GFX_HEARD_LIGHTS], WasLights[GFX_HEARD_LIGHTS], ShownLights[GFX_MAX_LIGHTS];
+static int NumLights, NumWasLights, NumShownLights, NumGlow, NumShownGlow;
 /* The touch buttons, over the picture on the window itself (touch.h) */
 static SDL_GPUGraphicsPipeline *PipeOverlay;
 /* The glow: how bright a part of the picture has to be to have any (of 1), and how much of the near and the wide one is put back */
@@ -1918,6 +1923,13 @@ static int HaveNormals;
 
 static float NextWas[9];
 static int HaveWas;
+static uint32_t NextWasColour;
+static int HaveWasColour;
+
+void gfx_was_colour(uint32_t rgb) {
+    NextWasColour = rgb & 0x00FFFFFFu;
+    HaveWasColour = 1;
+}
 
 void gfx_was(const float *was) {
     HaveWas = 1;
@@ -1927,6 +1939,7 @@ void gfx_was(const float *was) {
     }
 }
 
+#define MOVE_LIMIT 0.25f /* of the screen: further than this is a jump, not movement */
 static int moved_far(const Tri *t);
 
 int gfx_sun_casts(void) {
@@ -2018,13 +2031,14 @@ void gfx_sun_look(float up, float round, float r, float g, float b) {
     SunColour[2] = b;
 }
 
-static void add_light(float x, float y, float w, float reach, float r, float g, float b, int steady) {
+static void add_light(uint64_t name, float x, float y, float w, float reach, float r, float g, float b, int steady) {
     Light *l;
 
-    if (NumLights >= GFX_MAX_LIGHTS || !(w > 1) || !(reach > 0)) {
+    if (NumLights >= GFX_HEARD_LIGHTS || !(w > 1) || !(reach > 0)) {
         return;
     }
     l = &Lights[NumLights++];
+    l->name = name;
     l->x = x;
     l->y = y;
     l->w = w;
@@ -2035,12 +2049,78 @@ static void add_light(float x, float y, float w, float reach, float r, float g, 
     l->steady = steady;
 }
 
-void gfx_light(float x, float y, float w, float reach, float r, float g, float b) {
-    add_light(x, y, w, reach, r, g, b, 0);
+void gfx_light(uint64_t name, float x, float y, float w, float reach, float r, float g, float b) {
+    add_light(name, x, y, w, reach, r, g, b, 0);
 }
 
-void gfx_lamp(float x, float y, float w, float reach, float r, float g, float b) {
-    add_light(x, y, w, reach, r, g, b, 1);
+void gfx_lamp(uint64_t name, float x, float y, float w, float reach, float r, float g, float b) {
+    add_light(name, x, y, w, reach, r, g, b, 1);
+}
+
+/* The frame's lights that light its picture, of all it was told of: six is what the shaders take, and an arena can have ten
+   lamps and a fire on every rocket, most of them off the picture's side. Each counts by how much of the picture it reaches
+   (its reach as a circle on the screen, less what's off it) and how bright it is, and one that was lighting the last frame
+   counts for half as much again, so two of nearly the same don't take turns. Each is given where the light of its name was. */
+static void choose_lights(void) {
+    float score[GFX_HEARD_LIGHTS];
+    int i, j, n = 0;
+
+    for (i = 0; i < NumLights; i++) {
+        const Light *l = &Lights[i];
+        /* its reach on the screen, and how far off the screen its middle is */
+        float rx = l->reach * RelightView[2] * RelightView[3] / l->w, ry = l->reach * RelightView[2] * RelightView[4] / l->w;
+        float dx = l->x < -ViewExtra ? -ViewExtra - l->x : l->x > (float)ScreenW + ViewExtra ? l->x - (float)ScreenW - ViewExtra : 0;
+        float dy = l->y < 0 ? -l->y : l->y > (float)ScreenH ? l->y - (float)ScreenH : 0;
+        float on = 1 - (rx > 0 && ry > 0 ? SDL_sqrtf(dx * dx / (rx * rx) + dy * dy / (ry * ry)) : 2);
+        float wide = rx < (float)ScreenW ? rx : (float)ScreenW;
+
+        score[i] = on <= 0 ? 0 : on * wide * wide * (l->rgb[0] * 0.3f + l->rgb[1] * 0.6f + l->rgb[2] * 0.1f);
+        for (j = 0; j < NumShownLights; j++) {
+            if (ShownLights[j].name == l->name) {
+                score[i] *= 1.5f;
+                break;
+            }
+        }
+    }
+    {
+        Light chosen[GFX_MAX_LIGHTS];
+
+        for (n = 0; n < GFX_MAX_LIGHTS; n++) {
+            int best = -1;
+
+            for (i = 0; i < NumLights; i++) {
+                if (score[i] > 0 && (best < 0 || score[i] > score[best])) {
+                    best = i;
+                }
+            }
+            if (best < 0) {
+                break;
+            }
+            score[best] = 0;
+            chosen[n] = Lights[best];
+            chosen[n].from[0] = chosen[n].x;
+            chosen[n].from[1] = chosen[n].y;
+            chosen[n].from[2] = chosen[n].w;
+            for (j = 0; j < NumWasLights; j++) {
+                if (WasLights[j].name == chosen[n].name) {
+                    float dx = WasLights[j].x - chosen[n].x, dy = WasLights[j].y - chosen[n].y;
+
+                    /* (not across the picture: the camera cut, as for a triangle, moved_far) */
+                    if (dx < (float)ScreenW * MOVE_LIMIT && dx > -(float)ScreenW * MOVE_LIMIT && dy < (float)ScreenH * MOVE_LIMIT
+                        && dy > -(float)ScreenH * MOVE_LIMIT) {
+                        chosen[n].from[0] = WasLights[j].x;
+                        chosen[n].from[1] = WasLights[j].y;
+                        chosen[n].from[2] = WasLights[j].w;
+                    }
+                    break;
+                }
+            }
+        }
+        memcpy(ShownLights, chosen, sizeof(Light) * (size_t)n);
+        NumShownLights = n;
+    }
+    memcpy(WasLights, Lights, sizeof(Light) * (size_t)NumLights);
+    NumWasLights = NumLights;
 }
 
 void gfx_haze(float from, float to, float much, float r, float g, float b) {
@@ -2081,6 +2161,7 @@ void gfx_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend) {
     if (Unlit && OwnLight == 2) {
         HaveNormals = 0;
         HaveWas = 0;
+        HaveWasColour = 0;
         return;
     }
     NumGlow += blend == GFX_GLOW;
@@ -2129,7 +2210,10 @@ void gfx_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend) {
         }
         t->moving = (char)!moved_far(t);
     }
+    t->fades = (char)(HaveWasColour && t->moving);
+    t->rgb_from = NextWasColour;
     HaveWas = 0;
+    HaveWasColour = 0;
 }
 
 void gfx_face_tri(int key, const GfxVert v[3], const GfxTex *tex, int blend, int wind, int hidden) {
@@ -2902,6 +2986,24 @@ static void put_vert(GpuVert *o, const GfxVert *v, const GfxPos *from, float ste
     o->n[3] = (signed char)sway;
 }
 
+/* A triangle that came with the colour it had last frame (gfx_was_colour): its corners' colour at this step between the two */
+static void fade_verts(GpuVert *o, const Tri *t, float step) {
+    uint32_t rgb = 0;
+    int i;
+
+    if (!t->fades || step >= 1.0f) {
+        return;
+    }
+    for (i = 0; i < 24; i += 8) {
+        float a = (float)(t->rgb_from >> i & 0xFF), b = (float)(t->v[0].rgba >> i & 0xFF);
+
+        rgb |= (uint32_t)(a + (b - a) * step + 0.5f) << i;
+    }
+    for (i = 0; i < 3; i++) {
+        o[i].rgba = (o[i].rgba & 0xFF000000u) | rgb;
+    }
+}
+
 /* The game's projection, from its screen back into its view (FS_SRC's view) */
 static void view_back(float view[4]) {
     float across = (float)ScreenW + ViewExtra * 2;
@@ -3193,6 +3295,7 @@ static void part_build(Part *p) {
             put_vert(&o[0], &t->v[0], t->moving ? &t->from[0] : NULL, PartJob.step, tex, depth, PartJob.smooth, t->lit, t->n[0], t->sway[0]);
             put_vert(&o[1], &t->v[1], t->moving ? &t->from[1] : NULL, PartJob.step, tex, depth, PartJob.smooth, t->lit, t->n[1], t->sway[1]);
             put_vert(&o[2], &t->v[2], t->moving ? &t->from[2] : NULL, PartJob.step, tex, depth, PartJob.smooth, t->lit, t->n[2], t->sway[2]);
+            fade_verts(o, t, PartJob.step);
             if (PartJob.reach && b == BLEND_DEPTH && t->lit && t->lit != 4) {
                 reach_add(&p->reach, o);
             }
@@ -3374,6 +3477,7 @@ static int put_tris(GpuVert *gv, Uint32 *at, Run *runs, int numRuns, float step,
             put_vert(&gv[used++], &t->v[0], t->moving ? &t->from[0] : NULL, step, tex, depth, smooth, t->lit, t->n[0], t->sway[0]);
             put_vert(&gv[used++], &t->v[1], t->moving ? &t->from[1] : NULL, step, tex, depth, smooth, t->lit, t->n[1], t->sway[1]);
             put_vert(&gv[used++], &t->v[2], t->moving ? &t->from[2] : NULL, step, tex, depth, smooth, t->lit, t->n[2], t->sway[2]);
+            fade_verts(&gv[used - 3], t, step);
             if (reaching && b == BLEND_DEPTH && t->lit && t->lit != 4) {
                 reach_add(&reach, &gv[used - 3]);
             }
@@ -3711,12 +3815,17 @@ static void draw_runs(SDL_GPUCommandBuffer *cmd, SDL_GPURenderPass *pass, const 
     for (i = 0; ShownRelight && !psx && i < NumShownLights; i++) {
         const Light *l = &ShownLights[i];
         float t = (float)SDL_fmod(look_seconds(), 100.0);
-        float f = l->steady ? 1.0f : 0.84f + 0.10f * SDL_sinf(t * 9.7f + (float)i * 2.1f) + 0.06f * SDL_sinf(t * 23.3f + (float)i * 4.3f);
-        float cx = ((l->x + ViewExtra) / ((float)ScreenW + ViewExtra * 2) * 2.0f - 1.0f) * l->w, cy = (1.0f - l->y / (float)ScreenH * 2.0f) * l->w;
+        /* (each its own way, by its name: by its place in the list, a fire flickered another way whenever the list changed) */
+        float own = (float)(l->name * 0x9E3779B97F4A7C15ULL >> 54) * (6.2831853f / 1024.0f);
+        float f = l->steady ? 1.0f : 0.84f + 0.10f * SDL_sinf(t * 9.7f + own) + 0.06f * SDL_sinf(t * 23.3f + own * 2.7f);
+        /* where it is in this picture: on its way from where it was in the last frame, as the faces it lights are */
+        float x = l->from[0] + (l->x - l->from[0]) * ShownStep, y = l->from[1] + (l->y - l->from[1]) * ShownStep;
+        float w = l->from[2] + (l->w - l->from[2]) * ShownStep;
+        float cx = ((x + ViewExtra) / ((float)ScreenW + ViewExtra * 2) * 2.0f - 1.0f) * w, cy = (1.0f - y / (float)ScreenH * 2.0f) * w;
 
-        lights[i * 4] = (cx - view[0] * l->w) * view[1];
-        lights[i * 4 + 1] = (view[2] * l->w - cy) * view[3];
-        lights[i * 4 + 2] = l->w;
+        lights[i * 4] = (cx - view[0] * w) * view[1];
+        lights[i * 4 + 1] = (view[2] * w - cy) * view[3];
+        lights[i * 4 + 2] = w;
         lights[i * 4 + 3] = 1 / (l->reach * l->reach);
         lights[GFX_MAX_LIGHTS * 4 + i * 4] = l->rgb[0] * f;
         lights[GFX_MAX_LIGHTS * 4 + i * 4 + 1] = l->rgb[1] * f;
@@ -4402,7 +4511,6 @@ static void draw_shown(float step) {
    262,144, finding them all took 14 ms a frame) */
 #define FIND_BITS (MAX_TRIS > 100000 ? 20 : 18)
 #define FIND_SLOTS (1 << FIND_BITS)
-#define MOVE_LIMIT 0.25f /* of the screen: further than this is a jump, not movement */
 
 typedef struct {
     uint64_t object;
@@ -4737,8 +4845,7 @@ void gfx_end_frame(void) {
     memcpy(ShownView, RelightView, sizeof(ShownView));
     ShownClear = ClearPending;
     ClearPending = 0;
-    memcpy(ShownLights, Lights, sizeof(ShownLights));
-    NumShownLights = NumLights;
+    choose_lights();
     memcpy(ShownHaze, Haze, sizeof(ShownHaze));
     NumShownGlow = NumGlow;
     /* a test run that's after speed draws now and then, when it wants a shot, and while new textures are waiting to go up */

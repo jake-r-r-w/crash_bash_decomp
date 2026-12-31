@@ -157,6 +157,9 @@ void draw_remaster_tri(int32_t layer, const ViewPoint q[3], const uint32_t rgba[
    GFX_GLOW). Between draw_depth(1) and (0), as the model it burns on */
 void draw_remaster_glow(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
                         int32_t face, const float *was);
+/* The colour the next of those had in the game's last frame (the next call of draw_remaster_effect or draw_remaster_glow, with
+   where it was): in the pictures between the two frames it's on its way from that to its own */
+void draw_remaster_was_colour(uint32_t rgb);
 void draw_remaster_effect(int32_t layer, const ViewPoint q[3], uint32_t rgba, const void *tex, const float uv[6], uint64_t object,
                         int32_t face, const float *was, int32_t blend); /* (the same, with another blend) */
 

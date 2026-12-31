@@ -68,9 +68,10 @@ rules want tuning. Rounds that may be too quick: El Pogo Loco and Sky Balls.
 
 **The remaster's polish** (2026-12-31; [REMASTER_QA.md](REMASTER_QA.md)): the check of all 84 scenes in motion is done, and what it
 found is in packages there (flashing F1 to F6, animations A1 to A5, looks L1 to L10, and E1 to E3), each a session and a pull request
-of its own, with the gate `node port/tests/remasterqa.mjs check --all` against `port/tests/remasterqa-baseline.json`. F1 is done, and A1 to A3 (the heroes' poses: REMASTER.md, Falls, fists and tails),
-but for riders' trunks, which are still one piece.
-Start with F2 (scenes whose camera moves), F3 (fires), A4 (mounts) and E1 (the kept models' stamp), side by side.
+of its own, with the gate `node port/tests/remasterqa.mjs check --all` against `port/tests/remasterqa-baseline.json`. Done: F1,
+F3 (fires, lamps, motes, lights), A1 to A3 (the heroes' poses: REMASTER.md, Falls, fists and tails; riders' trunks are still one
+piece) and A4 (mounts): 6 scenes fail, scored with all of them together. Next: F2 (scenes whose camera moves, and warp room 4's scenery, which F3 left) and E1 (the kept models'
+stamp), side by side, then A5 (what heroes hold) and the looks.
 The paragraph below is from before the release and out of date: REMASTER.md is the state.
 
 The remaster layer (docs/REMASTER.md, REMASTER_PLAN.md; draft PR 34, branch `claude/project-thread-rmn27e`): the Jungle Bash slice
@@ -160,6 +161,13 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 - **Remaster: the QA pass's findings (2026-12-31)** are REMASTER_QA.md's packages. Not settled there: which of three faults makes
   the first cutscene flash (the sun's shadows are over half: 55.0 to 24.1 with them off; moving the lights between frames changed
   nothing), and why Melt Panic, Sky Balls, Manic Panic and two crystal arenas still flash more than the game's.
+- **Remaster: warp room 4's standing scenery changes on the game's frames only** (2026-12-31, left by F3; REMASTER_QA.md, finding
+  3): 13.9% held against the game's 0. The path's stones, the grass and the tree's leaves change from a game frame's picture to the
+  next one's and not at all in between, by a different amount each frame, while Crash, the mask, the bird and the fireflies change
+  in every picture. Ruled out: the lights (the same six, steady), the wind, the bloom and the light pass (their switches at 0).
+  The changes are at edges only (stone rims, leaves), so the scenery is a fraction of a pixel elsewhere each frame and isn't
+  moved between. Warp rooms 2 and 3 don't show it. To see it: the difference of consecutive pictures of
+  `build/port/remasterqa/cap/36_warp_room_4_r`, one pair bright at every edge and the next black.
 - **TODO, remaster: a QA pass (the user's word, 2026-12-22, after the riding heroes).** Every game, arena and hero looked at with it on,
   by playing as well as in shots, and these put right (the check in motion is done, 2026-12-31: REMASTER_QA.md; by playing is the user's):
   - **Every model that's still the game's replaced**: done for all that plays (2026-12-26; REMASTER.md, Everything else that plays, with what's left on
@@ -746,8 +754,17 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 - Shots of the remaster in motion lie unless `CRASHBASH_GFX_CLOCK=60` is set: its wind, waves and fires' flicker go by the clock,
   and a `--shot` takes a third of a second (the game's own look half that), so they run 18 times too fast in consecutive
   pictures. A fire's flicker then alternates from picture to picture and looks like a strobe. `remasterqa.mjs` sets it.
-- Everything the remaster keeps for a props line (`PieceTrails`, `Fires`, `BakedPieces`: by the line's index) is one for all the
-  game's objects that draw the line in a frame. The trails are by name now for all but the first; the fires aren't yet.
+- Everything the remaster keeps for a props line (`PieceTrails`, `BakedPieces`: by the line's index) is one for all the
+  game's objects that draw the line in a frame. The trails are by name now for all but the first, and the fires', lamps' and
+  motes' records are by name alone (`fire_for`, `motes_for`).
+- A fire's place and size are its bowl's, found from the mesh (`fire_bowl`), never its piece's box: a brazier's feet are wider
+  than its dish and the dish isn't over the box's middle. Its cards stand along the world's up as the picture has it, not the
+  screen's: a post at a wide picture's edge leans. Both looked like a widescreen fault and neither was.
+- A held score that isn't a fire: look at the difference of consecutive pictures first. A light or a colour that changes on the
+  game's frames only gives a mean brightness that goes in steps of two pictures; a thing not moved between frames is bright at
+  its edges in one pair and black in the next.
+- `remasterqa.mjs` keeps a capture's own log (the game's stderr) in `OUT/cap/SCENE_r/run-N.log`, and the game can't be linked
+  while a capture runs: a build then fails at the link.
 - A new worktree's port build needs `-DCMAKE_PREFIX_PATH=C:/Users/jakew/.local/share/retcomm/toolchains/cmake-clang-v1/latest/deps
   -DBASH_REMASTER=ON` at its configure, or SDL3 isn't found (17 s, then 33 s to build `crashbash`).
 - The remaster's kept models (`remaster/prepared`) are stamped by `model.c` whole, its props lines too: any change makes all
@@ -758,6 +775,28 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: the remaster's fires, lamps, motes and lights (REMASTER_QA.md's package F3). A flame fades from the last frame's
+  picture to the new one over the pictures between, its cards and the motes are moved from where they were, and the records are
+  by the game's object. The white blobs and the flames beside their bowls were one fault: the fire was placed by its piece's box
+  and stood upright on the screen; it's in its bowl now, found from the mesh, and stands as the picture's up does. Rockets burn
+  only in flight. The six lights are chosen from 64 by what they light, named, and moved between frames (no score shows that).
+  14 failing scenes to 7, none worse. Left: warp room 4 still fails on held, and it's its scenery, not a fire (Open leads).
+  Not played by hand.
+- 2026-12-31: the remaster's mounts and rides (REMASTER_QA.md's package A4; `draw_ride`, remaster.c, and the rides' lines, model.c).
+  Measured first: `CRASHBASH_REMASTER_POSED` writes the game's own thing too (piece -2), and laid over it the bears, sharks, pods and
+  pogo sticks were the game's size and in its place already. Fixed: a creature's move has its own turn and drift taken out and is
+  carried by the game's thing where the rider sits (the flying fish was rolled over and half off the dolphin; a hatchling left its
+  rider at the top of a jump); the dragons are the baby T. rex out of its egg, dyed each hero's dragon's colour; a ball cart's cockpit
+  is under a rider who sits further back than Crash; Crash Dash's pods are the game's height and stretch as the game's do; Oxide
+  Ride's jet is round the hero. Left, the rider's own (pose.c): the big heroes on the bears and upright in the carts, Dingodile's
+  size on his jackhammer, Coco's lean. `follow` on the seven scenes by eye; `remasterqa.mjs check --all`: 0 of 84 fail, the 14 known as the baseline has them (Dragon
+  Drop flashes 9.9 for 8, its dragons bigger and brighter than the egg: within the gate). Not played by hand.
+  After it, the recorded moves (`CRASHBASH_REMASTER_MOVES`) recorded again and checked against two sub agents' reviews of the old ones
+  (`scratch/rmqa/review/moves-1.md`, `moves-2.md`): the fish's turning, the floating cub and the hatchling's hops are gone; a pod now gets
+  smaller with the game's as its rider's shot out (it stopped at three fifths); the carts' hulls "under the floor line" are the recording's
+  (the game's cart isn't in it). REMASTER.md has the list, and what's left.
+  Gotcha: the rides' lines were edited in `model.c` itself, so `scratch/nf/ride.py -b` would write the old ones back: the dragons',
+  the pods' (their box, `whole` off, the deck's things 20 higher) and the jet's want the same change there first.
 - 2026-12-31: the remaster's hero poses, packages A1 to A3 (REMASTER.md, Falls, fists and tails). A hero hit doubles over as the
   game's does: on foot the trunk is two parts fitted to their own corners with the spine bent between, legs no longer turn half round
   as it goes head over heels, feet go by their lowest corner. Crash's fists are on his hips: the palm goes where the game's fist is,

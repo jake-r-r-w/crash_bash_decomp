@@ -68,16 +68,30 @@ Every scene's numbers are in `port/tests/remasterqa-baseline.json`, with the fir
    does, though little of either (warp room 3: 3.5 against 0.1). The code has three faults that fit: the world's light goes off for any frame whose camera distance differs from the
    last frame's, a camera cut is judged one triangle corner at a time, so some faces slide across from the old view, and the
    sun's box changes size in steps. Which is which isn't settled.
-3. **Fires step at the game's 30 frames a second** (F3). A flame is a new picture each game frame and stands still between: the
-   warp rooms' torches are a quarter of what moves there, and Keg Kaboom's crystal arena has a fire the size of a third of the
-   picture. Snow, embers and dust are never moved between frames either. Fires are also the remaster's worst still fault: each
-   is a white-yellow blob far bigger than its bowl (Snow Bash's crystal arena), and rockets and lamps have the same blob. In
-   eight scenes the flames stand beside their bowls, pushed away from the picture's middle, more the nearer its edge: the wide
-   picture's doing, by the look of it.
+3. **Fires stepped at the game's 30 frames a second** (fixed, F3, but for warp room 4). A flame was a new picture each game
+   frame and stood still between: the warp rooms' torches were a quarter of what moves there, and Keg Kaboom's crystal arena
+   has a fire the size of a third of the picture. Snow, embers, dust and fireflies weren't moved between frames either, and a
+   fire's record was its props line's, one for every copy. Now the last frame's flame fades out as the new one comes up over
+   the pictures between, the cards and the motes are moved from where they were, and the records are by the game's object.
+   Fires were also the remaster's worst still fault: each a white-yellow blob far bigger than its bowl (Snow Bash's crystal
+   arena), and in eight scenes the flames stood beside their bowls, more the nearer the picture's edge. Both had one cause, and
+   it wasn't the wide picture's projection: the flame was sized and placed by its piece's box, and a brazier is a dish on an
+   arm with feet wider than the dish; and its cards stood upright on the screen, where a post near a wide picture's edge leans
+   with the perspective. The bowl is found from the mesh now and the cards stand along the world's up as the picture shows it
+   (4:3 and 21:9 looked at). A rocket had a flame and a hero-sized glow whenever it was drawn: it burns only in flight now.
+   With this in, 7 of the 84 scenes fail.
+   **Left:** warp room 4 still holds 13.9% against the game's 0 (it was 25.2). It has no fire. Its fireflies move in every
+   picture now; what's left is its standing scenery (the path's stones, the grass, the tree's leaves), which changes on the
+   game's frames and not at all between, while Crash, the mask, the bird and the fireflies change in every picture. The lights
+   aren't it (the same six, steady, in every frame), nor the wind, the bloom or the light pass (`CRASHBASH_GFX_WIND`, `_BLOOM`,
+   `_LIGHT` at 0 leave it). The game's own camera hardly moves there. Not found why: it is F2's kind. Warp rooms 2 and 3 don't
+   show it. The lights are moved between frames now, by name, and no scene's score shows it: an arena's camera hardly moves.
+   A flame half faded between two pictures blooms a little less than a whole one (the bloom's threshold): left.
 4. **Still failing, cause not found** (F4): Melt Panic (30.6 / 14.8), El Pogo Loco's crystal arena (22.9 / 10.3), Keg Kaboom's
-   (18.0 / 5.8), Sky Balls (8.9 / 4.3: every shadow on the disc goes faint and blocky at once), Manic Panic (5.4 / 1.7), and
-   three seen in the sheets: Pogo Padlock's locked tile loses its rim for a frame, Big Bad Fox's mines blink, a speed-shoes
-   pickup is drawn a third of its size for a frame.
+   (18.0 / 5.8; 15.0 with F3 in, and 0.6% of the picture strobes), Sky Balls (8.9 / 4.3: every shadow on the disc goes faint
+   and blocky at once), Manic Panic (5.4 / 1.7; 4.6 with F3 in, just under the limit), Polar Panic's crystal arena (82% held
+   against 54%, as the baseline has it), and three seen in the sheets: Pogo Padlock's locked tile loses its rim for a frame,
+   Big Bad Fox's mines blink, a speed-shoes pickup is drawn a third of its size for a frame.
 5. **The game's own animated models, kept and lit again, break** (F5): Toxic Dash's slime monster bursts into spikes for single
    frames, and the pterodactyl in Dante's Dash's crystal arena has bare rods for wings.
 6. **Smaller, from the code** (F6): effects' last places are kept by the game's object alone; a sky's by its side of the cube;
@@ -197,7 +211,7 @@ One package is one pull request. "Check" is what has to pass before it goes in; 
 |---|---|---|---|
 | F1 | Every copy of a prop has its own record of where it was. **Done.** | `remaster.c` (`trail_for`, `instance_of`) | 28 failing scenes to 14, none worse |
 | F2 | Scenes whose camera moves: find which of the three faults is which, then fix. | `gfx.c` (shadows, `moved_far`), `remaster.c` (`note_projection`) | The first cutscene and warp room 3 pass; the podium and the other cutscenes no worse |
-| F3 | Fires, lamps and motes: moved and changed between frames, a record for each copy, no white blob, the six lights that reach the picture. | `remaster.c` (`draw_fire`, `draw_lamp`, `draw_motes`, `Fires`), `gfx.c` (lights, bloom) | Warp rooms 1, 2 and 4, Pogo Painter and Keg Kaboom's crystal arena don't fail on held; Snow Bash's crystal torches by eye |
+| F3 | Fires, lamps and motes: moved and changed between frames, a record for each copy, no white blob, the six lights that reach the picture. **Done**, but for warp room 4's scenery (finding 3). | `remaster.c` (`draw_fire`, `fire_bowl`, `draw_trail`, `draw_lamp`, `draw_motes`, `Fires`), `gfx.c` (`choose_lights`, `gfx_was_colour`) | 14 failing scenes to 7, none worse. Held: warp room 1 30 to 1.5, 2 27.9 to 0.1, 4 25.2 to 13.9 (still fails), Pogo Painter 23.1 to 6.5, its crystal arena 21 to 3.4, Keg Kaboom's 30.8 to 0.1 |
 | F4 | The scenes that still flash: find each cause from its sheets. | as found | Melt Panic, El Pogo Loco crystal, Keg Kaboom crystal, Sky Balls, Manic Panic pass |
 | F5 | The game's animated models lit again (slime monster, pterodactyl). | `remaster.c`, `game/main/draw.c` | Toxic Dash and Dante's Dash crystal by eye, 64 pictures |
 | F6 | The smaller ones from the code. | `remaster.c`, `creature.c`, `gfx.c` | No scene worse; each by a `strip` of the thing |
@@ -209,7 +223,7 @@ One package is one pull request. "Check" is what has to pass before it goes in; 
 | A1 | Hit, thrown and knocked-down poses in play. **Done** (riders' trunks apart). | `pose.c`, `remaster.c` (`draw_new`) | `follow` on the four Bash levels and El Pogo Loco crystal: the remaster's row falls as the game's does |
 | A2 | Arms: cheers, reaches, Crash's stance in the warp rooms. **Done.** | `pose.c` | The recorded moves of Tiny and Koala Kong on the bear and in the craft; `follow` on a warp room |
 | A3 | Hands, feet and tails against the floor. **Done.** | `pose.c` | The recorded moves: nothing under the line that the game's keeps over it |
-| A4 | Mounts and rides: the rider on the mount and in the craft, mounts the game's size that move with the game's, the players' colours. | `remaster.c` (`draw_ride`), `model.c` (rides' lines) | `follow` on Splash Dash, Dragon Drop, Polar Panic, Crashball, Dot Dash crystal, Oxide Ride |
+| A4 | Mounts and rides: the rider on the mount and in the craft, mounts the game's size that move with the game's, the players' colours. **Done**, but for what's the rider's (REMASTER.md, What the heroes ride and hold, Checked in motion): how the big heroes sit on the bears and in the craft is A2's, and Dingodile's size on his pogo stick A5's. | `remaster.c` (`draw_ride`), `model.c` (rides' lines) | `follow` on Splash Dash, Dragon Drop, Polar Panic, Crashball, Dot Dash crystal, Oxide Ride |
 | A5 | What heroes hold, and their size. | `remaster.c` (`draw_worn`), `model.c` | `follow` on Space Bash, Ring Ding, a Pogo level |
 
 ### Looks
