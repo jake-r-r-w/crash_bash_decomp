@@ -54,6 +54,19 @@ function shape() {
     };
 }
 
+/* (zlib.crc32 is newer than the Linux container's Node) */
+function crc32(bytes) {
+    let c = ~0;
+
+    for (const b of bytes) {
+        c ^= b;
+        for (let k = 0; k < 8; k++) {
+            c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0);
+        }
+    }
+    return ~c >>> 0;
+}
+
 function png(w, h, at) {
     const raw = Buffer.alloc((w * 3 + 1) * h);
     const chunk = (type, data) => {
@@ -62,7 +75,7 @@ function png(w, h, at) {
         b.writeUInt32BE(data.length, 0);
         b.write(type, 4);
         data.copy(b, 8);
-        b.writeUInt32BE(zlib.crc32(b.subarray(4, 8 + data.length)), 8 + data.length);
+        b.writeUInt32BE(crc32(b.subarray(4, 8 + data.length)), 8 + data.length);
         return b;
     };
     const head = Buffer.alloc(13);
