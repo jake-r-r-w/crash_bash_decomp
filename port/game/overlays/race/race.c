@@ -2687,6 +2687,7 @@ void InitialiseRACE(void) {
             fux->laps = 2;
         }
         fux->side = -1;
+        fux->lineZ = he->XYZ.z;
         RacePickupTimer = 0;
         fux->hits = 1;
         fux->count = 0;
@@ -4939,6 +4940,10 @@ void PlotRacePickUp(NAS *m) {
     }
 }
 
+/* PC: a crossing of the line is from where the hero was at the last count, not from OldXYZ, which is where it was just before this
+ * step's own move: a push from another car, a barrel or a dive back onto the track moves it outside that, so a car pushed back over the
+ * line at the start had a lap counted as it drove over it again, and one pushed forward over it ended a lap short (issue 32; the PS1's
+ * too) */
 void RaceCountLaps(s32 player) {
     HeroInfo *base;
     HeroInfo *hero;
@@ -4946,6 +4951,7 @@ void RaceCountLaps(s32 player) {
     EXTengine *e;
     s32 one;
     s32 flags;
+    s32 from;
 
     if (!(GameExitFlags & 0x801)) {
         base = Heroes;
@@ -4954,8 +4960,10 @@ void RaceCountLaps(s32 player) {
         if (fux != NULL) {
             get_angle(hero->hero_eng->XYZ.x, hero->hero_eng->XYZ.z);
             e = hero->hero_eng;
+            from = fux->lineZ;
+            fux->lineZ = e->XYZ.z;
             if (e->XYZ.x > 0) {
-                if (e->OldXYZ.z >= -0x1ED) {
+                if (from >= -0x1ED) {
                     if (e->XYZ.z < -0x1ED) {
                         fux->cross++;
                         fux->side = 1;
@@ -4963,7 +4971,7 @@ void RaceCountLaps(s32 player) {
                             fux->cross = 1;
                         }
                     }
-                    if (Heroes[player].hero_eng->OldXYZ.z >= -0x1ED) {
+                    if (from >= -0x1ED) {
                         goto check;
                     }
                 }

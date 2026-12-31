@@ -228,6 +228,7 @@ typedef struct RaceFux {
     /* 0x168 */ s32 timer4;  /* counted down */
     /* 0x16C */ s32 timer5;  /* counted down */
     /* 0x170 */ s32 side;
+    s32 lineZ;                    /* PC: its z when its laps were last counted (RaceCountLaps) */
 } RaceFux;
 
 /* Extension 0x20000000 as InitialiseRACE sets it up. */
