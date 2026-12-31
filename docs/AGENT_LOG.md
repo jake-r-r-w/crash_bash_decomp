@@ -730,6 +730,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2026-12-31: test windows open on Windows' virtual desktop 1, without taking the keyboard, so the user can work on another
+  (`CRASHBASH_DESKTOP`, `platform/desktop.c`; PORT.md, Running it). `playtest.mjs` sets it; set it for a run by hand. Gotcha: Windows
+  changes to the desktop of any window that's activated, and maximising activates one, so a window there is never maximised.
 - 2026-12-31: Launcher translations ship by being added to `port/assets/lang/`: CMake, `package.mjs` and the APK took `en.txt` alone or
   nothing. Android reads them from its assets (`launchertext.cpp`). Tried with a made-up `zz.txt`, not kept, on Windows and in the emulator.
   Gotchas: a debug APK doesn't install over a release one (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`), and after an uninstall the old
