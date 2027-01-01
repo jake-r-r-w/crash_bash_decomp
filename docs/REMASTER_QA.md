@@ -63,11 +63,23 @@ Every scene's numbers are in `port/tests/remasterqa-baseline.json`, with the fir
    in a frame (balloons, a floor's bonus panels, asteroids, mushrooms, barrels, pickups) kept one record of last frame's places
    for them all. The first drawn was moved from where the last had been, so it stood halfway to another copy in every picture
    between two frames, and the others weren't moved at all. This was the jumping in 14 scenes.
-2. **Scenes whose camera moves** (F2). The first cutscene's room goes bright and dim from picture to picture (55.0 against the
-   game's 5.7; 24.1 with the sun's shadows off, so they are over half of it), and the warp rooms flash ten times what the game
-   does, though little of either (warp room 3: 3.5 against 0.1). The code has three faults that fit: the world's light goes off for any frame whose camera distance differs from the
-   last frame's, a camera cut is judged one triangle corner at a time, so some faces slide across from the old view, and the
-   sun's box changes size in steps. Which is which isn't settled.
+2. **Scenery near a moving camera stood out of place between frames** (fixed, F2). A point in a picture between two frames was
+   put on the straight line across the screen from where it was to where it is. That is only its line through the world if it
+   keeps its distance: for one that comes nearer or goes further, the more the nearer the eye it is, the point halfway across
+   the screen at halfway between the two depths is somewhere else. So in every picture between two frames, near scenery a
+   camera went by bulged out of place by up to a quarter of its move, and was back on the frame's own picture. On the picture
+   that hardly showed; to the sun it did: in the first cutscene a slab off the picture's edge put half the room in shadow for
+   two pictures of every three (its frames are three pictures long), which was the room going bright and dim. A point is now on
+   its line through the view (`between`, gfx.c). The first cutscene went from 56.9 to 23.4, and it was also warp room 4's
+   held scenery (13.7% to 0), Sky Balls' shadows going faint at once (8.8 to 1.6), Keg Kaboom's crystal arena (15.0 to 2.6)
+   and the third cutscene (3.0 to 1.0): 3 of the 84 scenes fail now, none is worse.
+   The three faults first suspected (the world's light off for a frame whose camera distance changed, a cut judged a corner at a
+   time, the sun's box sized in steps) were none of it, and no scene's sheets show them.
+   **Left:** the first cutscene still scores 23.4 against the game's 5.7, and no picture of it is wrong: its brightness is
+   steady, every picture moves as far as the last, and the score is the same without the light pass, the bloom or the wind, and
+   with smaller copies of the textures to sample (tried, a test's switch, not kept). Its camera sweeps fast over the remaster's
+   finer, higher-contrast surfaces, which move 2.5 times what the game's do from picture to picture, so more blocks of fine
+   pattern change and come back. It stays in the baseline as failing: the measure's, not a fault found.
 3. **Fires stepped at the game's 30 frames a second** (fixed, F3, but for warp room 4). A flame was a new picture each game
    frame and stood still between: the warp rooms' torches were a quarter of what moves there, and Keg Kaboom's crystal arena
    has a fire the size of a third of the picture. Snow, embers, dust and fireflies weren't moved between frames either, and a
@@ -80,18 +92,12 @@ Every scene's numbers are in `port/tests/remasterqa-baseline.json`, with the fir
    with the perspective. The bowl is found from the mesh now and the cards stand along the world's up as the picture shows it
    (4:3 and 21:9 looked at). A rocket had a flame and a hero-sized glow whenever it was drawn: it burns only in flight now.
    With this in, 7 of the 84 scenes fail.
-   **Left:** warp room 4 still holds 13.9% against the game's 0 (it was 25.2). It has no fire. Its fireflies move in every
-   picture now; what's left is its standing scenery (the path's stones, the grass, the tree's leaves), which changes on the
-   game's frames and not at all between, while Crash, the mask, the bird and the fireflies change in every picture. The lights
-   aren't it (the same six, steady, in every frame), nor the wind, the bloom or the light pass (`CRASHBASH_GFX_WIND`, `_BLOOM`,
-   `_LIGHT` at 0 leave it). The game's own camera hardly moves there. Not found why: it is F2's kind. Warp rooms 2 and 3 don't
-   show it. The lights are moved between frames now, by name, and no scene's score shows it: an arena's camera hardly moves.
+   Warp room 4's standing scenery, which this left held at 13.9%, was finding 2's.
    A flame half faded between two pictures blooms a little less than a whole one (the bloom's threshold): left.
-4. **Still failing, cause not found** (F4): Melt Panic (30.6 / 14.8), El Pogo Loco's crystal arena (22.9 / 10.3), Keg Kaboom's
-   (18.0 / 5.8; 15.0 with F3 in, and 0.6% of the picture strobes), Sky Balls (8.9 / 4.3: every shadow on the disc goes faint
-   and blocky at once), Manic Panic (5.4 / 1.7; 4.6 with F3 in, just under the limit), Polar Panic's crystal arena (82% held
-   against 54%, as the baseline has it), and three seen in the sheets: Pogo Padlock's locked tile loses its rim for a frame,
-   Big Bad Fox's mines blink, a speed-shoes pickup is drawn a third of its size for a frame.
+4. **Still failing, cause not found** (F4): El Pogo Loco's crystal arena (21.0 / 10.3) and Polar Panic's crystal arena (82% held
+   against 54%), and three seen in the sheets: Pogo Padlock's locked tile loses its rim for a frame, Big Bad Fox's mines blink,
+   a speed-shoes pickup is drawn a third of its size for a frame. Melt Panic (28.6 / 14.8) and Manic Panic (3.9 / 1.7) are
+   under the limit now, Melt Panic only just. Sky Balls and Keg Kaboom's crystal arena were finding 2's.
 5. **The game's own animated models, kept and lit again, break** (F5): Toxic Dash's slime monster bursts into spikes for single
    frames, and the pterodactyl in Dante's Dash's crystal arena has bare rods for wings.
 6. **Smaller, from the code** (F6): effects' last places are kept by the game's object alone; a sky's by its side of the cube;
@@ -210,9 +216,9 @@ One package is one pull request. "Check" is what has to pass before it goes in; 
 | | Package | Where | Check |
 |---|---|---|---|
 | F1 | Every copy of a prop has its own record of where it was. **Done.** | `remaster.c` (`trail_for`, `instance_of`) | 28 failing scenes to 14, none worse |
-| F2 | Scenes whose camera moves: find which of the three faults is which, then fix. | `gfx.c` (shadows, `moved_far`), `remaster.c` (`note_projection`) | The first cutscene and warp room 3 pass; the podium and the other cutscenes no worse |
-| F3 | Fires, lamps and motes: moved and changed between frames, a record for each copy, no white blob, the six lights that reach the picture. **Done**, but for warp room 4's scenery (finding 3). | `remaster.c` (`draw_fire`, `fire_bowl`, `draw_trail`, `draw_lamp`, `draw_motes`, `Fires`), `gfx.c` (`choose_lights`, `gfx_was_colour`) | 14 failing scenes to 7, none worse. Held: warp room 1 30 to 1.5, 2 27.9 to 0.1, 4 25.2 to 13.9 (still fails), Pogo Painter 23.1 to 6.5, its crystal arena 21 to 3.4, Keg Kaboom's 30.8 to 0.1 |
-| F4 | The scenes that still flash: find each cause from its sheets. | as found | Melt Panic, El Pogo Loco crystal, Keg Kaboom crystal, Sky Balls, Manic Panic pass |
+| F2 | Scenes whose camera moves: a point between two frames is on its line through the view. **Done**, but for the first cutscene's score (finding 2). | `gfx.c` (`between`) | 7 failing scenes to 3, none worse; warp rooms 3 and 4 pass |
+| F3 | Fires, lamps and motes: moved and changed between frames, a record for each copy, no white blob, the six lights that reach the picture. **Done.** | `remaster.c` (`draw_fire`, `fire_bowl`, `draw_trail`, `draw_lamp`, `draw_motes`, `Fires`), `gfx.c` (`choose_lights`, `gfx_was_colour`) | 14 failing scenes to 7, none worse. Held: warp room 1 30 to 1.5, 2 27.9 to 0.1, 4 25.2 to 13.9 (still fails), Pogo Painter 23.1 to 6.5, its crystal arena 21 to 3.4, Keg Kaboom's 30.8 to 0.1 |
+| F4 | The scenes that still flash: find each cause from its sheets. | as found | El Pogo Loco crystal and Polar Panic crystal pass |
 | F5 | The game's animated models lit again (slime monster, pterodactyl). | `remaster.c`, `game/main/draw.c` | Toxic Dash and Dante's Dash crystal by eye, 64 pictures |
 | F6 | The smaller ones from the code. | `remaster.c`, `creature.c`, `gfx.c` | No scene worse; each by a `strip` of the thing |
 
@@ -287,8 +293,7 @@ Each package is a session of its own, in its own worktree, on its own branch, en
    | `port/platform/gfx.c` and the shaders | F2 (shadows, cuts), F3 (lights, bloom): together if F3 keeps to the lights |
    | `port/remaster/props.c`, the props lines | L1 to L10, A5: a level's block each; two packages with the same level go one after the other |
 
-7. **Order.** F2 can start now, and the looks packages and A5 beside it, now that E1 is in. F4 wants F2 in first, as some of
-   what it has left may be F2's.
+7. **Order.** F2 is in, and took three of F4's scenes with it. F4, and the looks packages and A5 beside it, can start now.
 
 A shader change goes in both the HLSL in `gfx.c` and the GLSL in `port/platform/shaders/`. Nothing here may change what the
 game computes: `playtest.mjs identical` after any change outside `port/remaster` and the renderer.

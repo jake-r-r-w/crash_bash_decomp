@@ -788,6 +788,12 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2027-01-01: the remaster's F2 (REMASTER_QA.md). A point between two frames is on its line through the view, not across the screen
+  (`between`, gfx.c): near scenery a camera goes by bulged out of place in the pictures between, and a slab off the first cutscene's
+  edge shadowed half the room two pictures in three. Found with `CRASHBASH_GFX_SHADE=1` and each picture's mean brightness. 7 failing
+  scenes to 3 (`check --all`, none worse; baseline written): the first cutscene 56.9 to 23.4, warp room 4, Sky Balls, Keg Kaboom's
+  crystal arena pass. The cutscene's rest is its fast camera over fine surfaces, not a wrong picture (steady brightness, even
+  motion, no pass or mipmaps change it). Left for F4: El Pogo Loco's and Polar Panic's crystal arenas.
 - 2027-01-01: the CREDITS tab's language cards are as tall as their last line needs (`draw_credits`, `done_line`): in Spanish "89 % completado
   · CRASHARKI" took two lines and the translator's name hung out of the card, cut off. Seen once 68, 69 and 70 were merged (the user's
   word) and built together. English is as it was.
