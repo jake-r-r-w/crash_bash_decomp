@@ -220,6 +220,35 @@ data.import.help = Una tarjeta de memoria de un emulador (.srm, .mcd o .mcr), ya
 data.export = EXPORTAR A UNA TARJETA
 data.export.help = Tus partidas guardadas en una tarjeta de memoria para un emulador, ya sea de EE. UU. o de Europa. Se conservan las demás partidas guardadas en la tarjeta.
 
+# --- the memory card's import and export: the window EXPORT TO A CARD asks in, and what's said when it's done or can't be ---
+# ({1}: how many saves; {2}: the game they're from or for, card.game.usa or card.game.europe)
+card.ask.title = Exportar a una tarjeta de memoria de PS1
+card.ask = ¿Para qué juego es la tarjeta? ¿Para el de EE. UU. (BASCUS-94570) o para el europeo (BESCES-02834)?
+card.ask.usa = EE. UU.
+card.ask.europe = EUROPA
+card.ask.cancel = CANCELAR
+card.file = Tarjeta de memoria de PS1
+card.any_file = Cualquier archivo
+card.game.usa = EE. UU.
+card.game.europe = EUROPA
+card.imported = IMPORTADAS {1} PARTIDAS GUARDADAS DEL JUEGO DE {2}
+card.imported.one = IMPORTADA {1} PARTIDA GUARDADA DEL JUEGO DE {2}
+card.exported = EXPORTADAS {1} PARTIDAS GUARDADAS DEL JUEGO DE {2}
+card.exported.one = EXPORTADA {1} PARTIDA GUARDADA DEL JUEGO DE {2}
+card.exported.onto = EXPORTADAS {1} PARTIDAS GUARDADAS DEL JUEGO DE {2} A ESA TARJETA
+card.exported.onto.one = EXPORTADA {1} PARTIDA GUARDADA DEL JUEGO DE {2} A ESA TARJETA
+card.no_folder = NO HAY DÓNDE GUARDAR LAS PARTIDAS
+card.unread = IMPOSIBLE LEER EL ARCHIVO
+card.no_save = NO HAY PARTIDAS DE CRASH BASH EN ESTA TARJETA
+card.not_card = ESO NO ES UNA TARJETA DE MEMORIA DE PS1
+card.bad_save = UNA PARTIDA GUARDADA EN ELLA NO ES UNA QUE EL JUEGO PUDIERA CREAR
+card.empty = SU ARCHIVO DE CRASH BASH NO CONTIENE NINGUNA PARTIDA
+card.saves_unwritten = NO SE PUEDEN ESCRIBIR LAS PARTIDAS
+card.no_memory = FALTA DE MEMORIA
+card.full = LA TARJETA ESTÁ LLENA: NECESITA UN BLOQUE LIBRE
+card.nothing = NO HAY PARTIDAS GUARDADAS QUE EXPORTAR
+card.unwritten = NO SE PUEDE ESCRIBIR LA TARJETA
+
 # --- ONLINE ({1} and {2}: a number, a name or an address) ---
 online.host = CREAR PARTIDA
 online.host.help = Abre una partida para que otros se unan, ya sea en tu red o en cualquier otro lugar.
@@ -260,6 +289,7 @@ credits.decomp = LA DESCOMPOSICIÓN
 credits.port = EL PORT
 credits.prompts = INDICADORES DE BOTONES Y TIPOGRAFÍAS
 credits.prompts.body = Kenney's Input Prompts (kenney.nl), CC0.
+credits.prompts.pixel = Botones del mando con el estilo propio del juego, creados por CRASHARKI.
 credits.fonts.body = Lilita One, de Juan Montoreano, e Inter, de Rasmus Andersson: Licencia SIL Open Font 1.1.
 credits.translations = TRADUCCIONES DEL LANZADOR
 credits.translations.help = Solo los textos de este lanzador: los del propio juego son los del disco, y el disco europeo incluye inglés, francés, alemán, italiano y español. Para añadir un idioma, copia el archivo lang/en.txt que hay junto al juego y guárdalo como lang/<code>.txt, traduce sus líneas y envíanoslo. Cualquier línea que se omita aparecerá en inglés.
