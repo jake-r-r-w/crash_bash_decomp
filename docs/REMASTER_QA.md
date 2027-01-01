@@ -223,12 +223,12 @@ One package is one pull request. "Check" is what has to pass before it goes in; 
 | A1 | Hit, thrown and knocked-down poses in play. **Done** (riders' trunks apart). | `pose.c`, `remaster.c` (`draw_new`) | `follow` on the four Bash levels and El Pogo Loco crystal: the remaster's row falls as the game's does |
 | A2 | Arms: cheers, reaches, Crash's stance in the warp rooms. **Done.** | `pose.c` | The recorded moves of Tiny and Koala Kong on the bear and in the craft; `follow` on a warp room |
 | A3 | Hands, feet and tails against the floor. **Done.** | `pose.c` | The recorded moves: nothing under the line that the game's keeps over it |
-| A4 | Mounts and rides: the rider on the mount and in the craft, mounts the game's size that move with the game's, the players' colours. **Done**, but for what's the rider's (REMASTER.md, What the heroes ride and hold, Checked in motion): how the big heroes sit on the bears and in the craft is A2's, and Dingodile's size on his pogo stick A5's. | `remaster.c` (`draw_ride`), `model.c` (rides' lines) | `follow` on Splash Dash, Dragon Drop, Polar Panic, Crashball, Dot Dash crystal, Oxide Ride |
-| A5 | What heroes hold, and their size. | `remaster.c` (`draw_worn`), `model.c` | `follow` on Space Bash, Ring Ding, a Pogo level |
+| A4 | Mounts and rides: the rider on the mount and in the craft, mounts the game's size that move with the game's, the players' colours. **Done**, but for what's the rider's (REMASTER.md, What the heroes ride and hold, Checked in motion): how the big heroes sit on the bears and in the craft is A2's, and Dingodile's size on his pogo stick A5's. | `remaster.c` (`draw_ride`), `props.c` (rides' lines) | `follow` on Splash Dash, Dragon Drop, Polar Panic, Crashball, Dot Dash crystal, Oxide Ride |
+| A5 | What heroes hold, and their size. | `remaster.c` (`draw_worn`), `props.c` | `follow` on Space Bash, Ring Ding, a Pogo level |
 
 ### Looks
 
-Nearly all of these are props lines in `model.c`, a level's own block each.
+Nearly all of these are props lines in `props.c`, a level's own block each.
 
 | | Package | Scenes |
 |---|---|---|
@@ -249,7 +249,7 @@ Check for each: the scene's pair sheet beside the game's, by eye, and the gate.
 
 | | Package | Why |
 |---|---|---|
-| E1 | The models kept ready go by what each was read from, not by `model.c` as a whole. | Any change to `model.c`, a props line too, makes all 1.1 GB again, in every checkout. Until this is done, try a line in the player's own `remaster/props.txt`, which isn't kept. |
+| E1 | The models kept ready go by what each was read from, not by `model.c` as a whole. **Done**: the built-in lines are `props.c`, no part of the reader's sum, so a changed line makes its own model again in about a tenth of a second, and its old one leaves the file. | A change to the reader's source (`model.c`'s code, a new word for a line too) still makes all 1.2 GB again, in every checkout. |
 | E2 | A timing of every scene, run alone. | Speed, above. |
 | E3 | The docs that are out of date: REMASTER_PLAN.md's table of phases. | |
 
@@ -276,8 +276,8 @@ Each package is a session of its own, in its own worktree, on its own branch, en
 4. **Game runs.** At most three copies of the game run on this PC at once, across every checkout: the tool queues for a slot
    (`CRASHBASH_QA_SLOTS`) and the checkouts take turns. Check a package's own scenes while working and run `--all` once.
 5. **The models kept ready.** Each checkout has its own copy (`build/port/remasterqa/user`), taken from the player's the first
-   time, so a change to the reader's source in one doesn't throw away another's. E1 makes this cheap; until then a `model.c`
-   change costs that checkout a re-make of what its scenes use.
+   time, so a change to the reader's source in one doesn't throw away another's. A changed line in `props.c` costs its own model
+   (E1); a change to `model.c` or the rest of the reader's source still costs that checkout a re-make of what its scenes use.
 6. **Who touches what.** Two sessions never edit the same function.
 
    | File | Packages |
@@ -285,11 +285,10 @@ Each package is a session of its own, in its own worktree, on its own branch, en
    | `port/remaster/pose.c` | A1, A2, A3: one after another, or one session for the three |
    | `port/remaster/remaster.c` | F2 (`note_projection`), F3 (fires, lamps, motes), F5, F6, A4 (`draw_ride`), A5 (`draw_worn`): different functions, so together |
    | `port/platform/gfx.c` and the shaders | F2 (shadows, cuts), F3 (lights, bloom): together if F3 keeps to the lights |
-   | `port/remaster/model.c`, the props lines | L1 to L10, A4, A5: a level's block each; two packages with the same level go one after the other |
-   | `port/remaster/prepared.c`, `port/CMakeLists.txt` | E1 |
+   | `port/remaster/props.c`, the props lines | L1 to L10, A5: a level's block each; two packages with the same level go one after the other |
 
-7. **Order.** F2, F3, A1 to A3 (one session), A4 and E1 can start now, side by side. The looks packages are best after E1. F4
-   wants F2 and F3 in first, as some of what it has left may be theirs.
+7. **Order.** F2 can start now, and the looks packages and A5 beside it, now that E1 is in. F4 wants F2 in first, as some of
+   what it has left may be F2's.
 
 A shader change goes in both the HLSL in `gfx.c` and the GLSL in `port/platform/shaders/`. Nothing here may change what the
 game computes: `playtest.mjs identical` after any change outside `port/remaster` and the renderer.

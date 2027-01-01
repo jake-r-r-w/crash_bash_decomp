@@ -16,7 +16,8 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
 | File | What it is |
 | --- | --- |
 | `remaster.c`, `remaster.h` | The snapshot of each hero and the drawing of its new model in its place |
-| `model.c`, `model.h` | A hero's new model (a glTF, Nitro-Fueled's, or a stand-in), and the props' list |
+| `model.c`, `model.h` | A hero's new model (a glTF, Nitro-Fueled's, or a stand-in), and the props' list read and made |
+| `props.c` | The built-in props' lines, in a file of their own (Loading, What's made is kept) |
 | `nitro.c`, `nitro.h` | Nitro-Fueled's archives, models and pictures read |
 | `skin.c`, `simplify.c` | A surface on the game's own shape (The floors), and a model brought down to fewer triangles |
 | `creature.c`, `havok.c` | Nitro-Fueled's creatures and their own animations (Life) |
@@ -461,7 +462,7 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
   `CRASHBASH_REMASTER_WAIT=1` holds the first frame until the models are read (about 4 seconds with the arena's), for a shot at a
   frame of a `--turbo` run, which otherwise comes before them and shows the game's own look.
 
-- **Built in** (after the player's own `props.txt` lines, which come first; `BuiltIn` in `model.c`):
+- **Built in** (after the player's own `props.txt` lines, which come first; `RemasterBuiltIn` in `props.c`):
   - **Crate Crush's crates**, in the crate games' objects (`DB_CrateObjects`, bank 24): entity 8193 is the Nitro crate and 8201 the
     TNT, as Nitro-Fueled's from `permanent.pak`. Their wood is a grey picture coloured by the points' own colours (four bytes, red
     first). 8211 is a plain crate in the snow arena but a stone block in the jungle: there (`with=36`) it's Tiger Temple's carved
@@ -507,7 +508,7 @@ the program. The game's own C has three hooks for it: `draw_owner` and `draw_end
     `Tall01`, `01_Exotic`; none on the near side, where they'd stand before the floor; a palm is stood by its trunk's foot,
     `STAND`, not its crown's width, and shaded 0.68, its pale trunk being too bright by the dark stone), banana-leaved ferns
     (`A115_Foliage_03_fern03`), roots, a mossy log and two totems (`T132_Totem01`). The flower clumps went from 18 to 2 and the
-    red bromeliads from 15 to 3. The list is 311 lines of `BuiltIn` and the frame's triangles 189,600 (182,800 before).
+    red bromeliads from 15 to 3. The list is 311 lines of `RemasterBuiltIn` and the frame's triangles 189,600 (182,800 before).
     Seen in shots; the busiest 900 frames at the user's settings took about 15.5 s (15.0 is full speed), a little less than
     before, the stacks and walls being gone. Not looked for a use: `C1_Bush01` to `03` (their leaves read white), `C1_CanopyTree01`
     and `C1_PalmCluster01` (5471 and 7457 triangles each).
@@ -587,7 +588,7 @@ their shadows fall (the wind goes by the clock, and the reader now starts half a
 56,000 pixels differ, as between two runs of one build.
 
 The lists are written by scripts in `scratch/nf/` (not committed, as the jungle's): `snow.py`, `space.py`, `drain.py` (and `snowy.py`, `egypt.py`, `works.py` for
-the crystal arenas, `mirror.py` for the jungle's, `tiebreak.py` for the Tie-Breaker's) write a props list, `arena2c.py BANK NAME LIST` puts it between that arena's two marks in `BuiltIn`, `lvshot.sh MODE LIST NAME` shoots
+the crystal arenas, `mirror.py` for the jungle's, `tiebreak.py` for the Tie-Breaker's) write a props list, `arena2c.py BANK NAME LIST` puts it between that arena's two marks in `RemasterBuiltIn` (`props.c`), `lvshot.sh MODE LIST NAME` shoots
 a level (an empty list for the built-in lines), `worldbox.py DUMPDIR REF` prints where each of an arena's models stands in one
 model's frame, from a `CRASHBASH_REMASTER_DUMP` of it (Space and Drain Bash's models each have a place of their own).
 
@@ -690,7 +691,7 @@ shapes on it, so that arena has no haze and its far peaks are tinted pale instea
 
 Each arena is a list made by a script in `scratch/nf/` (`arenalib.py`: `stand`, `sheet`, `ring`, `wall_x`, `wall_z`, `scatter`,
 `hide`; `pogo.py`, `dash.py`, `bx.py`, `po.py`, `tk.py`, `md.py`, `bs.py`), tried as a test list (`lv.sh MODE NAME LIST`,
-`CRYSTAL=1` for the crystal arena), and put in `BuiltIn` between two marks by `arena2c.py BANK NAME LIST`. `catalog.py` measures
+`CRYSTAL=1` for the crystal arena), and put in `RemasterBuiltIn` between two marks by `arena2c.py BANK NAME LIST`. `catalog.py` measures
 a model and draws it; `find.py` searches the archives' lists.
 
 What plays is the game's own, or stands exactly where the game has it; what's around it is new:
@@ -802,7 +803,7 @@ border is one line worked out the same way for both, on the same small cells (`C
 - Still the game's on them: Dash's painted arrows and lines, fences, cones and the nest, Splash Dash's gun, Dragon Drop's
   numbers and target, Desert Fox's pool.
 
-The lines are written by `scratch/nf/floors.py` (`-b` puts them in `BuiltIn`, all together after the arenas); `fl.py` lists a dumped model's
+The lines are written by `scratch/nf/floors.py` (`-b` puts them in `RemasterBuiltIn`, all together after the arenas); `fl.py` lists a dumped model's
 faces by picture, and `fall.sh` shoots them. Timed at the
 user's settings once each, 25 of the 26 (all but Metal Fox's crystal arena; the user's word: skip the rest): 22 within 0.3 s of full speed
 (15.0 s, 10.0 s a crystal arena). Tilt Panic took 17.8 s, its crystal arena 10.6 s and Splash Dash 16.5 s; not run again, so whether
@@ -909,7 +910,7 @@ nine kinds of game where they do.
   the carts' (`coat=hero`: the game has one model for all eight, so whose it is goes by which hero is on it, `owner_paint`; the pictures are made
   grey first, so the paint is even over rust; olive with nobody on it). **A tank's or a boat's gun kicks as it fires** (`kick=N` on its lines): its muzzle goes
   where the game's does in each of its twelve frames, squashed back, sprung out past its length and settling, the breech still (`Kicks`, `kicked`, remaster.c).
-- `scratch/nf/ride.py` writes the lines (`-b` into `BuiltIn`), from the game's things as `CRASHBASH_REMASTER_RIDES=FOLDER` writes them out
+- `scratch/nf/ride.py` writes the lines (`-b` into `RemasterBuiltIn`), from the game's things as `CRASHBASH_REMASTER_RIDES=FOLDER` writes them out
   (`ridebox.py` measures them). They're read when the game loads their bank (`remaster_rides_ready`), not at the start, which they'd have made ten seconds longer.
 - Found on the way: Rilla Roo's pogo stick map for hero packs had his hands at his ears. Put right (`packtemplates.c`), so a pack that follows
   him there holds its stick.
@@ -1081,8 +1082,12 @@ The user's word, 2026-12-26: PLAY loads what the game needs, with good loading t
   that's shared, then each arena's or ride's), a file each in `remaster/prepared/` in the user's folder, as this machine has them in memory. Jungle
   Bash is 266 MB unpacked from 514 places of the archives, 2.3 seconds with the files in Windows' cache and more from a hard drive; kept, it's a
   21 MB file and 40 ms. A picture is there once, by its texels' sum, which is also how the atlas knows it. A model is found by its whole line of the
-  props, so a changed line is made again; everything is, when the archives' names, sizes or dates change (`nitro_stamp`) or the source of what makes them does
-  (`REMASTER_READER`, a sum of those files from CMake). A file cut short or damaged is found by its sum, and made again. A player's own lines (`props.txt`) aren't kept.
+  props, so a changed line is made again, and no other: the built-in lines are in `props.c`, apart from the source of what makes them (2027-01-01; before, a
+  changed line made all 1.2 GB again, in every checkout). Everything is made again when the archives' names, sizes or dates change (`nitro_stamp`) or that source does
+  (`REMASTER_READER`, a sum of `model.c`, `model.h`, `nitro.c`, `simplify.c`, `lzma.c`, `havok.c`, `havok.h` and `prepared.c` from CMake: a new word for a line is such a change).
+  A file that's written again, as it is when anything in it was made, leaves out what no line asked for since it was opened, so a changed line's old model
+  goes; one that another line's model stands for this time is still named (`prepared_want`), and stays with its pictures. A file cut short or damaged is
+  found by its sum, and made again. A player's own lines (`props.txt`) aren't kept.
 - **PLAY** (`remaster_play_ready`, the launcher's SUB_LOADING): with the look on, the game starts once the heroes, what's shared, the menus' and the
   cutscenes' places (`Ahead` in `model.c`), their pictures and the shader are ready, under a bar; Triangle goes back. Reading starts as
   the launcher opens, so there's often nothing to wait for: 0.15 seconds when it's all kept, 17 the first time (the files in Windows' cache).

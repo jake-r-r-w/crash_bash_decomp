@@ -70,8 +70,8 @@ rules want tuning. Rounds that may be too quick: El Pogo Loco and Sky Balls.
 found is in packages there (flashing F1 to F6, animations A1 to A5, looks L1 to L10, and E1 to E3), each a session and a pull request
 of its own, with the gate `node port/tests/remasterqa.mjs check --all` against `port/tests/remasterqa-baseline.json`. Done: F1,
 F3 (fires, lamps, motes, lights), A1 to A3 (the heroes' poses: REMASTER.md, Falls, fists and tails; riders' trunks are still one
-piece) and A4 (mounts): 6 scenes fail, scored with all of them together. Next: F2 (scenes whose camera moves, and warp room 4's scenery, which F3 left) and E1 (the kept models'
-stamp), side by side, then A5 (what heroes hold) and the looks.
+piece), A4 (mounts) and E1 (the props' lines are `port/remaster/props.c`, and a changed line makes its own model again, no other): 6 scenes fail.
+Next: F2 (scenes whose camera moves, and warp room 4's scenery, which F3 left), then F4, A5 (what heroes hold) and the looks.
 The paragraph below is from before the release and out of date: REMASTER.md is the state.
 
 The remaster layer (docs/REMASTER.md, REMASTER_PLAN.md; draft PR 34, branch `claude/project-thread-rmn27e`): the Jungle Bash slice
@@ -154,6 +154,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 ## Open leads
 
+- **Remaster: Manic Panic's score isn't the same from run to run (2027-01-01).** `remasterqa.mjs check 21_manic_panic` gave flash 4.70 four times, then
+  4.67 and 4.63 from the same build after its kept models were made again, and 4.66 twice from `main` (the baseline has 4.69): its limit is 4.70
+  (the game's 1.70 and 3), so the gate can fail it by a hundredth with nothing changed. Every one of the 64 pictures differed between two builds. Not
+  found: what differs (it may be what the kept files hold, as the number stayed put until they were made again). It's one of F4's scenes.
 - **Remaster, a rider's trunk in two parts (2026-12-31).** On foot the trunk bends between its hips and its chest, each turned by a rigid
   fit of its own corners (`trunk_parts`, pose.c). On a rider's model the same test took Koala Kong's head for his chest and his bear for his
   hips, so riders keep the one-piece trunk. To do it for them the corners want telling as their joints are (`Riders`, `sure_joints`), a
@@ -767,13 +771,24 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
   while a capture runs: a build then fails at the link.
 - A new worktree's port build needs `-DCMAKE_PREFIX_PATH=C:/Users/jakew/.local/share/retcomm/toolchains/cmake-clang-v1/latest/deps
   -DBASH_REMASTER=ON` at its configure, or SDL3 isn't found (17 s, then 33 s to build `crashbash`).
-- The remaster's kept models (`remaster/prepared`) are stamped by `model.c` whole, its props lines too: any change makes all
-  1.1 GB again, and two builds with different sums in one user folder throw each other's away. `remasterqa.mjs` gives each
-  checkout its own (`build/port/remasterqa/user`).
+- The remaster's kept models (`remaster/prepared`) are stamped by the reader's source (`REMASTER_READER` in `port/CMakeLists.txt`: `model.c`,
+  `prepared.c`, `nitro.c` and the rest): any change to it makes all 1.2 GB again, a line printed for a test too, and two builds with different sums in
+  one user folder throw each other's away. `remasterqa.mjs` gives each checkout its own (`build/port/remasterqa/user`). The built-in lines are
+  `props.c`, no part of the sum: a changed line makes that model again. To see what a run made, read `model N entity E as` and `read in N ms, kept
+  ready` in the capture's `run-N.log`.
+- The `scratch/nf` tools that read or write the built-in lines (`arena2c.py`, `floors.py`, `life.py`, `ride.py`, `lines.py` and the rest) were
+  pointed at `props.c` on this machine (2027-01-01; as they were, in `scratch/nf/_before_props_c`), and not run since: no Python on the host.
 
 ## Session log
 
 Newest first, a few lines each. Details are in the commits.
+
+- 2027-01-01: the remaster's kept models go by their lines (REMASTER_QA.md's package E1). The 11,845 built-in lines moved as they were from
+  `model.c` to `port/remaster/props.c` (`RemasterBuiltIn`), which is no part of the sum the kept models are stamped with, so a changed line makes
+  its own model again and no other: Jungle Bash with one fern's line changed read in 74 ms, that fern made, where it was 5 seconds for the arena and
+  every other arena too. A kept file written again leaves out what no line asked for (`prepared.c`, `save`), so the old model goes, and a line whose
+  model is another's this time is still named (`prepared_want`): checked with two ferns of one model, made to differ and put back. A change to
+  `model.c`'s code still makes everything again, once for this change too. Not done: the making code apart from the rest of `model.c`.
 
 - 2026-12-31: the remaster's fires, lamps, motes and lights (REMASTER_QA.md's package F3). A flame fades from the last frame's
   picture to the new one over the pictures between, its cards and the motes are moved from where they were, and the records are
