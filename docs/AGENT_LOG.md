@@ -788,6 +788,8 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2027-01-01: CRASHARKI's updated Spanish file: the 26 `card.*` lines and `credits.prompts.pixel`, so all 262 lines again (100% on
+  CREDITS, seen). Their lines as sent, under our head note, LF endings.
 - 2027-01-01: the remaster's F2 (REMASTER_QA.md). A point between two frames is on its line through the view, not across the screen
   (`between`, gfx.c): near scenery a camera goes by bulged out of place in the pictures between, and a slab off the first cutscene's
   edge shadowed half the room two pictures in three. Found with `CRASHBASH_GFX_SHADE=1` and each picture's mean brightness. 7 failing
