@@ -224,6 +224,7 @@ static struct {
     const char *path;
 } Shots[MAX_SHOTS];
 static int NumShots;
+static const char *DumpPrompts; /* --dump-prompts */
 
 /* --press: buttons held on pad 1 for a few vblanks */
 #define MAX_PRESSES 512
@@ -290,6 +291,10 @@ void platform_vblank(void) {
         if (Shots[i].frame == TEST_NOW) {
             gfx_screenshot(Shots[i].path);
         }
+    }
+    if (DumpPrompts != NULL && prompts_dump(DumpPrompts)) {
+        printf("prompts dumped\n");
+        platform_finish(0);
     }
     if (!NoWindow) {
         if (NumPadEvents != 0) {
@@ -743,6 +748,10 @@ int main(int argc, char **argv) {
             i = controls_check_sticks();
             printf(i ? "sticks ok\n" : "sticks wrong\n");
             return i ? 0 : 1;
+        } else if (strcmp(argv[i], "--dump-prompts") == 0 && i + 1 < argc) {
+            /* the font's own button pictures as PNGs in a folder, once it's loaded, and stop: what the pixel prompts' patches are
+               made against (assets/prompts/pixel/make.mjs) */
+            DumpPrompts = argv[++i];
         } else if (strcmp(argv[i], "--prompt-sheet") == 0 && i + 1 < argc) {
             /* every style's button prompts on one picture, to look at (prompts.c) */
             i = prompts_sheet(argv[i + 1]);

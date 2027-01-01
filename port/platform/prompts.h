@@ -49,6 +49,13 @@ const uint32_t *prompts_art(int control, int w, int h, int target_h, int *art_w,
 const char *prompts_picture_name(int control, int style, char *buf, size_t size);
 const char *prompts_key_picture_name(int key, char *buf, size_t size);
 const uint32_t *prompts_named(const char *name, int *w, int *h);
+/* And the picture the game shows in place of one of Kenney's, where that's a controller's button in the game's own look (CRASHARKI's, made
+   from the font's own as it runs): by Kenney's picture's name, RGBA, *w x *h, the font's texels. NULL with none, or before the font's loaded */
+const uint32_t *prompts_pixel(const char *kenney, int *w, int *h);
+
+/* A test run (--dump-prompts DIR): the font's own pictures of its buttons as PNGs, which the pixel prompts' patches are made against.
+   0 until the font's loaded */
+int prompts_dump(const char *dir);
 
 /* A test run (--prompt-sheet FILE): every style's pictures of the face buttons and a few others, and some keys, side by side as a PNG */
 int prompts_sheet(const char *path);
