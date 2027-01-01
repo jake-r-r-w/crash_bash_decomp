@@ -12,6 +12,9 @@ int desktop_chosen(void) {
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <objbase.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <wchar.h>
 
 #define CLOAK 13 /* DWMWA_CLOAK: there, but not drawn */
 
@@ -83,6 +86,96 @@ static HRESULT move_to(HWND hwnd, const GUID *id) {
     return hr;
 }
 
+/* CRASHBASH_DESKTOP=hidden: the program starts itself again on a desktop of a window station of its own, and waits for that copy.
+   Nothing there is ever seen, and the keyboard and the mouse aren't its to take: a window on another virtual desktop still came up
+   in front of someone working now and then, and a window on the user's own station fences their mouse in when it's captured, even
+   from a desktop that isn't shown. The copy's output and exit code are this one's, and it ends with this one (a job), however
+   that ends. */
+#define HIDDEN_COPY "CRASHBASH_DESKTOP_COPY"
+
+static int hidden_asked(void) {
+    const char *asked = SDL_getenv("CRASHBASH_DESKTOP");
+
+    return asked != NULL && SDL_strcasecmp(asked, "hidden") == 0;
+}
+
+int desktop_hidden(int *code) {
+    HWINSTA home = GetProcessWindowStation(), station;
+    HDESK desk;
+    HANDLE job;
+    WCHAR name[256], where[300];
+    STARTUPINFOW start;
+    PROCESS_INFORMATION made;
+    WCHAR *line;
+    DWORD ended = 1;
+    int i;
+
+    if (!hidden_asked() || GetEnvironmentVariableW(L"" HIDDEN_COPY, name, 8) != 0) {
+        return 0;
+    }
+    station = CreateWindowStationW(NULL, 0, GENERIC_ALL, NULL);
+    if (station == NULL || !GetUserObjectInformationW(station, UOI_NAME, name, sizeof(name), NULL) || !SetProcessWindowStation(station)) {
+        fprintf(stderr, "CRASHBASH_DESKTOP=hidden: no window station (%lu): the window's where it would have been\n", GetLastError());
+        return 0;
+    }
+    desk = CreateDesktopW(L"crashbash_tests", NULL, NULL, 0, GENERIC_ALL, NULL);
+    SetProcessWindowStation(home);
+    if (desk == NULL) {
+        fprintf(stderr, "CRASHBASH_DESKTOP=hidden: no desktop (%lu): the window's where it would have been\n", GetLastError());
+        CloseWindowStation(station);
+        return 0;
+    }
+    _snwprintf(where, SDL_arraysize(where), L"%ls\\crashbash_tests", name);
+    where[SDL_arraysize(where) - 1] = 0;
+    SetEnvironmentVariableW(L"" HIDDEN_COPY, L"1");
+    job = CreateJobObjectW(NULL, NULL);
+    if (job != NULL) {
+        JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits;
+
+        SDL_zero(limits);
+        limits.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
+    }
+    SDL_zero(start);
+    start.cb = sizeof(start);
+    start.lpDesktop = where;
+    start.dwFlags = STARTF_USESTDHANDLES;
+    start.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
+    start.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
+    start.hStdError = GetStdHandle(STD_ERROR_HANDLE);
+    {
+        HANDLE all[3] = { start.hStdInput, start.hStdOutput, start.hStdError };
+
+        for (i = 0; i < 3; i++) {
+            if (all[i] != NULL && all[i] != INVALID_HANDLE_VALUE) {
+                SetHandleInformation(all[i], HANDLE_FLAG_INHERIT, HANDLE_FLAG_INHERIT);
+            }
+        }
+    }
+    line = _wcsdup(GetCommandLineW());
+    if (line == NULL || !CreateProcessW(NULL, line, NULL, NULL, TRUE, CREATE_SUSPENDED, NULL, NULL, &start, &made)) {
+        fprintf(stderr, "CRASHBASH_DESKTOP=hidden: the copy didn't start (%lu): the window's where it would have been\n", GetLastError());
+        free(line);
+        SetEnvironmentVariableW(L"" HIDDEN_COPY, NULL);
+        CloseDesktop(desk);
+        CloseWindowStation(station);
+        return 0;
+    }
+    free(line);
+    if (job != NULL) {
+        AssignProcessToJobObject(job, made.hProcess);
+    }
+    ResumeThread(made.hThread);
+    WaitForSingleObject(made.hProcess, INFINITE);
+    GetExitCodeProcess(made.hProcess, &ended);
+    CloseHandle(made.hThread);
+    CloseHandle(made.hProcess);
+    CloseDesktop(desk);
+    CloseWindowStation(station);
+    *code = (int)ended;
+    return 1;
+}
+
 SDL_Window *desktop_create_window(const char *title, int w, int h, SDL_WindowFlags flags) {
     const char *asked = SDL_getenv("CRASHBASH_DESKTOP");
     SDL_Window *win;
@@ -91,6 +184,11 @@ SDL_Window *desktop_create_window(const char *title, int w, int h, SDL_WindowFla
     GUID id;
 
     if (!desktop_chosen()) {
+        return SDL_CreateWindow(title, w, h, flags);
+    }
+    if (hidden_asked()) {
+        /* (the copy, on its own desktop; or the program itself, if that couldn't be made: without the keyboard, at least) */
+        SDL_SetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN, "0");
         return SDL_CreateWindow(title, w, h, flags);
     }
     if (!desktop_id(SDL_atoi(asked), &id)) {
@@ -116,6 +214,11 @@ SDL_Window *desktop_create_window(const char *title, int w, int h, SDL_WindowFla
     return win;
 }
 #else
+int desktop_hidden(int *code) {
+    (void)code;
+    return 0;
+}
+
 SDL_Window *desktop_create_window(const char *title, int w, int h, SDL_WindowFlags flags) {
     return SDL_CreateWindow(title, w, h, flags);
 }

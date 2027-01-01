@@ -16,6 +16,7 @@
 #include "platform/platform.h"
 #include "platform/savestate.h"
 #include "platform/controllers.h"
+#include "platform/desktop.h"
 #include "platform/gfx.h"
 #include "platform/launcher.h"
 #include "platform/mods.h"
@@ -687,6 +688,10 @@ int main(int argc, char **argv) {
     NetOptions net = { .joiners = 1, .differ_at = -1, .vanish_at = -1, .stall_at = -1 };
 
     Arguments = argv;
+    /* a test's, on a desktop nobody sees (CRASHBASH_DESKTOP=hidden, desktop.h): that copy's the run */
+    if (desktop_hidden(&i)) {
+        return i;
+    }
 #ifdef SDL_PLATFORM_ANDROID
     /* Android sends a program's output nowhere. A player's goes in a log of its own in logs/ in the app's folder, kept 14 days, as on a
        PC (crashlog.c), from the very start; a test run's in log.txt there, where playtest.mjs reads it (a test run is what --frames or
