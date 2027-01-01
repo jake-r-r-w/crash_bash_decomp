@@ -802,7 +802,7 @@ Newest first, a few lines each. Details are in the commits.
   fit falls back to Kenney's and says so in the log), Linux, Android.
 - 2027-01-01: the Spanish translator's notes on the launcher. A row's long value or title fits now (`list_row`: the value takes more of
   the row, then smaller letters; the title smaller letters, then two lines in the row's middle, where two lines hung out of it). The memory
-  card's words are lines of `en.txt` (`card.*`, 27 of them: the export's window, the chooser's file kinds, every report), read by
+  card's words are lines of `en.txt` (`card.*`, 26 of them: the export's window, the chooser's file kinds, every report), read by
   `cardimport.c`. `--launcher-language CODE` for a test run (`--language` is the game's). UPSCALE's example showing Cortex with ICONS: CRISP
   is as meant (the top player's hero, since crisp icons aren't upscaled). Not done: the port's own words in the game (the VIDEO options'
   rows and helps, "back to the launcher") are English in every language: they're drawn in the game's font, so a translation needs the
