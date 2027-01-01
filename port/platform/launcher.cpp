@@ -897,6 +897,9 @@ void step_loading(int pressed) {
         Sub = SUB_NONE;
         InBody = 0;
     } else if (loading_done()) {
+        /* (the bar put away first: the main menu's EXIT comes back to this launcher, which would find its loading done and play again) */
+        Sub = SUB_NONE;
+        InBody = 0;
         begin_game();
     }
 }

@@ -783,6 +783,12 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2027-01-01: the main menu's EXIT went back to the launcher and the game started again at once, over and over (the user's report, playing
+  the remaster). Since the remaster's release: when PLAY waits under its loading bar (`SUB_LOADING`, launcher.cpp), the launcher was left in that
+  state as the game began, so the next time it was up it found its loading done and played. The bar is put away before the game begins
+  (`step_loading`). It only showed when the kept models weren't ready at PLAY, as after an update that makes them again. Checked by a run with an
+  empty `remaster/prepared`: `--launcher --remaster --skip-intro --press 120 4000 --then`, four Downs and Cross on EXIT: `main` plays again at
+  the next vblank, the fix stays in the launcher (a shot of it). No play test has it: it needs Nitro-Fueled's files and models not yet kept.
 - 2027-01-01: the remaster's kept models go by their lines (REMASTER_QA.md's package E1). The 11,845 built-in lines moved as they were from
   `model.c` to `port/remaster/props.c` (`RemasterBuiltIn`), which is no part of the sum the kept models are stamped with, so a changed line makes
   its own model again and no other: Jungle Bash with one fern's line changed read in 74 ms, that fern made, where it was 5 seconds for the arena and
