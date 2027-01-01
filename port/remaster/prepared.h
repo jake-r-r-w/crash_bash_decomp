@@ -17,6 +17,9 @@ void prepared_close(void);
    0 if there's none */
 int prepared_mesh(const char *key, RemasterMesh *m, void *beside, size_t size);
 void prepared_mesh_keep(const char *key, const RemasterMesh *m, const void *beside, size_t size);
+/* A model that wasn't asked for this time but is still a line's (NULL: none): what isn't asked for or named here since the file was opened
+   isn't written again, as it's of a line that has changed or gone */
+void prepared_want(const char *key);
 /* The same for a picture by itself, and for a creature's move */
 int prepared_image(const char *key, RemasterImage *im);
 void prepared_image_keep(const char *key, const RemasterImage *im);

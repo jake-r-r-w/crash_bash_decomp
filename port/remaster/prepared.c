@@ -29,6 +29,7 @@ typedef struct {
     const uint8_t *data;
     size_t size;
     uint8_t *own; /* made here, not in the file as it was read */
+    int wanted;   /* asked for or made since the file was opened: the rest isn't written again (save) */
 } Thing;
 
 static uint8_t *File;
@@ -78,6 +79,7 @@ static Thing *find(uint64_t key) {
 
     for (i = 0; i < NumThings; i++) {
         if (Things[i].key == key) {
+            Things[i].wanted = 1;
             return &Things[i];
         }
     }
@@ -96,6 +98,7 @@ static Thing *add(uint64_t key) {
     }
     memset(&Things[NumThings], 0, sizeof(*Things));
     Things[NumThings].key = key;
+    Things[NumThings].wanted = 1;
     return &Things[NumThings++];
 }
 
@@ -130,18 +133,21 @@ int prepared_open(const char *group) {
         if (e.at <= size - from && e.size <= size - from - e.at && (t = add(e.key)) != NULL) {
             t->data = File + from + e.at;
             t->size = (size_t)e.size;
+            t->wanted = 0;
         }
     }
     return 1;
 }
 
+/* The file written again, with what was made: only what was asked for since it was opened, as a group's lines are all read each time, so
+   the rest is of lines that have changed or gone (a model is found by its line, and nothing else would ever take it out) */
 static void save(void) {
     char path[1200], part[1200];
     SDL_IOStream *io;
     uint64_t at = 0;
     Head h;
     Entry *table = calloc((size_t)NumThings + 1, sizeof(*table));
-    int i, ok;
+    int i, ok, n = 0;
 
     path_of(Group, "bin", path, sizeof(path));
     if (table == NULL) {
@@ -153,24 +159,30 @@ static void save(void) {
     memset(&h, 0, sizeof(h));
     h.magic = MAGIC;
     h.stamp = stamp();
-    h.count = (uint32_t)NumThings;
     for (i = 0; i < NumThings; i++) {
-        table[i].key = Things[i].key;
-        table[i].at = at;
-        table[i].size = Things[i].size;
-        at += Things[i].size;
+        if (Things[i].wanted) {
+            table[n].key = Things[i].key;
+            table[n].at = at;
+            table[n++].size = Things[i].size;
+            at += Things[i].size;
+        }
     }
-    h.size = sizeof(*table) * (size_t)NumThings + at;
+    h.count = (uint32_t)n;
+    h.size = sizeof(*table) * (size_t)n + at;
     /* (each thing is a whole number of eight bytes, so the sum of them one by one is the sum of them all) */
-    h.sum = sum_of(table, sizeof(*table) * (size_t)NumThings, 0);
+    h.sum = sum_of(table, sizeof(*table) * (size_t)n, 0);
     for (i = 0; i < NumThings; i++) {
-        h.sum = sum_of(Things[i].data, Things[i].size, h.sum);
+        if (Things[i].wanted) {
+            h.sum = sum_of(Things[i].data, Things[i].size, h.sum);
+        }
     }
     io = SDL_IOFromFile(part, "wb");
-    ok = io != NULL && SDL_WriteIO(io, &h, sizeof(h)) == sizeof(h) &&
-         SDL_WriteIO(io, table, sizeof(*table) * (size_t)NumThings) == sizeof(*table) * (size_t)NumThings;
+    ok = io != NULL && SDL_WriteIO(io, &h, sizeof(h)) == sizeof(h) && SDL_WriteIO(io, table, sizeof(*table) * (size_t)n) == sizeof(*table) * (size_t)n;
     for (i = 0; i < NumThings && ok; i++) {
-        ok = SDL_WriteIO(io, Things[i].data, Things[i].size) == Things[i].size;
+        ok = !Things[i].wanted || SDL_WriteIO(io, Things[i].data, Things[i].size) == Things[i].size;
+    }
+    if (n < NumThings) {
+        remaster_note("remaster: %d of %s's kept things weren't asked for, and aren't kept on", NumThings - n, Group);
     }
     if (io != NULL) {
         ok = SDL_CloseIO(io) && ok;
@@ -405,6 +417,9 @@ void prepared_image_keep(const char *key, const RemasterImage *im) {
     ARRAY(bone_back, m->nbones, 12) \
     ARRAY(skin_bone, m->nvert, 4) \
     ARRAY(skin_share, m->nvert, 4)
+#define COUNT_ARRAY(what, count, each) +1
+enum { MESH_ARRAY_COUNT = 0 MESH_ARRAYS(COUNT_ARRAY) };
+#undef COUNT_ARRAY
 
 void prepared_mesh_keep(const char *key, const RemasterMesh *m, const void *beside, size_t size) {
     Out o = { 0 };
@@ -467,6 +482,37 @@ int prepared_mesh(const char *key, RemasterMesh *m, void *beside, size_t size) {
     }
     free(b);
     return 1;
+}
+
+/* A model that's another line's this time (model.c, same), so not asked for: it's still a line's, and kept on with its pictures if
+   it's there (save). NULL for a line that isn't kept */
+void prepared_want(const char *key) {
+    const Thing *t = key != NULL ? find(name_of("mesh", key)) : NULL;
+    RemasterMesh was;
+    uint64_t size;
+    In in;
+    int i;
+
+    if (t == NULL) {
+        return;
+    }
+    in.b = t->data, in.n = t->size, in.bad = 0;
+    get(&in, &was, sizeof(was));
+    /* (past what's beside it and each of its arrays, to its pictures' sums) */
+    for (i = 0; i < 1 + MESH_ARRAY_COUNT && !in.bad; i++) {
+        get(&in, &size, sizeof(size));
+        in.bad |= size > in.n;
+        if (!in.bad) {
+            in.b += (size_t)size;
+            in.n -= (size_t)size;
+        }
+    }
+    for (i = 0; i < was.nimages && !in.bad; i++) {
+        get(&in, &size, sizeof(size));
+        if (!in.bad && size != 0) {
+            find(size);
+        }
+    }
 }
 
 /* --- moves --- */
