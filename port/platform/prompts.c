@@ -7,7 +7,9 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 
+#include "bps.h"
 #include "controls.h"
+#include "launcher.h"
 #include "settings.h"
 
 static const char *const Names[NUM_PROMPTS] = { "AUTO", "ORIGINAL", "XBOX", "PLAYSTATION", "NINTENDO", "STEAM DECK", "KEYBOARD" };
@@ -467,6 +469,140 @@ static void place(int control, int keys, int pixels, int art_w, int art_h, int w
     *side = rows * art_h / h;
 }
 
+/* --- a controller's buttons in the game's own look (docs/PORT.md, Button prompts) ---
+   CRASHARKI's pictures: an Xbox's A, B, X and Y in their colours, a Nintendo's and a Steam Deck's in white, LB and RB, L and R, and
+   a d-pad, each made from the font's own picture of a button (the same disc, shoulder button or pad, in other colours with another
+   letter). So they're kept as patches to those (assets/prompts/pixel/*.bps, made by make.mjs there and built in by embed.cmake), and
+   the repo has none of the game's pixels: a patch is what was changed, and says by a checksum whether the font's picture is the
+   one it was made for. A PlayStation's are the font's own, whichever button plays the control. What has none (a trigger, a key, the
+   mouse) keeps Kenney's. */
+typedef struct {
+    const char *name;
+    const unsigned char *bps;
+    size_t size;
+} PixelPatch;
+extern const PixelPatch PixelPatches[]; /* prompt_pngs.c */
+
+/* Kenney's picture's name, the font's picture it's made from, and the patch that makes it (none: the font's own) */
+static const struct {
+    const char *kenney;
+    int source;
+    const char *patch;
+} Pixels[] = {
+    { "xbox_button_color_a", CONTROL_CROSS, "a" },
+    { "xbox_button_color_b", CONTROL_CROSS, "b" },
+    { "xbox_button_color_x", CONTROL_CROSS, "x" },
+    { "xbox_button_color_y", CONTROL_CROSS, "y" },
+    { "xbox_lb", CONTROL_L1, "lb" },
+    { "xbox_rb", CONTROL_R1, "rb" },
+    { "xbox_dpad", PROMPT_DPAD, "dpad_dark" },
+    { "switch_button_a", CONTROL_CROSS, "a_white" },
+    { "switch_button_b", CONTROL_CROSS, "b_white" },
+    { "switch_button_x", CONTROL_CROSS, "x_white" },
+    { "switch_button_y", CONTROL_CROSS, "y_white" },
+    { "switch_button_l", CONTROL_L1, "l" },
+    { "switch_button_r", CONTROL_R1, "r" },
+    { "switch_dpad", PROMPT_DPAD, "dpad_light" },
+    { "steamdeck_button_a", CONTROL_CROSS, "a_white" },
+    { "steamdeck_button_b", CONTROL_CROSS, "b_white" },
+    { "steamdeck_button_x", CONTROL_CROSS, "x_white" },
+    { "steamdeck_button_y", CONTROL_CROSS, "y_white" },
+    { "steamdeck_button_l1", CONTROL_L1, NULL },
+    { "steamdeck_button_r1", CONTROL_R1, NULL },
+    { "steamdeck_dpad", PROMPT_DPAD, "dpad_light" },
+    { "playstation_button_color_cross", CONTROL_CROSS, NULL },
+    { "playstation_button_color_circle", CONTROL_CIRCLE, NULL },
+    { "playstation_button_color_square", CONTROL_SQUARE, NULL },
+    { "playstation_button_color_triangle", CONTROL_TRIANGLE, NULL },
+    { "playstation_trigger_l1", CONTROL_L1, NULL },
+    { "playstation_trigger_r1", CONTROL_R1, NULL },
+    { "playstation_dpad", PROMPT_DPAD, NULL },
+};
+#define NUM_PIXELS ((int)(sizeof(Pixels) / sizeof(Pixels[0])))
+#define PIXEL_MOST (64 * 32) /* the font's biggest, the d-pad's */
+
+/* Made ones, each kept with the sum of the font's picture it was made from: made again if that's another (another disc's font) */
+static struct {
+    uint32_t *px;
+    uint64_t from, sum;
+    int w, h, failed;
+} PixelMade[NUM_PIXELS];
+
+static uint64_t sum_of(const uint32_t *px, int n) {
+    uint64_t hash = 0xCBF29CE484222325ULL;
+    int i;
+
+    for (i = 0; i < n; i++) {
+        hash = (hash ^ px[i]) * 0x100000001B3ULL;
+    }
+    return hash;
+}
+
+/* The pixel picture that stands for one of Kenney's, as the font's texture it takes the place of: *w x *h, and a sum of it. NULL
+   with none, or when the font's picture isn't the one the patch is for */
+static const uint32_t *pixel_picture(const char *kenney, int *w, int *h, uint64_t *sum) {
+    static uint32_t source[PIXEL_MOST];
+    const PixelPatch *patch = NULL;
+    uint64_t from;
+    int i, sw = 0, sh = 0;
+
+    for (i = 0; i < NUM_PIXELS && SDL_strcmp(Pixels[i].kenney, kenney) != 0; i++) {
+    }
+    if (i == NUM_PIXELS || !launcher_game_prompt(Pixels[i].source, source, PIXEL_MOST, &sw, &sh)) {
+        return NULL;
+    }
+    from = sum_of(source, sw * sh) ^ ((uint64_t)sw << 32) ^ (uint64_t)sh;
+    if (PixelMade[i].from != from || (PixelMade[i].px == NULL && !PixelMade[i].failed)) {
+        uint8_t *made = NULL;
+        size_t size = 0;
+        const char *problem = NULL;
+
+        SDL_free(PixelMade[i].px);
+        PixelMade[i].px = NULL;
+        PixelMade[i].from = from;
+        PixelMade[i].failed = 1;
+        if (Pixels[i].patch == NULL) {
+            made = SDL_malloc((size_t)sw * sh * sizeof(uint32_t));
+            if (made != NULL) {
+                SDL_memcpy(made, source, (size_t)sw * sh * sizeof(uint32_t));
+                size = (size_t)sw * sh * sizeof(uint32_t);
+            }
+        } else {
+            for (patch = PixelPatches; patch->name != NULL && SDL_strcmp(patch->name, Pixels[i].patch) != 0; patch++) {
+            }
+            if (patch->name != NULL) {
+                /* (the pictures' bytes are red, green, blue, alpha, as a little-endian 0xAABBGGRR is) */
+                made = bps_apply(patch->bps, patch->size, (const uint8_t *)source, (size_t)sw * sh * sizeof(uint32_t),
+                                 PIXEL_MOST * sizeof(uint32_t), &size, &problem);
+            }
+        }
+        if (made != NULL && size == (size_t)sw * sh * sizeof(uint32_t)) {
+            PixelMade[i].px = (uint32_t *)made;
+            PixelMade[i].w = sw;
+            PixelMade[i].h = sh;
+            PixelMade[i].sum = sum_of(PixelMade[i].px, sw * sh);
+            PixelMade[i].failed = 0;
+        } else {
+            SDL_free(made);
+            SDL_Log("prompts: %s isn't made from this font's picture (%s): Kenney's is shown", kenney, problem != NULL ? problem : "no patch");
+        }
+    }
+    if (PixelMade[i].px == NULL) {
+        return NULL;
+    }
+    *w = PixelMade[i].w;
+    *h = PixelMade[i].h;
+    *sum = PixelMade[i].sum;
+    return PixelMade[i].px;
+}
+
+/* For the launcher's preview: the pixel picture the game shows in place of one of Kenney's, by his picture's name. NULL with none */
+const uint32_t *prompts_pixel(const char *kenney, int *w, int *h) {
+    uint64_t sum;
+
+    return pixel_picture(kenney, w, h, &sum);
+}
+
 /* Kept pictures: one for each of the four, made again when what it shows or its size changes */
 typedef struct {
     char name[NAME_SIZE];
@@ -504,6 +640,18 @@ const uint32_t *prompts_art(int control, int w, int h, int target_h, int *art_w,
             }
         }
         name = name != NULL ? keys : NULL;
+    }
+    /* a controller's, in the game's own look: the texture's own size, texel for texel */
+    if (name != NULL && style != PROMPTS_KEYBOARD) {
+        const uint32_t *px = pixel_picture(name, &aw, &ah, &hash);
+
+        if (px != NULL && aw == w && ah == h) {
+            *art_w = aw;
+            *art_h = ah;
+            *id = 0x5049584C00000000ULL ^ (hash >> 8);
+            return px;
+        }
+        hash = 0xCBF29CE484222325ULL;
     }
     r = name != NULL ? ready(name) : NULL;
     if (r == NULL) {
@@ -611,6 +759,36 @@ const uint32_t *prompts_named(const char *name, int *w, int *h) {
     r->w = *w = pw;
     r->h = *h = ph;
     return px;
+}
+
+/* --- for the pixel prompts' patches (assets/prompts/pixel/make.mjs): the font's own pictures, as PNGs in a folder. 0 until the
+   font's loaded --- */
+int prompts_dump(const char *dir) {
+    static const struct {
+        int control;
+        const char *name;
+    } Own[] = { { CONTROL_CROSS, "cross" }, { CONTROL_CIRCLE, "circle" }, { CONTROL_SQUARE, "square" }, { CONTROL_TRIANGLE, "triangle" },
+                { CONTROL_L1, "l1" },       { CONTROL_R1, "r1" },         { PROMPT_DPAD, "dpad" } };
+    static uint32_t px[PIXEL_MOST];
+    int i, w = 0, h = 0;
+
+    for (i = 0; i < (int)(sizeof(Own) / sizeof(Own[0])); i++) {
+        char path[1100];
+        SDL_Surface *s;
+        int ok;
+
+        if (!launcher_game_prompt(Own[i].control, px, PIXEL_MOST, &w, &h)) {
+            return 0;
+        }
+        SDL_snprintf(path, sizeof(path), "%s/%s.png", dir, Own[i].name);
+        s = SDL_CreateSurfaceFrom(w, h, SDL_PIXELFORMAT_ABGR8888, px, w * 4);
+        ok = s != NULL && SDL_SavePNG(s, path);
+        SDL_DestroySurface(s);
+        if (!ok) {
+            SDL_Log("prompts: %s can't be written", path);
+        }
+    }
+    return 1;
 }
 
 /* --- a sheet of them all, for looking at --- */

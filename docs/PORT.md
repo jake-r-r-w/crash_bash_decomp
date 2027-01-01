@@ -461,6 +461,22 @@ face buttons in words, CROSS to TRIANGLE, and shows their pictures as their valu
 machine shows its own player 1's. Test runs have ORIGINAL unless `--prompts` says, so their pictures are as they were; `--prompt-sheet FILE`
 draws every style's on one PNG. Not changed: words in the game's text (START, L1), and pictures of a controller that aren't the font's.
 
+**A controller's buttons in the game's own look** (the user's word, 2027-01-01: Kenney's "looked a bit out of place with the overall PS1
+aesthetic"). CRASHARKI drew an Xbox's A, B, X and Y in their colours, the same four in white, LB and RB, L and R, and d-pads, as the
+font's own pictures are: 19 PNGs. Each is the font's own picture of a button with other colours and another letter, its outline and
+shading pixel for pixel (a face button's 30 x 15 disc, L1's and R1's 36 x 13, the d-pad's 60 x 30), so the PNGs can't be in the
+repo. They're kept as patches from the font's picture to CRASHARKI's, as a mod's files are (`port/assets/prompts/pixel/*.bps`, made by
+`make.mjs` there against the pictures `--dump-prompts DIR` writes, and built in by `embed.cmake`), and the game makes each picture from
+its own font as it runs (`pixel_picture` in `platform/prompts.c`, by `bps_apply`; `launcher_game_prompt` in `draw.c` gives the font's).
+A patch's checksum says whether the font's picture is the one it was made for: if it isn't, Kenney's is shown and the log says so.
+The picture is the texture's own size, texel for texel, so it's drawn as the font's own is, TEXTURES and all. Which is shown is by
+Kenney's picture's name (`Pixels`): XBOX has the coloured four, LB, RB and the dark d-pad with white arrows; NINTENDO the white four by
+their places, L, R and the light d-pad with dark arrows; STEAM DECK the white four, the font's own L1 and R1 and the light d-pad;
+PLAYSTATION the font's own, whichever button plays the control. What has no picture keeps Kenney's: a trigger or another button that
+plays a control, every key, and the mouse. The other five d-pads are kept as patches, and not shown. The launcher's own pictures stay
+Kenney's, but the PROMPTS row's preview, which shows what the game will. Checked on the rules pages of Jungle Bash and Crashball with
+XBOX, NINTENDO, STEAM DECK and PLAYSTATION.
+
 The launcher's tabs are PLAY, ONLINE, SETTINGS, CREDITS and QUIT (The launcher, below); a new setting is a row in its page's
 `build_rows` and a case in `change` and `row_value` (`platform/launcher.cpp`), with its words in `assets/lang/en.txt`. The main
 menu's EXIT comes back to it.

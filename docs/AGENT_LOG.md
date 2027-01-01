@@ -154,6 +154,11 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 ## Open leads
 
+- **The port's own words in the game aren't translated** (2027-01-01, a translator's note): the VIDEO options' rows, helps and values in the
+  main menu's and the pause menu's Options (`main/videomenu.c`) and the main menu's "back to the launcher" (`titles.c`) are English in
+  every language, as the European disc has no words for them. They're drawn by `DrawSysText` in the game's font, so a translation needs
+  lines in the launcher's files for them, the European font's accented letters (there only with the European data), and a way in
+  beside `pal_text`; the layout is the English's, and online play must see no difference.
 - **Remaster: Manic Panic's score isn't the same from run to run (2027-01-01).** `remasterqa.mjs check 21_manic_panic` gave flash 4.70 four times, then
   4.67 and 4.63 from the same build after its kept models were made again, and 4.66 twice from `main` (the baseline has 4.69): its limit is 4.70
   (the game's 1.70 and 3), so the gate can fail it by a hundredth with nothing changed. Every one of the 64 pictures differed between two builds. Not
@@ -783,6 +788,15 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2027-01-01: a controller's button prompts in the game's own look, by CRASHARKI, at the user's word (Kenney's "looked a bit out of place
+  with the overall PS1 aesthetic"). The 19 PNGs sent are the font's own button pictures recoloured with other letters (outline and shading
+  pixel for pixel: compared as text, `scratch/es`), so they aren't in the repo: `port/assets/prompts/pixel/*.bps` are patches from the
+  font's pictures to them (`make.mjs` there, against what `--dump-prompts DIR` writes), built in by `embed.cmake`, and `prompts.c` makes
+  each from the font as it runs (`pixel_picture`), at the texture's own size. XBOX, NINTENDO, STEAM DECK and PLAYSTATION show them (PORT.md,
+  Button prompts, has which); keys, the mouse and triggers keep Kenney's, as nothing was drawn for them. The launcher's PROMPTS preview
+  shows them; its CREDITS has a new line, `credits.prompts.pixel`. Which two of the seven d-pads are shown is my choice (dark with white
+  arrows for an Xbox, light with dark arrows for a Nintendo and a Steam Deck). Not checked: the European disc's font (a patch that doesn't
+  fit falls back to Kenney's and says so in the log), Linux, Android.
 - 2027-01-01: the main menu's EXIT went back to the launcher and the game started again at once, over and over (the user's report, playing
   the remaster). Since the remaster's release: when PLAY waits under its loading bar (`SUB_LOADING`, launcher.cpp), the launcher was left in that
   state as the game began, so the next time it was up it found its loading done and played. The bar is put away before the game begins

@@ -1586,11 +1586,20 @@ const Glyph *glyph(const char *name) {
     Glyph *g = &Glyphs[NumGlyphs++];
     SDL_strlcpy(g->name, name, sizeof(g->name));
     g->tex = nullptr;
-    if (strncmp(name, "original:", 9) == 0) {
-        /* the game's own, from its font: there once the game's loaded it, so asked for again until then */
+    if (strncmp(name, "original:", 9) == 0 || strncmp(name, "pixel:", 6) == 0) {
+        /* the game's own, from its font, or a controller's in its look, made from the font's (prompts.c): there once the game's
+           loaded it, so asked for again until then */
         static unsigned int own[64 * 64];
 
-        if (!launcher_game_prompt(atoi(name + 9), own, NUM_OF(own), &w, &h)) {
+        if (name[0] == 'p') {
+            const uint32_t *made = prompts_pixel(name + 6, &w, &h);
+
+            if (made == nullptr || w * h > NUM_OF(own)) {
+                NumGlyphs--;
+                return nullptr;
+            }
+            memcpy(own, made, sizeof(own[0]) * (size_t)(w * h));
+        } else if (!launcher_game_prompt(atoi(name + 9), own, NUM_OF(own), &w, &h)) {
             NumGlyphs--;
             return nullptr;
         }
@@ -2281,8 +2290,22 @@ void draw_settings(ImDrawList *d, float top, float bottom) {
             d->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerLinear, nullptr);
         }
         for (int i = 0; i < NUM_OF(Shown) && settings()->button_prompts != PROMPTS_ORIGINAL; i++) {
-            const Glyph *g = control_glyph(Shown[i]);
+            /* a controller's button in the game's look, where the game shows that (prompts.c), texel for texel as the game's own
+               are above; else Kenney's */
+            char kenney[160], pixel[170];
+            const Glyph *g = nullptr;
+
+            if (prompts_picture_name(Shown[i], PROMPTS_AUTO, kenney, sizeof(kenney)) != nullptr && strlen(kenney) < 100) {
+                SDL_snprintf(pixel, sizeof(pixel), "pixel:%s", kenney);
+                g = glyph(pixel);
+            }
             if (g != nullptr) {
+                float unit = side / 16, w = unit * 0.625f * g->w, h = unit * g->h, cx = gx + side / 2, cy = PreviewY + PreviewH / 2;
+
+                d->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerNearest, nullptr);
+                d->AddImage((ImTextureID)(intptr_t)g->tex, at(cx - w / 2, cy - h / 2), at(cx + w / 2, cy + h / 2));
+                d->AddCallback(ImGui::GetPlatformIO().DrawCallback_SetSamplerLinear, nullptr);
+            } else if ((g = control_glyph(Shown[i])) != nullptr) {
                 picture(d, g, gx + side / 2, PreviewY + PreviewH / 2, side);
             }
             gx += side + 12;
@@ -2453,7 +2476,7 @@ float card(ImDrawList *d, float x, float y, float w, const char *head, const cha
 }
 
 void draw_credits(ImDrawList *d, float top, float bottom) {
-    char by[256], line[256];
+    char by[256], line[512];
     float x = LIST_X, w = W - 80, gap = 16, cw = (w - gap * 2) / 3, y = top;
 
     /* the project, and its page */
@@ -2492,7 +2515,7 @@ void draw_credits(ImDrawList *d, float top, float bottom) {
                         "SDL3 \xC2\xB7 zlib \xC2\xB7 miniupnpc \xC2\xB7 libnatpmp \xC2\xB7 Recomp Achievements \xC2\xB7 cgltf \xC2\xB7 Dear ImGui \xC2\xB7 "
                         "LLVM and Clang \xC2\xB7 llvm-mingw \xC2\xB7 CMake \xC2\xB7 Ninja \xC2\xB7 Node.js \xC2\xB7 Android SDK and NDK",
                         13);
-        SDL_snprintf(line, sizeof(line), "%s\n\n%s", text("credits.prompts.body"), text("credits.fonts.body"));
+        SDL_snprintf(line, sizeof(line), "%s\n\n%s\n\n%s", text("credits.prompts.body"), text("credits.prompts.pixel"), text("credits.fonts.body"));
         float h3 = card(d, x + (cw + gap) * 2, y, cw, text("credits.prompts"), line, 13);
         y += SDL_max(h1, SDL_max(h2, h3)) + gap;
     }

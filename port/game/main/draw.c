@@ -369,6 +369,7 @@ int launcher_game_prompt(int control, uint32_t *out, int max, int *w, int *h) {
     case CONTROL_SQUARE: index = SysFontLookUp[0xFF]; break;
     case CONTROL_L1: index = FONT_L1; break;
     case CONTROL_R1: index = FONT_R1; break;
+    case PROMPT_DPAD: index = FONT_DPAD; break;
     default: break;
     }
     if (index == -1 || ts->tex == NULL || ts->base == NULL || ts->ent == NULL) {

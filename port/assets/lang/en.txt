@@ -267,6 +267,7 @@ credits.decomp = THE DECOMP
 credits.port = THE PORT
 credits.prompts = BUTTON PROMPTS AND FONTS
 credits.prompts.body = Kenney's Input Prompts (kenney.nl), CC0.
+credits.prompts.pixel = Controller buttons in the game's own style by CRASHARKI.
 credits.fonts.body = Lilita One by Juan Montoreano, and Inter by Rasmus Andersson: SIL Open Font License 1.1.
 credits.translations = LAUNCHER TRANSLATIONS
 credits.translations.help = The words of this launcher only: the game's own are the disc's, and the European disc has English, French, German, Italian and Spanish. To add a language, copy lang/en.txt beside the game to lang/<code>.txt, translate its lines, and send it in. A line left out shows in English.

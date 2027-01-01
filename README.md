@@ -242,7 +242,8 @@ GCC and binutils, the converted PsyQ 4.7 libraries
 [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), [CMake](https://cmake.org/), [Ninja](https://ninja-build.org/),
 [Node.js](https://nodejs.org/), the Android SDK and NDK, and [Mesa](https://www.mesa3d.org/)'s software Vulkan for testing on Linux.
 The button prompts are [Kenney](https://www.kenney.nl)'s [Input Prompts](https://kenney.nl/assets/input-prompts) (CC0;
-[port/assets/prompts/](port/assets/prompts/License.txt)).
+[port/assets/prompts/](port/assets/prompts/License.txt)), and a controller's buttons in the game's own style are by CRASHARKI
+([port/assets/prompts/pixel/](port/assets/prompts/pixel/README.md)).
 
 **Contributors:** [Giuseppe209](https://github.com/Giuseppe209), for fixes to the port: a warp room's crash, Crashball's scoreboards
 at 60 and 120 frames a second, and playing with no window. [marksam95](https://github.com/marksam95), for online Ballistix's camera
