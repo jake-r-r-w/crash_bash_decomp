@@ -40,7 +40,15 @@ Everyone in an online game needs this same version, and the same disc's data, al
 
 ## How it's been tested
 
-@TESTED@
+On Windows, the release build plays every game mode, every crystal level in Battle and the bosses, and goes through the launcher's menus, its
+CONTROLS page and the mouse. REPLAY THIS ARENA, save states, achievements, the players screen, a hero's own rides and props, updating itself and
+online play pass, and the game comes out the same step by step on every machine. On Linux it plays every game mode, goes through the launcher's
+menus and its CONTROLS page, and updates itself, and the example hero pack and a hero's own rides and props pass. On Android it was installed over
+1.8.2 in the emulator.
+
+Not tried on these downloads: the European disc's data, the remaster (its changes were checked in motion, scene by scene, as they were made),
+the game coming out the same under every picture setting, and the game modes on Android. The Adventure wasn't played through for this version,
+and the Adventure online hasn't been played between two homes yet.
 
 No Mac version. The Japanese version's data isn't supported.
 
