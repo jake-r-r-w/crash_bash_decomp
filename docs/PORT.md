@@ -497,8 +497,8 @@ tool's window too). A window on a chosen desktop is never maximised, as Windows 
 still came up in front of the user now and then, and fenced their mouse in (their word, 2027-01-01), so the play tests and the
 remaster's check set `CRASHBASH_DESKTOP=hidden` themselves: the game starts itself again on a desktop of a window station of its own
 and waits for that copy (`desktop_hidden`, first thing in `main`), which is never seen and has no keyboard or mouse to take; it draws
-and takes its shots as anywhere, and its output and exit code are the run's. Set it for a run by hand too; a number, or nothing for the
-desktop that's up, to watch a test. RetroArch and Android's emulator are other programs, whose
+and takes its shots as anywhere, and its output and exit code are the run's. Set it for a run by hand too. To watch a test, `CRASHBASH_TEST_DESKTOP` is what the two tools pass on
+instead: a number, or nothing for the desktop that's up. RetroArch and Android's emulator are other programs, whose
 windows it can't move (the emulator has `-no-window`).
 
 The options:

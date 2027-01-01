@@ -230,10 +230,11 @@ function run(exe, args, logfile, { timeout = 0, env = {}, here = false } = {}) {
     const p = new Promise(resolve => {
         const log = fs.openSync(logfile, 'w');
 
-        /* its windows on a desktop nobody sees, out of the way of someone working (platform/desktop.c): CRASHBASH_DESKTOP=1 for
-           Windows' first virtual desktop instead, or empty for the one that's up, to watch */
+        /* its windows on a desktop nobody sees, out of the way of someone working (platform/desktop.c), whatever CRASHBASH_DESKTOP was
+           (sessions here had it at 1): CRASHBASH_TEST_DESKTOP=1 for Windows' first virtual desktop instead, or empty for the one that's
+           up, to watch */
         /* PLAYTEST_FLAGS="--remaster --widescreen": any test with those as well */
-        child = spawn(path.resolve(ROOT, exe), [...args, ...(process.env.PLAYTEST_FLAGS ?? '').split(' ').filter(Boolean)], { cwd: ROOT, stdio: ['ignore', log, log], env: { CRASHBASH_DESKTOP: 'hidden', ...process.env, ...env } });
+        child = spawn(path.resolve(ROOT, exe), [...args, ...(process.env.PLAYTEST_FLAGS ?? '').split(' ').filter(Boolean)], { cwd: ROOT, stdio: ['ignore', log, log], env: { ...process.env, CRASHBASH_DESKTOP: process.env.CRASHBASH_TEST_DESKTOP ?? 'hidden', ...env } });
         const timer = timeout ? setTimeout(() => child.kill(), timeout * 1000) : null;
         const done = code => {
             clearTimeout(timer);
