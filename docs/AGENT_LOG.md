@@ -154,6 +154,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 ## Open leads
 
+- **Remaster: Manic Panic's score isn't the same from run to run (2027-01-01).** `remasterqa.mjs check 21_manic_panic` gave flash 4.70 four times, then
+  4.67 and 4.63 from the same build after its kept models were made again, and 4.66 twice from `main` (the baseline has 4.69): its limit is 4.70
+  (the game's 1.70 and 3), so the gate can fail it by a hundredth with nothing changed. Every one of the 64 pictures differed between two builds. Not
+  found: what differs (it may be what the kept files hold, as the number stayed put until they were made again). It's one of F4's scenes.
 - **Remaster, a rider's trunk in two parts (2026-12-31).** On foot the trunk bends between its hips and its chest, each turned by a rigid
   fit of its own corners (`trunk_parts`, pose.c). On a rider's model the same test took Koala Kong's head for his chest and his bear for his
   hips, so riders keep the one-piece trunk. To do it for them the corners want telling as their joints are (`Riders`, `sure_joints`), a
