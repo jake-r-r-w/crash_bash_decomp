@@ -681,7 +681,7 @@ int main(int argc, char **argv) {
     const char *extra_names[4] = { NULL, NULL, NULL, NULL };
     int draw_every = 0, test_sound = 0, test_adventure = 0, test_challenge = -1, no_launcher = 0, launcher = 0, skip_intro = 0, skip_loading = 0, testing = 0, fps = 0, vsync = -1, test_mode = -1, tile = 0, tiles = 0;
     int fingerprints = 0, game_clock_sound = 0, online, no_sound = 0, stick_deadzone = -1, prompts = -1, check_crash = 0, language = -1;
-    const char *import_card = NULL;
+    const char *import_card = NULL, *launcher_language = NULL;
     int updating = 0; /* --update-as: a test of it */
     int prepare = 0;
     NetOptions net = { .joiners = 1, .differ_at = -1, .vanish_at = -1, .stall_at = -1 };
@@ -902,6 +902,8 @@ int main(int argc, char **argv) {
             KeyBinds[NumKeyBinds++][1] = argv[++i];
         } else if (strcmp(argv[i], "--language") == 0 && i + 1 < argc) {
             language = settings_language_from_id(argv[++i]);
+        } else if (strcmp(argv[i], "--launcher-language") == 0 && i + 1 < argc) {
+            launcher_language = argv[++i]; /* a file's name in lang/ without its .txt, for a test of the launcher in it */
         } else if (strcmp(argv[i], "--stick-deadzone") == 0 && i + 1 < argc) {
             stick_deadzone = atoi(argv[++i]);
         } else if ((strcmp(argv[i], "--pad-unplug") == 0 || strcmp(argv[i], "--pad-plug") == 0) && i + 2 < argc && NumPadEvents < MAX_PRESSES) {
@@ -1220,6 +1222,9 @@ int main(int argc, char **argv) {
     }
     if (language >= 0) {
         settings()->language = language;
+    }
+    if (launcher_language != NULL) {
+        SDL_strlcpy(settings()->launcher_language, launcher_language, sizeof(settings()->launcher_language));
     }
     if (stick_deadzone >= 0 && stick_deadzone <= 90) {
         settings()->stick_deadzone = stick_deadzone;

@@ -797,6 +797,16 @@ Newest first, a few lines each. Details are in the commits.
   shows them; its CREDITS has a new line, `credits.prompts.pixel`. Which two of the seven d-pads are shown is my choice (dark with white
   arrows for an Xbox, light with dark arrows for a Nintendo and a Steam Deck). Not checked: the European disc's font (a patch that doesn't
   fit falls back to Kenney's and says so in the log), Linux, Android.
+- 2027-01-01: the Spanish translator's notes on the launcher. A row's long value or title fits now (`list_row`: the value takes more of
+  the row, then smaller letters; the title smaller letters, then two lines in the row's middle, where two lines hung out of it). The memory
+  card's words are lines of `en.txt` (`card.*`, 27 of them: the export's window, the chooser's file kinds, every report), read by
+  `cardimport.c`. `--launcher-language CODE` for a test run (`--language` is the game's). UPSCALE's example showing Cortex with ICONS: CRISP
+  is as meant (the top player's hero, since crisp icons aren't upscaled). Not done: the port's own words in the game (the VIDEO options'
+  rows and helps, "back to the launcher") are English in every language: they're drawn in the game's font, so a translation needs the
+  European font's letters and a way from the launcher's file to the game's text. `controls` passes.
+- 2027-01-01: the launcher in Spanish, `port/assets/lang/es.txt`, translated by CRASHARKI and sent to the user (their word: add it, credited to
+  CRASHARKI). All 235 lines, every `{1}`, `{2}` and `\n` kept; only the file's head note is ours. Seen in the launcher on every SETTINGS page
+  and on CREDITS. Pull request 56 is another person's Spanish file of the same name, open: the user's to answer.
 - 2027-01-01: the main menu's EXIT went back to the launcher and the game started again at once, over and over (the user's report, playing
   the remaster). Since the remaster's release: when PLAY waits under its loading bar (`SUB_LOADING`, launcher.cpp), the launcher was left in that
   state as the game began, so the next time it was up it found its loading done and played. The bar is put away before the game begins

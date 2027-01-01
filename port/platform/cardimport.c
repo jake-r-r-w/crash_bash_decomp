@@ -18,6 +18,7 @@
 
 #include <SDL3/SDL.h>
 #include "cardimport.h"
+#include "launchertext.h"
 #include "saves.h"
 
 #define CARD_BYTES (16 * 0x2000)
@@ -103,18 +104,18 @@ const char *card_import(const char *path, char *report, size_t room) {
     unsigned char *card;
     size_t size = 0;
     int europe = 0, slot_size, n, found = 0;
-    char why[96];
+    char why[96], count[16];
 
     report[0] = '\0';
     if (saves_folder()[0] == '\0') {
-        return "THERE'S NOWHERE TO KEEP SAVES";
+        return text("card.no_folder");
     }
     if ((card = SDL_LoadFile(path, &size)) == NULL) {
-        return "THE FILE CAN'T BE READ";
+        return text("card.unread");
     }
     if ((save = find_save(card, size, &europe)) == NULL) {
         SDL_free(card);
-        return size == CARD_BYTES ? "NO CRASH BASH SAVE ON THIS CARD" : "THAT ISN'T A PS1 MEMORY CARD";
+        return text(size == CARD_BYTES ? "card.no_save" : "card.not_card");
     }
     /* a save alone: the European one's slots are 0x19C, so its fourth ends at 0x870 and the USA's at 0x850; the USA's checksum is at
        0x85C, where the European's fourth slot still is. Its sum says which. */
@@ -139,23 +140,24 @@ const char *card_import(const char *path, char *report, size_t room) {
             SDL_free(card);
             SDL_snprintf(report, room, "slot %d: %s", n + 1, why);
             printf("card import: %s's slot %d isn't a save the game could make: %s\n", path, n + 1, why);
-            return "A SAVE ON IT ISN'T ONE THE GAME COULD MAKE";
+            return text("card.bad_save");
         }
         found++;
     }
     SDL_free(card);
     if (found == 0) {
-        return "ITS CRASH BASH SAVE HAS NO GAMES IN IT";
+        return text("card.empty");
     }
     for (n = 0; n < 4; n++) {
         if (slot_used(slots[n])) {
             keep_old(n);
             if (!saves_write(n, slots[n], USA_SLOT)) {
-                return "THE SAVES CAN'T BE WRITTEN";
+                return text("card.saves_unwritten");
             }
         }
     }
-    SDL_snprintf(report, room, "IMPORTED %d %s FROM THE %s GAME", found, found == 1 ? "SAVE" : "SAVES", europe ? "EUROPEAN" : "USA");
+    SDL_snprintf(count, sizeof(count), "%d", found);
+    text_fill(report, room, found == 1 ? "card.imported.one" : "card.imported", count, text(europe ? "card.game.europe" : "card.game.usa"));
     printf("card import: %s: %s\n", path, report);
     return NULL;
 }
@@ -182,10 +184,15 @@ void card_import_pretend(const char *path) {
 }
 
 void card_import_choose(void *window) {
+    /* (the chooser reads these after this returns, so the words are copies of the language's) */
+    static char card[64], any[64];
     static const SDL_DialogFileFilter filters[] = {
-        { "PS1 memory card", "srm;mcd;mcr;mc;bin;sav" },
-        { "Any file", "*" },
+        { card, "srm;mcd;mcr;mc;bin;sav" },
+        { any, "*" },
     };
+
+    SDL_strlcpy(card, text("card.file"), sizeof(card));
+    SDL_strlcpy(any, text("card.any_file"), sizeof(any));
 
     SDL_ShowOpenFileDialog(picked, NULL, window, filters, 2, NULL, false);
 }
@@ -248,11 +255,11 @@ const char *card_export(const char *path, int europe, char *report, size_t room)
     unsigned char *card, *old;
     size_t size = 0;
     int i, at = -1, saves, kept;
-    char temp[1200];
+    char temp[1200], count[16];
 
     report[0] = '\0';
     if ((card = SDL_malloc(CARD_BYTES)) == NULL) {
-        return "OUT OF MEMORY";
+        return text("card.no_memory");
     }
     /* onto the card that's there, if it's one: its other games' saves stay; else a new card */
     old = SDL_LoadFile(path, &size);
@@ -260,7 +267,7 @@ const char *card_export(const char *path, int europe, char *report, size_t room)
     if (old != NULL && !kept) {
         SDL_free(old);
         SDL_free(card);
-        return "THAT FILE ISN'T A PS1 MEMORY CARD";
+        return text("card.not_card");
     }
     if (kept) {
         memcpy(card, old, CARD_BYTES);
@@ -283,7 +290,7 @@ const char *card_export(const char *path, int europe, char *report, size_t room)
     }
     if (at < 0) {
         SDL_free(card);
-        return "THE CARD IS FULL: IT NEEDS ONE FREE BLOCK";
+        return text("card.full");
     }
     {
         unsigned char *f = card + at * FRAME;
@@ -298,18 +305,19 @@ const char *card_export(const char *path, int europe, char *report, size_t room)
     saves = card_export_block(card + at * BLOCK, europe);
     if (saves == 0) {
         SDL_free(card);
-        return "THERE ARE NO SAVES TO EXPORT";
+        return text("card.nothing");
     }
     /* written whole beside it, then moved over it */
     SDL_snprintf(temp, sizeof(temp), "%s.new", path);
     if (!SDL_SaveFile(temp, card, CARD_BYTES) || !SDL_RenamePath(temp, path)) {
         SDL_RemovePath(temp);
         SDL_free(card);
-        return "THE CARD CAN'T BE WRITTEN";
+        return text("card.unwritten");
     }
     SDL_free(card);
-    SDL_snprintf(report, room, "EXPORTED %d %s FOR THE %s GAME%s", saves, saves == 1 ? "SAVE" : "SAVES", europe ? "EUROPEAN" : "USA",
-                 kept ? ", ONTO THAT CARD" : "");
+    SDL_snprintf(count, sizeof(count), "%d", saves);
+    text_fill(report, room, kept ? (saves == 1 ? "card.exported.onto.one" : "card.exported.onto") : saves == 1 ? "card.exported.one" : "card.exported", count,
+              text(europe ? "card.game.europe" : "card.game.usa"));
     printf("card export: %s: %s\n", path, report);
     return NULL;
 }
@@ -329,18 +337,18 @@ static void SDLCALL export_picked(void *userdata, const char *const *list, int f
 }
 
 void card_export_choose(void *window) {
+    static char card[64];
     static const SDL_DialogFileFilter filters[] = {
-        { "PS1 memory card", "srm;mcd;mcr" },
+        { card, "srm;mcd;mcr" },
     };
     /* the user's ask (2026-11-28): which game's save, then where */
-    static const SDL_MessageBoxButtonData buttons[] = {
-        { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, "USA" },
-        { 0, 1, "EUROPE" },
-        { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, -1, "CANCEL" },
+    const SDL_MessageBoxButtonData buttons[] = {
+        { SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 0, text("card.ask.usa") },
+        { 0, 1, text("card.ask.europe") },
+        { SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, -1, text("card.ask.cancel") },
     };
     const SDL_MessageBoxData box = {
-        SDL_MESSAGEBOX_INFORMATION, (SDL_Window *)window, "Export to a PS1 memory card",
-        "Which game is the card for? The USA game (BASCUS-94570) or the European one (BESCES-02834)?",
+        SDL_MESSAGEBOX_INFORMATION, (SDL_Window *)window, text("card.ask.title"), text("card.ask"),
         (int)(sizeof(buttons) / sizeof(buttons[0])), buttons, NULL,
     };
     int pressed = -1;
@@ -352,6 +360,7 @@ void card_export_choose(void *window) {
         return;
     }
     ExportEurope = pressed == 1;
+    SDL_strlcpy(card, text("card.file"), sizeof(card));
     SDL_ShowSaveFileDialog(export_picked, NULL, window, filters, 1, ExportEurope ? "CrashBash-Europe.srm" : "CrashBash.srm");
 }
 

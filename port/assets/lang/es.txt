@@ -1,0 +1,268 @@
+# Crash Bash Decomp's launcher in Spanish (Español), translated by CRASHARKI from en.txt (docs/TRANSLATING.md).
+# A line left out, or left empty after the =, shows in English.
+
+# The language's name for itself (Français, Español...), and who translated it, as the CREDITS tab shows them
+language = Español
+translator = CRASHARKI
+
+# --- the tabs at the top, and the SETTINGS tab's pages ---
+tab.play = JUGAR
+tab.online = EN LÍNEA
+tab.settings = AJUSTES
+tab.credits = CRÉDITOS
+tab.quit = SALIR
+page.game = JUEGO
+page.video = VÍDEO
+page.controls = CONTROLES
+page.mods = MODS
+page.data = DATOS
+
+# --- the buttons at the foot: what pressing each does ---
+hint.tabs = Pestañas
+hint.choose = Seleccionar
+hint.change = Cambiar
+hint.back = Atrás
+hint.open = Abrir
+hint.bind = Elige su tecla o botón
+hint.on_off = Encender o apagar
+hint.move_up = Subir
+hint.move_down = Bajar
+hint.pick_folder = Elige una carpeta
+hint.compare = Comparar con el original
+hint.show_yours = Mostrar el tuyo
+hint.waiting = Pulsa la nueva tecla o el nuevo botón
+hint.join = Unirse
+hint.leave = Abandonar
+hint.play = JUGAR
+hint.start_online = COMENZAR
+
+# --- the tags beside a setting: how it is online, and what it was to start with ({1} is the value) ---
+tag.host = Del anfitrión, en línea
+tag.never_online = Nunca se usa en línea
+tag.own_online = El tuyo, también en línea
+tag.own = El tuyo
+tag.mods = En línea, sus texturas son solo tuyas, y sus héroes están disponibles para jugar si todos los poseen
+tag.pc = En este equipo
+tag.default = Por defecto: {1}
+badge.yours = TUYO
+badge.original = ORIGINAL
+# the VIDEO page's examples: the PlayStation's look on the left, the player's on the right
+example.playstation = PSX
+
+# --- what player 1 plays with, at the top right ---
+device.keyboard = Teclado
+device.mouse = Teclado y ratón
+device.xbox = Mando de Xbox
+device.playstation = Mando de PlayStation
+device.nintendo = Mando de Nintendo
+device.steamdeck = Steam Deck
+device.touch = Pantalla táctil
+
+# --- PLAY ---
+play.play = JUGAR
+play.title = Crash Bash
+play.help = El juego con tu configuración: Aventura, Batalla y Torneo desde el menú principal. Lo que se ve de fondo es una demostración del juego con tu configuración.
+play.loading = CARGANDO
+play.loading.help = Los modelos, imágenes y efectos de la remasterización se dejan preparados, de modo que nada retrase el juego más adelante. El proceso lleva más tiempo la primera vez, queda guardado para la siguiente.
+play.help_players = El juego con tu configuración. Con dos o más mandos, siguiendo el orden en que los hayas conectado.
+players.title = QUIÉN ESTÁ JUGANDO
+players.help = Pulsa arriba o abajo en un mando para moverte por la lista de jugadores. Pulsa START en cualquiera para jugar.
+players.none = No hay mandos
+
+# --- QUIT ---
+quit.quit = SALIR DEL JUEGO
+quit.help = Se conservarán tus ajustes.
+
+# --- the SETTINGS tab's GAME page ---
+game.skip_intro = OMITIR INTRODUCCIÓN
+game.skip_intro.help = Empieza en el menú principal, sin los logotipos.
+game.skip_loading = OMITIR CARGA
+game.skip_loading.help = Se carga de inmediato, sin pantallas de carga.
+game.cheat_menu = MENÚ DE TRUCOS (CHEAT MENU)
+game.cheat_menu.help = Los trucos ocultos del juego original, en el menú de pausa.
+game.auto_update = ACTUALIZACIÓN AUTOMÁTICA
+game.auto_update.help = Busca una nueva versión al iniciar el juego y la instala automáticamente.
+update.fetching = Actualizando a {1}: {2}%
+update.starting = Actualizando a {1}. El juego se reinicia automáticamente.
+update.done = Actualizado a {1}.
+update.by_hand = {1} ya está disponible, pero no es posible escribir en esta carpeta. Descargala a través de la página web que aparece en la pestaña CRÉDITOS, o mueve la carpeta del juego.
+game.save_states = ESTADOS DE GUARDADO
+game.save_states.help = F1 guarda y F2 carga dentro de un nivel. Si se utiliza esta función, no se obtienen logros.
+game.remaster = REMASTERIZACIÓN (BETA)
+game.remaster.help = En beta, solo para Windows por ahora: los héroes, las arenas, los menús y las escenas cinemáticas se muestran con modelos de tu propio Crash Team Racing Nitro-Fueled, que se lee cuando esta opción está activada. F3 para cambiar durante la partida.
+game.nitro = CARPETA DE NITRO-FUELED
+game.nitro.help = Para la remasterización: el juego de PlayStation 4, descomprimido, con la actualización 1.21. Selecciona su carpeta de archivos, la que está llena de ficheros .pak. Solo se leen.
+game.nitro.needed = La remasterización necesita los archivos de Crash Team Racing Nitro-Fueled. Selecciona su carpeta en la fila de abajo.
+game.nitro.found = Se han encontrado los archivos de Nitro-Fueled.
+game.nitro.found_off = Se han encontrado los archivos de Nitro-Fueled. Activa REMASTERIZACIÓN (BETA) para verlos.
+game.nitro.part = Solo algunos de los archivos de Nitro-Fueled están ahí. Si la actualización 1.21 está en otra carpeta, elige también esa.
+game.nitro.empty = No hay archivos de Nitro-Fueled en esa carpeta. Elige su carpeta de archivos, la que está llena de ficheros .pak.
+game.nitro.unsaved = No se pudo conservar esa carpeta: no se puede escribir en la carpeta de usuario.
+game.nitro.restart = Reinicia el juego para utilizarlos.
+game.online_ballistix_cam = CÁMARA DE BALLISTIX
+game.online_ballistix_cam.help = Juego en línea: gira la cámara para que se sitúe detrás de tu personaje en Ballistix, o mantén la vista lateral original.
+game.language = IDIOMA
+game.language.help = Los textos del lanzador y los del propio juego, si el disco europeo incluye ese idioma.
+
+# --- VIDEO ---
+video.display = PANTALLA
+video.display.help = Juega en una ventana o a pantalla completa.
+video.window_size = TAMAÑO DE LA VENTANA
+video.window_size.help = El tamaño de la ventana que aparece en tu pantalla.
+video.mobile_fold = PLEGADO PARA MÓVIL
+video.mobile_fold.help = El juego en un lado de la pantalla y los botones en el otro.
+video.resolution = RESOLUCIÓN
+video.resolution.help = El tamaño al que se muestra el juego. AJUSTADA se ve tan nítido como te permita tu ventana.
+video.frame_rate = FRECUENCIA DE FOTOGRAMAS
+video.frame_rate.help = 30 es el valor original. Cuanto mayor sea el valor, más fluido será el movimiento, ya que se dibujará entre los fotogramas del propio juego.
+video.vsync = SINCRONIZACIÓN VERTICAL
+video.vsync.help = Ajusta la configuración a tu pantalla para evitar el desgarro.
+video.antialias = ANTIALIAS
+video.antialias.help = Suaviza los bordes de los objetos. Cuanto mayor sea el valor, más lento será.
+video.textures = TEXTURAS
+video.textures.help = NÍTIDAS es la opción original. SUAVES difumina los píxeles de las texturas.
+video.widescreen = PANTALLA PANORÁMICA
+video.widescreen.help = Una ventana amplia permite ver más del mundo, con los escenarios de cada nivel prolongándose a los lados.
+video.upscale = ENGRANDECER
+video.upscale.help = Redondea las texturas y los iconos en tu equipo a partir de los datos del propio juego.
+video.icons = ICONOS
+video.icons.help = DEFINICIÓN mejora la nitidez de las imágenes de los héroes y los jefes.
+
+# --- the values a setting has ---
+value.on = SÍ
+value.off = NO
+value.window = VENTANA
+value.fullscreen = COMPLETA
+value.maximised = MAXIMIZADA
+value.match_window = AJUSTADA
+value.unlimited = SIN LÍMITE
+value.sharp = NÍTIDAS
+value.smooth = SUAVES
+value.crisp = DEFINICIÓN
+value.original = ORIGINAL
+value.broken = ROTO
+value.not_set = SIN ASIGNAR
+value.found = ENCONTRADO
+value.part_found = ENCONTRADO PARCIALMENTE
+value.press_now = PULSA AHORA
+value.prompts.auto = AUTOMÁTICAS
+value.prompts.original = ORIGINALES
+value.prompts.xbox = XBOX
+value.prompts.playstation = PLAYSTATION
+value.prompts.nintendo = NINTENDO
+value.prompts.steamdeck = STEAM DECK
+value.prompts.keyboard = TECLADO
+value.where.game = CARPETA DEL JUEGO
+value.where.user = CARPETA DE USUARIO
+value.where.custom = TU CARPETA
+value.behind = DETRÁS
+
+# --- CONTROLS ---
+controls.deadzone = ZONA MUERTA DEL JOYSTICK
+controls.deadzone.help = La distancia a la que se desplaza el joystick antes de que te muevas. La opción ORIGINAL es la de PlayStation: un cuadrado que se desplaza casi tres cuartos. Pruébalo: el punto se vuelve verde donde te moverías.
+controls.prompts = INDICACIONES
+controls.prompts.help = Las imágenes de los botones que muestra el juego: estas, cualquiera que pulse el jugador 1. Las ORIGINALES son las de PlayStation, con la tipografía del juego.
+controls.prompts.auto_help = Las imágenes de los botones que muestra el juego: el último botón que haya pulsado el jugador 1, y que cambia cuando coge otra cosa. Ahora: {1}.
+controls.buttons = BOTONES
+controls.button.help = Pulsa la Cruz y, a continuación, la tecla, el clic o el botón correspondiente. Si ese botón ya estaba en uso, ambos se intercambian.
+controls.waiting = Pulsa ahora una tecla, el clic o un botón para {1}, o pulsa Esc para dejarlo como está.
+controls.reset = RESTABLECER VALORES POR DEFECTO
+controls.reset.help = Todas las teclas y botones vuelven a estar como estaban.
+control.cross = CRUZ
+control.circle = CÍRCULO
+control.square = CUADRADO
+control.triangle = TRIÁNGULO
+control.start = START
+control.select = SELECT
+control.l1 = L1
+control.r1 = R1
+control.l2 = L2
+control.r2 = R2
+control.up = ARRIBA
+control.down = ABAJO
+control.left = IZQUIERDA
+control.right = DERECHA
+
+# --- MODS ---
+mods.folder = ABRIR CARPETA DE MODS
+mods.folder.help = Coloca el archivo zip de un mod ahí, y aparecerá aquí. Si dos elementos modifican lo mismo, prevalece el que tenga mayor prioridad.
+mods.hero_tool = ABRIR LA HERRAMIENTA DE HÉROES
+mods.hero_tool.help = Crea tu propio héroe a partir de un modelo 3D, como mod. Una vez exportado, aparecerá aquí.
+mods.hero_tool.missing = NO SE HA ENCONTRADO LA HERRAMIENTA DE HÉROES
+mods.hero_tool.missing.help = La herramienta de héroes no está al junto al juego.
+mods.yours = TUS MODS
+mods.hero = HÉROE: {1}
+mods.count.hero = 1 héroe propio
+mods.count.heroes = {1} héroes propios
+mods.count.texture = 1 textura
+mods.count.textures = {1} texturas
+mods.count.file = 1 archivo
+mods.count.files = {1} archivos
+mods.count.textures_files = {1} texturas y {2} archivos
+mods.pack = Un paquete de texturas de la carpeta «packs»
+mods.version_by = Versión {1}, por {2}
+mods.version = Versión {1}
+mods.by = Por {1}
+
+# --- DATA ---
+data.saves = PARTIDAS
+data.settings = CONFIGURACIÓN
+data.game_data = ARCHIVOS DEL JUEGO
+data.remake = REGENERAR ARCHIVOS DEL JUEGO
+data.remake.help = Vuelve a leer tu imagen de disco (un archivo .cue, .iso o .bin), ya sea de la versión estadounidense o europea. Tus partidas guardadas y configuraciones permanecen tal cual.
+data.remake.working = Leyendo el disco: {1}%
+data.remake.done = Listo. Cierra el juego y vuelve a iniciarlo para usarlo.
+data.old = Tus archivos del juego fueron creados con una versión anterior. La opción REGENERAR ARCHIVOS DEL JUEGO, disponible en AJUSTES, los actualiza a partir de tu imagen de disco.
+data.folder.help = Dónde se guardan. Elige con la izquierda y la derecha; con la Cruz seleccionas una carpeta propia.
+data.card = TARJETA DE MEMORIA DE PS1
+data.import = IMPORTAR DE UNA TARJETA
+data.import.help = Una tarjeta de memoria de un emulador (.srm, .mcd o .mcr), ya sea del juego estadounidense o del europeo. Sus partidas guardadas sustituyen a las tuyas, pero estas últimas se conservan.
+data.export = EXPORTAR A UNA TARJETA
+data.export.help = Tus partidas guardadas en una tarjeta de memoria para un emulador, ya sea de EE. UU. o de Europa. Se conservan las demás partidas guardadas en la tarjeta.
+
+# --- ONLINE ({1} and {2}: a number, a name or an address) ---
+online.host = CREAR PARTIDA
+online.host.help = Abre una partida para que otros se unan, ya sea en tu red o en cualquier otro lugar.
+online.join = UNIRSE A PARTIDA
+online.join.help = Una partida en tu red aparece aquí automáticamente. Para una que se encuentre en otra parte, se necesita el código de acceso del anfitrión.
+online.hosting = ANFITRIÓN
+online.starting = Empezando
+online.joined = SE HA UNIDO
+online.player = JUGADOR {1}
+online.this_pc = Este equipo
+online.host_is = El anfitrión, {1}
+online.another = Otro jugador
+online.players = {1}, {2} jugadores
+online.waiting = Esperando a que se una alguien
+online.game = PARTIDA {1}
+online.game_here = {1}, {2} aquí
+online.code = CÓDIGO
+online.code.help = Introduce el código de unión del anfitrión, o su dirección, y luego pulsa START.
+online.none_found = Una partida en tu red aparece aquí automáticamente. Para una que se encuentre en otra parte, se necesita el código de acceso del anfitrión: selecciona CÓDIGO.
+online.asking = Solicitando unirse.
+online.wait_host = Esperando a que el anfitrión comience.
+router.open = Los jugadores que se encuentren en otro lugar pueden unirse mediante el código {1}.\n\nEn tu red, el juego aparece automáticamente.
+router.working = Solicitando a tu router que permita el acceso a jugadores de otros lugares.\n\nEn tu red, el juego aparece automáticamente.
+router.shared = Tu proveedor comparte tu dirección con otras personas, por lo que solo los jugadores de tu red pueden unirse. Otra persona podría actuar como anfitrión, o bien podríais utilizar todos una red virtual gratuita como Tailscale.
+router.none = Esta red no permite que se conecten jugadores de fuera. En tu red, se unen en {1}.\n\nAún así, puedes unirte a una partida organizada por otra persona, o bien utilizar todos una red virtual como Tailscale.
+router.refused = Tu router no permite que se conecten jugadores desde fuera. En tu red, se conectan en el {1}.\n\nOtra persona podría actuar como anfitrión, o bien podrías abrir manualmente el puerto UDP {2} en él, o bien todos podríais utilizar una red virtual como Tailscale.
+router.plain = Los demás se unen en {1}.
+router.network = En {1}, se unen en {2}.
+router.network_own = En tu red, se unen en {1}.
+
+# --- CREDITS ---
+credits.project = Crash Bash, descompilado de nuevo a C para recrear el juego original byte a byte, y una versión para PC creada a partir de él, con pantalla panorámica, modo multijugador en línea y héroes personalizados.
+credits.made_by = Creado por {1}, escrito con Claude por Anthropic
+credits.open_page = LA PÁGINA DEL PROYECTO
+credits.game = EL JUEGO
+credits.game.body = Crash Bash fue desarrollado por Eurocom en el año 2000. Su código y sus datos son propiedad de sus respectivos titulares, y nada de lo que aquí se recoge otorga derecho alguno sobre el juego: debes jugarlo desde tu propio disco.
+credits.decomp = LA DESCOMPOSICIÓN
+credits.port = EL PORT
+credits.prompts = INDICADORES DE BOTONES Y TIPOGRAFÍAS
+credits.prompts.body = Kenney's Input Prompts (kenney.nl), CC0.
+credits.fonts.body = Lilita One, de Juan Montoreano, e Inter, de Rasmus Andersson: Licencia SIL Open Font 1.1.
+credits.translations = TRADUCCIONES DEL LANZADOR
+credits.translations.help = Solo los textos de este lanzador: los del propio juego son los del disco, y el disco europeo incluye inglés, francés, alemán, italiano y español. Para añadir un idioma, copia el archivo lang/en.txt que hay junto al juego y guárdalo como lang/<code>.txt, traduce sus líneas y envíanoslo. Cualquier línea que se omita aparecerá en inglés.
+credits.no_file = Solo los textos del propio juego
+credits.done = {1} % completado
+credits.source = la fuente

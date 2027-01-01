@@ -2038,6 +2038,8 @@ int draw_example(ImDrawList *d, int video, const char *yours) {
     return 1;
 }
 
+#define VALUE_MOST 200.0f /* a row's value at its widest, between its arrows: what's left is its label's */
+
 void list_row(ImDrawList *d, float x, float y, float w, float h, const char *label, const char *value, const Glyph *label_glyph,
               const Glyph *value_glyph, int arrows, int lit, int dim, int act_what, int index) {
     ImU32 fg = lit ? Ink : dim ? Dim : White;
@@ -2052,12 +2054,31 @@ void list_row(ImDrawList *d, float x, float y, float w, float h, const char *lab
     if (label_glyph != nullptr) {
         lx += picture(d, label_glyph, lx + 14, y + h / 2, 28, lit) + 8;
     }
-    say(d, Lilita, 18, lx, y + h / 2 - 12, fg, label, x + w - lx - 150);
-    if (value != nullptr && (value[0] != '\0' || value_glyph != nullptr)) {
-        float vx = x + w - 140, vw = 108;
-        ImVec2 m = measure(Lilita, 15, value);
-        float gw = value_glyph != nullptr ? 30.0f : 0.0f, total = m.x + gw;
-
+    /* A translation's words can be longer than the English the row was laid out for. A value has the room between its arrows, which
+       the left one gives more of, up to VALUE_MOST; past that its letters are smaller. The label has what that leaves: smaller
+       letters down to 14, then two lines, in the row's middle (they were at one line's height, and hung out of the row) */
+    int has_value = value != nullptr && (value[0] != '\0' || value_glyph != nullptr);
+    float vw = 108, value_size = 15, gw = value_glyph != nullptr ? 30.0f : 0.0f, total = 0;
+    if (has_value) {
+        total = measure(Lilita, value_size, value).x + gw;
+        vw = SDL_clamp(total + 4, 108.0f, VALUE_MOST);
+        while (total > vw - 4 && value_size > 10) {
+            value_size -= 0.5f;
+            total = measure(Lilita, value_size, value).x + gw;
+        }
+    }
+    float vx = x + w - 32 - vw;
+    float room = (has_value ? vx - (arrows ? 28 : 0) - 10 : x + w - 16) - lx, label_size = 18;
+    ImVec2 lm = measure(Lilita, label_size, label);
+    while (lm.x > room && label_size > 14) {
+        label_size -= 0.5f;
+        lm = measure(Lilita, label_size, label);
+    }
+    if (lm.x > room) {
+        lm = measure(Lilita, label_size, label, room);
+    }
+    say(d, Lilita, label_size, lx, y + h / 2 - lm.y / 2 - label_size / 6, fg, label, room);
+    if (has_value) {
         if (arrows) {
             float ax[2] = { vx - 14, vx + vw + 14 };
             for (int i = 0; i < 2; i++) {
@@ -2074,7 +2095,7 @@ void list_row(ImDrawList *d, float x, float y, float w, float h, const char *lab
             picture(d, value_glyph, cx + 13, y + h / 2, 26, lit);
             cx += gw;
         }
-        say(d, Lilita, 15, cx, y + h / 2 - 10, fg, value);
+        say(d, Lilita, value_size, cx, y + h / 2 - value_size / 2 - value_size / 6, fg, value);
     }
     if (hovered(x, y, w, h)) {
         if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {

@@ -4,8 +4,11 @@ The menu the PC port opens with (the launcher: [PORT.md](PORT.md), The launcher)
 put it in their language without building anything. The game's own words aren't in it: they're the disc's, and the European disc
 already has English, French, German, Italian and Spanish.
 
-Translations are made by people who speak the language. None is machine-written, and the repo has English alone until someone sends
-theirs in.
+Translations are made by people who speak the language. None is machine-written. The repo has English, and what people have sent in:
+
+| Language | File | Translator |
+|---|---|---|
+| Spanish (Español) | `es.txt` | CRASHARKI |
 
 ## Making one
 
@@ -34,7 +37,8 @@ router.open = Players elsewhere join with the code {1}.\n\nOn your network, the 
 - The menu's fonts have the Latin, Greek and Cyrillic letters; other scripts show as boxes for now. Say so when you send it, and the
   fonts can be added to.
 - Words in capitals are capitals in English because the menu's style has them so. Do what reads right in your language.
-- Keep a line about as long as the English where you can: the rows are a set width, and a long value is cut short.
+- Keep a line about as long as the English where you can: the rows are a set width. A row's value that's longer gets more of the row, then
+  smaller letters; its title gets smaller letters, then a second line.
 
 ## Sending it in
 

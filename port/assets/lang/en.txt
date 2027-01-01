@@ -227,6 +227,35 @@ data.import.help = An emulator's memory card (.srm, .mcd or .mcr), from the USA 
 data.export = EXPORT TO A CARD
 data.export.help = Your saves onto a memory card for an emulator, USA or Europe. The card's other saves are kept.
 
+# --- the memory card's import and export: the window EXPORT TO A CARD asks in, and what's said when it's done or can't be ---
+# ({1}: how many saves; {2}: the game they're from or for, card.game.usa or card.game.europe)
+card.ask.title = Export to a PS1 memory card
+card.ask = Which game is the card for? The USA game (BASCUS-94570) or the European one (BESCES-02834)?
+card.ask.usa = USA
+card.ask.europe = EUROPE
+card.ask.cancel = CANCEL
+card.file = PS1 memory card
+card.any_file = Any file
+card.game.usa = USA
+card.game.europe = EUROPEAN
+card.imported = IMPORTED {1} SAVES FROM THE {2} GAME
+card.imported.one = IMPORTED {1} SAVE FROM THE {2} GAME
+card.exported = EXPORTED {1} SAVES FOR THE {2} GAME
+card.exported.one = EXPORTED {1} SAVE FOR THE {2} GAME
+card.exported.onto = EXPORTED {1} SAVES FOR THE {2} GAME, ONTO THAT CARD
+card.exported.onto.one = EXPORTED {1} SAVE FOR THE {2} GAME, ONTO THAT CARD
+card.no_folder = THERE'S NOWHERE TO KEEP SAVES
+card.unread = THE FILE CAN'T BE READ
+card.no_save = NO CRASH BASH SAVE ON THIS CARD
+card.not_card = THAT ISN'T A PS1 MEMORY CARD
+card.bad_save = A SAVE ON IT ISN'T ONE THE GAME COULD MAKE
+card.empty = ITS CRASH BASH SAVE HAS NO GAMES IN IT
+card.saves_unwritten = THE SAVES CAN'T BE WRITTEN
+card.no_memory = OUT OF MEMORY
+card.full = THE CARD IS FULL: IT NEEDS ONE FREE BLOCK
+card.nothing = THERE ARE NO SAVES TO EXPORT
+card.unwritten = THE CARD CAN'T BE WRITTEN
+
 # --- ONLINE ({1} and {2}: a number, a name or an address) ---
 online.host = HOST GAME
 online.host.help = Open a game for others to join, on your network or elsewhere.
