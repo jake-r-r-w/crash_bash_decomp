@@ -2552,10 +2552,28 @@ void draw_credits(ImDrawList *d, float top, float bottom) {
         say(d, Inter, 13, x + 22 + measure(Inter, 13, text("credits.translations")).x + 20, y + 18, Soft, text("credits.translations.help"), hw);
         /* the languages under however many lines that took */
         float ly = y + SDL_max(54.0f, 18 + measure(Inter, 13, text("credits.translations.help"), hw).y + 16);
+        /* how much is done, and whose it is: a language's words for it can take two lines, and the cards are as tall as the tallest
+           needs (a translator's name hung out of its card, cut off) */
+        auto done_line = [&](int i) {
+            char pct[16];
+
+            SDL_snprintf(pct, sizeof(pct), "%d", text_language_lines(i));
+            text_fill(line, sizeof(line), "credits.done", pct, nullptr);
+            if (i == 0) {
+                SDL_strlcat(line, "  \xC2\xB7  ", sizeof(line));
+                SDL_strlcat(line, text("credits.source"), sizeof(line));
+            } else if (text_language_by(i)[0] != '\0') {
+                SDL_strlcat(line, "  \xC2\xB7  ", sizeof(line));
+                SDL_strlcat(line, text_language_by(i), sizeof(line));
+            }
+        };
+        for (int i = 0; i < NumLanguages; i++) {
+            done_line(i);
+            lh = SDL_max(lh, 64 + measure(Inter, 12, line, lw - 28).y + 8);
+        }
         for (int i = 0; i < NumLanguages; i++) {
             float lx = x + 24 + (i % per) * (lw + 12), cy = ly + (i / per) * (lh + 12);
             int lit = InBody && CreditsItem == i + 1, on = SDL_strcasecmp(text_language_code(i), settings()->launcher_language) == 0;
-            char pct[16];
 
             if (cy + lh > bottom) {
                 break;
@@ -2569,15 +2587,7 @@ void draw_credits(ImDrawList *d, float top, float bottom) {
             say(d, Inter, 12, lx + 14, cy + 32, Soft, text_language_has_file(i) ? line : text("credits.no_file"));
             box(d, lx + 14, cy + 54, lw - 28, 6, IM_COL32(255, 255, 255, 38), 3);
             box(d, lx + 14, cy + 54, (lw - 28) * text_language_lines(i) / 100.0f, 6, Green, 3);
-            SDL_snprintf(pct, sizeof(pct), "%d", text_language_lines(i));
-            text_fill(line, sizeof(line), "credits.done", pct, nullptr);
-            if (i == 0) {
-                SDL_strlcat(line, "  \xC2\xB7  ", sizeof(line));
-                SDL_strlcat(line, text("credits.source"), sizeof(line));
-            } else if (text_language_by(i)[0] != '\0') {
-                SDL_strlcat(line, "  \xC2\xB7  ", sizeof(line));
-                SDL_strlcat(line, text_language_by(i), sizeof(line));
-            }
+            done_line(i);
             say(d, Inter, 12, lx + 14, cy + 64, Soft, line, lw - 28);
             if (hovered(lx, cy, lw, lh) && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
                 act(ACT_CREDITS, i + 1, 1);

@@ -788,6 +788,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2027-01-01: the CREDITS tab's language cards are as tall as their last line needs (`draw_credits`, `done_line`): in Spanish "89 % completado
+  · CRASHARKI" took two lines and the translator's name hung out of the card, cut off. Seen once 68, 69 and 70 were merged (the user's
+  word) and built together. English is as it was.
 - 2027-01-01: a controller's button prompts in the game's own look, by CRASHARKI, at the user's word (Kenney's "looked a bit out of place
   with the overall PS1 aesthetic"). The 19 PNGs sent are the font's own button pictures recoloured with other letters (outline and shading
   pixel for pixel: compared as text, `scratch/es`), so they aren't in the repo: `port/assets/prompts/pixel/*.bps` are patches from the
