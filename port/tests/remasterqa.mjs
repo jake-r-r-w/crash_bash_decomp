@@ -47,7 +47,8 @@
  * Several checkouts can run this at once (worktrees, each a session fixing one thing): at most CRASHBASH_QA_SLOTS (3) copies of the
  * game run on this PC between them all, by lock files in the temporary folder, and each checkout has its own user folder
  * (build/port/remasterqa/user) with a copy of the models the player's build keeps ready: a change to the reader's source makes
- * them again, and two builds on one folder would each throw the other's away. Windows open on virtual desktop 1 (CRASHBASH_DESKTOP). */
+ * them again, and two builds on one folder would each throw the other's away. Windows open on a desktop nobody sees (CRASHBASH_DESKTOP=hidden,
+ * platform/desktop.c), whatever CRASHBASH_DESKTOP was: CRASHBASH_TEST_DESKTOP=1 for a virtual desktop instead, or empty for the one that's up. */
 import { spawn, execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -578,7 +579,7 @@ function main_checkout() {
 function setup(args) {
     const out = path.resolve(option(args, '--out', path.join(ROOT, 'build/port/remasterqa')));
     const exe = path.resolve(option(args, '--exe', path.join(ROOT, 'build/port', process.platform === 'win32' ? 'windows-clang/crashbash.exe' : 'linux-clang/crashbash')));
-    const main = main_checkout(), env = { CRASHBASH_DESKTOP: '1', ...process.env, CRASHBASH_REMASTER_WAIT: '1' };
+    const main = main_checkout(), env = { ...process.env, CRASHBASH_DESKTOP: process.env.CRASHBASH_TEST_DESKTOP ?? 'hidden', CRASHBASH_REMASTER_WAIT: '1' };
     const data = [path.join(ROOT, 'build/port/windows-clang/data/CRASHBSH.DAT'), path.join(main, 'build/port/windows-clang/data/CRASHBSH.DAT'),
         path.join(ROOT, 'build/disc/files/CRASHBSH/CRASHBSH.DAT'), path.join(main, 'build/disc/files/CRASHBSH/CRASHBSH.DAT')].find(f => fs.existsSync(f));
 

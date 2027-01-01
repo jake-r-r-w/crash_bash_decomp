@@ -493,8 +493,12 @@ Triangle goes back (`update_players` in `launcher.cpp`, `controllers.h`). `playt
 For testing, any run with `--frames N` ignores the saved settings and skips the menu, and its window opens on a second monitor if there is one.
 On Windows `CRASHBASH_DESKTOP=N` opens the window on virtual desktop N (1 is the first; Win+Tab shows them), without taking the
 keyboard, so tests stay out of the way of someone working on another desktop (the user's word, 2026-12-31; `platform/desktop.c`, the hero
-tool's window too). The play tests set it to 1 themselves: set it to another, or to nothing for the desktop that's up. A window on a
-chosen desktop is never maximised, as Windows would change to its desktop. RetroArch and Android's emulator are other programs, whose
+tool's window too). A window on a chosen desktop is never maximised, as Windows would change to its desktop. Test windows on desktop 1
+still came up in front of the user now and then, and fenced their mouse in (their word, 2027-01-01), so the play tests and the
+remaster's check set `CRASHBASH_DESKTOP=hidden` themselves: the game starts itself again on a desktop of a window station of its own
+and waits for that copy (`desktop_hidden`, first thing in `main`), which is never seen and has no keyboard or mouse to take; it draws
+and takes its shots as anywhere, and its output and exit code are the run's. Set it for a run by hand too. To watch a test, `CRASHBASH_TEST_DESKTOP` is what the two tools pass on
+instead: a number, or nothing for the desktop that's up. RetroArch and Android's emulator are other programs, whose
 windows it can't move (the emulator has `-no-window`).
 
 The options:
