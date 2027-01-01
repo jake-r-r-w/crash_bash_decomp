@@ -285,9 +285,11 @@ KNOWN LIMITS
 
 CREDITS
 
-The button prompts are Kenney's Input Prompts (www.kenney.nl), CC0. The menu's
-fonts are Lilita One, by Juan Montoreano, and Inter, by Rasmus Andersson, under
-the SIL Open Font License (in LICENSE.txt). The menu's own CREDITS tab has more.
+The button prompts are Kenney's Input Prompts (www.kenney.nl), CC0, and a
+controller's in the game's own style are by CRASHARKI, who also translated the
+menu into Spanish (lang/es.txt). The menu's fonts are Lilita One, by Juan
+Montoreano, and Inter, by Rasmus Andersson, under the SIL Open Font License (in
+LICENSE.txt). The menu's own CREDITS tab has more.
 
 
 TRANSLATING THE LAUNCHER
