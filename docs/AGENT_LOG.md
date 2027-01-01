@@ -788,6 +788,12 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2027-01-01: the remaster's F2 (REMASTER_QA.md). A point between two frames is on its line through the view, not across the screen
+  (`between`, gfx.c): near scenery a camera goes by bulged out of place in the pictures between, and a slab off the first cutscene's
+  edge shadowed half the room two pictures in three. Found with `CRASHBASH_GFX_SHADE=1` and each picture's mean brightness. 7 failing
+  scenes to 3 (`check --all`, none worse; baseline written): the first cutscene 56.9 to 23.4, warp room 4, Sky Balls, Keg Kaboom's
+  crystal arena pass. The cutscene's rest is its fast camera over fine surfaces, not a wrong picture (steady brightness, even
+  motion, no pass or mipmaps change it). Left for F4: El Pogo Loco's and Polar Panic's crystal arenas.
 - 2027-01-01: test windows are on a desktop nobody sees. On virtual desktop 1 they still came up in front of the user and fenced their
   mouse in. `CRASHBASH_DESKTOP=hidden` (`desktop_hidden`, `platform/desktop.c`): the game starts itself again on a desktop of its own window
   station and waits; Direct3D 12 draws there and shots are as before. `playtest.mjs` and `remasterqa.mjs` set it. `controls` and `mouse`

@@ -2910,9 +2910,22 @@ static void sort_tris(void) {
 /* What's behind everything is far away, and a depth buffer's floats are at their coarsest there: with the near of 1, hundreds of units apart at a level's far wall. So its layer starts further out. */
 #define DEPTH_NEAR_BEHIND 512.0f
 
+/* Where a point is between where it was and where it is: on the straight line between the two in the view, not on the screen. The
+   screen's own line is only that for a point that keeps its distance: one that comes nearer, as a camera goes by it, is
+   elsewhere, the more the nearer the eye it is (screen x is the view's x over w, so halfway across the screen at halfway between
+   the two w's is a point off the line). A cutscene's near scenery stood out of place by a quarter of its move in every picture
+   between two frames, and what it is to the sun: a shadow over half the room, gone again on the frame's own picture. */
+static void between(const GfxPos *from, const GfxVert *v, float step, float *x, float *y, float *w) {
+    float w0 = from->w < 0.001f ? 0.001f : from->w, w1 = v->w < 0.001f ? 0.001f : v->w;
+
+    *w = w0 + (w1 - w0) * step;
+    *x = (from->x * w0 * (1 - step) + v->x * w1 * step) / *w;
+    *y = (from->y * w0 * (1 - step) + v->y * w1 * step) / *w;
+}
+
 /* Whether a face shows at this point between two frames, by the same sum as points_facing's at the positions it's drawn at. */
 static int tri_shows(const Tri *t, float step) {
-    float x[3], y[3], area;
+    float x[3], y[3], w, area;
     int i;
 
     if (t->wind == 0) {
@@ -2922,8 +2935,7 @@ static int tri_shows(const Tri *t, float step) {
         return !t->hidden;
     }
     for (i = 0; i < 3; i++) {
-        x[i] = t->from[i].x + (t->v[i].x - t->from[i].x) * step;
-        y[i] = t->from[i].y + (t->v[i].y - t->from[i].y) * step;
+        between(&t->from[i], &t->v[i], step, &x[i], &y[i], &w);
     }
     area = (x[1] - x[0]) * (y[2] - y[0]) - (x[2] - x[0]) * (y[1] - y[0]);
     return t->wind > 0 ? area > 0 : area <= 0;
@@ -2949,9 +2961,7 @@ static void put_vert(GpuVert *o, const GfxVert *v, const GfxPos *from, float ste
     float closest;
 
     if (from != NULL) {
-        x = from->x + (x - from->x) * step;
-        y = from->y + (y - from->y) * step;
-        w = from->w + (w - from->w) * step;
+        between(from, v, step, &x, &y, &w);
     }
     if (w < 0.001f) {
         w = 0.001f;
