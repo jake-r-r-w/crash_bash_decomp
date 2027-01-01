@@ -788,6 +788,10 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2027-01-01: test windows are on a desktop nobody sees. On virtual desktop 1 they still came up in front of the user and fenced their
+  mouse in. `CRASHBASH_DESKTOP=hidden` (`desktop_hidden`, `platform/desktop.c`): the game starts itself again on a desktop of its own window
+  station and waits; Direct3D 12 draws there and shots are as before. `playtest.mjs` and `remasterqa.mjs` set it. `controls` and `mouse`
+  pass on it. Gotcha: a hidden desktop on the user's own station isn't enough (a captured mouse still fences theirs in).
 - 2027-01-01: the CREDITS tab's language cards are as tall as their last line needs (`draw_credits`, `done_line`): in Spanish "89 % completado
   · CRASHARKI" took two lines and the translator's name hung out of the card, cut off. Seen once 68, 69 and 70 were merged (the user's
   word) and built together. English is as it was.
