@@ -628,7 +628,10 @@ in its own fonts, Lilita One and Inter (SIL Open Font License, fetched by CMake 
   and copied beside it as `lang/en.txt` to be copied and translated. Every other `.txt` in `assets/lang/` goes with it, in a build
   (CMake), a release (`package.mjs`) and the APK's assets (`android/build.sh`; one in the app's folder's `lang/` is read before
   the APK's), so a translation ships by being added there. A file `lang/<code>.txt` beside the
-  program is a language; LANGUAGE on the GAME page (shown once there's a choice) and CREDITS choose it, kept as
+  program is a language (`--launcher-language CODE` for a test run in one); a row's words longer than the English fit by the value taking
+  more of the row (its left arrow moves, to `VALUE_MOST`), then smaller letters, and the label smaller letters, then two lines, in the row's
+  middle (`list_row`; a translator's notes, 2027-01-01). The memory card's import and export say theirs from it too (`card.*`, `cardimport.c`:
+  the window EXPORT TO A CARD asks in, the file chooser's kinds, and what's said after). LANGUAGE on the GAME page (shown once there's a choice) and CREDITS choose it, kept as
   `launcher_language` in `settings.ini`. A line a file hasn't got is English. How to make one is
   [docs/TRANSLATING.md](TRANSLATING.md). Only people translate it (the user's word, 2026-12-05): the repo has English alone till
   someone sends theirs. The game's own words are the disc's: a launcher language that's one of the European disc's (en, fr, de, it,

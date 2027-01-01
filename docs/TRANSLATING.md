@@ -34,7 +34,8 @@ router.open = Players elsewhere join with the code {1}.\n\nOn your network, the 
 - The menu's fonts have the Latin, Greek and Cyrillic letters; other scripts show as boxes for now. Say so when you send it, and the
   fonts can be added to.
 - Words in capitals are capitals in English because the menu's style has them so. Do what reads right in your language.
-- Keep a line about as long as the English where you can: the rows are a set width, and a long value is cut short.
+- Keep a line about as long as the English where you can: the rows are a set width. A row's value that's longer gets more of the row, then
+  smaller letters; its title gets smaller letters, then a second line.
 
 ## Sending it in
 
