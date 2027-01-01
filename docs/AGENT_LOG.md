@@ -788,6 +788,9 @@ A retail-DAT reader for scratch scripts: `scratch/retail.py` (`each(fmt)`).
 
 Newest first, a few lines each. Details are in the commits.
 
+- 2027-01-01: the CREDITS tab's language cards are as tall as their last line needs (`draw_credits`, `done_line`): in Spanish "89 % completado
+  · CRASHARKI" took two lines and the translator's name hung out of the card, cut off. Seen once 68, 69 and 70 were merged (the user's
+  word) and built together. English is as it was.
 - 2027-01-01: a controller's button prompts in the game's own look, by CRASHARKI, at the user's word (Kenney's "looked a bit out of place
   with the overall PS1 aesthetic"). The 19 PNGs sent are the font's own button pictures recoloured with other letters (outline and shading
   pixel for pixel: compared as text, `scratch/es`), so they aren't in the repo: `port/assets/prompts/pixel/*.bps` are patches from the
@@ -799,7 +802,7 @@ Newest first, a few lines each. Details are in the commits.
   fit falls back to Kenney's and says so in the log), Linux, Android.
 - 2027-01-01: the Spanish translator's notes on the launcher. A row's long value or title fits now (`list_row`: the value takes more of
   the row, then smaller letters; the title smaller letters, then two lines in the row's middle, where two lines hung out of it). The memory
-  card's words are lines of `en.txt` (`card.*`, 27 of them: the export's window, the chooser's file kinds, every report), read by
+  card's words are lines of `en.txt` (`card.*`, 26 of them: the export's window, the chooser's file kinds, every report), read by
   `cardimport.c`. `--launcher-language CODE` for a test run (`--language` is the game's). UPSCALE's example showing Cortex with ICONS: CRISP
   is as meant (the top player's hero, since crisp icons aren't upscaled). Not done: the port's own words in the game (the VIDEO options'
   rows and helps, "back to the launcher") are English in every language: they're drawn in the game's font, so a translation needs the
