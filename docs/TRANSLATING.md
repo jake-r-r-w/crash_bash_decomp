@@ -4,8 +4,11 @@ The menu the PC port opens with (the launcher: [PORT.md](PORT.md), The launcher)
 put it in their language without building anything. The game's own words aren't in it: they're the disc's, and the European disc
 already has English, French, German, Italian and Spanish.
 
-Translations are made by people who speak the language. None is machine-written, and the repo has English alone until someone sends
-theirs in.
+Translations are made by people who speak the language. None is machine-written. The repo has English, and what people have sent in:
+
+| Language | File | Translator |
+|---|---|---|
+| Spanish (Español) | `es.txt` | CRASHARKI |
 
 ## Making one
 
