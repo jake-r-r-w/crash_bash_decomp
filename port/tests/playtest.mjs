@@ -1916,7 +1916,7 @@ async function update(args) {
                 const text = [];
                 const p = spawn(path.join(game, program), ['--data', path.join(ROOT, 'build/disc/files/CRASHBSH/CRASHBSH.DAT'), '--update-as', '1.0.0', '--update-from', server.url, '--skip-intro',
                     ...(how === 'launcher' ? ['--launcher', '--frames', '600'] : ['--mode', '14', '--skip-loading', '--frames', '400'])],
-                    { cwd: ROOT, env: { ...process.env, CRASHBASH_USER_FOLDER: user }, stdio: ['ignore', 'pipe', 'pipe'] });
+                    { cwd: ROOT, env: { ...process.env, CRASHBASH_DESKTOP: process.env.CRASHBASH_TEST_DESKTOP ?? 'hidden', CRASHBASH_USER_FOLDER: user }, stdio: ['ignore', 'pipe', 'pipe'] });
                 const end = setTimeout(() => p.kill(), 60000);
 
                 p.stdout.on('data', b => text.push(b)), p.stderr.on('data', b => text.push(b));
